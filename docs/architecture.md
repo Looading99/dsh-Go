@@ -1,10 +1,8 @@
 # dsh-go-slim 架构与代码地图
 
-> 本仓库是 dsh-Go 2.3.3 的 Android-only 瘦身 fork（分支 slim/android-only）。
-> Phase A/B 裁剪后：无本机 PRoot 引擎，只走远程主机（SSH / DSH Relay / paired computer）；
-> 酒馆、伙伴小屋/社交、宠物、创意工坊、鲸屿/Star、外部 Agent/Hive、语音通话/朗读、生图生视频、社区/论坛已删除。
+> 本仓库是 dsh-Go 2.3.3 的 Android-only、remote-only fork（分支 `slim/android-only`）。
+> 相对上游的删除与行为变化统一见 [fork-changes.md](fork-changes.md)；本文只说明当前保留部分的架构、代码位置和验证入口。
 > 源码与测试是唯一事实源；本文若与源码冲突，以源码为准。
-> Welcome / Official channels 首启页已移除，新装直接进入远程主机选择；匿名使用统计（Dart 采集/账本、Android 原生上报、桥接端计数）也已完整移除。
 
 ## 0. 一页全景
 
@@ -39,13 +37,14 @@ app/lib/main.dart
       └─ ChatScreen：`app/lib/ui/chat/chat_screen.dart`
 ```
 
-- 没有本机引擎：`runtime_state.dart`/`runtime_bridge.dart`/engine 控制/安全模式/root 终端都已在 Phase B 删除；`HostKind.local` 只是「尚未选择远程主机」的占位。
-- 首启与 onboarding：`app/lib/ui/onboarding/onboarding_flow.dart`、`app/lib/ui/shell/root_gate.dart`；只保留 remoteHost 一步，不再保存欢迎页/官方渠道已读标记。
+- `HostKind.local` 只是「尚未选择远程主机」的占位；应用只连接远程主机。
+- 首启与 onboarding：`app/lib/ui/onboarding/onboarding_flow.dart`、`app/lib/ui/shell/root_gate.dart`；新装流程只有 remoteHost 一步。
 - 远程连接：`app/lib/state/connection_state.dart`、`app/lib/remote/ssh/`、`app/lib/remote/relay/`、`app/lib/remote/computer/`。
 - 后台保活：`app/lib/runtime/background_keepalive.dart`。
-- 匿名使用统计：客户端采集/账本、隐私页开关/升级提示与 Android 原生 UsagePlugin 已删除；桥接端不再收集 token/功能计数，也不再暴露 usage 路由。`services/share-worker` 的接收路由保留为上游兼容，本 fork 客户端不上报。
 
 ## 3. 按功能找文件（速查）
+
+功能的可用范围以 [fork-changes.md](fork-changes.md) 为准；下表只列代码位置。
 
 | 功能 | 入口 / 状态 / 适配 |
 |---|---|
@@ -58,7 +57,7 @@ app/lib/main.dart
 | 主题包 | `app/lib/themes/`、`app/lib/state/appearance_state.dart` |
 | 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share_code/` |
 | 手机操控 | `app/lib/ui/phone/`、`app/lib/state/phone_state.dart`、`app/lib/phone/` |
-| Android Shell | `app/lib/ui/phone/android_shell_page.dart`（`android_shell` 工具已删） |
+| Android Shell 配对/授权 | `app/lib/ui/phone/android_shell_page.dart` |
 | 通知 | `app/lib/notify/`、`app/lib/state/notify_state.dart` |
 | 更新 | `app/lib/ui/update/`、`app/lib/state/update_state.dart` |
 | 终端 | `app/lib/ui/terminal/`、`app/lib/state/terminal_state.dart` |
@@ -71,18 +70,12 @@ app/lib/main.dart
 - `flutter analyze`、`flutter test`（需 `NO_PROXY=localhost,127.0.0.1` 与 `DSH_TEST_FONT_DIR` 指向 Noto CJK 字体）。
 - `node --test runtime/tests/bridge-*.test.mjs runtime/tests/session-deletion-route.test.mjs`（Node 22；保留的 bridge/会话删除测试）。
 - `python3 app/tool/l10n_merge.py --check`、`python3 app/tool/guide_sync.py --check`、`python3 tooling/check_docs_hygiene.py`。
-- 构建：`bash tooling/build-apk.sh --debug -f arm64`（已无 `--no-companion` / `--no-star` 参数）。
+- 构建：`bash tooling/build-apk.sh --debug -f arm64`。
 - 禁手改生成物：`app/lib/l10n/gen/`、`app/assets/skills/*`、`sdk/plugin-kit/types/`。
 
-## 5. Phase B 后已知遗留（可选，非阻塞）
+## 5. 设计稿登记（docs/design/）
 
-- 成果已提交并推送到 `fork/slim/android-only`（`cc0f724`）；最终验证与详细交接见工作区 `C:\App\dsh-go-slim\HANDOFF.md`。
-- `packages/dsh_client` 仍有 `companion_*` / `agent_backends_*` API；`runtime/ohos`、`runtime/ios` 及部分旧 runtime 测试仍在仓库。
-- `services/share-worker` 仍有 workshop 引用；README/docs 正文仍有部分上游功能描述（顶部已加 fork 声明；文档门禁通过）。
-- Skydive native 与手机操控耦合，暂保留；是否整体删除待用户确认。
-- `gateway_p2p_test` 的 5 项失败在干净上游 HEAD 同样存在，属于既有环境问题；真机/模拟器验证按用户口径留待以后。
-
-## 6. 设计稿登记（docs/design/）
+> 以下为上游设计稿登记；其中已移除功能的描述只作历史参考，当前范围见 [fork-changes.md](fork-changes.md)。
 
 - `docs/design/agent-hive.md`
 - `docs/design/agent-host.md`

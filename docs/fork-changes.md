@@ -1,0 +1,47 @@
+# 相对上游的改动
+
+本仓库是 dsh-go 2.3.3 的 Android-only、remote-only fork。本文是「删除了什么、改变了什么、哪些只是兼容保留」的唯一清单；其他文档只说明当前功能，并引用本文。
+
+## 平台和连接
+
+- 只构建和维护 Android；仓库中仍有 iOS、鸿蒙和桌面端的上游目录，它们不属于当前范围。
+- 只连接远程主机：SSH、DSH Relay、已配对电脑。没有本机 DSH 引擎。
+- 首启不再显示 Welcome 或 Official channels 页面，新装直接进入「远程主机」；相关已读状态不再保存。
+
+## 已移除的本地运行能力
+
+- 手机上的 PRoot/Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页和 root 终端。
+- `HostKind.local` 只是尚未选择远程主机时的占位，不是可切换的本机模式。
+- 依赖本机运行环境的入口与旧数据不做迁移。
+
+## 已移除的功能
+
+- 社区中心、社区论坛和创意工坊。
+- 伙伴小屋、门廊和社交，桌面宠物，3D 鲸屿与求 Star 弹窗。
+- 酒馆（SillyTavern 兼容）。
+- 外部 Agent 后端（Claude Agent、Codex、Antigravity、OpenCode、Qwen 等）、模型渠道与 Hive/蜂巢；DSH 自带的子代理、Agent 团队和 Agent 预设保留。
+- 生图、生视频。
+- 语音朗读、语音通话、语音输入入口；原生 Skydive 仍因与保留的手机操控代码耦合而暂留，不代表这些语音入口还在。
+- 新对话页的四张建议卡（看看工作区、写个小脚本、新建项目、讲讲 Git）、下方灯泡 tip 行，以及「设置 → 界面 → 起始页 → 聊天建议」开关及其保存值。
+- 移动端的匿名使用统计：Dart 采集/账本/上报、隐私页开关、首启和升级提示中的统计内容、Android `UsagePlugin`、iOS/OHOS usage channel，以及 bridge 的 token/插件计数和 `/dsh-go/v1/usage/collect` 路由。
+
+## 原生、桥接与兼容
+
+- Android 原生删除了 companion、pet、speech、voice 代码及对应测试；`DshService` 删除，`PhoneSkillRuntime` 是「不可用」占位。`AndroidShellPage` 的配对/授权与 Shizuku、ADB、更新、分享、通知等设施仍保留。
+- `android_shell` 工具已删除。
+- bridge 删除 companion、speech、agents、hive 和 usage 相关路由/计数；保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
+- 手机操控代码与子页保留，但入口固定显示「不可用」、开关禁用，不提供切回本机路径。
+- 版本号改由轻量 `AppDetailsPlugin`（`dsh/app_info`）提供，不再借用 `UsagePlugin`。
+- `services/share-worker` 的 `/api/usage/*` 接收端保留，只用于兼容仍在上报的上游客户端；本 fork 不上报。
+- 部分上游主题/插件字段与 `ui.json` 的旧条目仍可解析，但界面不再消费的部分不会再产生可见效果；它们只是兼容残留，不代表功能仍可用。插件的 `emptyState.starters` 协议字段仍在，客户端不再渲染建议卡。
+- 构建入口不再接受 `--no-companion` / `--no-star`；非 Android 或已删功能对应的 CI 与旧 runtime 测试已清理。
+
+## 当前保留范围
+
+保留 Flutter 原生界面、DSH 聊天、子代理/Agent 团队/预设、插件市场、主题包、远程主机、分享、通知、终端、工作区、自动化任务和更新。手机操控仅保留代码与权限设施，入口不可用。
+
+## 文档边界
+
+- 架构和代码位置见 [architecture.md](architecture.md)，使用指南入口见 [guide/README.md](guide/README.md)。
+- 使用指南和 `docs/design/` 中仍有上游原文；它们描述到本文已移除的功能时只作历史参考，当前行为以本文和源码为准。
+- 工作区交接只记录进度、验证与待办，不再复制本清单。

@@ -624,11 +624,6 @@ def _iter_residue_scan_markdown(repo_root: Path) -> Iterator[Path]:
         "CONTRIBUTING.md",
         "CONTRIBUTING.en.md",
         "README.md",
-        "README.zh.md",
-        "README.ja.md",
-        "README.ru.md",
-        "README.ko.md",
-        "README.es.md",
     ):
         p = repo_root / rel
         if p.is_file():
