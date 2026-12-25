@@ -56,75 +56,27 @@ abstract final class AppType {
   ];
 
   /// A computer's own sans for the whole app, null where the system's default is right
-  /// (phones). Windows 11 carries Noto Sans SC as a variable font for Chinese/English,
-  /// Yu Gothic UI for Japanese, Malgun Gothic for Korean, and Segoe UI for Latin/Cyrillic.
-  static String? desktopFamily(String operatingSystem, {Locale? locale}) {
+  /// (phones). Windows 11 carries Noto Sans SC as a variable font for Chinese/English.
+  static String? desktopFamily(String operatingSystem) {
     if (operatingSystem != 'windows') return null;
-    return switch (locale?.languageCode) {
-      'ja' => 'Yu Gothic UI',
-      'ko' => 'Malgun Gothic',
-      'ru' || 'es' => 'Segoe UI',
-      _ => 'Noto Sans SC',
-    };
+    return 'Noto Sans SC';
   }
 
-  static List<String>? desktopFallback(String operatingSystem, {Locale? locale}) {
-    final lang = locale?.languageCode;
+  static List<String>? desktopFallback(String operatingSystem) {
     return switch (operatingSystem) {
-      'windows' => switch (lang) {
-        'ja' => const ['Meiryo UI', 'Noto Sans JP', 'Segoe UI', 'Segoe UI Emoji'],
-        'ko' => const ['Noto Sans KR', 'Segoe UI', 'Segoe UI Emoji'],
-        'ru' || 'es' => const ['Segoe UI Emoji', 'Microsoft YaHei UI'],
-        _ => const ['Microsoft YaHei UI', 'Segoe UI', 'Segoe UI Emoji'],
-      },
-      'macos' => switch (lang) {
-        'ja' => const ['Hiragino Sans', 'Hiragino Kaku Gothic ProN'],
-        'ko' => const ['Apple SD Gothic Neo'],
-        _ => const ['PingFang SC'],
-      },
-      'linux' => switch (lang) {
-        'ja' => const [
-          'Noto Sans CJK JP',
-          'Noto Sans JP',
-          'Source Han Sans JP',
-          'IPAPGothic',
-          'Noto Sans',
-          'Ubuntu',
-          'Adwaita Sans',
-          'Cantarell',
-          'Noto Color Emoji',
-        ],
-        'ko' => const [
-          'Noto Sans CJK KR',
-          'Noto Sans KR',
-          'Source Han Sans KR',
-          'UnDotum',
-          'Noto Sans',
-          'Ubuntu',
-          'Adwaita Sans',
-          'Cantarell',
-          'Noto Color Emoji',
-        ],
-        'ru' || 'es' => const [
-          'Noto Sans',
-          'Ubuntu',
-          'Adwaita Sans',
-          'Cantarell',
-          'Noto Sans CJK SC',
-          'Noto Color Emoji',
-        ],
-        _ => const [
-          'Noto Sans CJK SC',
-          'Noto Sans SC',
-          'Source Han Sans SC',
-          'WenQuanYi Micro Hei',
-          'Noto Sans',
-          'Ubuntu',
-          'Adwaita Sans',
-          'Cantarell',
-          'Noto Color Emoji',
-        ],
-      },
+      'windows' => const ['Microsoft YaHei UI', 'Segoe UI', 'Segoe UI Emoji'],
+      'macos' => const ['PingFang SC'],
+      'linux' => const [
+        'Noto Sans CJK SC',
+        'Noto Sans SC',
+        'Source Han Sans SC',
+        'WenQuanYi Micro Hei',
+        'Noto Sans',
+        'Ubuntu',
+        'Adwaita Sans',
+        'Cantarell',
+        'Noto Color Emoji',
+      ],
       _ => null,
     };
   }

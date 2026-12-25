@@ -152,10 +152,12 @@ void main() {
 
   test('plugin title locale: bundle fallback follows English to Chinese', () async {
     final bridge = FakeBridge(contributions([]));
-    final container = ProviderContainer(overrides: [
-      ...nativeOverrides(bridge, bundles: [_bilingualBundle]),
-      appLanguageProvider.overrideWith(() => _Fixed(AppLanguage.en)),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        ...nativeOverrides(bridge, bundles: [_bilingualBundle]),
+        appLanguageProvider.overrideWith(() => _Fixed(AppLanguage.en)),
+      ],
+    );
     addTearDown(container.dispose);
     final title = container.listen(nativePluginTitleProvider(_bilingualBundle.name), (_, _) {});
     await container.read(installedPluginsProvider.future);
@@ -171,10 +173,12 @@ void main() {
 
   test('plugin title locale: native contribution retains precedence', () async {
     final bridge = FakeBridge(contributions([plugin(_bilingualBundle.name, title: '  Native title  ')]));
-    final container = ProviderContainer(overrides: [
-      ...nativeOverrides(bridge, bundles: [_bilingualBundle]),
-      appLanguageProvider.overrideWith(() => _Fixed(AppLanguage.en)),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        ...nativeOverrides(bridge, bundles: [_bilingualBundle]),
+        appLanguageProvider.overrideWith(() => _Fixed(AppLanguage.en)),
+      ],
+    );
     addTearDown(container.dispose);
     final title = container.listen(nativePluginTitleProvider(_bilingualBundle.name), (_, _) {});
     await container.read(installedPluginsProvider.future);
@@ -205,27 +209,12 @@ void main() {
     binding.platformDispatcher.localesTestValue = const [Locale('ja', 'JP')];
     binding.handleLocaleChanged();
     await _settle();
-    expect(locale.read(), 'ja');
+    expect(locale.read(), 'en');
     binding.platformDispatcher.localesTestValue = const [Locale('ru', 'RU')];
     binding.handleLocaleChanged();
     await _settle();
-    expect(locale.read(), 'ru');
+    expect(locale.read(), 'en');
     locale.close();
-  });
-
-  test('explicit ja/ru/es/ko languages emit their own locale tags', () async {
-    for (final (language, expected) in const [
-      (AppLanguage.ja, 'ja'),
-      (AppLanguage.ru, 'ru'),
-      (AppLanguage.es, 'es'),
-      (AppLanguage.ko, 'ko'),
-    ]) {
-      final container = ProviderContainer(
-        overrides: [appLanguageProvider.overrideWith(() => _Fixed(language))],
-      );
-      addTearDown(container.dispose);
-      expect(container.read(nativeLocaleProvider), expected);
-    }
   });
 }
 

@@ -1,5 +1,0 @@
-{
-  "localEnvSignInNeedsRuntime": "Требуется локальный DSH",
-  "localEnvSignInInstallFirst": "Установите среду для входа",
-  "marketInstallRefused": "Этот движок не поддерживает установку плагинов из каталога"
-}

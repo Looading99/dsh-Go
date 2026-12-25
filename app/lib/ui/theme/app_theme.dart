@@ -181,8 +181,8 @@ ThemeData _build(
     canvasColor: scheme.surface,
     textTheme: textTheme,
     // Tests run on a computer too and keep the phone's type unless they ask for the desktop.
-    fontFamily: isDesktop ? AppType.desktopFamily(Platform.operatingSystem, locale: locale) : null,
-    fontFamilyFallback: isDesktop ? AppType.desktopFallback(Platform.operatingSystem, locale: locale) : null,
+    fontFamily: isDesktop ? AppType.desktopFamily(Platform.operatingSystem) : null,
+    fontFamilyFallback: isDesktop ? AppType.desktopFallback(Platform.operatingSystem) : null,
     extensions: [colors, surfaces, themeStyle],
     pageTransitionsTheme: transitions,
     visualDensity: VisualDensity.standard,

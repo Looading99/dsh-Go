@@ -9597,18 +9597,6 @@ class L10nZh extends L10n {
   String get localeEn => 'English';
 
   @override
-  String get localeJa => '日本語';
-
-  @override
-  String get localeRu => 'Русский';
-
-  @override
-  String get localeEs => 'Español';
-
-  @override
-  String get localeKo => '한국어';
-
-  @override
   String get localEnvSignInNeedsRuntime => '需要本机运行环境';
 
   @override
