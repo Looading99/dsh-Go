@@ -28036,7 +28036,7 @@ abstract class L10n {
   /// No description provided for @remoteAuthorizedKeysHelp.
   ///
   /// In zh, this message translates to:
-  /// **'确认公钥已加入 {username} 的 ~/.ssh/authorized_keys。\n{error}'**
+  /// **'确认公钥已加入 {username} 的 ~/.ssh/authorized_keys，且 .ssh 权限为 700、authorized_keys 权限为 600。\n{error}'**
   String remoteAuthorizedKeysHelp(String username, String error);
 
   /// No description provided for @remoteErrFingerprintUntrusted.
@@ -30162,6 +30162,78 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'网页控制台'**
   String get remoteOpenConsoleShort;
+
+  /// No description provided for @remoteGenerateKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'生成密钥'**
+  String get remoteGenerateKey;
+
+  /// No description provided for @remoteRegenerateKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新生成'**
+  String get remoteRegenerateKey;
+
+  /// No description provided for @remoteSshKeyGenerateRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'点「生成密钥」在这台手机上生成密钥'**
+  String get remoteSshKeyGenerateRequired;
+
+  /// No description provided for @remoteSshPublicKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'公钥'**
+  String get remoteSshPublicKey;
+
+  /// No description provided for @remoteSshPublicKeyFingerprint.
+  ///
+  /// In zh, this message translates to:
+  /// **'公钥指纹 {fingerprint}'**
+  String remoteSshPublicKeyFingerprint(String fingerprint);
+
+  /// No description provided for @remoteSshPublicKeyHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'把公钥追加到主机账号的 ~/.ssh/authorized_keys，不要覆盖原文件；.ssh 目录权限设 700，authorized_keys 设 600。App 不会修改主机上的文件。'**
+  String get remoteSshPublicKeyHelp;
+
+  /// No description provided for @remoteGeneratedKeyStorageHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'私钥只保存在这台手机上，不显示也不能导出。卸载 App 或清除应用数据会丢失私钥，只能重新生成并在主机更换公钥。'**
+  String get remoteGeneratedKeyStorageHelp;
+
+  /// No description provided for @remoteGeneratedKeyEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有密钥。点下面按钮在手机上生成一把 Ed25519 密钥。'**
+  String get remoteGeneratedKeyEmpty;
+
+  /// No description provided for @remoteRegenerateKeyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新生成密钥？'**
+  String get remoteRegenerateKeyTitle;
+
+  /// No description provided for @remoteRegenerateKeyBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'旧公钥会立即失效，需要把新公钥重新加入主机的 ~/.ssh/authorized_keys，并删掉旧公钥。'**
+  String get remoteRegenerateKeyBody;
+
+  /// No description provided for @remoteErrGenerateKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'没能生成密钥：{error}'**
+  String remoteErrGenerateKey(String error);
+
+  /// No description provided for @remoteSshKeyGenerated.
+  ///
+  /// In zh, this message translates to:
+  /// **'已在这台手机上生成密钥'**
+  String get remoteSshKeyGenerated;
 
   /// No description provided for @remotePairTitle.
   ///

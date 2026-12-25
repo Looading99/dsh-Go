@@ -17011,7 +17011,7 @@ class L10nRu extends L10n {
 
   @override
   String remoteAuthorizedKeysHelp(String username, String error) {
-    return 'Проверьте, что публичный ключ добавлен в ~/.ssh/authorized_keys пользователя $username.\n$error';
+    return 'Проверьте, что открытый ключ добавлен в ~/.ssh/authorized_keys пользователя $username, а права на .ssh — 700 и на authorized_keys — 600.\n$error';
   }
 
   @override
@@ -18335,6 +18335,50 @@ class L10nRu extends L10n {
 
   @override
   String get remoteOpenConsoleShort => 'Веб-консоль';
+
+  @override
+  String get remoteGenerateKey => 'Создать ключ';
+
+  @override
+  String get remoteRegenerateKey => 'Создать заново';
+
+  @override
+  String get remoteSshKeyGenerateRequired => 'Нажмите «Создать ключ», чтобы создать его на этом телефоне';
+
+  @override
+  String get remoteSshPublicKey => 'Открытый ключ';
+
+  @override
+  String remoteSshPublicKeyFingerprint(String fingerprint) {
+    return 'Отпечаток открытого ключа $fingerprint';
+  }
+
+  @override
+  String get remoteSshPublicKeyHelp =>
+      'Добавьте этот открытый ключ в ~/.ssh/authorized_keys аккаунта на хосте, не перезаписывая файл. Права: .ssh — 700, authorized_keys — 600. Приложение не изменяет файлы на хосте.';
+
+  @override
+  String get remoteGeneratedKeyStorageHelp =>
+      'Закрытый ключ хранится только на этом телефоне, не показывается и не экспортируется. При удалении приложения или очистке его данных ключ потеряется — придётся создать новый и заменить открытый ключ на хосте.';
+
+  @override
+  String get remoteGeneratedKeyEmpty =>
+      'Ключа ещё нет. Нажмите кнопку ниже, чтобы создать ключ Ed25519 на этом телефоне.';
+
+  @override
+  String get remoteRegenerateKeyTitle => 'Создать новый ключ?';
+
+  @override
+  String get remoteRegenerateKeyBody =>
+      'Старый открытый ключ сразу перестанет работать. Добавьте новый открытый ключ в ~/.ssh/authorized_keys на хосте и удалите старый.';
+
+  @override
+  String remoteErrGenerateKey(String error) {
+    return 'Не удалось создать ключ: $error';
+  }
+
+  @override
+  String get remoteSshKeyGenerated => 'Ключ создан на этом телефоне';
 
   @override
   String get remotePairTitle => 'Сопряжение с компьютером';

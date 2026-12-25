@@ -97,10 +97,12 @@ The host needs SSH enabled and DSH installed (`npm i -g @deepseek-ai/dsh`).
 
 1. On the remote hosts page, tap **Add SSH host**.
 2. Enter the **Host** and **Username**. **Port** defaults to 22. The name is optional.
-3. Sign in with a **Password** or a **Private key**. You can **Import from file**, and add a **Private key passphrase (optional)**. Passwords and keys stay on this phone.
+3. Sign in with a **Password**, a **Private key**, or **Generate key**. With a private key you can **Import from file**, and add a **Private key passphrase (optional)**. Passwords and keys stay on this phone.
 4. **Instance management** defaults to **Managed DSH**: **Start command** defaults to `dsh web`; if you installed DSH with nvm, enter its full path. For an instance you manage yourself, select **Existing DSH** and enter its **Remote DSH port** and **DSH launch token** from its launch URL. **Working directory (optional)** is where new chats start; use an absolute path in existing-DSH mode.
 5. Tap **Test connection**. The first time, **Trust this host?** appears: check the fingerprint on the host, and tap **Trust and connect** if it matches.
 6. Tap **Save**, then select the host in the list.
+
+With **Generate key**, tap **Generate key** to create an Ed25519 key on this phone. The private key stays in secure storage on this phone and is never shown or exportable; the page shows only the **Public key**, with **Copy** and **Share**. Append it to the host account's `~/.ssh/authorized_keys` without overwriting the file (`.ssh` 700, `authorized_keys` 600). The app never changes files on the host. Reopening a saved host still shows the public key. **Regenerate** immediately invalidates the old public key, so add the new one to the host and remove the old one. Uninstalling the app or clearing its data loses the private key; generate a new key and replace the public key on the host. Deleting a host also deletes its saved private key.
 
 In managed mode, testing starts or reuses DSH on the host, and it keeps running afterwards. **Existing DSH** opens an SSH tunnel to the specified port on remote `127.0.0.1`. It never discovers instances, starts, stops or restarts DSH, or reads/writes managed state files. Start the instance yourself first and keep it running. If connection fails, check the port and token; the app never restarts it as a repair. The token stays in secure storage on this phone, like the SSH password and private key.
 

@@ -93,7 +93,7 @@
   "remoteErrSshAddressUnresponsive": "{address}에서 응답이 없어요",
   "remoteErrUsernamePassword": "사용자 이름 또는 비밀번호가 올바르지 않아요",
   "remoteErrPrivateKeyRejected": "서버가 이 개인 키를 허용하지 않아요",
-  "remoteAuthorizedKeysHelp": "공개 키가 {username} 계정의 ~/.ssh/authorized_keys에 추가되어 있는지 확인하세요.\n{error}",
+  "remoteAuthorizedKeysHelp": "공개 키가 {username}의 ~/.ssh/authorized_keys에 있고 .ssh는 700, authorized_keys는 600인지 확인하세요.\n{error}",
   "remoteErrFingerprintUntrusted": "호스트 지문이 신뢰되지 않았어요",
   "remoteErrSshHandshakeTimeout": "SSH 핸드셰이크 시간이 초과되었어요",
   "remoteErrSshInterrupted": "SSH 연결이 중단되었어요",
@@ -447,5 +447,17 @@
   "remoteRemoveHostBody": "이 기기와 호스트 간의 연결 권한을 해제합니다. 계정의 다른 기기에는 영향을 주지 않습니다. 다시 연결하려면 재페어링하거나 로그인하세요.",
   "remoteHostRemoved": "‘{name}’을(를) 제거했습니다",
   "remoteErrRemoveHostUnsupported": "이 서버는 아직 호스트 직접 제거를 지원하지 않습니다. 웹 콘솔에서 관리해 주세요.",
-  "remoteOpenConsoleShort": "웹 콘솔"
+  "remoteOpenConsoleShort": "웹 콘솔",
+  "remoteGenerateKey": "키 생성",
+  "remoteRegenerateKey": "다시 생성",
+  "remoteSshKeyGenerateRequired": "‘키 생성’을 눌러 이 휴대폰에서 키를 만들어 주세요",
+  "remoteSshPublicKey": "공개 키",
+  "remoteSshPublicKeyFingerprint": "공개 키 지문 {fingerprint}",
+  "remoteSshPublicKeyHelp": "이 공개 키를 호스트 계정의 ~/.ssh/authorized_keys에 덧붙이세요(파일을 덮어쓰지 마세요). .ssh는 700, authorized_keys는 600으로 설정하세요. 앱은 호스트의 파일을 수정하지 않아요.",
+  "remoteGeneratedKeyStorageHelp": "개인 키는 이 휴대폰에만 저장되며 표시하거나 내보낼 수 없어요. 앱을 삭제하거나 앱 데이터를 지우면 키를 잃어버리므로 새로 생성해 호스트의 공개 키를 바꿔야 해요.",
+  "remoteGeneratedKeyEmpty": "아직 키가 없어요. 아래 버튼을 눌러 이 휴대폰에서 Ed25519 키를 생성하세요.",
+  "remoteRegenerateKeyTitle": "키를 다시 생성할까요?",
+  "remoteRegenerateKeyBody": "이전 공개 키는 즉시 작동하지 않게 돼요. 새 공개 키를 호스트의 ~/.ssh/authorized_keys에 추가하고 이전 키는 지우세요.",
+  "remoteErrGenerateKey": "키를 생성하지 못했어요: {error}",
+  "remoteSshKeyGenerated": "이 휴대폰에서 키를 생성했어요"
 }

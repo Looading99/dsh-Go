@@ -9383,7 +9383,7 @@
   },
   "remoteErrUsernamePassword": "用户名或密码不对",
   "remoteErrPrivateKeyRejected": "服务器不接受这把私钥",
-  "remoteAuthorizedKeysHelp": "确认公钥已加入 {username} 的 ~/.ssh/authorized_keys。\n{error}",
+  "remoteAuthorizedKeysHelp": "确认公钥已加入 {username} 的 ~/.ssh/authorized_keys，且 .ssh 权限为 700、authorized_keys 权限为 600。\n{error}",
   "@remoteAuthorizedKeysHelp": {
     "placeholders": {
       "username": {
@@ -10169,6 +10169,32 @@
   },
   "remoteErrRemoveHostUnsupported": "当前服务器暂不支持直接移除设备，请前往网页控制台管理",
   "remoteOpenConsoleShort": "网页控制台",
+  "remoteGenerateKey": "生成密钥",
+  "remoteRegenerateKey": "重新生成",
+  "remoteSshKeyGenerateRequired": "点「生成密钥」在这台手机上生成密钥",
+  "remoteSshPublicKey": "公钥",
+  "remoteSshPublicKeyFingerprint": "公钥指纹 {fingerprint}",
+  "@remoteSshPublicKeyFingerprint": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSshPublicKeyHelp": "把公钥追加到主机账号的 ~/.ssh/authorized_keys，不要覆盖原文件；.ssh 目录权限设 700，authorized_keys 设 600。App 不会修改主机上的文件。",
+  "remoteGeneratedKeyStorageHelp": "私钥只保存在这台手机上，不显示也不能导出。卸载 App 或清除应用数据会丢失私钥，只能重新生成并在主机更换公钥。",
+  "remoteGeneratedKeyEmpty": "还没有密钥。点下面按钮在手机上生成一把 Ed25519 密钥。",
+  "remoteRegenerateKeyTitle": "重新生成密钥？",
+  "remoteRegenerateKeyBody": "旧公钥会立即失效，需要把新公钥重新加入主机的 ~/.ssh/authorized_keys，并删掉旧公钥。",
+  "remoteErrGenerateKey": "没能生成密钥：{error}",
+  "@remoteErrGenerateKey": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSshKeyGenerated": "已在这台手机上生成密钥",
   "remotePairTitle": "扫码配对电脑",
   "remotePairSubtitle": "免注册 Remote 账号，不传 DeepSeek 密码或登录凭据",
   "remotePairNeedsDeepSeek": "先登录 DeepSeek 账号",

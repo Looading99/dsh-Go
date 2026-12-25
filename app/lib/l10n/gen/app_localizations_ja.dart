@@ -15383,7 +15383,7 @@ class L10nJa extends L10n {
 
   @override
   String remoteAuthorizedKeysHelp(String username, String error) {
-    return '公開鍵が $username の ~/.ssh/authorized_keys に登録されているか確認してください。\n$error';
+    return '公開鍵が $username の ~/.ssh/authorized_keys に追加され、.ssh が 700、authorized_keys が 600 になっているか確認してください。\n$error';
   }
 
   @override
@@ -16557,6 +16557,48 @@ class L10nJa extends L10n {
 
   @override
   String get remoteOpenConsoleShort => 'Web コンソール';
+
+  @override
+  String get remoteGenerateKey => '鍵を生成';
+
+  @override
+  String get remoteRegenerateKey => '再生成';
+
+  @override
+  String get remoteSshKeyGenerateRequired => '「鍵を生成」を押して、この端末で鍵を作ります';
+
+  @override
+  String get remoteSshPublicKey => '公開鍵';
+
+  @override
+  String remoteSshPublicKeyFingerprint(String fingerprint) {
+    return '公開鍵のフィンガープリント $fingerprint';
+  }
+
+  @override
+  String get remoteSshPublicKeyHelp =>
+      'この公開鍵をホストのアカウントの ~/.ssh/authorized_keys に追記してください（ファイルは上書きしないでください）。.ssh は 700、authorized_keys は 600 にします。アプリはホスト上のファイルを変更しません。';
+
+  @override
+  String get remoteGeneratedKeyStorageHelp =>
+      '秘密鍵はこの端末にのみ保存され、表示も書き出しもできません。アプリをアンインストールするかデータを消去すると失われ、新しい鍵を生成してホスト側の公開鍵を差し替える必要があります。';
+
+  @override
+  String get remoteGeneratedKeyEmpty => '鍵はまだありません。下のボタンを押して、この端末で Ed25519 の鍵を生成してください。';
+
+  @override
+  String get remoteRegenerateKeyTitle => '鍵を再生成しますか？';
+
+  @override
+  String get remoteRegenerateKeyBody => '古い公開鍵はすぐに使えなくなります。新しい公開鍵をホストの ~/.ssh/authorized_keys に追加し、古いものを削除してください。';
+
+  @override
+  String remoteErrGenerateKey(String error) {
+    return '鍵を生成できませんでした：$error';
+  }
+
+  @override
+  String get remoteSshKeyGenerated => 'この端末で鍵を生成しました';
 
   @override
   String get remotePairTitle => 'パソコンをペアリング';

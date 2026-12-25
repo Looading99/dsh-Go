@@ -16301,7 +16301,7 @@ class L10nEs extends L10n {
 
   @override
   String remoteAuthorizedKeysHelp(String username, String error) {
-    return 'Comprueba que la clave pública esté en ~/.ssh/authorized_keys de $username.\n$error';
+    return 'Comprueba que la clave pública está en ~/.ssh/authorized_keys de $username, con .ssh en 700 y authorized_keys en 600.\n$error';
   }
 
   @override
@@ -17585,6 +17585,50 @@ class L10nEs extends L10n {
 
   @override
   String get remoteOpenConsoleShort => 'Consola web';
+
+  @override
+  String get remoteGenerateKey => 'Crear clave';
+
+  @override
+  String get remoteRegenerateKey => 'Volver a crear';
+
+  @override
+  String get remoteSshKeyGenerateRequired => 'Toca Crear clave para generar una en este teléfono';
+
+  @override
+  String get remoteSshPublicKey => 'Clave pública';
+
+  @override
+  String remoteSshPublicKeyFingerprint(String fingerprint) {
+    return 'Huella de la clave pública $fingerprint';
+  }
+
+  @override
+  String get remoteSshPublicKeyHelp =>
+      'Añade esta clave pública a ~/.ssh/authorized_keys de la cuenta en el host sin sobrescribir el archivo. Permisos: .ssh 700 y authorized_keys 600. La app no modifica archivos en el host.';
+
+  @override
+  String get remoteGeneratedKeyStorageHelp =>
+      'La clave privada solo se guarda en este teléfono; no se muestra ni se puede exportar. Si desinstalas la app o borras sus datos, la clave se perderá: tendrás que crear otra y reemplazar la clave pública en el host.';
+
+  @override
+  String get remoteGeneratedKeyEmpty =>
+      'Aún no hay clave. Toca el botón de abajo para crear una clave Ed25519 en este teléfono.';
+
+  @override
+  String get remoteRegenerateKeyTitle => '¿Crear una clave nueva?';
+
+  @override
+  String get remoteRegenerateKeyBody =>
+      'La clave pública anterior dejará de funcionar de inmediato. Añade la nueva a ~/.ssh/authorized_keys en el host y elimina la anterior.';
+
+  @override
+  String remoteErrGenerateKey(String error) {
+    return 'No se pudo crear la clave: $error';
+  }
+
+  @override
+  String get remoteSshKeyGenerated => 'Clave creada en este teléfono';
 
   @override
   String get remotePairTitle => 'Emparejar un equipo';

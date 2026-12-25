@@ -181,7 +181,8 @@ class HostsController extends Notifier<HostsState> {
 
   /// Adds or replaces [config]. With [secrets], stores the one matching the
   /// auth method and deletes the other kind, so a host never keeps a stale
-  /// password next to its key.
+  /// password next to its key. A key generated on the phone uses the
+  /// private-key slots and never keeps a passphrase.
   /// Returns the preferences write result. A false result does not undo the
   /// in-memory config or any completed secret operations.
   Future<bool> saveSsh(SshHostConfig config, {SshSecrets? secrets}) async {
@@ -218,7 +219,7 @@ class HostsController extends Notifier<HostsState> {
       await _secrets.delete(SshSecrets.passphraseKey(id));
     } else {
       await put(SshSecrets.privateKeyKey(id), secrets.privateKey?.trim());
-      await put(SshSecrets.passphraseKey(id), secrets.passphrase);
+      await put(SshSecrets.passphraseKey(id), config.auth == SshAuthMethod.privateKey ? secrets.passphrase : null);
       await _secrets.delete(SshSecrets.passwordKey(id));
     }
     // A failure writing the credential the person just entered must be

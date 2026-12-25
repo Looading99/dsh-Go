@@ -40,6 +40,7 @@ app/lib/main.dart
 - `HostKind.local` 只是「尚未选择远程主机」的占位；应用只连接远程主机。
 - 首启与 onboarding：`app/lib/ui/onboarding/onboarding_flow.dart`、`app/lib/ui/shell/root_gate.dart`；新装流程只有 remoteHost 一步。
 - 远程连接：`app/lib/state/connection_state.dart`、`app/lib/remote/ssh/`、`app/lib/remote/relay/`、`app/lib/remote/computer/`。
+- SSH 认证：`app/lib/remote/ssh/ssh_host_config.dart`（`password` / `privateKey` / `generatedKey`）、`ssh_key_generation.dart`（Ed25519 生成、公钥与指纹）、`ssh_transport.dart`（连接与错误提示）、`app/lib/ui/remote/ssh_host_form.dart`（表单）、`app/lib/state/hosts_state.dart`（配置与安全存储）。生成密钥的私钥不回到输入框；保存后从私钥派生只读公钥。
 - 后台保活：`app/lib/runtime/background_keepalive.dart`。
 
 ## 3. 按功能找文件（速查）

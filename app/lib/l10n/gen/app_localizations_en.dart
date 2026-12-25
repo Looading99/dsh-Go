@@ -16126,7 +16126,7 @@ class L10nEn extends L10n {
 
   @override
   String remoteAuthorizedKeysHelp(String username, String error) {
-    return 'Check that the public key is in $username’s ~/.ssh/authorized_keys.\n$error';
+    return 'Check that the public key is in $username\'s ~/.ssh/authorized_keys, with .ssh set to 700 and authorized_keys set to 600.\n$error';
   }
 
   @override
@@ -17392,6 +17392,49 @@ class L10nEn extends L10n {
 
   @override
   String get remoteOpenConsoleShort => 'Web console';
+
+  @override
+  String get remoteGenerateKey => 'Generate key';
+
+  @override
+  String get remoteRegenerateKey => 'Regenerate';
+
+  @override
+  String get remoteSshKeyGenerateRequired => 'Tap Generate key to make one on this phone';
+
+  @override
+  String get remoteSshPublicKey => 'Public key';
+
+  @override
+  String remoteSshPublicKeyFingerprint(String fingerprint) {
+    return 'Public key fingerprint $fingerprint';
+  }
+
+  @override
+  String get remoteSshPublicKeyHelp =>
+      'Append this public key to the host account\'s ~/.ssh/authorized_keys; don\'t overwrite the file. Set .ssh to 700 and authorized_keys to 600. The app won\'t change any files on the host.';
+
+  @override
+  String get remoteGeneratedKeyStorageHelp =>
+      'The private key stays on this phone only. It is never shown or exportable. If you uninstall the app or clear its data, the key is lost; you\'ll have to generate a new one and replace the public key on the host.';
+
+  @override
+  String get remoteGeneratedKeyEmpty => 'No key yet. Tap the button below to generate an Ed25519 key on this phone.';
+
+  @override
+  String get remoteRegenerateKeyTitle => 'Generate a new key?';
+
+  @override
+  String get remoteRegenerateKeyBody =>
+      'The old public key stops working immediately. Add the new public key to the host\'s ~/.ssh/authorized_keys and remove the old one.';
+
+  @override
+  String remoteErrGenerateKey(String error) {
+    return 'Couldn\'t generate a key: $error';
+  }
+
+  @override
+  String get remoteSshKeyGenerated => 'Key generated on this phone';
 
   @override
   String get remotePairTitle => 'Pair a computer';

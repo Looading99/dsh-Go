@@ -93,7 +93,7 @@
   "remoteErrSshAddressUnresponsive": "{address} не отвечает",
   "remoteErrUsernamePassword": "Неверное имя пользователя или пароль",
   "remoteErrPrivateKeyRejected": "Сервер не принимает этот приватный ключ",
-  "remoteAuthorizedKeysHelp": "Проверьте, что публичный ключ добавлен в ~/.ssh/authorized_keys пользователя {username}.\n{error}",
+  "remoteAuthorizedKeysHelp": "Проверьте, что открытый ключ добавлен в ~/.ssh/authorized_keys пользователя {username}, а права на .ssh — 700 и на authorized_keys — 600.\n{error}",
   "remoteErrFingerprintUntrusted": "Отпечаток хоста не входит в доверенные",
   "remoteErrSshHandshakeTimeout": "Время ожидания SSH-рукопожатия истекло",
   "remoteErrSshInterrupted": "SSH-соединение прервано",
@@ -447,5 +447,17 @@
   "remoteRemoveHostBody": "Это отзовёт авторизацию между этим устройством и хостом, не затрагивая другие устройства аккаунта. Позже можно снова выполнить сопряжение или вход.",
   "remoteHostRemoved": "Хост «{name}» удалён",
   "remoteErrRemoveHostUnsupported": "Этот сервер пока не поддерживает прямое удаление хостов. Управляйте ими в веб-консоли.",
-  "remoteOpenConsoleShort": "Веб-консоль"
+  "remoteOpenConsoleShort": "Веб-консоль",
+  "remoteGenerateKey": "Создать ключ",
+  "remoteRegenerateKey": "Создать заново",
+  "remoteSshKeyGenerateRequired": "Нажмите «Создать ключ», чтобы создать его на этом телефоне",
+  "remoteSshPublicKey": "Открытый ключ",
+  "remoteSshPublicKeyFingerprint": "Отпечаток открытого ключа {fingerprint}",
+  "remoteSshPublicKeyHelp": "Добавьте этот открытый ключ в ~/.ssh/authorized_keys аккаунта на хосте, не перезаписывая файл. Права: .ssh — 700, authorized_keys — 600. Приложение не изменяет файлы на хосте.",
+  "remoteGeneratedKeyStorageHelp": "Закрытый ключ хранится только на этом телефоне, не показывается и не экспортируется. При удалении приложения или очистке его данных ключ потеряется — придётся создать новый и заменить открытый ключ на хосте.",
+  "remoteGeneratedKeyEmpty": "Ключа ещё нет. Нажмите кнопку ниже, чтобы создать ключ Ed25519 на этом телефоне.",
+  "remoteRegenerateKeyTitle": "Создать новый ключ?",
+  "remoteRegenerateKeyBody": "Старый открытый ключ сразу перестанет работать. Добавьте новый открытый ключ в ~/.ssh/authorized_keys на хосте и удалите старый.",
+  "remoteErrGenerateKey": "Не удалось создать ключ: {error}",
+  "remoteSshKeyGenerated": "Ключ создан на этом телефоне"
 }

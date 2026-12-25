@@ -15339,7 +15339,7 @@ class L10nZh extends L10n {
 
   @override
   String remoteAuthorizedKeysHelp(String username, String error) {
-    return '确认公钥已加入 $username 的 ~/.ssh/authorized_keys。\n$error';
+    return '确认公钥已加入 $username 的 ~/.ssh/authorized_keys，且 .ssh 权限为 700、authorized_keys 权限为 600。\n$error';
   }
 
   @override
@@ -16511,6 +16511,47 @@ class L10nZh extends L10n {
 
   @override
   String get remoteOpenConsoleShort => '网页控制台';
+
+  @override
+  String get remoteGenerateKey => '生成密钥';
+
+  @override
+  String get remoteRegenerateKey => '重新生成';
+
+  @override
+  String get remoteSshKeyGenerateRequired => '点「生成密钥」在这台手机上生成密钥';
+
+  @override
+  String get remoteSshPublicKey => '公钥';
+
+  @override
+  String remoteSshPublicKeyFingerprint(String fingerprint) {
+    return '公钥指纹 $fingerprint';
+  }
+
+  @override
+  String get remoteSshPublicKeyHelp =>
+      '把公钥追加到主机账号的 ~/.ssh/authorized_keys，不要覆盖原文件；.ssh 目录权限设 700，authorized_keys 设 600。App 不会修改主机上的文件。';
+
+  @override
+  String get remoteGeneratedKeyStorageHelp => '私钥只保存在这台手机上，不显示也不能导出。卸载 App 或清除应用数据会丢失私钥，只能重新生成并在主机更换公钥。';
+
+  @override
+  String get remoteGeneratedKeyEmpty => '还没有密钥。点下面按钮在手机上生成一把 Ed25519 密钥。';
+
+  @override
+  String get remoteRegenerateKeyTitle => '重新生成密钥？';
+
+  @override
+  String get remoteRegenerateKeyBody => '旧公钥会立即失效，需要把新公钥重新加入主机的 ~/.ssh/authorized_keys，并删掉旧公钥。';
+
+  @override
+  String remoteErrGenerateKey(String error) {
+    return '没能生成密钥：$error';
+  }
+
+  @override
+  String get remoteSshKeyGenerated => '已在这台手机上生成密钥';
 
   @override
   String get remotePairTitle => '扫码配对电脑';

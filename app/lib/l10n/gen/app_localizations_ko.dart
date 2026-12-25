@@ -15408,7 +15408,7 @@ class L10nKo extends L10n {
 
   @override
   String remoteAuthorizedKeysHelp(String username, String error) {
-    return '공개 키가 $username 계정의 ~/.ssh/authorized_keys에 추가되어 있는지 확인하세요.\n$error';
+    return '공개 키가 $username의 ~/.ssh/authorized_keys에 있고 .ssh는 700, authorized_keys는 600인지 확인하세요.\n$error';
   }
 
   @override
@@ -16581,6 +16581,48 @@ class L10nKo extends L10n {
 
   @override
   String get remoteOpenConsoleShort => '웹 콘솔';
+
+  @override
+  String get remoteGenerateKey => '키 생성';
+
+  @override
+  String get remoteRegenerateKey => '다시 생성';
+
+  @override
+  String get remoteSshKeyGenerateRequired => '‘키 생성’을 눌러 이 휴대폰에서 키를 만들어 주세요';
+
+  @override
+  String get remoteSshPublicKey => '공개 키';
+
+  @override
+  String remoteSshPublicKeyFingerprint(String fingerprint) {
+    return '공개 키 지문 $fingerprint';
+  }
+
+  @override
+  String get remoteSshPublicKeyHelp =>
+      '이 공개 키를 호스트 계정의 ~/.ssh/authorized_keys에 덧붙이세요(파일을 덮어쓰지 마세요). .ssh는 700, authorized_keys는 600으로 설정하세요. 앱은 호스트의 파일을 수정하지 않아요.';
+
+  @override
+  String get remoteGeneratedKeyStorageHelp =>
+      '개인 키는 이 휴대폰에만 저장되며 표시하거나 내보낼 수 없어요. 앱을 삭제하거나 앱 데이터를 지우면 키를 잃어버리므로 새로 생성해 호스트의 공개 키를 바꿔야 해요.';
+
+  @override
+  String get remoteGeneratedKeyEmpty => '아직 키가 없어요. 아래 버튼을 눌러 이 휴대폰에서 Ed25519 키를 생성하세요.';
+
+  @override
+  String get remoteRegenerateKeyTitle => '키를 다시 생성할까요?';
+
+  @override
+  String get remoteRegenerateKeyBody => '이전 공개 키는 즉시 작동하지 않게 돼요. 새 공개 키를 호스트의 ~/.ssh/authorized_keys에 추가하고 이전 키는 지우세요.';
+
+  @override
+  String remoteErrGenerateKey(String error) {
+    return '키를 생성하지 못했어요: $error';
+  }
+
+  @override
+  String get remoteSshKeyGenerated => '이 휴대폰에서 키를 생성했어요';
 
   @override
   String get remotePairTitle => '컴퓨터 페어링';

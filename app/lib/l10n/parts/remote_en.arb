@@ -93,7 +93,7 @@
   "remoteErrSshAddressUnresponsive": "{address} isn’t responding",
   "remoteErrUsernamePassword": "Incorrect username or password",
   "remoteErrPrivateKeyRejected": "Server doesn’t accept this private key",
-  "remoteAuthorizedKeysHelp": "Check that the public key is in {username}’s ~/.ssh/authorized_keys.\n{error}",
+  "remoteAuthorizedKeysHelp": "Check that the public key is in {username}'s ~/.ssh/authorized_keys, with .ssh set to 700 and authorized_keys set to 600.\n{error}",
   "remoteErrFingerprintUntrusted": "Host fingerprint isn’t trusted",
   "remoteErrSshHandshakeTimeout": "SSH handshake timed out",
   "remoteErrSshInterrupted": "SSH connection interrupted",
@@ -579,5 +579,17 @@
     }
   },
   "remoteErrRemoveHostUnsupported": "This server does not support removing hosts directly yet. Manage it in the web console.",
-  "remoteOpenConsoleShort": "Web console"
+  "remoteOpenConsoleShort": "Web console",
+  "remoteGenerateKey": "Generate key",
+  "remoteRegenerateKey": "Regenerate",
+  "remoteSshKeyGenerateRequired": "Tap Generate key to make one on this phone",
+  "remoteSshPublicKey": "Public key",
+  "remoteSshPublicKeyFingerprint": "Public key fingerprint {fingerprint}",
+  "remoteSshPublicKeyHelp": "Append this public key to the host account's ~/.ssh/authorized_keys; don't overwrite the file. Set .ssh to 700 and authorized_keys to 600. The app won't change any files on the host.",
+  "remoteGeneratedKeyStorageHelp": "The private key stays on this phone only. It is never shown or exportable. If you uninstall the app or clear its data, the key is lost; you'll have to generate a new one and replace the public key on the host.",
+  "remoteGeneratedKeyEmpty": "No key yet. Tap the button below to generate an Ed25519 key on this phone.",
+  "remoteRegenerateKeyTitle": "Generate a new key?",
+  "remoteRegenerateKeyBody": "The old public key stops working immediately. Add the new public key to the host's ~/.ssh/authorized_keys and remove the old one.",
+  "remoteErrGenerateKey": "Couldn't generate a key: {error}",
+  "remoteSshKeyGenerated": "Key generated on this phone"
 }

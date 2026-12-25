@@ -4,9 +4,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../remote/ssh/ssh_key_generation.dart';
 import '../../remote/ssh/ssh_link.dart';
 import '../../state/android_features.dart';
 import '../../state/attachments.dart';
@@ -82,14 +84,41 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   bool _clearSavedPrivateKey = false;
   bool _clearSavedPassphrase = false;
 
+  /// A key generated in this form but not saved yet. The private half stays
+  /// out of text fields and goes straight to secure storage on save.
+  SshGeneratedKey? _generatedKey;
+
+  /// The public half of an app-generated key already saved for this host.
+  SshPublicKeyInfo? _savedPublicKey;
+  bool _generatingKey = false;
+
   bool get _hasSavedPassword => _savedPassword != null && _savedPassword!.isNotEmpty;
   bool get _hasSavedPrivateKey => _savedPrivateKey != null && _savedPrivateKey!.isNotEmpty && !_clearSavedPrivateKey;
   bool get _hasSavedPassphrase => _savedPassphrase != null && _savedPassphrase!.isNotEmpty && !_clearSavedPassphrase;
   bool get _hasSavedAttachToken => _savedAttachToken != null && _savedAttachToken!.isNotEmpty;
 
+  /// A saved generated key counts only while this was a generated-key host;
+  /// an imported key must not appear to have been generated here.
+  bool get _hasSavedGeneratedKey => _savedPublicKey != null;
+
+  SshPublicKeyInfo? get _publicKeyInfo {
+    final generated = _generatedKey;
+    if (generated != null) {
+      return SshPublicKeyInfo(publicKey: generated.publicKey, fingerprint: generated.fingerprint);
+    }
+    return _savedPublicKey;
+  }
+
   String get _effectivePassword => _password.text.isNotEmpty ? _password.text : (_savedPassword ?? '');
-  String get _effectivePrivateKey =>
-      _privateKey.text.trim().isNotEmpty ? _privateKey.text.trim() : (_hasSavedPrivateKey ? _savedPrivateKey! : '');
+  String get _effectivePrivateKey {
+    if (_auth == SshAuthMethod.generatedKey) {
+      return _generatedKey?.privateKey ?? (_hasSavedGeneratedKey ? _savedPrivateKey! : '');
+    }
+    return _privateKey.text.trim().isNotEmpty
+        ? _privateKey.text.trim()
+        : (_hasSavedPrivateKey ? _savedPrivateKey! : '');
+  }
+
   String get _effectivePassphrase =>
       _passphrase.text.isNotEmpty ? _passphrase.text : (_hasSavedPassphrase ? _savedPassphrase! : '');
   String get _effectiveAttachToken =>
@@ -135,6 +164,7 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
     'cwd': _cwd.text,
     'password': _password.text,
     'privateKey': _privateKey.text,
+    'generatedPublicKey': _generatedKey?.publicKey ?? '',
     'passphrase': _passphrase.text,
     'clearPrivateKey': _clearSavedPrivateKey,
     'clearPassphrase': _clearSavedPassphrase,
@@ -175,10 +205,14 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
       return;
     }
     if (!mounted) return;
+    final privateKey = (secrets.privateKey?.trim().isNotEmpty ?? false) ? secrets.privateKey!.trim() : null;
     setState(() {
       _secretsLoaded = true;
       _savedPassword = (secrets.password?.isNotEmpty ?? false) ? secrets.password : null;
-      _savedPrivateKey = (secrets.privateKey?.trim().isNotEmpty ?? false) ? secrets.privateKey!.trim() : null;
+      _savedPrivateKey = privateKey;
+      _savedPublicKey = widget.existing?.auth == SshAuthMethod.generatedKey && privateKey != null
+          ? SshKeyGenerator.publicKeyOf(privateKey)
+          : null;
       _savedPassphrase = (secrets.passphrase?.isNotEmpty ?? false) ? secrets.passphrase : null;
       _savedAttachToken = (secrets.attachToken?.trim().isNotEmpty ?? false) ? secrets.attachToken!.trim() : null;
     });
@@ -190,6 +224,8 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
     _savedPrivateKey = null;
     _savedPassphrase = null;
     _savedAttachToken = null;
+    _generatedKey = null;
+    _savedPublicKey = null;
     unawaited(_testSub?.cancel());
     unawaited(_test?.close());
     for (final c in [
@@ -224,6 +260,8 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
         _F.password: context.l10n.remoteSshPasswordRequired,
       if (_auth == SshAuthMethod.privateKey && _effectivePrivateKey.isEmpty)
         _F.key: context.l10n.remoteSshKeyRequired,
+      if (_auth == SshAuthMethod.generatedKey && _effectivePrivateKey.isEmpty)
+        _F.key: context.l10n.remoteSshKeyGenerateRequired,
       if (_dshMode == SshDshMode.attachOnly && (remotePort == null || remotePort < 1 || remotePort > 65535))
         _F.remotePort: '1–65535',
       if (_dshMode == SshDshMode.attachOnly && _effectiveAttachToken.isEmpty)
@@ -297,9 +335,9 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   }
 
   SshSecrets get _secrets => SshSecrets(
-    password: _effectivePassword,
-    privateKey: _effectivePrivateKey,
-    passphrase: _effectivePassphrase,
+    password: _auth == SshAuthMethod.password ? _effectivePassword : null,
+    privateKey: _auth == SshAuthMethod.password ? null : _effectivePrivateKey,
+    passphrase: _auth == SshAuthMethod.privateKey ? _effectivePassphrase : null,
     attachToken: _effectiveAttachToken,
   );
 
@@ -350,6 +388,80 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
       // The remote dsh keeps running for the real connection; only our
       // test session closes.
       await link.close();
+    }
+  }
+
+  /// Makes a new Ed25519 key on this phone for this host. The private half
+  /// stays in memory until 保存, then goes straight to secure storage.
+  Future<void> _generateKey() async {
+    if (_generatingKey || (_editing && !_secretsLoaded)) return;
+    setState(() {
+      _generatingKey = true;
+      _formError = null;
+    });
+    try {
+      final generated = await SshKeyGenerator.generateEd25519(comment: SshKeyGenerator.commentForHost(_id));
+      if (!mounted) return;
+      setState(() {
+        _generatedKey = generated;
+        _generatingKey = false;
+        _errors = {..._errors}..remove(_F.key);
+        _testStatus = null;
+      });
+      showBriefNotice(context, context.l10n.remoteSshKeyGenerated);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _generatingKey = false;
+        _formError = context.l10n.remoteErrGenerateKey('$e');
+      });
+    }
+  }
+
+  /// The first key needs no confirmation; replacing one must warn that its
+  /// public half stops working on the server.
+  Future<void> _regenerateKey() async {
+    if (_publicKeyInfo == null) {
+      await _generateKey();
+      return;
+    }
+    final ok = await showAppDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(context.l10n.remoteRegenerateKeyTitle),
+        content: Text(context.l10n.remoteRegenerateKeyBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: DshColors.of(dialog).danger,
+              foregroundColor: DshColors.of(dialog).onDanger,
+            ),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(context.l10n.remoteRegenerateKey),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await _generateKey();
+  }
+
+  Future<void> _copyPublicKey() async {
+    final key = _publicKeyInfo?.publicKey;
+    if (key == null) return;
+    await Clipboard.setData(ClipboardData(text: key));
+    if (!mounted) return;
+    showBriefNotice(context, context.l10n.commonCopied);
+  }
+
+  Future<void> _sharePublicKey() async {
+    final key = _publicKeyInfo?.publicKey;
+    if (key == null) return;
+    try {
+      await SharePlus.instance.share(ShareParams(text: key));
+    } catch (_) {
+      if (mounted) showBriefNotice(context, context.l10n.commonFailedTryAgain);
     }
   }
 
@@ -502,6 +614,7 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final os = ref.watch(operatingSystemProvider);
     const installCommand = 'npm i -g @deepseek-ai/dsh';
     final installHint = l10n.remoteSshInstallCommand(installCommand).split(installCommand);
     final theme = Theme.of(context);
@@ -598,13 +711,18 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
             ),
             SettingsSection(
               title: l10n.remoteAuthentication,
-              footer: Text(switch ((_auth == SshAuthMethod.password, ref.watch(operatingSystemProvider))) {
-                (true, 'ohos') => l10n.harmonyPasswordStorageHelp,
-                (false, 'ohos') => l10n.harmonyKeyStorageHelp,
-                (true, 'ios') => l10n.remotePasswordStorageHelpIos,
-                (false, 'ios') => l10n.remoteKeyStorageHelpIos,
-                (true, _) => l10n.remotePasswordStorageHelp,
-                (false, _) => l10n.remoteKeyStorageHelp,
+              footer: Text(switch (_auth) {
+                SshAuthMethod.generatedKey => l10n.remoteGeneratedKeyStorageHelp,
+                SshAuthMethod.password => switch (os) {
+                  'ohos' => l10n.harmonyPasswordStorageHelp,
+                  'ios' => l10n.remotePasswordStorageHelpIos,
+                  _ => l10n.remotePasswordStorageHelp,
+                },
+                SshAuthMethod.privateKey => switch (os) {
+                  'ohos' => l10n.harmonyKeyStorageHelp,
+                  'ios' => l10n.remoteKeyStorageHelpIos,
+                  _ => l10n.remoteKeyStorageHelp,
+                },
               }),
               children: [
                 FormFieldGroup(
@@ -615,6 +733,7 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                         segments: [
                           PillSegment(SshAuthMethod.password, l10n.remotePassword),
                           PillSegment(SshAuthMethod.privateKey, l10n.remotePrivateKey),
+                          PillSegment(SshAuthMethod.generatedKey, l10n.remoteGenerateKey),
                         ],
                         selected: _auth,
                         onChanged: (v) => setState(() => _auth = v),
@@ -645,7 +764,7 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                           ),
                         ),
                       )
-                    else ...[
+                    else if (_auth == SshAuthMethod.privateKey) ...[
                       FormFieldBlock(
                         key: _fieldKeys[_F.key],
                         error: _errors[_F.key],
@@ -732,7 +851,19 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                           onChanged: (_) => _editedSecret(null, _hasSavedPassphrase),
                         ),
                       ),
-                    ],
+                    ] else
+                      _GeneratedKeyField(
+                        key: _fieldKeys[_F.key],
+                        publicKey: _publicKeyInfo?.publicKey,
+                        fingerprint: _publicKeyInfo?.fingerprint,
+                        loading: _editing && !_secretsLoaded,
+                        generating: _generatingKey,
+                        error: _errors[_F.key],
+                        onGenerate: _generateKey,
+                        onRegenerate: _regenerateKey,
+                        onCopy: _copyPublicKey,
+                        onShare: _sharePublicKey,
+                      ),
                   ],
                 ),
               ],
@@ -946,6 +1077,113 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                   child: FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.commonSave)),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A generated key: show only its public half, with copy/share and a guarded
+/// regenerate action. The private key never reaches a text field.
+class _GeneratedKeyField extends StatelessWidget {
+  const _GeneratedKeyField({
+    super.key,
+    required this.publicKey,
+    required this.fingerprint,
+    required this.loading,
+    required this.generating,
+    required this.error,
+    required this.onGenerate,
+    required this.onRegenerate,
+    required this.onCopy,
+    required this.onShare,
+  });
+
+  final String? publicKey;
+  final String? fingerprint;
+  final bool loading;
+  final bool generating;
+  final String? error;
+  final VoidCallback onGenerate;
+  final VoidCallback onRegenerate;
+  final VoidCallback onCopy;
+  final VoidCallback onShare;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = DshColors.of(context);
+    if (loading) {
+      return const Padding(
+        key: ValueKey('ssh-generated-key-loading'),
+        padding: EdgeInsets.only(top: 8, bottom: 24),
+        child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))),
+      );
+    }
+    final key = publicKey;
+    if (key == null) {
+      return FormFieldBlock(
+        error: error,
+        label: l10n.remoteSshPublicKey,
+        helper: l10n.remoteGeneratedKeyEmpty,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.tonalIcon(
+            key: const ValueKey('ssh-generate-key'),
+            onPressed: generating ? null : onGenerate,
+            icon: generating
+                ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(AppIcons.apiKey, size: 18),
+            label: Text(l10n.remoteGenerateKey),
+          ),
+        ),
+      );
+    }
+    return FormFieldBlock(
+      error: error,
+      label: l10n.remoteSshPublicKey,
+      helper: l10n.remoteSshPublicKeyHelp,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SmallTextButton(key: const ValueKey('ssh-copy-public-key'), label: l10n.commonCopy, onPressed: onCopy),
+          _SmallTextButton(key: const ValueKey('ssh-share-public-key'), label: l10n.commonShare, onPressed: onShare),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            key: const ValueKey('ssh-generated-public-key'),
+            decoration: ShapeDecoration(
+              color: colors.codeWellBg,
+              shape: Squircle.border(AppShape.md, side: BorderSide(color: colors.codeWellBorder, width: 0.5)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: SelectableText(key, style: AppType.mono(size: 12, color: colors.codeWellFg, height: 1.5)),
+            ),
+          ),
+          if (fingerprint case final fp?) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.remoteSshPublicKeyFingerprint(fp),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary, height: 1.5),
+            ),
+          ],
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('ssh-regenerate-key'),
+              onPressed: generating ? null : onRegenerate,
+              icon: generating
+                  ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(AppIcons.regenerate, size: 18),
+              label: Text(l10n.remoteRegenerateKey),
             ),
           ),
         ],
