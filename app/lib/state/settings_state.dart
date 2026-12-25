@@ -21,7 +21,6 @@ class AppSettings {
     this.autoApproveCommands = false,
     this.phoneStorage = false,
     this.webPhoneLayout = true,
-    this.chatSuggestions = true,
     this.hardwareEnterSends = false,
     this.chatTextScale = 1.0,
     this.foldCompletedTurns = true,
@@ -51,9 +50,6 @@ class AppSettings {
   /// Fit the embedded DSH Web to a phone (`assets/web/`). Off shows the
   /// official layout untouched, e.g. to check a plugin that restyles it.
   final bool webPhoneLayout;
-
-  /// Show the fixed suggestion cards on the native chat's start page.
-  final bool chatSuggestions;
 
   /// Hardware Enter sends; Shift+Enter and the software keyboard still insert newlines.
   final bool hardwareEnterSends;
@@ -96,7 +92,6 @@ class AppSettings {
     bool? autoApproveCommands,
     bool? phoneStorage,
     bool? webPhoneLayout,
-    bool? chatSuggestions,
     bool? hardwareEnterSends,
     double? chatTextScale,
     bool? foldCompletedTurns,
@@ -113,7 +108,6 @@ class AppSettings {
     autoApproveCommands: autoApproveCommands ?? this.autoApproveCommands,
     phoneStorage: phoneStorage ?? this.phoneStorage,
     webPhoneLayout: webPhoneLayout ?? this.webPhoneLayout,
-    chatSuggestions: chatSuggestions ?? this.chatSuggestions,
     hardwareEnterSends: hardwareEnterSends ?? this.hardwareEnterSends,
     chatTextScale: chatTextScale ?? this.chatTextScale,
     foldCompletedTurns: foldCompletedTurns ?? this.foldCompletedTurns,
@@ -143,7 +137,6 @@ class SettingsController extends Notifier<AppSettings> {
   static const _autoApproveKey = 'auto_approve_commands';
   static const _phoneStorageKey = 'phone_storage';
   static const _webPhoneLayoutKey = 'web_phone_layout';
-  static const _chatSuggestionsKey = 'chat_suggestions';
   static const _hardwareEnterKey = 'hardware_enter_sends';
   static const _chatTextScaleKey = 'chat_text_scale';
   static const _foldTurnsKey = 'fold_completed_turns';
@@ -214,7 +207,6 @@ class SettingsController extends Notifier<AppSettings> {
       autoApproveCommands: prefs?.getBool(_autoApproveKey) ?? false,
       phoneStorage: prefs?.getBool(_phoneStorageKey) ?? false,
       webPhoneLayout: prefs?.getBool(_webPhoneLayoutKey) ?? true,
-      chatSuggestions: prefs?.getBool(_chatSuggestionsKey) ?? true,
       // A computer's keyboard: Enter sends, Shift+Enter breaks the line.
       hardwareEnterSends: prefs?.getBool(_hardwareEnterKey) ?? isDesktop,
       chatTextScale: scale is double && ChatTextSize.isValidScale(scale) ? scale : 1.0,
@@ -331,14 +323,6 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(hardwareEnterSends: value);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_hardwareEnterKey, value);
-  }
-
-  Future<void> setChatSuggestions(bool value) async {
-    await _loaded;
-    if (!ref.mounted) return;
-    state = state.copyWith(chatSuggestions: value);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_chatSuggestionsKey, value);
   }
 
   Future<void> setAutoStartLocal(bool value) async {

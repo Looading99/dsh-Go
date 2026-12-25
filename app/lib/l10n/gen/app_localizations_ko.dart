@@ -5504,31 +5504,6 @@ class L10nKo extends L10n {
   String get desktopSignIn => '로그인';
 
   @override
-  String get desktopTipSteer => '생성 중에 보내기 버튼을 우클릭하면 방향 전환, 대기열 추가 또는 중단을 할 수 있어요';
-
-  @override
-  String get desktopTipReplyMenu => 'AI 답변을 우클릭하면 복사, 인용 또는 재생성을 할 수 있어요';
-
-  @override
-  String get desktopTipEditResend => '보낸 메시지를 우클릭하면 기존 대화를 유지한 채 수정해서 다시 보낼 수 있어요';
-
-  @override
-  String get desktopTipDrawerMenu => '사이드바의 채팅을 우클릭하면 고정, 이름 변경 또는 보관을 할 수 있어요';
-
-  @override
-  String get desktopTipCopyPath => '변경 카드에서 파일을 우클릭하면 경로를 복사할 수 있어요';
-
-  @override
-  String desktopTipShortcuts(String keys) {
-    return 'Enter로 전송, Shift+Enter로 줄바꿈, $keys로 전체 단축키를 볼 수 있어요';
-  }
-
-  @override
-  String desktopTipSearch(String keys) {
-    return '$keys로 채팅을 검색하고 방향키와 Enter로 바로 열 수 있어요';
-  }
-
-  @override
   String get desktopActivityTipSpeed => '캡슐 우클릭으로 실시간 출력 속도 보기';
 
   @override
@@ -18508,18 +18483,6 @@ class L10nKo extends L10n {
   String get starSettingsTitle => 'DSH Go에 Star 보내기';
 
   @override
-  String get hubStartPage => '시작 페이지';
-
-  @override
-  String get hubChatSuggestions => '채팅 추천';
-
-  @override
-  String get hubChatSuggestionsHint => '시작 페이지에 채팅 추천 표시';
-
-  @override
-  String get searchKwChatSuggestions => '시작 페이지,빈 화면,새 채팅,채팅 추천,추천 카드,start page,chat suggestions';
-
-  @override
   String get stateDiagnosticsSubject => 'DSH Go 진단 패키지';
 
   @override
@@ -20581,134 +20544,6 @@ class L10nKo extends L10n {
 
   @override
   String get viewUiMultiple => '복수 선택 가능';
-
-  @override
-  String get viewSuggestWorkspace => '워크스페이스 둘러보기';
-
-  @override
-  String get viewSuggestWorkspacePrompt => '워크스페이스에 지금 어떤 파일과 프로젝트가 있는지 확인하고 간단히 소개해 주세요.';
-
-  @override
-  String get viewSuggestWordCount => '간단한 스크립트 작성';
-
-  @override
-  String get viewSuggestWordCountPrompt => '텍스트 파일에서 가장 많이 등장하는 단어 20개를 집계하는 Python 스크립트를 작성하고 실행해서 결과를 보여 주세요.';
-
-  @override
-  String get viewSuggestNode => '새 프로젝트 만들기';
-
-  @override
-  String get viewSuggestNodePrompt => '워크스페이스에 새 Node.js 프로젝트를 만들고 TypeScript와 최소 단위의 테스트를 설정해 주세요.';
-
-  @override
-  String get viewSuggestGit => 'Git 설명 듣기';
-
-  @override
-  String get viewSuggestGitPrompt => '구체적인 예시를 들어 git rebase와 git merge의 차이점과 각각 언제 사용하면 좋은지 설명해 주세요.';
-
-  @override
-  String get viewSuggestWorkspaceHint => '파일과 프로젝트 목록 보기';
-
-  @override
-  String get viewSuggestWordCountHint => '단어 빈도 집계 후 실행';
-
-  @override
-  String get viewSuggestNodeHint => '테스트 포함 Node.js';
-
-  @override
-  String get viewSuggestGitHint => 'rebase와 merge 비교';
-
-  @override
-  String get viewTipNext => '다음 팁';
-
-  @override
-  String viewTipLabel(String value) {
-    return '팁: $value';
-  }
-
-  @override
-  String get viewTipSteer => '생성 중에 전송 버튼을 길게 누르면 방향을 조절하거나 대기열에 추가하거나 중단할 수 있어요';
-
-  @override
-  String get viewTipMidRun => 'AI가 작업하는 중에도 메시지를 보낼 수 있고, 다음 단계에서 바로 반영해요';
-
-  @override
-  String get viewTipSlash => '/를 입력하면 컨텍스트 압축, 모델 전환 같은 명령을 불러올 수 있어요';
-
-  @override
-  String get viewTipMention => '@를 입력하면 워크스페이스 파일이나 다른 채팅을 바로 참조할 수 있어요';
-
-  @override
-  String get viewTipReplyMenu => 'AI 답변을 길게 누르면 복사, 인용 또는 다시 생성할 수 있어요';
-
-  @override
-  String get viewTipEditResend => '내 메시지를 길게 누르면 수정해서 다시 보낼 수 있으며 원래 대화는 그대로 남아요';
-
-  @override
-  String get viewTipQuote => '답변의 일부를 선택하고 \'인용\'을 탭하면 그 부분만 이어서 질문할 수 있어요';
-
-  @override
-  String get viewTipTitleDetails => '상단의 채팅 제목을 탭하면 변경 사항, 파일, 터미널을 볼 수 있어요';
-
-  @override
-  String get viewTipContextRing => '+ 버튼 바깥의 링은 컨텍스트 사용량이에요. 탭하면 자세히 볼 수 있어요';
-
-  @override
-  String get viewTipDrawerMenu => '사이드바에서 채팅을 길게 누르면 고정, 이름 변경 또는 보관할 수 있어요';
-
-  @override
-  String get viewTipSearch => '전체 텍스트 검색을 지원하는 호스트에서는 제목뿐 아니라 채팅 내용까지 함께 검색할 수 있어요';
-
-  @override
-  String get viewTipSettingsSearch => '사이드바의 설정 버튼을 길게 누르면 설정 항목을 바로 검색할 수 있어요';
-
-  @override
-  String get viewTipQuickPanel => '채팅 화면에서 왼쪽으로 스와이프하면 빠른 패널이 열려요';
-
-  @override
-  String get viewTipFolderNewChat => '사이드바의 폴더를 길게 누르면 그 안에서 바로 새 채팅을 시작할 수 있어요';
-
-  @override
-  String get viewTipSwitchHost => '사이드바 하단의 호스트 이름을 탭하면 컴퓨터의 DSH로 전환할 수 있어요';
-
-  @override
-  String get viewTipPasteImage => '키보드의 스크린샷이나 스티커를 입력창에 바로 붙여넣을 수 있어요';
-
-  @override
-  String get viewTipLauncher => '앱 아이콘을 길게 누르면 바로 음성으로 질문하거나 새 채팅을 시작할 수 있어요';
-
-  @override
-  String get viewTipActivityStrip => '생성 중에 상태 표시줄을 탭하면 이번 턴의 전체 진행 기록을 볼 수 있어요';
-
-  @override
-  String get viewTipImageZoom => '이미지를 볼 때 두 번 탭하거나 두 손가락으로 확대/축소하고, 길게 누르면 저장할 수 있어요';
-
-  @override
-  String get viewTipQueuedRecall => '대기열에 있는 메시지는 입력창으로 되돌려 다시 수정할 수 있어요';
-
-  @override
-  String get viewTipKeyboard => '키보드를 연결했을 때 Ctrl+Enter로 전송하고, Esc를 두 번 누르면 중지해요';
-
-  @override
-  String get viewTipShareIn => '다른 앱에서 텍스트나 이미지를 DSH Go로 공유하면 바로 새 채팅을 시작해요';
-
-  @override
-  String get viewTipShareSelect => '채팅을 공유할 때 길게 누른 채 드래그하면 여러 메시지를 한 번에 선택할 수 있어요';
-
-  @override
-  String get viewTipChartDrag => '답변 속 차트를 좌우로 드래그하면 각 지점의 값을 볼 수 있어요';
-
-  @override
-  String get viewTipCopyPath => '변경 사항 카드에서 파일을 길게 누르면 경로를 복사할 수 있어요';
-
-  @override
-  String get viewTipAnswerInline => 'AI가 질문할 때는 입력창에 바로 답을 입력하면 돼요';
-
-  @override
-  String get viewTipWallpaper => '배경화면은 드래그와 확대/축소는 물론 흐림 효과와 밝기도 조절할 수 있어요';
-
-  @override
-  String get viewTipModelHere => '이 채팅에만 적용되는 모델, 프리셋, 권한을 여기서 바로 바꿀 수 있어요';
 
   @override
   String get viewNewChatFolder => '폴더';

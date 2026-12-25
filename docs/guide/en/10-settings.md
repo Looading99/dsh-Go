@@ -37,7 +37,7 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 ## General
 
 - **Interface** ([Open](dshgo://open/interface)):
-  - Chat and shortcuts: toggle new-chat **Chat suggestions**, **Send with hardware Enter**, **Table tint**, and configure **Swipe-left shortcuts** (see [Chat](01-chat.md)).
+  - Chat and shortcuts: set **Send with hardware Enter**, **Table tint**, and configure **Swipe-left shortcuts** (see [Chat](01-chat.md)).
   - **Sounds & haptics**: **Haptic feedback**, **Haptics while replying**, **UI sounds** and **Launch sound** are all on by default. Completion, approval prompts, questions and errors each have distinct rhythms and cues. Sounds follow media volume on Android and ringer volume on iPhone, and stay silent on silent or vibrate. Turning off system touch vibration usually turns off app haptics too.
 - **Language**: **System**, **简体中文** or **English**.
 - **Notifications** ([Open](dshgo://open/notifications)): turn on **Allow notifications**, then choose **Turn complete**, **Error or stopped**, **Needs approval**, **Questions for you** and **Show live activity** (progress in the status bar or system island). Remote-host alerts require the app running and connected; sound, banners and lock-screen visibility are managed in system settings.

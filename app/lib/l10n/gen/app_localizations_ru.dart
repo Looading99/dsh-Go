@@ -6203,34 +6203,6 @@ class L10nRu extends L10n {
   String get desktopSignIn => 'Войти';
 
   @override
-  String get desktopTipSteer =>
-      'Во время генерации нажмите ПКМ по кнопке отправки, чтобы направить, поставить в очередь или прервать';
-
-  @override
-  String get desktopTipReplyMenu => 'Нажмите ПКМ по ответу ИИ, чтобы скопировать, процитировать или перегенерировать';
-
-  @override
-  String get desktopTipEditResend =>
-      'Нажмите ПКМ по своему сообщению, чтобы изменить и переотправить — исходный чат останется цел';
-
-  @override
-  String get desktopTipDrawerMenu =>
-      'Нажмите ПКМ по чату на боковой панели, чтобы закрепить, переименовать или архивировать';
-
-  @override
-  String get desktopTipCopyPath => 'Нажмите ПКМ по файлу в карточке изменений, чтобы скопировать путь';
-
-  @override
-  String desktopTipShortcuts(String keys) {
-    return 'Enter — отправка, Shift+Enter — перенос строки; $keys — все горячие клавиши';
-  }
-
-  @override
-  String desktopTipSearch(String keys) {
-    return 'Нажмите $keys для поиска чатов, выберите стрелками и откройте по Enter';
-  }
-
-  @override
   String get desktopActivityTipSpeed => 'ПКМ по капсуле — скорость генерации';
 
   @override
@@ -20509,19 +20481,6 @@ class L10nRu extends L10n {
   String get starSettingsTitle => 'Поставить Star DSH Go на GitHub';
 
   @override
-  String get hubStartPage => 'Стартовая страница';
-
-  @override
-  String get hubChatSuggestions => 'Подсказки для чата';
-
-  @override
-  String get hubChatSuggestionsHint => 'Показывать подсказки для чата на стартовой странице';
-
-  @override
-  String get searchKwChatSuggestions =>
-      'стартовая страница,пустая страница,новый чат,подсказки для чата,карточки подсказок';
-
-  @override
   String get stateDiagnosticsSubject => 'Пакет диагностики DSH Go';
 
   @override
@@ -22860,144 +22819,6 @@ class L10nRu extends L10n {
 
   @override
   String get viewUiMultiple => 'Можно выбрать несколько';
-
-  @override
-  String get viewSuggestWorkspace => 'Изучить рабочую область';
-
-  @override
-  String get viewSuggestWorkspacePrompt =>
-      'Посмотри, какие файлы и проекты есть в рабочей области, и дай краткий обзор.';
-
-  @override
-  String get viewSuggestWordCount => 'Написать скрипт';
-
-  @override
-  String get viewSuggestWordCountPrompt =>
-      'Напиши Python-скрипт, который находит 20 самых частых слов в текстовом файле, запусти его и покажи результат.';
-
-  @override
-  String get viewSuggestNode => 'Создать проект';
-
-  @override
-  String get viewSuggestNodePrompt =>
-      'Создай в рабочей области проект Node.js с TypeScript и минимальным модульным тестом.';
-
-  @override
-  String get viewSuggestGit => 'Объясни Git';
-
-  @override
-  String get viewSuggestGitPrompt =>
-      'На конкретном примере объясни разницу между git rebase и git merge и когда лучше использовать каждый из них.';
-
-  @override
-  String get viewSuggestWorkspaceHint => 'Список файлов и проектов';
-
-  @override
-  String get viewSuggestWordCountHint => 'Подсчёт слов и запуск';
-
-  @override
-  String get viewSuggestNodeHint => 'Node.js с тестами';
-
-  @override
-  String get viewSuggestGitHint => 'rebase или merge?';
-
-  @override
-  String get viewTipNext => 'Следующий совет';
-
-  @override
-  String viewTipLabel(String value) {
-    return 'Совет: $value';
-  }
-
-  @override
-  String get viewTipSteer =>
-      'Во время работы удерживайте «Отправить», чтобы уточнить, поставить в очередь или прервать';
-
-  @override
-  String get viewTipMidRun => 'Можно писать прямо во время работы ИИ — он прочтёт на следующем шаге';
-
-  @override
-  String get viewTipSlash => 'Введите / для команд: сжатие контекста, смена модели и др.';
-
-  @override
-  String get viewTipMention => 'Введите @, чтобы сослаться на файл рабочей области или другой чат';
-
-  @override
-  String get viewTipReplyMenu => 'Удерживайте ответ ИИ, чтобы скопировать, процитировать или сгенерировать заново';
-
-  @override
-  String get viewTipEditResend => 'Удерживайте своё сообщение, чтобы изменить и отправить заново — исходное сохранится';
-
-  @override
-  String get viewTipQuote => 'Выделите фрагмент ответа и нажмите «Цитировать», чтобы спросить именно о нём';
-
-  @override
-  String get viewTipTitleDetails => 'Нажмите на заголовок чата, чтобы открыть правки, файлы и терминал';
-
-  @override
-  String get viewTipContextRing => 'Кольцо вокруг «+» показывает заполненность контекста — нажмите для подробностей';
-
-  @override
-  String get viewTipDrawerMenu =>
-      'Удерживайте чат в боковой панели, чтобы закрепить, переименовать или архивировать его';
-
-  @override
-  String get viewTipSearch =>
-      'На поддерживаемых хостах поиск по чатам ищет и по тексту сообщений, а не только по названиям';
-
-  @override
-  String get viewTipSettingsSearch => 'Удерживайте кнопку «Настройки» в боковой панели для быстрого поиска настроек';
-
-  @override
-  String get viewTipQuickPanel => 'Смахните влево в чате, чтобы открыть быструю панель';
-
-  @override
-  String get viewTipFolderNewChat => 'Удерживайте папку в боковой панели, чтобы сразу начать новый чат в ней';
-
-  @override
-  String get viewTipSwitchHost => 'Нажмите на имя хоста внизу боковой панели, чтобы переключиться на DSH на компьютере';
-
-  @override
-  String get viewTipPasteImage => 'Скриншоты и стикеры из клавиатуры можно вставлять прямо в поле ввода';
-
-  @override
-  String get viewTipLauncher =>
-      'Удерживайте иконку приложения, чтобы сразу задать вопрос голосом или открыть новый чат';
-
-  @override
-  String get viewTipActivityStrip => 'Во время работы нажмите на строку статуса, чтобы увидеть полный ход выполнения';
-
-  @override
-  String get viewTipImageZoom =>
-      'При просмотре фото масштабируйте двойным нажатием или щипком; удерживайте для сохранения';
-
-  @override
-  String get viewTipQueuedRecall => 'Сообщение в очереди можно вернуть в поле ввода и отредактировать';
-
-  @override
-  String get viewTipKeyboard => 'С клавиатурой: Ctrl+Enter отправляет, двойной Esc останавливает';
-
-  @override
-  String get viewTipShareIn => 'Отправьте текст или фото в DSH Go из другого приложения, чтобы сразу начать чат';
-
-  @override
-  String get viewTipShareSelect =>
-      'При выборе сообщений для отправки удерживайте и проведите пальцем, чтобы отметить сразу несколько';
-
-  @override
-  String get viewTipChartDrag => 'Проведите пальцем по графику в ответе, чтобы посмотреть значение каждой точки';
-
-  @override
-  String get viewTipCopyPath => 'Удерживайте файл в карточке изменений, чтобы скопировать его путь';
-
-  @override
-  String get viewTipAnswerInline => 'Когда ИИ задаёт вам вопрос, просто введите ответ прямо в поле ввода';
-
-  @override
-  String get viewTipWallpaper => 'Обои можно двигать, масштабировать, размывать и затемнять';
-
-  @override
-  String get viewTipModelHere => 'Здесь можно выбрать модель, пресет и разрешения — только для этого чата';
 
   @override
   String get viewNewChatFolder => 'Папка';

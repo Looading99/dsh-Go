@@ -119,12 +119,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
                       width: ThemeStudioPreview.canvas.width,
                       child: chat
                           ? const _Conversation()
-                          : ChatEmptyState(
-                              connected: true,
-                              onSuggestion: (_) {},
-                              suggestions: defaultSuggestions.sublist(0, 2),
-                              tips: const [],
-                            ),
+                          : const ChatEmptyState(connected: true),
                     ),
                   ),
                 ),

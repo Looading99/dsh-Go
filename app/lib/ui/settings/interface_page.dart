@@ -81,17 +81,6 @@ class InterfacePage extends ConsumerWidget {
           ],
         ),
         SettingsSection(
-          title: l10n.hubStartPage,
-          children: [
-            SettingsSwitchTile(
-              spot: Spots.chatSuggestions,
-              subtitle: l10n.hubChatSuggestionsHint,
-              value: settings.chatSuggestions,
-              onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setChatSuggestions(v)),
-            ),
-          ],
-        ),
-        SettingsSection(
           title: l10n.commonWeb,
           spot: Spots.webApp,
           children: [

@@ -69,7 +69,6 @@ import '../../plugins/native/native_state.dart'
 import '../plugins/native/native_before_send_guard.dart';
 import '../plugins/native/native_composer_bar.dart';
 import '../plugins/native/native_dock_slot.dart';
-import '../plugins/native/native_empty_starters.dart';
 import '../plugins/native/native_taps.dart'
     show NativeAttachmentComposerHost, NativeBackendComposerHost, NativeComposerScope, runNativeAction;
 import '../plugins/seats/plugin_overlay_layer.dart';
@@ -1480,14 +1479,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     ref.read(remoteConnectionProvider(host).notifier).retry();
   }
 
-  void _onSuggestion(ChatSuggestion suggestion) {
-    _input.value = TextEditingValue(
-      text: suggestion.prompt,
-      selection: TextSelection.collapsed(offset: suggestion.prompt.length),
-    );
-    _focus.requestFocus();
-  }
-
   Future<void> _showModelSheet() {
     final sessionId = ref.read(currentSessionProvider);
     final selection = sessionId == null ? ref.read(pendingModelProvider) : ref.read(chatProvider(sessionId)).model;
@@ -1802,22 +1793,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               children: [
                                 ChatEmptyState(
                                   connected: connected,
-                                  suggestions: ref.watch(settingsProvider.select((s) => s.chatSuggestions))
-                                      ? mergedEmptyStateSuggestions(
-                                          context,
-                                          ref,
-                                          defaults: defaultSuggestions,
-                                          backend: 'dsh',
-                                          sessionId: sessionId,
-                                        )
-                                      : const [],
-                                  tips: defaultTips(),
                                   connecting: connAsync.isLoading,
                                   starting: starting,
                                   tidying: tidying,
                                   idle: conn != null && !conn.hasDsh ? _noDshAction(host) : null,
                                   onReconnect: connAsync.hasError && !connAsync.isLoading ? _reconnect : null,
-                                  onSuggestion: _onSuggestion,
                                   options: NewChatOptions(
                                     folderLabel: !hasFolders
                                         ? null

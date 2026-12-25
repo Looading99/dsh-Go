@@ -5896,34 +5896,6 @@ class L10nEs extends L10n {
   String get desktopSignIn => 'Iniciar sesión';
 
   @override
-  String get desktopTipSteer =>
-      'Mientras responde, haz clic derecho en Enviar para redirigir, poner en cola o interrumpir';
-
-  @override
-  String get desktopTipReplyMenu => 'Haz clic derecho en una respuesta de la IA para copiarla, citarla o regenerarla';
-
-  @override
-  String get desktopTipEditResend =>
-      'Haz clic derecho en tu mensaje para editarlo y reenviarlo sin modificar el chat original';
-
-  @override
-  String get desktopTipDrawerMenu =>
-      'Haz clic derecho en un chat de la barra lateral para fijarlo, renombrarlo o archivarlo';
-
-  @override
-  String get desktopTipCopyPath => 'Haz clic derecho en un archivo de una tarjeta de cambios para copiar su ruta';
-
-  @override
-  String desktopTipShortcuts(String keys) {
-    return 'Enter envía y Shift+Enter inserta un salto de línea; presiona $keys para ver todos los atajos';
-  }
-
-  @override
-  String desktopTipSearch(String keys) {
-    return 'Presiona $keys para buscar chats, selecciona con las flechas y presiona Enter para abrir';
-  }
-
-  @override
   String get desktopActivityTipSpeed => 'Clic derecho en la cápsula para ver la velocidad en vivo';
 
   @override
@@ -19686,19 +19658,6 @@ class L10nEs extends L10n {
   String get starSettingsTitle => 'Dar Star a DSH Go en GitHub';
 
   @override
-  String get hubStartPage => 'Página de inicio';
-
-  @override
-  String get hubChatSuggestions => 'Sugerencias de chat';
-
-  @override
-  String get hubChatSuggestionsHint => 'Mostrar sugerencias de chat en la página de inicio';
-
-  @override
-  String get searchKwChatSuggestions =>
-      'página de inicio,página vacía,nuevo chat,sugerencias de chat,tarjetas de sugerencias';
-
-  @override
   String get stateDiagnosticsSubject => 'Paquete de diagnóstico de DSH Go';
 
   @override
@@ -21912,141 +21871,6 @@ class L10nEs extends L10n {
 
   @override
   String get viewUiMultiple => 'Selección múltiple';
-
-  @override
-  String get viewSuggestWorkspace => 'Explorar espacio de trabajo';
-
-  @override
-  String get viewSuggestWorkspacePrompt =>
-      'Revisa qué archivos y proyectos hay en el espacio de trabajo y hazme un breve resumen.';
-
-  @override
-  String get viewSuggestWordCount => 'Escribir un script';
-
-  @override
-  String get viewSuggestWordCountPrompt =>
-      'Escribe un script en Python que cuente las 20 palabras más frecuentes de un archivo de texto, ejecútalo y muéstrame el resultado.';
-
-  @override
-  String get viewSuggestNode => 'Nuevo proyecto';
-
-  @override
-  String get viewSuggestNodePrompt =>
-      'Crea un proyecto Node.js en el espacio de trabajo con TypeScript y una prueba unitaria mínima.';
-
-  @override
-  String get viewSuggestGit => 'Explicar Git';
-
-  @override
-  String get viewSuggestGitPrompt =>
-      'Explica con un ejemplo concreto la diferencia entre git rebase y git merge, y cuándo conviene usar cada uno.';
-
-  @override
-  String get viewSuggestWorkspaceHint => 'Listar archivos y proyectos';
-
-  @override
-  String get viewSuggestWordCountHint => 'Contar palabras y ejecutarlo';
-
-  @override
-  String get viewSuggestNodeHint => 'Node.js con pruebas';
-
-  @override
-  String get viewSuggestGitHint => '¿Rebase o merge?';
-
-  @override
-  String get viewTipNext => 'Siguiente consejo';
-
-  @override
-  String viewTipLabel(String value) {
-    return 'Consejo: $value';
-  }
-
-  @override
-  String get viewTipSteer => 'Mientras trabaja, mantén pulsado Enviar para redirigir, poner en cola o interrumpir';
-
-  @override
-  String get viewTipMidRun => 'Puedes escribir mientras trabaja; lo leerá en el siguiente paso';
-
-  @override
-  String get viewTipSlash => 'Escribe / para abrir comandos: compactar contexto, cambiar modelo y más';
-
-  @override
-  String get viewTipMention => 'Escribe @ para citar un archivo del espacio de trabajo u otro chat';
-
-  @override
-  String get viewTipReplyMenu => 'Mantén pulsada una respuesta para copiarla, citarla o volver a generarla';
-
-  @override
-  String get viewTipEditResend => 'Mantén pulsado tu mensaje para editarlo y reenviarlo sin perder el original';
-
-  @override
-  String get viewTipQuote => 'Selecciona parte de una respuesta y toca Citar para preguntar solo sobre eso';
-
-  @override
-  String get viewTipTitleDetails => 'Toca el título del chat para ver cambios, archivos y la terminal';
-
-  @override
-  String get viewTipContextRing => 'El aro alrededor de + muestra el uso de contexto; tócalo para ver detalles';
-
-  @override
-  String get viewTipDrawerMenu => 'Mantén pulsado un chat en la barra lateral para fijarlo, renombrarlo o archivarlo';
-
-  @override
-  String get viewTipSearch => 'En los hosts compatibles, la búsqueda también revisa el contenido de los mensajes';
-
-  @override
-  String get viewTipSettingsSearch => 'Mantén pulsado Ajustes en la barra lateral para buscar ajustes directamente';
-
-  @override
-  String get viewTipQuickPanel => 'Desliza a la izquierda en un chat para abrir el panel rápido';
-
-  @override
-  String get viewTipFolderNewChat => 'Mantén pulsada una carpeta en la barra lateral para iniciar un chat dentro';
-
-  @override
-  String get viewTipSwitchHost => 'Toca el nombre del host al pie de la barra lateral para cambiar a DSH en tu equipo';
-
-  @override
-  String get viewTipPasteImage => 'Puedes pegar capturas y stickers de tu teclado directamente en el cuadro de texto';
-
-  @override
-  String get viewTipLauncher => 'Mantén pulsado el icono de la app para preguntar por voz o iniciar un chat nuevo';
-
-  @override
-  String get viewTipActivityStrip =>
-      'Mientras trabaja, toca la barra de estado para ver el recorrido completo de este turno';
-
-  @override
-  String get viewTipImageZoom =>
-      'En el visor de imágenes, haz doble toque o pellizca para ampliar; mantén pulsado para guardar';
-
-  @override
-  String get viewTipQueuedRecall => 'Puedes devolver un mensaje en cola al cuadro de texto para editarlo';
-
-  @override
-  String get viewTipKeyboard => 'Con teclado: Ctrl+Enter envía, pulsar Esc dos veces detiene';
-
-  @override
-  String get viewTipShareIn => 'Comparte texto o imágenes desde otra app con DSH Go para iniciar un chat';
-
-  @override
-  String get viewTipShareSelect =>
-      'Al compartir un chat, mantén pulsado y desliza para elegir varios mensajes a la vez';
-
-  @override
-  String get viewTipChartDrag => 'Arrastra sobre un gráfico en una respuesta para ver el valor de cada punto';
-
-  @override
-  String get viewTipCopyPath => 'Mantén pulsado un archivo en la tarjeta de cambios para copiar su ruta';
-
-  @override
-  String get viewTipAnswerInline => 'Cuando la IA te haga una pregunta, responde directamente en el cuadro de texto';
-
-  @override
-  String get viewTipWallpaper => 'Puedes arrastrar, ampliar, desenfocar y atenuar los fondos de pantalla';
-
-  @override
-  String get viewTipModelHere => 'Elige aquí el modelo, el preajuste y los permisos solo para este chat';
 
   @override
   String get viewNewChatFolder => 'Carpeta';

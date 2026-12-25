@@ -4,150 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
-import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
-import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
-import '../common/pressable.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'empty_actions.dart';
-import 'widgets/stream_row.dart' show StreamChevron;
 import 'widgets/whale_tail.dart';
-
-/// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条
-/// 或执行自定义 [onTap]（ui.json / 插件 starter）。
-class ChatSuggestion {
-  const ChatSuggestion(
-    this.icon,
-    String label,
-    String prompt, {
-    this._detail,
-    this.tint = SuggestionTint.blue,
-    this.source,
-    this.onTap,
-  }) : _label = label,
-       _prompt = prompt,
-       _defaultIndex = null;
-
-  const ChatSuggestion._default(this.icon, this._defaultIndex, this.tint)
-    : _label = null,
-      _prompt = null,
-      _detail = null,
-      source = null,
-      onTap = null;
-
-  final IconData icon;
-  final SuggestionTint tint;
-  final String? _label;
-  final String? _prompt;
-  final String? _detail;
-  final int? _defaultIndex;
-
-  /// Optional plugin title shown as a quiet provenance line on starter cards.
-  final String? source;
-
-  /// Optional custom action (ui.json / plugin starter); null fills [prompt].
-  final VoidCallback? onTap;
-
-  String get label =>
-      _label ??
-      switch (_defaultIndex) {
-        0 => appL10n.viewSuggestWorkspace,
-        1 => appL10n.viewSuggestWordCount,
-        2 => appL10n.viewSuggestNode,
-        _ => appL10n.viewSuggestGit,
-      };
-
-  /// One line under the title: what the suggestion will do.
-  String? get detail => _defaultIndex == null
-      ? _detail
-      : switch (_defaultIndex) {
-          0 => appL10n.viewSuggestWorkspaceHint,
-          1 => appL10n.viewSuggestWordCountHint,
-          2 => appL10n.viewSuggestNodeHint,
-          _ => appL10n.viewSuggestGitHint,
-        };
-
-  String get prompt =>
-      _prompt ??
-      switch (_defaultIndex) {
-        0 => appL10n.viewSuggestWorkspacePrompt,
-        1 => appL10n.viewSuggestWordCountPrompt,
-        2 => appL10n.viewSuggestNodePrompt,
-        _ => appL10n.viewSuggestGitPrompt,
-      };
-}
-
-const defaultSuggestions = <ChatSuggestion>[
-  ChatSuggestion._default(AppIcons.folderOpen, 0, SuggestionTint.teal),
-  ChatSuggestion._default(AppIcons.code, 1, SuggestionTint.violet),
-  ChatSuggestion._default(AppIcons.terminal, 2, SuggestionTint.amber),
-  ChatSuggestion._default(AppIcons.tip, 3, SuggestionTint.blue),
-];
-
-/// Tips about using DSH Go, one at a time under the suggestions. Each names
-/// a gesture or entry the app really has (see the handlers it describes):
-/// none about what 精简模式 put away ([hidden]), and on desktop none about
-/// mobile-only gestures (long-press, swipe, launcher icon, floating pets).
-List<String> defaultTips() {
-  if (isDesktop) {
-    return [
-      appL10n.desktopTipSteer,
-      appL10n.viewTipMidRun,
-      appL10n.viewTipSlash,
-      appL10n.viewTipMention,
-      appL10n.desktopTipReplyMenu,
-      appL10n.desktopTipEditResend,
-      appL10n.viewTipQuote,
-      appL10n.viewTipTitleDetails,
-      appL10n.viewTipContextRing,
-      appL10n.desktopTipDrawerMenu,
-      appL10n.desktopTipSearch(commandKeysInText('K')),
-      appL10n.viewTipSearch,
-      appL10n.viewTipModelHere,
-      appL10n.viewTipActivityStrip,
-      appL10n.viewTipQueuedRecall,
-      appL10n.desktopTipShortcuts(commandKeysInText('/')),
-      appL10n.viewTipChartDrag,
-      appL10n.desktopTipCopyPath,
-      appL10n.viewTipAnswerInline,
-      appL10n.viewTipWallpaper,
-    ];
-  }
-  return [
-    appL10n.viewTipSteer,
-    appL10n.viewTipMidRun,
-    appL10n.viewTipSlash,
-    appL10n.viewTipMention,
-    appL10n.viewTipReplyMenu,
-    appL10n.viewTipEditResend,
-    appL10n.viewTipQuote,
-    appL10n.viewTipTitleDetails,
-    appL10n.viewTipContextRing,
-    appL10n.viewTipDrawerMenu,
-    appL10n.viewTipSearch,
-    appL10n.viewTipSettingsSearch,
-    appL10n.viewTipModelHere,
-    appL10n.viewTipQuickPanel,
-    appL10n.viewTipFolderNewChat,
-    appL10n.viewTipSwitchHost,
-    appL10n.viewTipPasteImage,
-    appL10n.viewTipLauncher,
-    appL10n.viewTipActivityStrip,
-    appL10n.viewTipImageZoom,
-    appL10n.viewTipQueuedRecall,
-    appL10n.viewTipKeyboard,
-    appL10n.viewTipShareIn,
-    appL10n.viewTipShareSelect,
-    appL10n.viewTipChartDrag,
-    appL10n.viewTipCopyPath,
-    appL10n.viewTipAnswerInline,
-    appL10n.viewTipWallpaper,
-  ];
-}
 
 /// 当前时间的来源(测试里固定它,让问候语可复现)。
 @visibleForTesting
@@ -167,11 +30,9 @@ String greetingFor(DateTime now) {
 /// 下面是几档控件(empty_actions.dart):
 ///
 /// - 主操作至多一个,只在这一屏自己有出路时出现(连不上引擎:「重新连接」);
-/// - 同一规格的安静胶囊:工作区胶囊,以及这次对话的选项(文件夹、预设、权限);
-/// - 2×2 的建议卡片:带色底的小图标 + 标题 + 一行说明;
-/// - 最下面一行小技巧,点一下换下一条。
+/// - 同一规格的安静胶囊:工作区胶囊,以及这次对话的选项(文件夹、预设、权限)。
 ///
-/// 输入条才是这一屏的主角,这里只是安静地递几个起点。
+/// 输入条才是这一屏的主角。
 ///
 /// ```
 ///                 ⌒)
@@ -180,32 +41,23 @@ String greetingFor(DateTime now) {
 ///         ( ▢ 在「dsh-app」中 ⌄ )        ← 断线时这里换成主色「重新连接」
 ///      ( ⚒ 标准模式 ⌄ ) ( ⛨ 完全权限 ⌄ )
 ///
-///   ┌ ▣ 看看工作区   ┐ ┌ ▣ 写个小脚本    ┐
-///   └ 列出文件和项目 ┘ └ 统计词频并跑一次 ┘
-///   ┌ ▣ 新建项目     ┐ ┌ ▣ 讲讲 Git      ┐
-///   └ Node.js + TS   ┘ └ rebase 和 merge ┘
-///    💡 输入 @ 可以引用工作区里的文件…   3/12 ›
 /// ```
 ///
 /// 左右与顶栏、输入条一样离屏幕 12,宽屏时与输入条同宽居中;第一次出现时
-/// 由上到下依次淡入。连不上引擎时建议、选项和小技巧都收起,只留「重新连接」。
+/// 由上到下依次淡入。连不上引擎时选项收起,只留「重新连接」。
 class ChatEmptyState extends StatelessWidget {
   const ChatEmptyState({
     super.key,
     required this.connected,
-    required this.onSuggestion,
     this.connecting = false,
     this.starting = false,
     this.tidying = false,
     this.onReconnect,
     this.idle,
     this.now,
-    this.suggestions = defaultSuggestions,
     this.workspace,
     this.onWorkspace,
     this.options,
-    this.tips,
-    this.tipStart,
     this.hero,
     this.title,
     this.subtitle,
@@ -221,14 +73,13 @@ class ChatEmptyState extends StatelessWidget {
   final bool tidying;
 
   /// The engine could not be reached: the one primary pill, 「重新连接」,
-  /// where the workspace chip goes; the suggestions fold away.
+  /// where the workspace chip goes.
   final VoidCallback? onReconnect;
 
   /// 本机 is down and won't come up by itself (not installed, or stopped
   /// with 打开 App 时自动启动 off): the subtitle says so and the one primary
   /// pill fixes it (「安装运行环境」 / 「启动引擎」).
   final ChatIdleAction? idle;
-  final ValueChanged<ChatSuggestion> onSuggestion;
 
   /// The workspace the new conversation starts in (null: the default).
   final String? workspace;
@@ -239,12 +90,6 @@ class ChatEmptyState extends StatelessWidget {
   /// The new conversation's options (folder, preset, permissions), one row of
   /// quiet chips under the workspace chip. Shown only while connected.
   final Widget? options;
-
-  /// The tip line's tips; null = [defaultTips], empty = no tip line.
-  final List<String>? tips;
-
-  /// The first tip shown (tests); defaults to a random one.
-  final int? tipStart;
 
   /// Another page's own head (an external agent's mark) in place of the
   /// theme's: shown whatever the theme's hero style, and kept while the pet
@@ -260,7 +105,6 @@ class ChatEmptyState extends StatelessWidget {
 
   /// 测试注入;默认取当前时间。
   final DateTime? now;
-  final List<ChatSuggestion> suggestions;
 
   /// Same side margin and width cap as the header pills and the composer.
   static const sideMargin = AppSpace.floatInset;
@@ -272,14 +116,8 @@ class ChatEmptyState extends StatelessWidget {
   /// The workspace chip → the options row.
   static const optionsGap = 8.0;
 
-  /// The pill or chips → the suggestions.
-  static const suggestionsGap = 28.0;
-
-  /// The suggestions → the tip line.
-  static const tipGap = 6.0;
-
   /// The editorial layout's left line, from the column's edge.
-  static const _editorialInset = SuggestionCardMetrics.padH;
+  static const _editorialInset = 12.0;
 
   static Widget _startAligned(Widget? current, List<Widget> previous) =>
       Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]);
@@ -305,7 +143,6 @@ class ChatEmptyState extends StatelessWidget {
         : baseGreeting;
     final effectiveSlotGap = compact ? 10.0 : slotGap;
     final effectiveOptionsGap = compact ? 8.0 : optionsGap;
-    final effectiveSuggestionsGap = compact ? 14.0 : suggestionsGap;
     final retry = connected ? null : onReconnect;
     final idle = connected || retry != null ? null : this.idle;
     final subtitle =
@@ -324,16 +161,14 @@ class ChatEmptyState extends StatelessWidget {
 
     var order = 0;
     Widget enter(Widget child) => FadeSlideIn(index: order++, child: child);
-    // Editorial: everything that reads as text starts on one line, the
-    // suggestion cards' own content inset; [hang] is the air a control already
-    // carries on that side.
+    // Editorial: everything that reads as text starts on one line, inset from
+    // the column's edge; [hang] is the air a control already carries there.
     Widget onLine(Widget child, {double hang = 0}) => editorial
         ? Padding(
             padding: EdgeInsets.only(left: _editorialInset - hang, right: _editorialInset),
             child: child,
           )
         : child;
-    final tipList = tips ?? defaultTips();
 
     // One slot under the subtitle: the primary pill or the workspace chip,
     // the same height, swapped in place.
@@ -467,25 +302,6 @@ class ChatEmptyState extends StatelessWidget {
                 // A setup item has no fill: its glyph sits 8 inside its tap area.
                 enter(onLine(Align(alignment: blockAlign, child: options!), hang: 8)),
               ],
-              if (emptySpec.suggestionsDisplay == ThemeSuggestionsDisplay.collapsible &&
-                  connected &&
-                  (suggestions.isNotEmpty || tipList.isNotEmpty))
-                Padding(
-                  padding: EdgeInsets.only(top: compact ? 14 : 24),
-                  child: _CollapsibleSuggestions(
-                    editorial: editorial,
-                    label: AppLocale.usesEnglishFallback ? 'Quick start' : '快速上手',
-                    child: _suggestionsBlock(order, tipList, editorial),
-                  ),
-                )
-              else if (suggestions.isNotEmpty || tipList.isNotEmpty)
-                ExpandReveal(
-                  open: retry == null && idle == null,
-                  child: Padding(
-                    padding: EdgeInsets.only(top: effectiveSuggestionsGap),
-                    child: _suggestionsBlock(order, tipList, editorial),
-                  ),
-                ),
             ],
           ),
         ),
@@ -571,28 +387,6 @@ class ChatEmptyState extends StatelessWidget {
       ThemeHeroStyle.hidden => const SizedBox.shrink(),
     };
   }
-
-  Widget _suggestionsBlock(int order, List<String> tipList, bool editorial) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (suggestions.isNotEmpty)
-        SuggestionCards(suggestions: suggestions, enabled: connected, onSuggestion: onSuggestion, firstIndex: order),
-      if (connected && tipList.isNotEmpty) ...[
-        SizedBox(height: isDesktop ? 10 : tipGap),
-        FadeSlideIn(
-          index: order + suggestions.length,
-          // The tip's bulb sits 10 inside its tap area.
-          child: editorial
-              ? Padding(
-                  padding: const EdgeInsets.only(left: _editorialInset - 10),
-                  child: TipLine(tips: tipList, start: tipStart),
-                )
-              : TipLine(tips: tipList, start: tipStart),
-        ),
-      ],
-    ],
-  );
 }
 
 /// [ChatEmptyState.idle]: what the subtitle says and the pill under it.
@@ -602,71 +396,4 @@ class ChatIdleAction {
   final String message;
   final String? label;
   final VoidCallback? onTap;
-}
-
-class _CollapsibleSuggestions extends StatefulWidget {
-  const _CollapsibleSuggestions({required this.editorial, required this.label, required this.child});
-
-  final bool editorial;
-  final String label;
-  final Widget child;
-
-  @override
-  State<_CollapsibleSuggestions> createState() => _CollapsibleSuggestionsState();
-}
-
-class _CollapsibleSuggestionsState extends State<_CollapsibleSuggestions> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = DshColors.of(context).textTertiary;
-    void toggle() {
-      Feel.tick();
-      setState(() => _open = !_open);
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          button: true,
-          expanded: _open,
-          label: widget.label,
-          excludeSemantics: true,
-          onTap: toggle,
-          child: Pressable(
-            behavior: HitTestBehavior.translucent,
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: toggle,
-                splashFactory: rowSplash(context),
-                customBorder: Squircle.border(AppShape.md),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: widget.editorial ? 16 : 8, vertical: 10),
-                  child: Row(
-                    children: [
-                      Icon(AppIcons.tip, size: 17, color: muted),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(widget.label, style: theme.textTheme.titleSmall?.copyWith(color: muted)),
-                      ),
-                      StreamChevron(open: _open),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        ExpandReveal(
-          open: _open,
-          child: Padding(padding: const EdgeInsets.only(top: 6), child: widget.child),
-        ),
-      ],
-    );
-  }
 }

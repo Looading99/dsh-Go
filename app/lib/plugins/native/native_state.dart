@@ -760,17 +760,6 @@ final nativeChatHeaderActionsProvider = Provider.family<List<NativeAction>, Stri
   return items;
 });
 
-/// Empty-state starter cards for [backend].
-final nativeEmptyStateStartersProvider = Provider.family<List<NativeStarter>, String>((ref, backend) {
-  final plugins = ref.watch(nativeContributionsProvider).plugins;
-  return [
-    for (final p in plugins)
-      if (ref.watch(nativeSurfaceOnProvider((p.package, NativeSurface.emptyStateStarters))))
-        for (final s in p.emptyStateStarters)
-          if (s.supportsBackend(backend)) s,
-  ].take(NativeLimits.startersTotal).toList();
-});
-
 /// Quick-panel entries, switched-on ones.
 final nativeQuickPanelEntriesProvider = Provider<List<NativeAction>>((ref) {
   final plugins = ref.watch(nativeContributionsProvider).plugins;

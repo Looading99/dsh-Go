@@ -827,12 +827,6 @@ abstract final class Spots {
     title: (l) => l.hubHardwareEnterSends,
     keywords: (l) => l.hubHardwareEnterSendsHint,
   );
-  static final chatSuggestions = SettingSpot(
-    'chat-suggestions',
-    page: SettingsPageId.interface,
-    title: (l) => l.hubChatSuggestions,
-    keywords: (l) => l.searchKwChatSuggestions,
-  );
   static final feelHaptics = SettingSpot(
     'feel-haptics',
     page: SettingsPageId.interface,
@@ -1158,7 +1152,6 @@ final _rows = <SettingSpot>[
   Spots.wallpaper,
   Spots.uiMode,
   Spots.hardwareEnterSends,
-  Spots.chatSuggestions,
   Spots.feelHaptics,
   Spots.feelStreamHaptics,
   Spots.feelSounds,

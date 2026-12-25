@@ -5493,31 +5493,6 @@ class L10nJa extends L10n {
   String get desktopSignIn => 'ログイン';
 
   @override
-  String get desktopTipSteer => '生成中に送信ボタンを右クリックすると、割り込み指示・キュー追加・中断ができます';
-
-  @override
-  String get desktopTipReplyMenu => 'AIの返信を右クリックすると、コピー・引用・再生成ができます';
-
-  @override
-  String get desktopTipEditResend => '自分のメッセージを右クリックすると、編集して再送できます（元の会話は残ります）';
-
-  @override
-  String get desktopTipDrawerMenu => 'サイドバーのチャットを右クリックすると、ピン留め・名前変更・アーカイブができます';
-
-  @override
-  String get desktopTipCopyPath => '変更カード内のファイルを右クリックすると、パスをコピーできます';
-
-  @override
-  String desktopTipShortcuts(String keys) {
-    return 'Enterで送信、Shift+Enterで改行、$keys でショートカット一覧を表示します';
-  }
-
-  @override
-  String desktopTipSearch(String keys) {
-    return '$keys でチャットを検索し、矢印キーとEnterですぐ開けます';
-  }
-
-  @override
   String get desktopActivityTipSpeed => 'ピルを右クリックでリアルタイム生成速度を表示';
 
   @override
@@ -18480,18 +18455,6 @@ class L10nJa extends L10n {
   String get starSettingsTitle => 'DSH GoにStarをつける';
 
   @override
-  String get hubStartPage => 'スタートページ';
-
-  @override
-  String get hubChatSuggestions => 'チャット候補';
-
-  @override
-  String get hubChatSuggestionsHint => 'スタートページにチャット候補を表示します';
-
-  @override
-  String get searchKwChatSuggestions => 'スタートページ,空のページ,新しいチャット,チャット候補,おすすめカード';
-
-  @override
   String get stateDiagnosticsSubject => 'DSH Go 診断パッケージ';
 
   @override
@@ -20552,134 +20515,6 @@ class L10nJa extends L10n {
 
   @override
   String get viewUiMultiple => '複数選択可';
-
-  @override
-  String get viewSuggestWorkspace => 'ワークスペースを見る';
-
-  @override
-  String get viewSuggestWorkspacePrompt => 'ワークスペースにあるファイルやプロジェクトを確認して、簡潔に紹介してください。';
-
-  @override
-  String get viewSuggestWordCount => 'スクリプトを書く';
-
-  @override
-  String get viewSuggestWordCountPrompt => 'テキストファイル内で出現頻度の高い上位20語を集計するPythonスクリプトを書いて実行し、結果を見せてください。';
-
-  @override
-  String get viewSuggestNode => 'プロジェクトを作成';
-
-  @override
-  String get viewSuggestNodePrompt => 'ワークスペースにTypeScriptと最小限のユニットテストを備えたNode.jsプロジェクトを新規作成してください。';
-
-  @override
-  String get viewSuggestGit => 'Gitを解説';
-
-  @override
-  String get viewSuggestGitPrompt => '具体例を使って git rebase と git merge の違いと、それぞれの使い分けを説明してください。';
-
-  @override
-  String get viewSuggestWorkspaceHint => 'ファイルとプロジェクトを一覧';
-
-  @override
-  String get viewSuggestWordCountHint => '単語頻度を集計して実行';
-
-  @override
-  String get viewSuggestNodeHint => 'テスト付きNode.js';
-
-  @override
-  String get viewSuggestGitHint => 'rebaseとmergeの違い';
-
-  @override
-  String get viewTipNext => '次のヒント';
-
-  @override
-  String viewTipLabel(String value) {
-    return 'ヒント：$value';
-  }
-
-  @override
-  String get viewTipSteer => '生成中に送信ボタンを長押しすると、軌道修正・キュー追加・割り込みができます';
-
-  @override
-  String get viewTipMidRun => 'AIの作業中でもメッセージを送れます。次のステップですぐ確認されます';
-
-  @override
-  String get viewTipSlash => '/ を入力するとコマンドを呼び出せます（コンテキスト圧縮・モデル切替など）';
-
-  @override
-  String get viewTipMention => '@ を入力するとワークスペースのファイルや別のチャットを直接参照できます';
-
-  @override
-  String get viewTipReplyMenu => 'AIの返信を長押しすると、コピー・引用・再生成ができます';
-
-  @override
-  String get viewTipEditResend => '自分のメッセージを長押しして編集・再送信しても、元のチャットは残ります';
-
-  @override
-  String get viewTipQuote => '返信の一部を選択して「引用」をタップすると、その部分だけ深掘りできます';
-
-  @override
-  String get viewTipTitleDetails => '上部のチャットタイトルをタップすると、変更履歴・ファイル・ターミナルを見られます';
-
-  @override
-  String get viewTipContextRing => '＋ボタンの外側のリングはコンテキスト使用量です。タップして詳細を確認できます';
-
-  @override
-  String get viewTipDrawerMenu => 'サイドバーのチャットを長押しすると、ピン留め・名前変更・アーカイブができます';
-
-  @override
-  String get viewTipSearch => '全文検索対応のホストでは、タイトルだけでなくチャット本文も検索できます';
-
-  @override
-  String get viewTipSettingsSearch => 'サイドバーの設定ボタンを長押しすると、設定項目を直接検索できます';
-
-  @override
-  String get viewTipQuickPanel => 'チャット画面で左へスワイプすると、クイックパネルが開きます';
-
-  @override
-  String get viewTipFolderNewChat => 'サイドバーのフォルダを長押しすると、その中ですぐ新しいチャットを始められます';
-
-  @override
-  String get viewTipSwitchHost => 'サイドバー下部のホスト名をタップすると、パソコン上のDSHに切り替えられます';
-
-  @override
-  String get viewTipPasteImage => 'キーボードのスクリーンショットや画像は、そのまま入力欄に貼り付けられます';
-
-  @override
-  String get viewTipLauncher => 'アプリアイコンを長押しすると、音声質問や新しいチャットをすぐ開けます';
-
-  @override
-  String get viewTipActivityStrip => '生成中にステータスバーをタップすると、このターンの詳細トレースを見られます';
-
-  @override
-  String get viewTipImageZoom => '画像表示中はダブルタップやピンチで拡大縮小、長押しで保存できます';
-
-  @override
-  String get viewTipQueuedRecall => '送信待ちのメッセージは入力欄へ戻して編集し直せます';
-
-  @override
-  String get viewTipKeyboard => 'キーボード接続時：Ctrl+Enterで送信、Escを2回押して停止';
-
-  @override
-  String get viewTipShareIn => 'ほかのアプリから文字や画像をDSH Goへ共有すると、すぐ新しいチャットを始められます';
-
-  @override
-  String get viewTipShareSelect => 'チャット共有時は長押ししてなぞると、複数のメッセージをまとめて選べます';
-
-  @override
-  String get viewTipChartDrag => '返信内のチャートは左右にドラッグして各ポイントの数値を確認できます';
-
-  @override
-  String get viewTipCopyPath => '変更カード内のファイルを長押しすると、ファイルパスをコピーできます';
-
-  @override
-  String get viewTipAnswerInline => 'AIから質問されたときは、入力欄にそのまま入力すれば回答できます';
-
-  @override
-  String get viewTipWallpaper => '壁紙はドラッグや拡大縮小に加えて、ぼかしや明るさも調整できます';
-
-  @override
-  String get viewTipModelHere => 'この場でモデル・プリセット・権限を変更できます（このチャットのみ適用）';
 
   @override
   String get viewNewChatFolder => 'フォルダ';
