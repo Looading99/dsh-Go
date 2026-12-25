@@ -2,13 +2,10 @@
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 
-import 'dart:io' show Platform;
-
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../desktop/platform.dart';
 import 'accent.dart';
 import 'app_icons.dart';
 import 'ink_glow.dart';
@@ -109,12 +106,6 @@ SystemUiOverlayStyle dshSystemOverlay(Brightness brightness) {
   );
 }
 
-/// What Material should behave as on [os]. HarmonyOS is meant to feel like the
-/// Android app: page transitions, ink, dialogs and text limits all read this.
-/// Written as the Android value because stock Flutter has no `TargetPlatform.ohos`.
-@visibleForTesting
-TargetPlatform? themePlatformFor(String os) => os == 'ohos' ? TargetPlatform.android : null;
-
 /// 雾蓝玻璃主题。三条铁律:
 ///
 /// 1. **层次靠材质,不靠阴影。** 页面是渐变,浮在内容上的(顶栏、输入条、
@@ -175,14 +166,10 @@ ThemeData _build(
   return ThemeData(
     useMaterial3: true,
     adaptations: const [_SwitchAdaptation()],
-    platform: themePlatformFor(Platform.operatingSystem),
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     canvasColor: scheme.surface,
     textTheme: textTheme,
-    // Tests run on a computer too and keep the phone's type unless they ask for the desktop.
-    fontFamily: isDesktop ? AppType.desktopFamily(Platform.operatingSystem) : null,
-    fontFamilyFallback: isDesktop ? AppType.desktopFallback(Platform.operatingSystem) : null,
     extensions: [colors, surfaces, themeStyle],
     pageTransitionsTheme: transitions,
     visualDensity: VisualDensity.standard,

@@ -525,15 +525,14 @@ class PatchDsh(unittest.TestCase):
             for version, by_file in pins["patches"][name].items():
                 self.assertEqual(sorted(by_file), sorted(rel for rel, _ in files), (name, version))
 
-    def test_shipped_android_chain_is_the_ohos_prefix(self):
+    def test_shipped_android_chain_matches_recorded_target(self):
         shipped = os.path.join(HERE, "..", "patches")
         pins = load(os.path.join(shipped, "pins.json"))
-        android, _ = rtbuild.select_dsh_patches(pins, shipped, "android")
-        ohos, everything = rtbuild.select_dsh_patches(pins, shipped, "ohos")
-        self.assertEqual(ohos[:len(android)], android)
-        self.assertEqual(sorted(ohos), everything)
+        names = rtbuild.patch_names(shipped)
+        android, everything = rtbuild.select_dsh_patches(pins, shipped, "android")
+        self.assertEqual(android, names)
+        self.assertEqual(sorted(android), everything)
         self.assertEqual(pins["targetSets"]["android"], android)
-        self.assertEqual(pins["targetSets"]["ohos"], ohos)
 
     @unittest.skipUnless(os.environ.get("DSH_FILE_OPERATIONS_ORIGINAL_DIR"),
                          "set DSH_FILE_OPERATIONS_ORIGINAL_DIR to the unpatched npm file-operations lib directory")

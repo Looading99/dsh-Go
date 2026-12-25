@@ -1,4 +1,4 @@
-// The reliable byte stream the gateway runs over (docs/design/desktop.md): a TCP socket on
+// The reliable byte stream the gateway runs over (docs/architecture.md): a TCP socket on
 // the local network now, a P2P or relay stream later. Everything above it stays the same.
 
 import 'dart:async';

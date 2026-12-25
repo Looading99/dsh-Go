@@ -11,8 +11,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../../desktop/platform.dart';
-import '../../desktop/ui/desktop_bits.dart';
 import '../common/pressable.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -280,16 +278,14 @@ class SetupItem extends StatelessWidget {
       onTapHint: onTapHint,
       onTap: onTap,
       excludeSemantics: true,
-      child: isDesktop
-          ? DesktopHover(onTap: onTap, borderRadius: AppShape.radiusSm, cursor: SystemMouseCursors.click, child: body)
-          : Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onTap,
-                customBorder: const SquircleBorder(borderRadius: AppShape.radiusSm),
-                child: body,
-              ),
-            ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const SquircleBorder(borderRadius: AppShape.radiusSm),
+          child: body,
+        ),
+      ),
     );
   }
 }

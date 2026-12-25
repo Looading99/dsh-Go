@@ -10,7 +10,6 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
 import '../../l10n/l10n.dart';
 import '../../state/android_features.dart';
 import '../../state/connection_state.dart';
@@ -143,7 +142,7 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
         ),
     ];
 
-    final android = !isDesktop && ref.watch(androidSystemFeaturesProvider);
+    final android = ref.watch(androidSystemFeaturesProvider);
     final confirm = android ? ref.watch(phoneProvider.select((s) => s.policies?.confirmMode)) : null;
     final phone = ListPageCard(
       title: l10n.hubPermissionPhone,

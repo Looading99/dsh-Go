@@ -9,10 +9,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../state/android_features.dart';
 import '../../state/engine_settings_state.dart';
 import '../../state/quick_panel_state.dart';
 import '../../state/settings_state.dart';
@@ -52,10 +50,6 @@ class InterfacePage extends ConsumerWidget {
     final tableTint = ref.watch(tableTintProvider);
     final engine = ref.watch(engineSettingsProvider).value;
     final quickPanel = ref.watch(quickPanelProvider);
-    final os = ref.watch(operatingSystemProvider);
-    final desktop = isDesktop;
-    // HarmonyOS and Linux desktop have no cue-sound player; keep mobile Linux tests unaffected.
-    final sounds = os != 'ohos' && !(desktop && os == 'linux');
     return AppPage.list(
       title: l10n.hubSettingsInterface,
       children: [
@@ -91,8 +85,7 @@ class InterfacePage extends ConsumerWidget {
                   ? Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst)
                   : openDshWeb(context, ref),
             ),
-            if (!desktop)
-              SettingsSwitchTile(
+            SettingsSwitchTile(
                 spot: Spots.webPhoneLayout,
                 subtitle: l10n.hubSettingsWebPhoneLayoutHint,
                 value: settings.webPhoneLayout,
@@ -105,20 +98,18 @@ class InterfacePage extends ConsumerWidget {
           children: [
             SettingsSwitchTile(
               spot: Spots.hardwareEnterSends,
-              title: desktop ? l10n.desktopEnterSends : null,
-              subtitle: desktop ? l10n.desktopEnterSendsHint : l10n.hubHardwareEnterSendsHint,
+              subtitle: l10n.hubHardwareEnterSendsHint,
               value: settings.hardwareEnterSends,
               onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setHardwareEnterSends(v)),
             ),
           ],
         ),
-        if (!desktop || sounds)
-          ValueListenableBuilder(
+        ValueListenableBuilder(
             valueListenable: Feel.prefs,
             builder: (context, feel, _) => SettingsSection(
-              title: desktop ? l10n.desktopSoundsSection : l10n.feelSection,
+              title: l10n.feelSection,
               children: [
-                if (!desktop) ...[
+                ...[
                   SettingsSwitchTile(
                     spot: Spots.feelHaptics,
                     subtitle: l10n.feelHapticsHint,
@@ -142,16 +133,11 @@ class InterfacePage extends ConsumerWidget {
                     ),
                   ),
                 ],
-                // HarmonyOS and Linux desktop have no player for them yet.
-                if (sounds) ...[
+                ...[
                   SettingsSwitchTile(
                     spot: Spots.feelSounds,
-                    // Android's play on the media stream, iOS's are system sounds (lib/feel/feel.dart).
-                    subtitle: desktop
-                        ? l10n.desktopFeelSoundsHint
-                        : os == 'ios'
-                        ? l10n.feelSoundsHintIos
-                        : l10n.feelSoundsHint,
+                    // Android plays them on the media stream (lib/feel/feel.dart).
+                    subtitle: l10n.feelSoundsHint,
                     value: feel.sounds,
                     onChanged: (v) {
                       unawaited(Feel.set(feel.copyWith(sounds: v)));
@@ -169,9 +155,8 @@ class InterfacePage extends ConsumerWidget {
               ],
             ),
           ),
-        if (!desktop)
-          SettingsSection(
-            title: l10n.hubQuickPanel,
+        SettingsSection(
+          title: l10n.hubQuickPanel,
             spot: Spots.quickPanel,
             children: [
               SettingsSwitchTile(

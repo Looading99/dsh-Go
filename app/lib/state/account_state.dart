@@ -11,17 +11,13 @@
 library;
 
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:ui' show Brightness;
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../desktop/dsh_presence.dart';
-import '../desktop/platform.dart';
 import '../l10n/l10n.dart';
-import '../remote/computer/computer_link.dart';
 import 'account_api.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
@@ -68,12 +64,7 @@ class SystemAccountBrowser implements AccountBrowser {
 
   @override
   Future<bool> open(Uri url) async {
-    // HarmonyOS's url_launcher answers the in-app mode with a developer's toast,
-    // and desktop platforms open OAuth directly in the system browser.
-    final modes = Platform.operatingSystem == 'ohos' || isDesktop
-        ? const [LaunchMode.externalApplication]
-        : const [LaunchMode.inAppBrowserView, LaunchMode.externalApplication];
-    for (final mode in modes) {
+    for (final mode in const [LaunchMode.inAppBrowserView, LaunchMode.externalApplication]) {
       try {
         if (await launchUrl(url, mode: mode)) return true;
       } catch (_) {
@@ -86,29 +77,8 @@ class SystemAccountBrowser implements AccountBrowser {
 
 final accountBrowserProvider = Provider<AccountBrowser>((ref) => const SystemAccountBrowser());
 
-/// Starts this computer's own DSH on desktop when it is not running yet.
-/// A phone has no on-device engine to start any more.
-final accountEngineStarterProvider = Provider<Future<void> Function()>((ref) {
-  if (ref.watch(defaultHostProvider).isThisComputer) {
-    return () async {
-      final link = ref.read(hostLinkProvider(HostRef.thisComputer));
-      if (link is ComputerLink && link.status.isConnected && !link.hasDsh) {
-        await link.useDsh();
-        return;
-      }
-      final conn = ref.read(remoteConnectionProvider(HostRef.thisComputer));
-      if (conn.hasError || link?.status.phase == HostLinkPhase.failed) {
-        ref.read(remoteConnectionProvider(HostRef.thisComputer).notifier).retry();
-        return;
-      }
-      final presence = ref.read(dshPresenceProvider).value;
-      if (presence != null && presence.installed && !presence.running) {
-        await ref.read(dshPresenceProvider.notifier).start();
-      }
-    };
-  }
-  return () async {};
-});
+/// No on-device engine remains on Android; there is nothing to start before sign-in.
+final accountEngineStarterProvider = Provider<Future<void> Function()>((ref) => () async {});
 
 // ── State ────────────────────────────────────────────────────────────────────
 
@@ -638,19 +608,6 @@ class AccountController extends Notifier<AccountState> {
   // ── Sign-in ──
 
   Future<void> _start(_Run run) async {
-    // Nothing to wait 90 s for: say so at once. (The runtime's state lives
-    // as long as the app; without it there is no report to go by.)
-    if (ref.read(defaultHostProvider).isThisComputer) {
-      if (ref.exists(dshPresenceProvider) && ref.read(dshPresenceProvider).value?.installed == false) {
-        _fail(run, const SignInFailure(SignInFailureKind.noRuntime));
-        return;
-      }
-    }
-    try {
-      await ref.read(accountEngineStarterProvider)();
-    } catch (_) {
-      // The wait below reports an engine that never comes up.
-    }
     final AccountApi api;
     try {
       api = await _waitForApi();

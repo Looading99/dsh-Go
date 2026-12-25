@@ -11,8 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
-import '../../desktop/ui/desktop_frame.dart';
 import '../../links/app_links.dart';
 import '../../state/adaptive_layout_state.dart';
 import '../../state/drawer_view_state.dart' show drawerSelectionProvider;
@@ -287,41 +285,10 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final desktop = isDesktop;
     final sessionId = ref.watch(currentSessionProvider);
     final chat =
         widget.chatBuilder?.call(_onMenu) ??
         ChatScreen(onOpenDrawer: _onMenu, backdrop: false);
-
-    // A computer has its own window frame (no drawer or quick panel to pull):
-    // skip mobile-only MediaQuery / adaptive-layout / drawer watches so resizing
-    // the desktop window never rebuilds HomeShell or its chat subtree.
-    if (desktop) {
-      return PhoneStopWatcher(
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: dshSystemOverlay(Theme.of(context).brightness),
-            child: WallpaperBackdrop(
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                // The chat screen handles the keyboard itself.
-                resizeToAvoidBottomInset: false,
-                body: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ..._backgroundHosts(),
-                    DesktopFrame(
-                      chat: chat,
-                      panel: sessionId == null
-                          ? null
-                          : SessionDetailPage.panel(key: ValueKey(sessionId), sessionId: sessionId),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ); 
-    }
 
     final width = _drawerWidth(context);
     final prefs = ref.watch(layoutPrefsProvider);

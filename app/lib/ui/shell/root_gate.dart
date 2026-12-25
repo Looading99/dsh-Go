@@ -5,10 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../launch/launch_state.dart';
-import '../../launch/startup_trace.dart';
-import '../../desktop/platform.dart';
-import '../../desktop/ui/desktop_layout_state.dart';
-import '../../desktop/window.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
 import '../../state/settings_state.dart';
@@ -46,24 +42,6 @@ class _RootGateState extends ConsumerState<RootGate> {
   bool _launchReady = false;
   bool _pickingRemote = false;
   OnboardingStep? _step;
-  StreamSubscription<void>? _pairRequests;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!isDesktop) return;
-    // The tray's 配对手机 opens 设备; one asked for before this was built is answered now.
-    void showDevices() => ref.read(desktopSectionProvider.notifier).show(DesktopSection.devices);
-    _pairRequests = DesktopWindow.instance.onPairRequested.listen((_) => showDevices());
-    if (DesktopWindow.instance.consumePairRequest()) showDevices();
-  }
-
-  @override
-  void dispose() {
-    unawaited(_pairRequests?.cancel());
-    super.dispose();
-  }
-
   void _goTo(OnboardingStep? step) {
     if (!mounted) return;
     setState(() => _step = step);
@@ -98,24 +76,21 @@ class _RootGateState extends ConsumerState<RootGate> {
     if (loaded) {
       if (!_decided) {
         _decided = true;
-        _step = isDesktop ? null : initialOnboardingStep(hasRemoteHost: !host.isLocal);
+        _step = initialOnboardingStep(hasRemoteHost: !host.isLocal);
       }
-      step = isDesktop ? null : _step;
-      if (!isDesktop) {
-        // Picking a remote host leaves the onboarding step; losing the last
-        // remote host (falling back to the placeholder default) asks for one.
-        if (step == OnboardingStep.remoteHost && !host.isLocal) {
-          step = null;
-        } else if (step == null && host.isLocal) {
-          step = OnboardingStep.remoteHost;
-        }
+      step = _step;
+      // Picking a remote host leaves the onboarding step; losing the last
+      // remote host (falling back to the placeholder default) asks for one.
+      if (step == OnboardingStep.remoteHost && !host.isLocal) {
+        step = null;
+      } else if (step == null && host.isLocal) {
+        step = OnboardingStep.remoteHost;
       }
     }
     final waitingUiMode = step == null && !uiModeLoaded;
 
     final Widget child;
     if (!loaded || waitingUiMode) {
-      StartupTrace.mark('waiting: settings $settingsLoaded, uiMode $uiModeLoaded');
       child = const _Splash();
     } else if (step != null) {
       child = OnboardingFlow(step: step, onChooseHost: () => unawaited(_chooseRemote()));
@@ -127,10 +102,7 @@ class _RootGateState extends ConsumerState<RootGate> {
       // 启动画面: the first page is up. The launch screen goes once its motion has played its round.
       _launchReady = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        StartupTrace.mark('first page');
-        final launch = LaunchController.active.value;
-        if (launch == null) return StartupTrace.finished();
-        launch.ready();
+        LaunchController.active.value?.ready();
       });
     }
     return AnimatedSwitcher(

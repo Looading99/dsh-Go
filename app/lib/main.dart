@@ -6,9 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
-import 'desktop/platform.dart';
-import 'desktop/ui/window_controls.dart' show windowControlsProvider;
-import 'desktop/window.dart';
 import 'dev/frame_probe.dart';
 import 'diagnostics/app_error_log.dart';
 import 'feel/feel.dart';
@@ -20,9 +17,9 @@ import 'ui/fx/waves/distortion_wave.dart';
 import 'ui/settings/font_licenses.dart';
 import 'ui/theme/theme.dart';
 
-Future<void> main([List<String> args = const []]) => runWithFrameProbe(() => _startApp(args));
+Future<void> main() => runWithFrameProbe(_startApp);
 
-Future<void> _startApp([List<String> args = const []]) async {
+Future<void> _startApp() async {
   if (!frameProbeEnabled) SteadyFrameBinding();
   WidgetsFlutterBinding.ensureInitialized();
   appErrorCapture.install();
@@ -42,18 +39,9 @@ Future<void> _startApp([List<String> args = const []]) async {
   registerFontLicenses();
   // Edge-to-edge with transparent system bars; pages refine the icon brightness
   // through AnnotatedRegion(dshSystemOverlay(...)).
-  if (isDesktop) {
-    // No system bars to colour; the window is set up (frameless, remembered place, tray) first.
-    await DesktopWindow.instance.init(startMinimized: args.contains('--minimized'));
-    final container = ProviderContainer(
-      overrides: [windowControlsProvider.overrideWithValue(DesktopWindow.instance)],
-    );
-    runApp(UncontrolledProviderScope(container: container, child: const DshApp()));
-  } else {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setSystemUIOverlayStyle(dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
-    runApp(const ProviderScope(child: DshApp()));
-  }
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
+  runApp(const ProviderScope(child: DshApp()));
   _scheduleDeferredWarmup();
 }
 

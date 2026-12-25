@@ -1,4 +1,4 @@
-// One encrypted gateway connection to a computer (docs/design/desktop.md): the Noise IK
+// One encrypted gateway connection to a computer (docs/architecture.md): the Noise IK
 // handshake, then streams with credit, and ping.
 
 import 'dart:async';

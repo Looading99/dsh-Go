@@ -1,4 +1,4 @@
-// The `dshgo://pair` link a computer shows to pair with (docs/design/desktop.md): the QR
+// The `dshgo://pair` link a computer shows to pair with (docs/architecture.md): the QR
 // code and the copyable link are the same text.
 
 import 'dart:convert';

@@ -11,8 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../../desktop/platform.dart';
-import '../../../desktop/ui/right_click.dart';
 import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/theme.dart';
@@ -117,7 +115,6 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
     if (!had && has) Feel.tick();
     if (had != has) {
       updateKeepAlive();
-      if (isDesktop && widget.onMore != null && mounted) setState(() {});
     }
   }
 
@@ -191,15 +188,7 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
             // A screen reader's activation sends no pointer: the same tap.
             onTap: onTap == null ? null : () => _selected.isEmpty ? onTap() : null,
             child: GestureDetector(
-              // On desktop, right-clicking unselected text opens the full message menu directly
-              // without letting SelectionArea simultaneously highlight a random word and open its
-              // own toolbar. Once text is selected, secondary taps fall through to SelectionArea's
-              // context menu (Copy, Quote, Edit, More).
               behavior: HitTestBehavior.translucent,
-              onSecondaryTapDown: isDesktop && widget.onMore != null && _selected.isEmpty ? (_) {} : null,
-              onSecondaryTapUp: isDesktop && widget.onMore != null && _selected.isEmpty
-                  ? (_) => widget.onMore!()
-                  : null,
               child: Listener(
                 onPointerDown: (event) {
                   _down = event;
@@ -230,8 +219,7 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
               },
             ),
     );
-    // Prevent RightClickAsLongPress from double-firing the message menu on top of SelectionArea.
-    return isDesktop ? TakesRightClick(child: area) : area;
+    return area;
   }
 }
 

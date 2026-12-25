@@ -10,13 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../update/checker.dart';
 import '../update/downloader.dart';
 import '../update/installer.dart';
-import '../update/macos_installer.dart';
 import '../update/privileged_installer.dart';
 import '../update/release.dart';
 import '../update/update_config.dart';
 import '../update/update_http.dart';
 import '../update/version.dart';
-import '../update/windows_installer.dart';
 import 'android_features.dart' show operatingSystemProvider;
 import 'app_details.dart';
 import 'app_info.dart';
@@ -29,13 +27,7 @@ import 'artifacts.dart';
 // ── Seams (tests override these) ─────────────────────────────────────────────
 
 final updateHttpProvider = Provider<UpdateHttp>((ref) => IoUpdateHttp());
-final updateInstallerProvider = Provider<UpdateInstaller>(
-  (ref) => switch (ref.watch(operatingSystemProvider)) {
-    'windows' => WindowsUpdateInstaller(),
-    'macos' => MacUpdateInstaller(),
-    _ => const ChannelUpdateInstaller(),
-  },
-);
+final updateInstallerProvider = Provider<UpdateInstaller>((ref) => const ChannelUpdateInstaller());
 final privilegedInstallerProvider = Provider<PrivilegedInstaller>((ref) => const ChannelPrivilegedInstaller());
 final updateSourcesProvider = Provider<UpdateSources>((ref) => defaultUpdateSources());
 final updateClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

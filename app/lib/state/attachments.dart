@@ -5,14 +5,12 @@ import 'dart:typed_data';
 
 import 'package:dsh_client/dsh_client.dart' show ImageAttachment;
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show ImageConfiguration, MemoryImage, ResizeImage, ResizeImagePolicy, imageCache;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
-import 'attachment_files_ohos.dart';
 import 'connection_state.dart';
 
 /// Something picked in the composer and not sent yet.
@@ -462,88 +460,7 @@ Future<String> _readAttachmentText(_AttachmentFileInput f, {required int maxByte
   return utf8.decode(bytes.takeBytes(), allowMalformed: true);
 }
 
-/// OH uses public ArkTS document grants and owned local cache files. Photos
-/// keep the existing image-picker path; no URI is converted into a Dart path.
-class OhosAttachmentPicker extends DeviceAttachmentPicker {
-  const OhosAttachmentPicker();
-  static const _files = OhosAttachmentFiles();
-
-  @override
-  Future<PickedAttachments> pickFiles({int limit = maxAttachments, int heldBytes = 0}) async {
-    if (limit <= 0) return PickedAttachments(const [], problem: appL10n.chatAttachmentLimit(maxAttachments));
-    if (heldBytes >= maxMessageBytes) return PickedAttachments(const [], problem: appL10n.stateAttachmentTotalLimit);
-    return _files.consume(
-      limit: limit.clamp(1, maxAttachments),
-      maxFileBytes: maxFileBytes,
-      maxTotalBytes: (maxMessageBytes - heldBytes).clamp(0, maxMessageBytes),
-      maxImageBytes: maxImageBytes,
-      allowEmpty: false,
-      use: (entries) async {
-        final accepted = <DraftAttachment>[];
-        String? problem;
-        var used = heldBytes;
-        for (final entry in entries) {
-          if (accepted.length >= limit) {
-            problem ??= appL10n.chatAttachmentLimit(maxAttachments);
-            break;
-          }
-          if (entry.problem != null) {
-            problem ??= _nativeAttachmentProblem(entry);
-            continue;
-          }
-          final selected = await _readAttachmentFiles(
-            [_AttachmentFileInput(entry.name, () => entry.size, entry.readAsByteStream)],
-            limit: 1,
-            heldBytes: used,
-          );
-          problem ??= selected.problem;
-          accepted.addAll(selected.attachments);
-          used += totalAttachmentBytes(selected.attachments);
-        }
-        return PickedAttachments(accepted, problem: problem);
-      },
-    );
-  }
-
-  @override
-  Future<String?> pickTextFile({int maxBytes = 64 * 1024}) async => _files.consume(
-    limit: 1,
-    maxFileBytes: maxBytes.clamp(0, maxFileBytes),
-    maxTotalBytes: maxBytes.clamp(0, maxFileBytes),
-    maxImageBytes: 0,
-    allowEmpty: true,
-    use: (entries) async {
-      if (entries.isEmpty) return null;
-      final entry = entries.first;
-      if (entry.problem == 'file_too_large' || entry.problem == 'total_too_large') {
-        throw FormatException(appL10n.statePrivateKeyTooLarge);
-      }
-      if (entry.problem != null) {
-        throw PlatformException(code: 'ohos_attachment_io', message: appL10n.chatOpenAttachmentFailed);
-      }
-      return _readAttachmentText(
-        _AttachmentFileInput(entry.name, () => entry.size, entry.readAsByteStream),
-        maxBytes: maxBytes,
-      );
-    },
-  );
-}
-
-String _nativeAttachmentProblem(OhosAttachmentFile file) => switch (file.problem) {
-  'file_too_large' => appL10n.stateAttachmentFileLimit(file.name),
-  'image_too_large' => appL10n.stateAttachmentImageLimit(file.name),
-  'total_too_large' => appL10n.stateAttachmentTotalLimit,
-  'too_many' => appL10n.chatAttachmentLimit(maxAttachments),
-  'empty' => appL10n.stateAttachmentEmpty(file.name),
-  _ => appL10n.chatOpenAttachmentFailed,
-};
-
-AttachmentPicker createAttachmentPicker({String? operatingSystem}) =>
-    (operatingSystem ?? (kIsWeb ? 'web' : Platform.operatingSystem)) == 'ohos'
-    ? const OhosAttachmentPicker()
-    : const DeviceAttachmentPicker();
-
-final attachmentPickerProvider = Provider<AttachmentPicker>((ref) => createAttachmentPicker());
+final attachmentPickerProvider = Provider<AttachmentPicker>((ref) => const DeviceAttachmentPicker());
 
 // Widths each sent image's thumbnail was decoded at. A refetch returns a new
 // array and [MemoryImage] matches bytes by identity, so once these bytes are

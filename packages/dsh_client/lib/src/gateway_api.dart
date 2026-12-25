@@ -1,4 +1,4 @@
-// What a computer's gateway says of itself (docs/design/desktop.md): whether it can be
+// What a computer's gateway says of itself (docs/architecture.md): whether it can be
 // reached, the link that pairs a device, and the devices it knows.
 
 import 'json.dart';

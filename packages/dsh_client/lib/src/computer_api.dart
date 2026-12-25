@@ -1,5 +1,5 @@
 // What a computer's agent host says of the gateway and of the DSH on that computer
-// (docs/design/desktop.md): `/dsh-go/v1/gateway` and `/dsh-go/v1/dsh`.
+// (docs/architecture.md): `/dsh-go/v1/gateway` and `/dsh-go/v1/dsh`.
 
 import 'connection.dart';
 import 'errors.dart';

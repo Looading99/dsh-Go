@@ -29,9 +29,6 @@ Follow [README.md](README.md) to prepare the toolchain and runtime. Ordinary app
 - Flutter/Dart: use the repository's Flutter version and the app's Dart SDK requirement.
 - Android: use JDK 17 and match the runtime ABI to the APK flavor.
 - Plugin SDK: use Node.js 22.19 or later. The SDK is used from `sdk/plugin-kit/` and is not published to npm.
-- HarmonyOS: the public OpenHarmony SDK (API 26) and JDK 17 compile the ArkTS on Linux; Actions builds the Dart code on macOS. See [app/ohos/README.md](app/ohos/README.md).
-- Linux desktop (x64): on Ubuntu/Debian, install `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, `liblzma-dev`, `libayatana-appindicator3-dev`, `libsecret-1-dev`, `libpulse-dev`, `patchelf`, `squashfs-tools`, and `desktop-file-utils` (or distro equivalents). Packaging automatically downloads and SHA-256-verifies Node.js `22.24.0` (`linux-x64`) and the static AppImage runtime.
-- macOS desktop: a Mac (macOS 13 or newer) with a full Xcode. Packaging automatically downloads and SHA-256-verifies Node.js `22.24.0` (`darwin-arm64`, `darwin-x64`).
 
 The bundled runtime uses DSH `0.3.0-rc.2`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `DSH_VERSION`; `runtime/locks/dsh-0.2.1-rc.4/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
 
@@ -85,7 +82,7 @@ python3 app/tool/l10n_merge.py
 python3 app/tool/l10n_merge.py --check
 ```
 
-**User guide:** edit `docs/guide/` (the HarmonyOS guide is `docs/guide/harmony/`; when a feature differs there, edit both), then synchronize the app's bundled guide skill:
+**User guide:** edit `docs/guide/`, then synchronize the app's bundled guide skill:
 
 ```bash
 python3 app/tool/guide_sync.py

@@ -19,7 +19,7 @@ Future<DshClient> _defaultConnector({required Uri baseUri, required String token
 
 /// A computer with an agent host: this one, or a paired one through its gateway. It gives the
 /// client of the DSH there, and where the computer has none, a client of its agents alone: their
-/// interface is the same, and [hasDsh] tells which it is (docs/design/desktop.md).
+/// interface is the same, and [hasDsh] tells which it is (docs/architecture.md).
 ///
 /// Reconnects as [SshHostLink] does: statuses, kicks, backoff.
 class ComputerLink implements HostLink {

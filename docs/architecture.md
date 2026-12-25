@@ -12,15 +12,15 @@
 - 引擎补丁：`runtime/patches/`、`runtime/locks/`、`runtime/session-deletion/`。
 - Dart 包：`packages/dsh_client`、`packages/dsh_remote`、`packages/dartssh2`。
 - 插件 SDK：`sdk/plugin-kit`；市场：`market/`；工具链：`tooling/`。
-- 文档：`docs/architecture.md`（本文）、`docs/guide/`（使用指南，`zh/` `en/` `harmony/`）、`docs/design/`（设计稿）。
+- 文档：`docs/architecture.md`（本文）、`docs/guide/`（使用指南，`zh/` `en/`）、`docs/design/`（设计稿）。
 
 ## 1. 仓库顶层地图
 
 | 目录 | 作用 |
 |---|---|
-| `app/` | Flutter App（`lib/` 源码、`test/`、`android/` 原生；ios/ohos 等平台目录未删） |
+| `app/` | Flutter App（`lib/` 源码、`test/`、`android/` 原生；仅 Android） |
 | `packages/` | `dsh_client`（Host API 客户端）、`dsh_remote`（Relay/P2P）、`dartssh2`（带压缩的 SSH） |
-| `runtime/` | `bridge/`（DSH 桥）、`patches/`、`locks/`、`session-deletion/`、`ios/`、`ohos/`、`tools/`、`tests/` |
+| `runtime/` | `bridge/`（DSH 桥）、`patches/`、`locks/`、`session-deletion/`、`tools/`、`tests/` |
 | `sdk/` | 插件 SDK（`plugin-kit`） |
 | `market/` | 插件市场数据 |
 | `tooling/` | 构建、发布、文档门禁工具箱 |
@@ -84,18 +84,9 @@ app/lib/main.dart
 - `docs/design/companion-social.md`
 - `docs/design/companion.md`
 - `docs/design/delta-update.md`
-- `docs/design/desktop.md`
 - `docs/design/dsh-ui-live-cards.md`
 - `docs/design/dsh-ui-rich-replies.md`
 - `docs/design/gateway-relay.md`
-- `docs/design/harmonyos/README.md`
-- `docs/design/harmonyos/device-validation.md`
-- `docs/design/harmonyos/distribution-builds.md`
-- `docs/design/harmonyos/first-device.md`
-- `docs/design/harmonyos/platform-channels.md`
-- `docs/design/harmonyos/runtime-architecture.md`
-- `docs/design/harmonyos/speech-pcm.md`
-- `docs/design/harmonyos/voice-and-speech.md`
 - `docs/design/libraries-fx.md`
 - `docs/design/media-generation.md`
 - `docs/design/multi-backend-agents.md`

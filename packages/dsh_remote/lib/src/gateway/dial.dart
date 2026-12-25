@@ -1,5 +1,5 @@
 // Reaching a computer: its addresses in turn, a search of the local network when they
-// are stale, and a zero-knowledge relay fallback when configured (docs/design/desktop.md).
+// are stale, and a zero-knowledge relay fallback when configured (docs/architecture.md).
 
 import 'dart:async';
 import 'dart:convert';

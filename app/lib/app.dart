@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'desktop/ui/mac_window_insets.dart';
 import 'state/phone_operator_state.dart' show phoneOperatorBridgeProvider;
 import 'l10n/l10n.dart';
 import 'performance/performance_state.dart';
@@ -23,7 +21,6 @@ import 'state/visit_days_state.dart' show visitDaysProvider;
 import 'themes/plugin_theme_mapper.dart' show isPluginThemeId;
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
 import 'ui/chat/run_info.dart' show runActivityProvider;
-import 'ui/common/keyboard_motion.dart';
 import 'ui/common/side_insets.dart';
 import 'ui/fx/bot_avatar/bot_avatar.dart' show BotAvatar;
 import 'ui/launch/launch_overlay.dart';
@@ -234,10 +231,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (widget.home == null) ref.watch(remoteBackgroundProvider);
-    // Only Android's native phone control knows her sessions.
-    if (Platform.isAndroid) {
-      ref.watch(phoneOperatorBridgeProvider);
-    }
+    // Android's native phone control knows her sessions.
+    ref.watch(phoneOperatorBridgeProvider);
     // Each day the app is opened counts for 来过的日子, from the first launch on;
     // and the turns of 过去一年的对话 count from launch, before anything is sent.
     if (widget.home == null) {
@@ -333,13 +328,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  LaunchUnder(
-                    child: MacWindowInsets(
-                      child: Platform.operatingSystem == 'ohos'
-                          ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
-                          : MirroredSideInsets(child: child!),
-                    ),
-                  ),
+                  LaunchUnder(child: MirroredSideInsets(child: child!)),
                   const LaunchLayer(),
                 ],
               ),

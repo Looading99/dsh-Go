@@ -1,4 +1,4 @@
-// How the app gets to the agent host of a computer (docs/design/desktop.md): straight to its
+// How the app gets to the agent host of a computer (docs/architecture.md): straight to its
 // loopback on this computer, or through its gateway on a paired one. Past this the two are the
 // same HTTP and WebSocket interface.
 

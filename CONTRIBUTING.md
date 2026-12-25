@@ -80,7 +80,7 @@ python3 app/tool/l10n_merge.py
 python3 app/tool/l10n_merge.py --check
 ```
 
-**用户指南：** 修改 `docs/guide/`（鸿蒙版在 `docs/guide/harmony/`，功能在鸿蒙上不同时两套都改），同步 App 内置的教学技能：
+**用户指南：** 修改 `docs/guide/`，同步 App 内置的教学技能：
 
 ```bash
 python3 app/tool/guide_sync.py

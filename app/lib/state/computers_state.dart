@@ -1,4 +1,4 @@
-// The computers this device is paired with (docs/design/desktop.md): who they are and where they
+// The computers this device is paired with (docs/architecture.md): who they are and where they
 // were last seen, kept on this device; its own key, kept in the secret store. A computer is
 // known by its public key and nothing else.
 
