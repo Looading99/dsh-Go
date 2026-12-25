@@ -28,7 +28,6 @@ import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'action_log_page.dart';
-import 'android_shell_page.dart';
 import 'a11y_restore_sheet.dart';
 import 'always_allow_page.dart';
 import 'app_rules_page.dart';
@@ -594,17 +593,6 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
               ),
               gap,
               _localOcr(state),
-              gap,
-              ListPageCard(
-                children: [
-                  ListPageRow(
-                    key: const ValueKey('android-shell-entry'),
-                    icon: AppIcons.terminal,
-                    spot: SettingsIndex.entry(SettingsPageId.phoneAndroidShell),
-                    onTap: () => _push(const AndroidShellPage()),
-                  ),
-                ],
-              ),
               gap,
               _recentActions(state),
             ],

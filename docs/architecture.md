@@ -58,7 +58,7 @@ app/lib/main.dart
 | 主题包 | `app/lib/themes/`、`app/lib/state/appearance_state.dart` |
 | 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share_code/` |
 | 手机操控 | `app/lib/ui/phone/`、`app/lib/state/phone_state.dart`、`app/lib/phone/` |
-| Android Shell 授权（Shizuku / Root） | `app/lib/ui/phone/android_shell_page.dart`、`app/lib/phone/android_shell_channel.dart`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/shell/` |
+| Root / Shizuku 授权页 | `app/lib/ui/settings/privilege_page.dart`、`app/lib/update/privileged_installer.dart`、`app/lib/state/update_state.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt`、`update/privileged/PrivilegedSelfUpdater.kt` |
 | 特权通道 / 自更新安装（Shizuku / Root） | `app/lib/update/privileged_installer.dart`、`app/lib/ui/update/update_sheet.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/privileged/`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt` |
 | 通知 | `app/lib/notify/`、`app/lib/state/notify_state.dart` |
 | 更新 | `app/lib/ui/update/`、`app/lib/state/update_state.dart` |

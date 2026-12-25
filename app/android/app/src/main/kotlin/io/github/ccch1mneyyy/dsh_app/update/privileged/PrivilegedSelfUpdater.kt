@@ -29,6 +29,8 @@ class PrivilegedSelfUpdater(context: Context) {
 
     fun requestShizukuPermission(): Boolean = SelfUpdateShizuku.requestPermission()
 
+    fun requestRootPermission(): Boolean = RootAccess.requestPermission()
+
     fun prepare(path: String, sha256: String, versionCode: Long, backend: String): PreparedSelfUpdate {
         if (backend !in setOf("shizuku", "root") || versionCode <= 0) throw SelfUpdateException("invalidArguments")
         val digest = SelfUpdatePolicy.digest(sha256)

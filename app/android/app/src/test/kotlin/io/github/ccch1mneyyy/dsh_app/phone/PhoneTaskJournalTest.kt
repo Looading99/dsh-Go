@@ -20,7 +20,7 @@ class PhoneTaskJournalTest {
 
     @Test fun earlierProcessRecordNeverRefusesAndStaysAHintUntilAcknowledged() {
         val disk = Store(); val a = journal(disk); val r = record(a)
-        assertTrue(a.mark(r, PhoneToolCatalog.ANDROID_SHELL, "nohup sleep")); assertEquals(1, disk.writes)
+        assertTrue(a.mark(r, "android_shell", "nohup sleep")); assertEquals(1, disk.writes)
         val raw = Json.parse(disk.value!!) as Map<*, *>
         assertEquals(setOf("version", "records"), raw.keys)
         val row = (raw["records"] as List<*>).single() as Map<*, *>

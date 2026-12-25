@@ -208,15 +208,6 @@ abstract final class RiskNotices {
     action: appL10n.rootTerminalRiskAction,
   );
 
-  /// Android Shell › 后端 › Root (and enabling it there).
-  static RiskNotice get androidShellRoot => RiskNotice(
-    id: 'phone.android-shell.root',
-    level: RiskLevel.high,
-    title: appL10n.androidShellRootRiskTitle,
-    body: appL10n.androidShellRootRiskBody,
-    action: appL10n.androidShellRootRiskAction,
-  );
-
   /// 更新 › 安装路线 › Root, before installing.
   static RiskNotice get selfUpdateRoot => RiskNotice(
     id: 'update.root',

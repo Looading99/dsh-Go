@@ -105,7 +105,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             "phone_log_type" -> return@PhoneUiText AppStrings.plural(app, R.plurals.phone_log_type, args[2] as Int, *args.toTypedArray())
         }
         val id = when (key) {
-            "phone_shell_confirm" -> R.string.phone_shell_confirm
             "phone_waived_status" -> R.string.phone_waived_status
             "phone_move_background" -> R.string.phone_move_background
             "phone_opening_background" -> R.string.phone_opening_background
@@ -260,7 +259,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         cancelScope = { record, state ->
             // Registry admission stays sealed until these lock-free side effects finish.
             existingBackground()?.sealTask(state.id)
-            if (shellLazy.isInitialized()) shell.cancel(state.id)
             if (state.stopped) record.activeWorker?.interruptCurrent(record.tasks)
             prompts.stopTask(record.tasks)
         })
@@ -400,9 +398,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
 
     private fun onSessionTask(task: PhoneTasks, state: PhoneTasks.Snapshot) {
         trace.state(task, state)
-        if (!state.active || state.paused || state.stopped) {
-            if (shellLazy.isInitialized()) shell.cancel(state.id)
-        }
         if (previewLazy.isInitialized()) preview.refresh()
         prompts.check()
         val record = sessions.all().firstOrNull { it.tasks === task } ?: return
@@ -447,13 +442,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             background.restoreKeptChannel()
         }
     }
-
-    private val shellLazy: Lazy<io.github.ccch1mneyyy.dsh_app.phone.shell.AndroidShellController> = lazy {
-        io.github.ccch1mneyyy.dsh_app.phone.shell.AndroidShellController(app) {
-            ticker.execute { emitStatus() }
-        }
-    }
-    val shell: io.github.ccch1mneyyy.dsh_app.phone.shell.AndroidShellController by shellLazy
 
     private val previewLazy: Lazy<BackgroundPreview> = lazy {
         BackgroundPreview(app, { taskId -> existingBackground()?.previewTarget(taskId) }, { taskId ->
@@ -726,7 +714,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         // The local Flutter channel survives a native launch reset, unlike the
         // old socket. Retire its captured approvals before resetting admission.
         synchronized(companionRunLock) { companionRunEpoch++ }
-        if (shellLazy.isInitialized()) shell.cancelAll()
         skillReplaySelections.retire()
         stopSelfChecks()
         existingBackground()?.sealTask()
@@ -953,9 +940,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
 
     private fun onTask(s: PhoneTasks.Snapshot) {
         trace.state(tasks, s)
-        if (!s.active || s.paused || s.stopped) {
-            if (shellLazy.isInitialized()) shell.cancel(s.id)
-        }
         if (previewLazy.isInitialized()) preview.refresh() // Clear local pixels before endTask can enter blocking release IPC.
         prompts.check()
         val record = sessions.all().firstOrNull { it.tasks === tasks }
@@ -1501,10 +1485,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     }
 
     override fun system(): SystemApi = system
-
-    override fun androidShell(): PhoneShellExecutor = PhoneShellExecutor { ownerId, command, timeoutMs, live, confirm ->
-        shell.execute(ownerId, command, timeoutMs, live, confirm)
-    }
 
     override fun zone(): ZoneId = ZoneId.systemDefault()
 

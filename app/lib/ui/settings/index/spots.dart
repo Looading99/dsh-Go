@@ -65,7 +65,7 @@ enum SettingsPageId {
   phone,
   phoneAppRules,
   phoneAlwaysAllow,
-  phoneAndroidShell,
+  privilegeAccess,
   phoneDnd,
   phoneSkills,
   phoneUnlocks,
@@ -425,10 +425,10 @@ final _pages = <SettingsPageMeta>[
     keywords: (l) => l.phoneAlwaysAllowSwitchHint,
   ),
   SettingsPageMeta(
-    SettingsPageId.phoneAndroidShell,
-    title: (l) => l.androidShellTitle,
-    parent: SettingsPageId.phone,
-    keywords: (l) => l.androidShellEntryHint,
+    SettingsPageId.privilegeAccess,
+    title: (l) => l.privilegeTitle,
+    group: _abilities,
+    keywords: (l) => l.privilegeKeywords,
   ),
   SettingsPageMeta(
     SettingsPageId.phoneDnd,

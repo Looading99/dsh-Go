@@ -127,6 +127,7 @@ class PrivilegedInstallResult {
 abstract interface class PrivilegedInstaller {
   Future<PrivilegedInstallStatus> status();
   Future<bool> requestShizukuPermission();
+  Future<bool> requestRootPermission();
   Future<PrivilegedInstallResult> install({
     required String path,
     required String sha256,
@@ -137,8 +138,8 @@ abstract interface class PrivilegedInstaller {
   Future<SelfUpdatePending> acknowledgeUnknown();
 }
 
-/// Separate from Phone control and Android Shell. Status/reconcile never set up
-/// a transport; permission and installation each require an explicit action.
+/// Privilege access for self-update: it is not the Phone control feature.
+/// Status/reconcile never set up a transport; permission and installation each require an explicit action.
 class ChannelPrivilegedInstaller implements PrivilegedInstaller {
   const ChannelPrivilegedInstaller();
 
@@ -159,6 +160,17 @@ class ChannelPrivilegedInstaller implements PrivilegedInstaller {
   Future<bool> requestShizukuPermission() async {
     try {
       return await _channel.invokeMethod<Object?>('requestUpdateShizukuPermission') == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestRootPermission() async {
+    try {
+      return await _channel.invokeMethod<Object?>('requestRootPermission') == true;
     } on MissingPluginException {
       return false;
     } on PlatformException {

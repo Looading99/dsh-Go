@@ -1694,166 +1694,6 @@ class L10nZh extends L10n {
   String get terminalCommandHint => '在这个对话的文件夹里打开终端';
 
   @override
-  String get androidShellTitle => 'Android Shell';
-
-  @override
-  String get androidShellEntryHint => '独立的系统命令通道，默认关闭';
-
-  @override
-  String get androidShellSubtitle => '经 Shizuku 或 Root 执行本机 Android 系统命令（独立于 Ubuntu 里的 bash）。';
-
-  @override
-  String get androidShellEnable => '允许 Android Shell';
-
-  @override
-  String get androidShellEnableHint => '独立开关，不随不打扰模式或屏幕免确认联动。\n\n仅新增 Android 命令通道，不影响 Ubuntu 的 bash / run_code，可同时使用。';
-
-  @override
-  String get androidShellConfirmationNote => '每条命令均需确认，可能修改系统和文件。';
-
-  @override
-  String get androidShellMasterOff => '先在上一页打开「手机操控」。';
-
-  @override
-  String get androidShellRiskTitle => '允许执行 Android 系统命令？';
-
-  @override
-  String get androidShellRiskBody => '按所选通道的实际 UID 执行，可改应用、系统设置和共享文件，不受屏幕应用名单完整保护。\n\n每条命令仍需原生确认，请只放行可信命令。';
-
-  @override
-  String get androidShellRiskAction => '允许 Android Shell';
-
-  @override
-  String get androidShellBackend => '连接方式';
-
-  @override
-  String get androidShellDetails => '详情';
-
-  @override
-  String get androidShellReady => '已连接';
-
-  @override
-  String get androidShellShizukuHint => '使用已启动的 Shizuku（需单独授权），不要求 Android 14、无障碍或不打扰模式。';
-
-  @override
-  String get androidShellInstalled => 'Shizuku 已安装';
-
-  @override
-  String get androidShellRunning => 'Shizuku 正在运行';
-
-  @override
-  String get androidShellGranted => 'Shizuku 已授权';
-
-  @override
-  String get androidShellConnected => '通道已连接';
-
-  @override
-  String get androidShellAuthorize => '申请 Shizuku 授权';
-
-  @override
-  String get androidShellAuthorizeHint => '先安装并启动 Shizuku，再点此授权 dsh-Go；打开或刷新本页不会自动弹窗。';
-
-  @override
-  String get androidShellStatus => '执行状态';
-
-  @override
-  String get androidShellUid => '实际 UID';
-
-  @override
-  String get androidShellUidUnknown => '尚未报告';
-
-  @override
-  String get androidShellRefresh => '刷新状态';
-
-  @override
-  String get androidShellStop => '停止 Android Shell';
-
-  @override
-  String get androidShellStopHint => '取消当前命令并停用独立 Shell，不影响屏幕操控。';
-
-  @override
-  String get androidShellConnectChannel => '连接所选通道';
-
-  @override
-  String androidShellErrorCode(String code) {
-    return '错误码：$code';
-  }
-
-  @override
-  String androidShellLimits(int seconds, int bytes) {
-    return '单次最长 $seconds 秒，输出最多 $bytes 字节';
-  }
-
-  @override
-  String get androidShellErrorDisabled => 'Android Shell 已关闭。';
-
-  @override
-  String get androidShellErrorNotConnected => '所选通道尚未连接。';
-
-  @override
-  String get androidShellErrorShizukuMissing => '请先安装 Shizuku。';
-
-  @override
-  String get androidShellErrorShizukuStopped => '请先启动 Shizuku，再刷新状态。';
-
-  @override
-  String get androidShellErrorPermissionRequired => '需要你在 Shizuku 中明确授权。';
-
-  @override
-  String get androidShellErrorConnectFailed => '连接失败。请检查所选通道及其授权或运行状态后重试。';
-
-  @override
-  String get androidShellErrorIdentityChanged => '通道身份已改变，请停止后重新授权或连接。';
-
-  @override
-  String get androidShellErrorHelperStartFailed => 'Android Shell 辅助进程未能启动，命令未执行。';
-
-  @override
-  String get androidShellErrorBusy => '有操作正在进行，请稍后重试或先停止 Android Shell。';
-
-  @override
-  String get androidShellErrorInvalidArguments => '输入无效，请重新选择连接方式后重试。';
-
-  @override
-  String get androidShellErrorCancelled => '操作已取消。';
-
-  @override
-  String get androidShellErrorTimeout => '操作超时。先核实结果；已派发的命令不要自动重试。';
-
-  @override
-  String get androidShellErrorConfirmationDenied => '未获准执行命令。';
-
-  @override
-  String get androidShellErrorCleanupFailed => '停止清理未完成，请重试停止，暂勿执行新命令。';
-
-  @override
-  String get androidShellErrorLocked => '手机已锁定，请解锁后重试。';
-
-  @override
-  String get androidShellErrorConfirmationUnavailable => '当前无法显示原生确认，请回到 App 并检查通知权限。';
-
-  @override
-  String get androidShellErrorTransportLost => '通道已断开。先核实结果，切勿自动重试已派发命令；需要时重连。';
-
-  @override
-  String get androidShellErrorProtocolMismatch => '当前版本不支持此 Shell 协议，请更新 App。';
-
-  @override
-  String get androidShellErrorNativeUnavailable => '此构建的 Android Shell 原生模块不可用。';
-
-  @override
-  String get androidShellErrorInvalidResponse => '没有收到有效的原生状态，请刷新或更新 App。';
-
-  @override
-  String get androidShellErrorStopped => '本轮已结束或暂停，请重新开启后再试。';
-
-  @override
-  String get androidShellErrorStopFailed => '未确认已停止，请刷新状态并重试停止。';
-
-  @override
-  String get androidShellErrorUnknown => '未能确认操作结果。先核实结果；已派发的命令不要自动重试。';
-
-  @override
   String get androidBackgroundProtectionTitle => '增强保活';
 
   @override
@@ -14739,6 +14579,72 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get privilegeTitle => 'Root 与 Shizuku';
+
+  @override
+  String get privilegeEntryHint => '查看授权状态，供自更新与手机操控使用';
+
+  @override
+  String get privilegeIntro => 'Root 与 Shizuku 是供自更新安装、手机操控使用的权限通道，不会向 AI 开放系统命令。';
+
+  @override
+  String get privilegeShizukuTitle => 'Shizuku';
+
+  @override
+  String get privilegeShizukuMissing => '未安装 Shizuku';
+
+  @override
+  String get privilegeShizukuStopped => 'Shizuku 未运行';
+
+  @override
+  String get privilegeShizukuGranted => '已授权';
+
+  @override
+  String get privilegeShizukuNotGranted => '未授权';
+
+  @override
+  String get privilegeShizukuAuthorize => '授权 Shizuku';
+
+  @override
+  String get privilegeShizukuHint => '需要自行安装并启动 Shizuku。授权后可供自更新与手机操控使用；各功能仍会在自己的流程里确认。';
+
+  @override
+  String get privilegeShizukuRequestFailed => '无法发起授权；请确认 Shizuku 正在运行，或在 Shizuku 中为本 App 授权。';
+
+  @override
+  String get privilegeRootTitle => 'Root';
+
+  @override
+  String get privilegeRootHint => '由 KernelSU / Magisk / APatch 管理；首次请求时由 Root 管理器弹窗确认。';
+
+  @override
+  String get privilegeRootRequest => '请求 Root 权限';
+
+  @override
+  String get privilegeRootGranted => '已获得 Root 权限（UID 0）';
+
+  @override
+  String get privilegeRootDenied => '未获得 Root 权限；请在 Root 管理器中允许本 App。';
+
+  @override
+  String get privilegeRefresh => '刷新状态';
+
+  @override
+  String get privilegeLoading => '正在读取…';
+
+  @override
+  String get privilegeStatusUnavailable => '暂时无法读取授权状态';
+
+  @override
+  String get privilegeUidLabel => '当前 UID';
+
+  @override
+  String get privilegeUidUnknown => '未知';
+
+  @override
+  String get privilegeKeywords => 'Root, Shizuku, 授权, 超级用户, 权限';
+
+  @override
   String get pullRequestRowTitle => 'PR';
 
   @override
@@ -16760,15 +16666,6 @@ class L10nZh extends L10n {
   String get rootTerminalRiskAction => '打开 Root 终端';
 
   @override
-  String get androidShellRootRiskTitle => '让 AI Shell 用 Root 运行命令？';
-
-  @override
-  String get androidShellRootRiskBody => 'AI 发起的命令将以 UID 0 执行，能改动任何系统文件。每条命令仍需你确认，但确认前请看清内容。';
-
-  @override
-  String get androidShellRootRiskAction => '使用 Root';
-
-  @override
   String get selfUpdateRootRiskTitle => '用 Root 静默安装更新？';
 
   @override
@@ -16778,31 +16675,10 @@ class L10nZh extends L10n {
   String get selfUpdateRootRiskAction => '用 Root 安装';
 
   @override
-  String get androidShellRootBackend => 'Root';
-
-  @override
-  String get androidShellErrorRootCancelled => 'Root 授权已取消';
-
-  @override
-  String get androidShellErrorRootStartFailed => 'Root 通道没有启动，看看 Root 管理器是否已授权';
-
-  @override
-  String get androidShellRootHint => 'Root 后端以 UID 0 运行命令，仍需逐条确认；需要手机已 root 且 Root 管理器允许 DSH Go 使用 su。';
-
-  @override
-  String get androidShellConnectRoot => '连接 Root 通道';
-
-  @override
-  String get androidShellRootAvailable => 'Root 可用';
-
-  @override
   String get selfUpdateRoot => 'Root';
 
   @override
   String get selfUpdateRootHint => '仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。';
-
-  @override
-  String get androidShellErrorRootUnavailable => '未检测到可用的 su。请确认手机已 root（KernelSU / Magisk / APatch）且授予 DSH Go 权限。';
 
   @override
   String get schemaDocumentationTitle => '字段说明';

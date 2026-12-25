@@ -5,7 +5,7 @@
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/links/page_links.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
-import 'package:dsh_app/ui/phone/android_shell_page.dart';
+import 'package:dsh_app/ui/settings/privilege_page.dart';
 import 'package:dsh_app/ui/settings/index/settings_pages.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,14 +14,14 @@ void main() {
   final zh = lookupL10n(const Locale('zh'));
   final en = lookupL10n(const Locale('en'));
 
-  test('Android Shell has its real phone-control path and page', () {
-    final entry = SettingsIndex.entry(SettingsPageId.phoneAndroidShell);
-    expect(entry.page, SettingsPageId.phone);
+  test('Root and Shizuku authorization has a top-level settings page', () {
+    final entry = SettingsIndex.entry(SettingsPageId.privilegeAccess);
+    expect(entry.page, SettingsPageId.hub);
     expect(entry.isEntry, isTrue);
     expect(entry.condition, isNull);
-    expect(SettingsIndex.trail(entry, zh), ['设置', '手机操控', 'Android Shell']);
-    expect(SettingsIndex.trail(entry, en), ['Settings', 'Phone control', 'Android Shell']);
-    expect(settingsPage(entry.opens!), isA<AndroidShellPage>());
+    expect(SettingsIndex.trail(entry, zh), ['设置', 'Root 与 Shizuku']);
+    expect(SettingsIndex.trail(entry, en), ['Settings', 'Root & Shizuku']);
+    expect(settingsPage(entry.opens!), isA<PrivilegePage>());
   });
 
   test('ids are unique', () {

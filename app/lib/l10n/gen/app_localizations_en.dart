@@ -1772,178 +1772,6 @@ class L10nEn extends L10n {
   String get terminalCommandHint => 'Open the terminal in this chat\'s folder';
 
   @override
-  String get androidShellTitle => 'Android Shell';
-
-  @override
-  String get androidShellEntryHint => 'Separate system-command channel, off by default';
-
-  @override
-  String get androidShellSubtitle =>
-      'Run Android system commands on this phone via Shizuku or Root (separate from Ubuntu bash).';
-
-  @override
-  String get androidShellEnable => 'Allow Android Shell';
-
-  @override
-  String get androidShellEnableHint =>
-      'Independent of non-disruptive mode and screen confirmation.\n\nOnly adds an Android command channel; Ubuntu tools like bash and run_code keep working side by side.';
-
-  @override
-  String get androidShellConfirmationNote =>
-      'Every command needs confirmation and may change system settings and files.';
-
-  @override
-  String get androidShellMasterOff => 'Turn on Phone control on the previous page first.';
-
-  @override
-  String get androidShellRiskTitle => 'Allow Android system commands?';
-
-  @override
-  String get androidShellRiskBody =>
-      'Runs with the channel\'s actual UID and can modify apps, settings, and shared files—screen app rules can\'t fully block it.\n\nEvery command still needs native approval. Only allow commands you trust.';
-
-  @override
-  String get androidShellRiskAction => 'Allow Android Shell';
-
-  @override
-  String get androidShellBackend => 'Connection method';
-
-  @override
-  String get androidShellDetails => 'Details';
-
-  @override
-  String get androidShellReady => 'Connected';
-
-  @override
-  String get androidShellShizukuHint =>
-      'Uses a running Shizuku (requires separate authorization). Doesn\'t need Android 14, accessibility, or non-disruptive mode.';
-
-  @override
-  String get androidShellInstalled => 'Shizuku installed';
-
-  @override
-  String get androidShellRunning => 'Shizuku running';
-
-  @override
-  String get androidShellGranted => 'Shizuku authorized';
-
-  @override
-  String get androidShellConnected => 'Channel connected';
-
-  @override
-  String get androidShellAuthorize => 'Request Shizuku authorization';
-
-  @override
-  String get androidShellAuthorizeHint =>
-      'Install and start Shizuku first, then tap here to authorize dsh-Go. Opening or refreshing this page won\'t prompt.';
-
-  @override
-  String get androidShellStatus => 'Execution status';
-
-  @override
-  String get androidShellUid => 'Actual UID';
-
-  @override
-  String get androidShellUidUnknown => 'Not reported yet';
-
-  @override
-  String get androidShellRefresh => 'Refresh status';
-
-  @override
-  String get androidShellStop => 'Stop Android Shell';
-
-  @override
-  String get androidShellStopHint => 'Cancels running commands and stops Android Shell; screen control stays on.';
-
-  @override
-  String get androidShellConnectChannel => 'Connect selected channel';
-
-  @override
-  String androidShellErrorCode(String code) {
-    return 'Error code: $code';
-  }
-
-  @override
-  String androidShellLimits(int seconds, int bytes) {
-    return 'Up to $seconds seconds and $bytes output bytes per command';
-  }
-
-  @override
-  String get androidShellErrorDisabled => 'Android Shell is off.';
-
-  @override
-  String get androidShellErrorNotConnected => 'The selected channel is not connected.';
-
-  @override
-  String get androidShellErrorShizukuMissing => 'Install Shizuku first.';
-
-  @override
-  String get androidShellErrorShizukuStopped => 'Start Shizuku, then refresh the status.';
-
-  @override
-  String get androidShellErrorPermissionRequired => 'Explicit authorization in Shizuku is required.';
-
-  @override
-  String get androidShellErrorConnectFailed =>
-      'Connection failed. Check the selected channel and its authorization or running state, then try again.';
-
-  @override
-  String get androidShellErrorIdentityChanged => 'The channel identity changed. Stop, then authorize or connect again.';
-
-  @override
-  String get androidShellErrorHelperStartFailed => 'The Android Shell helper failed to start. The command did not run.';
-
-  @override
-  String get androidShellErrorBusy => 'Another operation is in progress. Try again later or stop Android Shell.';
-
-  @override
-  String get androidShellErrorInvalidArguments => 'Invalid input. Pick the connection method again and retry.';
-
-  @override
-  String get androidShellErrorCancelled => 'The operation was cancelled.';
-
-  @override
-  String get androidShellErrorTimeout =>
-      'The operation timed out. Verify its outcome first; never automatically retry a dispatched command.';
-
-  @override
-  String get androidShellErrorConfirmationDenied => 'The command was not approved.';
-
-  @override
-  String get androidShellErrorCleanupFailed =>
-      'Cleanup didn\'t finish. Retry stopping before running any new commands.';
-
-  @override
-  String get androidShellErrorLocked => 'The phone is locked. Unlock it and retry.';
-
-  @override
-  String get androidShellErrorConfirmationUnavailable =>
-      'Native confirmation cannot be shown. Return to the app and check notification permission.';
-
-  @override
-  String get androidShellErrorTransportLost =>
-      'Channel disconnected. Check the outcome first—never auto-retry a sent command. Reconnect if needed.';
-
-  @override
-  String get androidShellErrorProtocolMismatch => 'This build doesn\'t support the Shell protocol. Update the app.';
-
-  @override
-  String get androidShellErrorNativeUnavailable => 'The Android Shell native module is unavailable in this build.';
-
-  @override
-  String get androidShellErrorInvalidResponse => 'No valid native status was received. Refresh or update the app.';
-
-  @override
-  String get androidShellErrorStopped => 'This round has ended or is paused. Turn it on again and retry.';
-
-  @override
-  String get androidShellErrorStopFailed => 'Stopping was not confirmed. Refresh the status and retry stopping.';
-
-  @override
-  String get androidShellErrorUnknown =>
-      'The outcome could not be confirmed. Verify it first; never automatically retry a dispatched command.';
-
-  @override
   String get androidBackgroundProtectionTitle => 'Enhanced background protection';
 
   @override
@@ -15499,6 +15327,76 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get privilegeTitle => 'Root & Shizuku';
+
+  @override
+  String get privilegeEntryHint => 'Review the authorization used by self-update and phone control';
+
+  @override
+  String get privilegeIntro =>
+      'Root and Shizuku provide permissions for self-update installation and phone control. They do not expose system commands to the AI.';
+
+  @override
+  String get privilegeShizukuTitle => 'Shizuku';
+
+  @override
+  String get privilegeShizukuMissing => 'Shizuku is not installed';
+
+  @override
+  String get privilegeShizukuStopped => 'Shizuku is not running';
+
+  @override
+  String get privilegeShizukuGranted => 'Authorized';
+
+  @override
+  String get privilegeShizukuNotGranted => 'Not authorized';
+
+  @override
+  String get privilegeShizukuAuthorize => 'Authorize Shizuku';
+
+  @override
+  String get privilegeShizukuHint =>
+      'Install and start Shizuku yourself. Once authorized it can be used by self-update and phone control; each feature still confirms in its own flow.';
+
+  @override
+  String get privilegeShizukuRequestFailed =>
+      'Could not request authorization. Check that Shizuku is running, or authorize this app in Shizuku.';
+
+  @override
+  String get privilegeRootTitle => 'Root';
+
+  @override
+  String get privilegeRootHint =>
+      'Managed by KernelSU, Magisk or APatch; the root manager prompts on the first request.';
+
+  @override
+  String get privilegeRootRequest => 'Request Root permission';
+
+  @override
+  String get privilegeRootGranted => 'Root permission granted (UID 0)';
+
+  @override
+  String get privilegeRootDenied => 'Root permission was not granted; allow this app in your root manager.';
+
+  @override
+  String get privilegeRefresh => 'Refresh status';
+
+  @override
+  String get privilegeLoading => 'Reading…';
+
+  @override
+  String get privilegeStatusUnavailable => 'Authorization status is unavailable right now';
+
+  @override
+  String get privilegeUidLabel => 'Current UID';
+
+  @override
+  String get privilegeUidUnknown => 'Unknown';
+
+  @override
+  String get privilegeKeywords => 'Root, Shizuku, authorization, superuser, permission';
+
+  @override
   String get pullRequestRowTitle => 'PR';
 
   @override
@@ -17650,16 +17548,6 @@ class L10nEn extends L10n {
   String get rootTerminalRiskAction => 'Open Root terminal';
 
   @override
-  String get androidShellRootRiskTitle => 'Let AI Shell run commands as Root?';
-
-  @override
-  String get androidShellRootRiskBody =>
-      'Commands the AI starts will run as UID 0 and can change any system file. Each one still needs your confirmation; read it before you confirm.';
-
-  @override
-  String get androidShellRootRiskAction => 'Use Root';
-
-  @override
   String get selfUpdateRootRiskTitle => 'Install the update silently with Root?';
 
   @override
@@ -17670,35 +17558,11 @@ class L10nEn extends L10n {
   String get selfUpdateRootRiskAction => 'Install with Root';
 
   @override
-  String get androidShellRootBackend => 'Root';
-
-  @override
-  String get androidShellErrorRootCancelled => 'Root access was cancelled';
-
-  @override
-  String get androidShellErrorRootStartFailed =>
-      'The Root channel didn\'t start; check that the root manager granted access';
-
-  @override
-  String get androidShellRootHint =>
-      'The Root backend runs commands as UID 0, each still confirmed. The phone must be rooted and its root manager must allow DSH Go to use su.';
-
-  @override
-  String get androidShellConnectRoot => 'Connect the Root channel';
-
-  @override
-  String get androidShellRootAvailable => 'Root available';
-
-  @override
   String get selfUpdateRoot => 'Root';
 
   @override
   String get selfUpdateRootHint =>
       'Installs only verified updates of this app, as UID 0. Your root manager may ask for access.';
-
-  @override
-  String get androidShellErrorRootUnavailable =>
-      'No usable su was found. Make sure the phone is rooted (KernelSU / Magisk / APatch) and that DSH Go is allowed to use su.';
 
   @override
   String get schemaDocumentationTitle => 'Field descriptions';

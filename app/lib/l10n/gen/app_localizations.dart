@@ -3224,318 +3224,6 @@ abstract class L10n {
   /// **'在这个对话的文件夹里打开终端'**
   String get terminalCommandHint;
 
-  /// No description provided for @androidShellTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'Android Shell'**
-  String get androidShellTitle;
-
-  /// No description provided for @androidShellEntryHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'独立的系统命令通道，默认关闭'**
-  String get androidShellEntryHint;
-
-  /// No description provided for @androidShellSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'经 Shizuku 或 Root 执行本机 Android 系统命令（独立于 Ubuntu 里的 bash）。'**
-  String get androidShellSubtitle;
-
-  /// No description provided for @androidShellEnable.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许 Android Shell'**
-  String get androidShellEnable;
-
-  /// No description provided for @androidShellEnableHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'独立开关，不随不打扰模式或屏幕免确认联动。\n\n仅新增 Android 命令通道，不影响 Ubuntu 的 bash / run_code，可同时使用。'**
-  String get androidShellEnableHint;
-
-  /// No description provided for @androidShellConfirmationNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'每条命令均需确认，可能修改系统和文件。'**
-  String get androidShellConfirmationNote;
-
-  /// No description provided for @androidShellMasterOff.
-  ///
-  /// In zh, this message translates to:
-  /// **'先在上一页打开「手机操控」。'**
-  String get androidShellMasterOff;
-
-  /// No description provided for @androidShellRiskTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许执行 Android 系统命令？'**
-  String get androidShellRiskTitle;
-
-  /// No description provided for @androidShellRiskBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'按所选通道的实际 UID 执行，可改应用、系统设置和共享文件，不受屏幕应用名单完整保护。\n\n每条命令仍需原生确认，请只放行可信命令。'**
-  String get androidShellRiskBody;
-
-  /// No description provided for @androidShellRiskAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许 Android Shell'**
-  String get androidShellRiskAction;
-
-  /// No description provided for @androidShellBackend.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接方式'**
-  String get androidShellBackend;
-
-  /// No description provided for @androidShellDetails.
-  ///
-  /// In zh, this message translates to:
-  /// **'详情'**
-  String get androidShellDetails;
-
-  /// No description provided for @androidShellReady.
-  ///
-  /// In zh, this message translates to:
-  /// **'已连接'**
-  String get androidShellReady;
-
-  /// No description provided for @androidShellShizukuHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'使用已启动的 Shizuku（需单独授权），不要求 Android 14、无障碍或不打扰模式。'**
-  String get androidShellShizukuHint;
-
-  /// No description provided for @androidShellInstalled.
-  ///
-  /// In zh, this message translates to:
-  /// **'Shizuku 已安装'**
-  String get androidShellInstalled;
-
-  /// No description provided for @androidShellRunning.
-  ///
-  /// In zh, this message translates to:
-  /// **'Shizuku 正在运行'**
-  String get androidShellRunning;
-
-  /// No description provided for @androidShellGranted.
-  ///
-  /// In zh, this message translates to:
-  /// **'Shizuku 已授权'**
-  String get androidShellGranted;
-
-  /// No description provided for @androidShellConnected.
-  ///
-  /// In zh, this message translates to:
-  /// **'通道已连接'**
-  String get androidShellConnected;
-
-  /// No description provided for @androidShellAuthorize.
-  ///
-  /// In zh, this message translates to:
-  /// **'申请 Shizuku 授权'**
-  String get androidShellAuthorize;
-
-  /// No description provided for @androidShellAuthorizeHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'先安装并启动 Shizuku，再点此授权 dsh-Go；打开或刷新本页不会自动弹窗。'**
-  String get androidShellAuthorizeHint;
-
-  /// No description provided for @androidShellStatus.
-  ///
-  /// In zh, this message translates to:
-  /// **'执行状态'**
-  String get androidShellStatus;
-
-  /// No description provided for @androidShellUid.
-  ///
-  /// In zh, this message translates to:
-  /// **'实际 UID'**
-  String get androidShellUid;
-
-  /// No description provided for @androidShellUidUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'尚未报告'**
-  String get androidShellUidUnknown;
-
-  /// No description provided for @androidShellRefresh.
-  ///
-  /// In zh, this message translates to:
-  /// **'刷新状态'**
-  String get androidShellRefresh;
-
-  /// No description provided for @androidShellStop.
-  ///
-  /// In zh, this message translates to:
-  /// **'停止 Android Shell'**
-  String get androidShellStop;
-
-  /// No description provided for @androidShellStopHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消当前命令并停用独立 Shell，不影响屏幕操控。'**
-  String get androidShellStopHint;
-
-  /// No description provided for @androidShellConnectChannel.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接所选通道'**
-  String get androidShellConnectChannel;
-
-  /// No description provided for @androidShellErrorCode.
-  ///
-  /// In zh, this message translates to:
-  /// **'错误码：{code}'**
-  String androidShellErrorCode(String code);
-
-  /// No description provided for @androidShellLimits.
-  ///
-  /// In zh, this message translates to:
-  /// **'单次最长 {seconds} 秒，输出最多 {bytes} 字节'**
-  String androidShellLimits(int seconds, int bytes);
-
-  /// No description provided for @androidShellErrorDisabled.
-  ///
-  /// In zh, this message translates to:
-  /// **'Android Shell 已关闭。'**
-  String get androidShellErrorDisabled;
-
-  /// No description provided for @androidShellErrorNotConnected.
-  ///
-  /// In zh, this message translates to:
-  /// **'所选通道尚未连接。'**
-  String get androidShellErrorNotConnected;
-
-  /// No description provided for @androidShellErrorShizukuMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'请先安装 Shizuku。'**
-  String get androidShellErrorShizukuMissing;
-
-  /// No description provided for @androidShellErrorShizukuStopped.
-  ///
-  /// In zh, this message translates to:
-  /// **'请先启动 Shizuku，再刷新状态。'**
-  String get androidShellErrorShizukuStopped;
-
-  /// No description provided for @androidShellErrorPermissionRequired.
-  ///
-  /// In zh, this message translates to:
-  /// **'需要你在 Shizuku 中明确授权。'**
-  String get androidShellErrorPermissionRequired;
-
-  /// No description provided for @androidShellErrorConnectFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接失败。请检查所选通道及其授权或运行状态后重试。'**
-  String get androidShellErrorConnectFailed;
-
-  /// No description provided for @androidShellErrorIdentityChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'通道身份已改变，请停止后重新授权或连接。'**
-  String get androidShellErrorIdentityChanged;
-
-  /// No description provided for @androidShellErrorHelperStartFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'Android Shell 辅助进程未能启动，命令未执行。'**
-  String get androidShellErrorHelperStartFailed;
-
-  /// No description provided for @androidShellErrorBusy.
-  ///
-  /// In zh, this message translates to:
-  /// **'有操作正在进行，请稍后重试或先停止 Android Shell。'**
-  String get androidShellErrorBusy;
-
-  /// No description provided for @androidShellErrorInvalidArguments.
-  ///
-  /// In zh, this message translates to:
-  /// **'输入无效，请重新选择连接方式后重试。'**
-  String get androidShellErrorInvalidArguments;
-
-  /// No description provided for @androidShellErrorCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'操作已取消。'**
-  String get androidShellErrorCancelled;
-
-  /// No description provided for @androidShellErrorTimeout.
-  ///
-  /// In zh, this message translates to:
-  /// **'操作超时。先核实结果；已派发的命令不要自动重试。'**
-  String get androidShellErrorTimeout;
-
-  /// No description provided for @androidShellErrorConfirmationDenied.
-  ///
-  /// In zh, this message translates to:
-  /// **'未获准执行命令。'**
-  String get androidShellErrorConfirmationDenied;
-
-  /// No description provided for @androidShellErrorCleanupFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'停止清理未完成，请重试停止，暂勿执行新命令。'**
-  String get androidShellErrorCleanupFailed;
-
-  /// No description provided for @androidShellErrorLocked.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机已锁定，请解锁后重试。'**
-  String get androidShellErrorLocked;
-
-  /// No description provided for @androidShellErrorConfirmationUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前无法显示原生确认，请回到 App 并检查通知权限。'**
-  String get androidShellErrorConfirmationUnavailable;
-
-  /// No description provided for @androidShellErrorTransportLost.
-  ///
-  /// In zh, this message translates to:
-  /// **'通道已断开。先核实结果，切勿自动重试已派发命令；需要时重连。'**
-  String get androidShellErrorTransportLost;
-
-  /// No description provided for @androidShellErrorProtocolMismatch.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前版本不支持此 Shell 协议，请更新 App。'**
-  String get androidShellErrorProtocolMismatch;
-
-  /// No description provided for @androidShellErrorNativeUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'此构建的 Android Shell 原生模块不可用。'**
-  String get androidShellErrorNativeUnavailable;
-
-  /// No description provided for @androidShellErrorInvalidResponse.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有收到有效的原生状态，请刷新或更新 App。'**
-  String get androidShellErrorInvalidResponse;
-
-  /// No description provided for @androidShellErrorStopped.
-  ///
-  /// In zh, this message translates to:
-  /// **'本轮已结束或暂停，请重新开启后再试。'**
-  String get androidShellErrorStopped;
-
-  /// No description provided for @androidShellErrorStopFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'未确认已停止，请刷新状态并重试停止。'**
-  String get androidShellErrorStopFailed;
-
-  /// No description provided for @androidShellErrorUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'未能确认操作结果。先核实结果；已派发的命令不要自动重试。'**
-  String get androidShellErrorUnknown;
-
   /// No description provided for @androidBackgroundProtectionTitle.
   ///
   /// In zh, this message translates to:
@@ -26912,6 +26600,138 @@ abstract class L10n {
   /// **'第 {index} 张'**
   String plugViewGalleryPicture(int index);
 
+  /// No description provided for @privilegeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Root 与 Shizuku'**
+  String get privilegeTitle;
+
+  /// No description provided for @privilegeEntryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看授权状态，供自更新与手机操控使用'**
+  String get privilegeEntryHint;
+
+  /// No description provided for @privilegeIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'Root 与 Shizuku 是供自更新安装、手机操控使用的权限通道，不会向 AI 开放系统命令。'**
+  String get privilegeIntro;
+
+  /// No description provided for @privilegeShizukuTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Shizuku'**
+  String get privilegeShizukuTitle;
+
+  /// No description provided for @privilegeShizukuMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'未安装 Shizuku'**
+  String get privilegeShizukuMissing;
+
+  /// No description provided for @privilegeShizukuStopped.
+  ///
+  /// In zh, this message translates to:
+  /// **'Shizuku 未运行'**
+  String get privilegeShizukuStopped;
+
+  /// No description provided for @privilegeShizukuGranted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已授权'**
+  String get privilegeShizukuGranted;
+
+  /// No description provided for @privilegeShizukuNotGranted.
+  ///
+  /// In zh, this message translates to:
+  /// **'未授权'**
+  String get privilegeShizukuNotGranted;
+
+  /// No description provided for @privilegeShizukuAuthorize.
+  ///
+  /// In zh, this message translates to:
+  /// **'授权 Shizuku'**
+  String get privilegeShizukuAuthorize;
+
+  /// No description provided for @privilegeShizukuHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要自行安装并启动 Shizuku。授权后可供自更新与手机操控使用；各功能仍会在自己的流程里确认。'**
+  String get privilegeShizukuHint;
+
+  /// No description provided for @privilegeShizukuRequestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法发起授权；请确认 Shizuku 正在运行，或在 Shizuku 中为本 App 授权。'**
+  String get privilegeShizukuRequestFailed;
+
+  /// No description provided for @privilegeRootTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Root'**
+  String get privilegeRootTitle;
+
+  /// No description provided for @privilegeRootHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'由 KernelSU / Magisk / APatch 管理；首次请求时由 Root 管理器弹窗确认。'**
+  String get privilegeRootHint;
+
+  /// No description provided for @privilegeRootRequest.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求 Root 权限'**
+  String get privilegeRootRequest;
+
+  /// No description provided for @privilegeRootGranted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已获得 Root 权限（UID 0）'**
+  String get privilegeRootGranted;
+
+  /// No description provided for @privilegeRootDenied.
+  ///
+  /// In zh, this message translates to:
+  /// **'未获得 Root 权限；请在 Root 管理器中允许本 App。'**
+  String get privilegeRootDenied;
+
+  /// No description provided for @privilegeRefresh.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新状态'**
+  String get privilegeRefresh;
+
+  /// No description provided for @privilegeLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取…'**
+  String get privilegeLoading;
+
+  /// No description provided for @privilegeStatusUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法读取授权状态'**
+  String get privilegeStatusUnavailable;
+
+  /// No description provided for @privilegeUidLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前 UID'**
+  String get privilegeUidLabel;
+
+  /// No description provided for @privilegeUidUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知'**
+  String get privilegeUidUnknown;
+
+  /// No description provided for @privilegeKeywords.
+  ///
+  /// In zh, this message translates to:
+  /// **'Root, Shizuku, 授权, 超级用户, 权限'**
+  String get privilegeKeywords;
+
   /// No description provided for @pullRequestRowTitle.
   ///
   /// In zh, this message translates to:
@@ -30602,24 +30422,6 @@ abstract class L10n {
   /// **'打开 Root 终端'**
   String get rootTerminalRiskAction;
 
-  /// No description provided for @androidShellRootRiskTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'让 AI Shell 用 Root 运行命令？'**
-  String get androidShellRootRiskTitle;
-
-  /// No description provided for @androidShellRootRiskBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'AI 发起的命令将以 UID 0 执行，能改动任何系统文件。每条命令仍需你确认，但确认前请看清内容。'**
-  String get androidShellRootRiskBody;
-
-  /// No description provided for @androidShellRootRiskAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'使用 Root'**
-  String get androidShellRootRiskAction;
-
   /// No description provided for @selfUpdateRootRiskTitle.
   ///
   /// In zh, this message translates to:
@@ -30638,42 +30440,6 @@ abstract class L10n {
   /// **'用 Root 安装'**
   String get selfUpdateRootRiskAction;
 
-  /// No description provided for @androidShellRootBackend.
-  ///
-  /// In zh, this message translates to:
-  /// **'Root'**
-  String get androidShellRootBackend;
-
-  /// No description provided for @androidShellErrorRootCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'Root 授权已取消'**
-  String get androidShellErrorRootCancelled;
-
-  /// No description provided for @androidShellErrorRootStartFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'Root 通道没有启动，看看 Root 管理器是否已授权'**
-  String get androidShellErrorRootStartFailed;
-
-  /// No description provided for @androidShellRootHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'Root 后端以 UID 0 运行命令，仍需逐条确认；需要手机已 root 且 Root 管理器允许 DSH Go 使用 su。'**
-  String get androidShellRootHint;
-
-  /// No description provided for @androidShellConnectRoot.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接 Root 通道'**
-  String get androidShellConnectRoot;
-
-  /// No description provided for @androidShellRootAvailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'Root 可用'**
-  String get androidShellRootAvailable;
-
   /// No description provided for @selfUpdateRoot.
   ///
   /// In zh, this message translates to:
@@ -30685,12 +30451,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。'**
   String get selfUpdateRootHint;
-
-  /// No description provided for @androidShellErrorRootUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'未检测到可用的 su。请确认手机已 root（KernelSU / Magisk / APatch）且授予 DSH Go 权限。'**
-  String get androidShellErrorRootUnavailable;
 
   /// No description provided for @schemaDocumentationTitle.
   ///

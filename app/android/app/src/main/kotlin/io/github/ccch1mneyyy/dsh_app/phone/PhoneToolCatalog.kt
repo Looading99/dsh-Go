@@ -24,7 +24,6 @@ object PhoneToolCatalog {
     const val RUN = "run"
     const val TAP_XY = "tap_xy"
     const val HANDOFF = "handoff"
-    const val ANDROID_SHELL = "android_shell"
     const val TASK = "task"
     const val DIAGNOSTICS = DiagnosticsTool.NAME
 

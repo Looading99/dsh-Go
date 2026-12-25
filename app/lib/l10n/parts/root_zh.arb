@@ -11,19 +11,9 @@
   "rootTerminalRiskTitle": "打开 Root 终端？",
   "rootTerminalRiskBody": "这是本机的 UID 0 终端，不在沙箱里。输入的每条命令都直接作用于系统，可能让手机无法启动。",
   "rootTerminalRiskAction": "打开 Root 终端",
-  "androidShellRootRiskTitle": "让 AI Shell 用 Root 运行命令？",
-  "androidShellRootRiskBody": "AI 发起的命令将以 UID 0 执行，能改动任何系统文件。每条命令仍需你确认，但确认前请看清内容。",
-  "androidShellRootRiskAction": "使用 Root",
   "selfUpdateRootRiskTitle": "用 Root 静默安装更新？",
   "selfUpdateRootRiskBody": "将以 UID 0 直接安装这个已校验签名的更新，不再弹出系统安装确认。Root 管理器可能会先请求授权。",
   "selfUpdateRootRiskAction": "用 Root 安装",
-  "androidShellRootBackend": "Root",
-  "androidShellErrorRootCancelled": "Root 授权已取消",
-  "androidShellErrorRootStartFailed": "Root 通道没有启动，看看 Root 管理器是否已授权",
-  "androidShellRootHint": "Root 后端以 UID 0 运行命令，仍需逐条确认；需要手机已 root 且 Root 管理器允许 DSH Go 使用 su。",
-  "androidShellConnectRoot": "连接 Root 通道",
-  "androidShellRootAvailable": "Root 可用",
   "selfUpdateRoot": "Root",
-  "selfUpdateRootHint": "仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。",
-  "androidShellErrorRootUnavailable": "未检测到可用的 su。请确认手机已 root（KernelSU / Magisk / APatch）且授予 DSH Go 权限。"
+  "selfUpdateRootHint": "仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。"
 }

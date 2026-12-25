@@ -409,23 +409,6 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                 }
             }
             "setCompanionSessions" -> result.success(control.setCompanionSessions((call.arguments as? Map<*, *>)?.get("ids")))
-            "androidShellStatus" -> async(result, shortControl = true) { control.shell.status() }
-            "configureAndroidShell" -> {
-                val args = call.arguments as? Map<*, *>
-                val enabled = args?.get("enabled") as? Boolean
-                val backend = args?.get("backend") as? String
-                if (args?.keys != setOf("enabled", "backend") || enabled == null || backend !in setOf("shizuku", "root")) {
-                    result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
-                } else if (enabled && !control.isEnabled()) {
-                    result.success(mapOf("ok" to false, "errorCode" to "disabled"))
-                } else async(result, shortControl = true) { control.shell.configure(enabled, backend!!) }
-            }
-            "androidShellRequestPermission" -> async(result) { control.shell.requestShizukuPermission() }
-            "androidShellConnect" -> {
-                if (call.arguments != null) result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
-                else async(result) { control.shell.connect() }
-            }
-            "androidShellStop" -> { control.shell.cancelAll(); result.success(true) }
             "acknowledgeTaskInterruption" -> async(result) {
                 (call.argument<Any?>("batchToken") as? String)?.let(control::acknowledgeTaskInterruption) == true
             }

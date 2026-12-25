@@ -69,6 +69,13 @@ class UpdatePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
                 activity?.let { !it.isFinishing && !it.isDestroyed && it.hasWindowFocus() } == true &&
                     !privilegedBusy.get() && runCatching { selfUpdater.requestShizukuPermission() }.getOrDefault(false),
             )
+            "requestRootPermission" -> {
+                val epoch = engineEpoch
+                worker.execute {
+                    val granted = runCatching { selfUpdater.requestRootPermission() }.getOrDefault(false)
+                    main.post { if (engineEpoch == epoch) result.success(granted) }
+                }
+            }
             "installPrivileged" -> installPrivileged(call, result)
             "acknowledgeUnknownSelfUpdate" -> acknowledgeUnknown(result)
             "info" -> result.success(installer.info())

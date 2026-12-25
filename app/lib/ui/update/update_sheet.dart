@@ -364,7 +364,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                 status.shizukuInstalled && status.shizukuRunning && status.shizukuGranted
                   ? l10n.selfUpdateReady : l10n.selfUpdatePermissionRequired,
             )),
-            Text('${l10n.androidShellUid}: ${uid ?? l10n.androidShellUidUnknown}', style: small),
+            Text('${l10n.privilegeUidLabel}: ${uid ?? l10n.privilegeUidUnknown}', style: small),
             TextButton(
               key: const ValueKey('update-authorize-shizuku'),
               onPressed: update.loadingInstallStatus ? null : () => unawaited(controller.requestUpdateShizukuPermission()),
