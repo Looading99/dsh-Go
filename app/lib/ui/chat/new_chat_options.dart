@@ -11,16 +11,11 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../remote/agent_engine_bar.dart' show showAgentEngineSheet;
 import '../../l10n/l10n.dart';
-import '../../runtime/runtime_state.dart';
-import '../../state/agent_backend_state.dart' show agentBackendsConnectionProvider;
-import '../../state/connection_state.dart';
 import '../../state/features_state.dart';
 import '../../state/models_state.dart' show modelSelectionScopeProvider;
 import '../../state/new_chat_modes.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
-import '../../state/settings_state.dart';
 import '../common/app_sheet.dart';
 import '../common/list_page_row.dart';
 import '../common/sheet_title_bar.dart';
@@ -64,24 +59,13 @@ IconData presetIcon(String id) => switch (id) {
   _ => AppIcons.configure,
 };
 
-/// The permission a new session gets without a pick: on this device with
-/// 自动批准命令 on (and outside safe mode) session creation switches to full
-/// access (sessions_state.dart `createForConnection`); elsewhere the Host's
-/// default for new sessions.
-String effectiveNewChatPermission(
-  PermissionState state, {
-  required bool local,
-  required bool autoApprove,
-  required bool safeMode,
-}) => local && autoApprove && !safeMode ? 'danger-full-access' : state.hostDefault;
+/// The permission a new session gets without a pick: the Host's default for
+/// new sessions. (The on-device engine's auto-approve override is gone with
+/// the local runtime.)
+String effectiveNewChatPermission(PermissionState state) => state.hostDefault;
 
 /// [effectiveNewChatPermission] for this screen, read once (callbacks).
-String _readEffectivePermission(WidgetRef ref, PermissionState state) => effectiveNewChatPermission(
-  state,
-  local: ref.read(activeConnectionProvider).value?.isLocal ?? false,
-  autoApprove: ref.read(settingsProvider).autoApproveCommands,
-  safeMode: ref.read(localRuntimeProvider).status.inSafeMode,
-);
+String _readEffectivePermission(WidgetRef ref, PermissionState state) => effectiveNewChatPermission(state);
 
 /// The options row: the agent preset, the permissions and (with folders) the
 /// drawer folder this new chat starts with — light items in one centred line.
@@ -108,12 +92,8 @@ class NewChatOptions extends ConsumerWidget {
 
     final permissions = ref.watch(permissionStateProvider(null)).value;
     final hasPermissions = permissions != null && permissions.options.isNotEmpty;
-    final local = ref.watch(activeConnectionProvider.select((c) => c.value?.isLocal ?? false));
-    final autoApprove = ref.watch(settingsProvider.select((s) => s.autoApproveCommands));
-    final safeMode = ref.watch(localRuntimeProvider.select((s) => s.status.inSafeMode));
     final permission = hasPermissions
-        ? pending.permission ??
-              effectiveNewChatPermission(permissions, local: local, autoApprove: autoApprove, safeMode: safeMode)
+        ? pending.permission ?? effectiveNewChatPermission(permissions)
         : null;
     String? permissionLabel;
     if (permissions != null && permission != null) {
@@ -137,16 +117,6 @@ class NewChatOptions extends ConsumerWidget {
     );
 
     final items = <Widget>[
-      // Which engine the chat runs on, where this Host can run agents. Asked
-      // of the connection, not the Host: looking for agents starts them.
-      if (ref.watch(agentBackendsConnectionProvider.select((c) => c?.client.canReachAgentBackends ?? false)))
-        item(
-          const ValueKey('new-chat-engine'),
-          AppIcons.engine,
-          l10n.agentBackendDsh,
-          l10n.agentBackendGroup,
-          () => unawaited(showAgentEngineSheet(context)),
-        ),
       if (presets.length > 1 && shownPreset != null)
         item(
           const ValueKey('new-chat-preset'),

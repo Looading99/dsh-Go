@@ -11,14 +11,10 @@ import '../../l10n/l10n.dart';
 import '../../state/access_state.dart';
 import '../../state/android_features.dart';
 import '../../state/phone_state.dart';
-import '../../state/slim_mode_state.dart';
-import '../../state/system_actions_state.dart';
-import '../common/risk_notice.dart';
 import '../onboarding/onboarding_scaffold.dart';
 import '../phone/phone_disclosure_sheet.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
-import '../theme/theme.dart';
 import 'access_widgets.dart';
 import 'phone_mode_sheet.dart';
 
@@ -74,10 +70,6 @@ class _AccessPickPageState extends ConsumerState<AccessPickPage> {
       final bool ok;
       if (feature == AccessFeature.phone) {
         ok = await _phoneDisclosure() && await _chooseMode();
-      } else if (feature == AccessFeature.systemActions) {
-        ok = await _systemActionsDisclosure();
-      } else if (feature == AccessFeature.files) {
-        ok = await confirmRisk(context, RiskNotices.phoneFilesFirstRun);
       } else {
         ok = true;
       }
@@ -94,13 +86,6 @@ class _AccessPickPageState extends ConsumerState<AccessPickPage> {
     return true;
   }
 
-  Future<bool> _systemActionsDisclosure() async {
-    if (ref.read(systemActionsProvider).disclosureAccepted) return true;
-    if (!await showPhoneDisclosure(context, harmony: true)) return false;
-    await ref.read(systemActionsProvider.notifier).acceptDisclosure();
-    return true;
-  }
-
   /// 关键步骤先问我 / 全程自动, every time 手机操控 is picked: closed without
   /// one, the box stays empty.
   Future<bool> _chooseMode() async {
@@ -114,11 +99,7 @@ class _AccessPickPageState extends ConsumerState<AccessPickPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = DshColors.of(context);
-    final metered = ref.watch(accessReadingsProvider.select((r) => r.value?.metered == true));
     final os = ref.watch(operatingSystemProvider);
-    // The pet put away by 精简模式 a step before: nothing to ask for it.
-    final pets = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.pets)));
     return OnboardingScaffold(
       children: [
         const Spacer(),
@@ -129,18 +110,10 @@ class _AccessPickPageState extends ConsumerState<AccessPickPage> {
           margin: EdgeInsets.zero,
           children: [
             for (final feature in accessFeaturesFor(os))
-              if (pets || feature != AccessFeature.pet)
                 AccessFeatureRow(
                   feature: feature,
                   selected: _picked.contains(feature),
                   onTap: () => unawaited(_toggle(feature)),
-                  lines: feature == AccessFeature.voice && accessVoiceDownloads(os)
-                      ? [
-                          (text: l10n.accessFeatureVoiceNeeds, color: null),
-                          (text: l10n.accessVoiceModel(voiceModelApproxMb), color: null),
-                          if (metered) (text: l10n.accessVoiceMetered, color: colors.warning),
-                        ]
-                      : const [],
                 ),
           ],
         ),

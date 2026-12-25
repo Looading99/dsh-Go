@@ -11,7 +11,6 @@ import '../../state/chat_reveal.dart';
 import '../../state/quick_panel_state.dart';
 import '../common/pressable.dart';
 import '../plugins/native/native_drawer_seams.dart' show nativeQuickPanelEntries;
-import '../session/agent_conversation_panel.dart';
 import '../session/conversation_overview.dart' show ConversationPanelClose;
 import '../session/conversation_panel.dart';
 import '../theme/app_icons.dart';
@@ -25,7 +24,6 @@ extension DrawerDestinationLook on DrawerDestination {
     DrawerDestination.web => AppIcons.webApp,
     DrawerDestination.remote => AppIcons.remoteHosts,
     DrawerDestination.plugins => AppIcons.plugin,
-    DrawerDestination.engine => AppIcons.engine,
     DrawerDestination.settings => AppIcons.settings,
     DrawerDestination.settingsSearch => AppIcons.search,
     DrawerDestination.features => AppIcons.allFeatures,
@@ -35,7 +33,6 @@ extension DrawerDestinationLook on DrawerDestination {
     DrawerDestination.web => l10n.commonWeb,
     DrawerDestination.remote => l10n.commonRemoteHost,
     DrawerDestination.plugins => l10n.hubPlugins,
-    DrawerDestination.engine => l10n.hubSettingsEngine,
     DrawerDestination.settings => l10n.commonSettings,
     DrawerDestination.settingsSearch => l10n.searchSettingsHint,
     DrawerDestination.features => l10n.hubSettingsAllFeatures,
@@ -49,15 +46,11 @@ class QuickPanel extends ConsumerWidget {
     required this.onOpen,
     this.onClose,
     this.sessionId,
-    this.agent = false,
   });
 
   /// The conversation open behind it: the panel is about that one, the shortcuts become
   /// its foot. Null: just the shortcuts.
   final String? sessionId;
-
-  /// An external agent's conversation is open behind it instead ([AgentConversationPanel]).
-  final bool agent;
 
   /// The panel's 0 → 1 animation, for its glass ([SlidingGlass]).
   final Animation<double> motion;
@@ -92,10 +85,6 @@ class QuickPanel extends ConsumerWidget {
       child: SafeArea(
         left: false,
         child: switch (sessionId) {
-          _ when agent => ConversationPanelClose(
-            onClose: onClose,
-            child: AgentConversationPanel(onOpen: onOpen),
-          ),
           final sessionId? => ConversationPanelClose(
             onClose: onClose,
             child: ConversationPanel(sessionId: sessionId, onOpen: onOpen),

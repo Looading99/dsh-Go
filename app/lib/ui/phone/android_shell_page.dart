@@ -8,7 +8,6 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../phone/android_shell_channel.dart';
 import '../../state/phone_state.dart';
-import '../../state/root_state.dart';
 import '../common/app_dialog.dart';
 import '../common/list_page_row.dart';
 import '../common/risk_notice.dart';
@@ -135,8 +134,7 @@ class _AndroidShellPageState extends ConsumerState<AndroidShellPage> {
     }
     // Turning off a Root selection left behind by a removed plugin falls back
     // to Shizuku so the switch always shuts cleanly even while Root is locked.
-    final rootUnlocked = ref.read(localRootUnlockedProvider) && _status.root.available;
-    final backend = !enabled && _status.backend == AndroidShellBackend.root && !rootUnlocked
+    final backend = !enabled && _status.backend == AndroidShellBackend.root
         ? AndroidShellBackend.shizuku
         : _status.backend;
     return _channel.configure(enabled: enabled, backend: backend);
@@ -190,9 +188,6 @@ class _AndroidShellPageState extends ConsumerState<AndroidShellPage> {
   @override
   Widget build(BuildContext context) {
     ref.watch(phoneSettingsObservingProvider);
-    // A Root plugin enabled, disabled or removed: the native side changed
-    // what it offers (and may have dropped a Root link) — read it again.
-    ref.listen(localRootUnlockedProvider, (_, _) => unawaited(_refresh()));
     final l10n = context.l10n;
     final phone = ref.watch(phoneProvider);
     final canSetup = !_loading && _status.supported && !_busy && !_stopping;
@@ -202,18 +197,16 @@ class _AndroidShellPageState extends ConsumerState<AndroidShellPage> {
     final output = _status.limits['maxOutputBytes'];
     final backend = _status.backend;
     final shizuku = backend == AndroidShellBackend.shizuku;
-    final rootUnlocked = ref.watch(localRootUnlockedProvider);
     // Root is offered only while unlocked; a Root selection left behind by a
     // removed plugin shows why it stopped and switches back from here.
     final backends = [
       AndroidShellBackend.shizuku,
       AndroidShellBackend.adb,
-      if (rootUnlocked && _status.root.available) AndroidShellBackend.root,
     ];
     final setUp = switch (backend) {
       AndroidShellBackend.shizuku => _status.shizuku.granted,
       AndroidShellBackend.adb => _status.adb.paired,
-      AndroidShellBackend.root => rootUnlocked && _status.root.available,
+      AndroidShellBackend.root => false,
     };
     final authorize = ListPageRow(
       key: const ValueKey('android-shell-authorize'),

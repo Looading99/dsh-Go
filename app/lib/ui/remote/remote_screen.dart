@@ -7,8 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../remote/relay/relay_backend.dart';
-import '../../runtime/local_footprint.dart';
-import '../../runtime/runtime_state.dart';
 import '../../state/account_api.dart' show AccountProfile;
 import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
@@ -187,8 +185,8 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     final saved = await Navigator.of(context)
         .push<SshHostConfig>(MaterialPageRoute(builder: (_) => const SshHostFormPage()));
     if (saved == null || !mounted) return;
-    final nothingHere = ref.read(localRuntimeProvider).status.runtimeMissing;
-    if (nothingHere && ref.read(activeHostProvider).isLocal) await _use(HostRef.ssh(saved.id));
+    // First run (no host chosen yet): the host just added is the one to use.
+    if (ref.read(activeHostProvider).isLocal) await _use(HostRef.ssh(saved.id));
   }
 
   @override
@@ -435,7 +433,7 @@ class _ActiveCard extends ConsumerWidget {
     final failed = status.phase == HostLinkPhase.failed && error != null;
     // No runtime on this phone: 本机 is nowhere to go back to.
     final canGoLocal =
-        defaultHost.isThisComputer || ref.watch(localRuntimeProvider.select((s) => !s.status.runtimeMissing));
+        defaultHost.isThisComputer;
     return OverviewCard(
       leading: OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind)),
       title: Text(l10n.remoteActiveHost(name)),

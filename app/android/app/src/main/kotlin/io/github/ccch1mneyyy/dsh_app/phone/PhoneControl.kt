@@ -47,8 +47,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.trace.PhoneTrace
 import io.github.ccch1mneyyy.dsh_app.phone.trace.PhoneTraceGate
 import io.github.ccch1mneyyy.dsh_app.phone.trace.PhoneTraceStore
 import io.github.ccch1mneyyy.dsh_app.phone.trace.PhoneTraceSelfCheck
-import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeController
-import io.github.ccch1mneyyy.dsh_app.runtime.DshService
+import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhoneSkillRuntime
 import io.github.ccch1mneyyy.dsh_app.shortcuts.EntryActivity
 import java.io.File
 import java.time.ZoneId
@@ -61,8 +60,8 @@ import java.util.concurrent.TimeUnit
  * Process-wide owner of phone control on Android: the master switch and app lists (prefs), the
  * bridge's lifecycle around the engine (started before DSH launches, stopped when it exits, never
  * in safe mode), the [PhoneEnv] the core runs against, the task's status line, the screen-off
- * stop, and the status pushed to Flutter. [io.github.ccch1mneyyy.dsh_app.runtime.RuntimeController]
- * calls [prepareLaunch] / [launched] / [onEngineReady] / [onEngineStopped].
+ * stop, and the status pushed to Flutter. The local engine that used to call [prepareLaunch] /
+ * [launched] / [onEngineReady] / [onEngineStopped] is gone.
  */
 class PhoneControl private constructor(private val app: Context) : PhoneEnv, ControlListener {
     private val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -213,7 +212,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
 
     private fun resolvePlanSkillOnWorker(name: String, params: Map<String, Any?>, owner: PhoneTasks.Owner,
                                          onPrepared: ((PhonePlan) -> Unit)?): Either<String, PhonePlan> {
-        val runtime = RuntimeController.get(app)
+        val runtime = PhoneSkillRuntime.get(app)
         val origin = runtime.capturePhoneSkillOrigin()
             ?: return Either.Left("当前运行时不可用，未开始技能回放。") // l10n:keep agent not-started result
         val worker = object : PhoneSkillPlanResolver.Worker {
@@ -269,7 +268,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     private val flutterPrefs = app.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
     private val server = McpServer(PhoneToolCatalog.listJson(), { name, args, _ -> sessions.run(sessions.admit(null), name, args) }, SERVER_VERSION,
         diagnostics = { args, caller -> trace.call(null, caller, DiagnosticsTool.NAME, SystemClock.elapsedRealtime()) {
-            RuntimeController.get(app).diagnosticsTool.call(args, caller)
+            PhoneSkillRuntime.get(app).diagnosticsTool.call(args, caller)
         } }, unavailableTool = ::unavailableTool)
     private val bridge = PhoneBridge(server, { line -> logger(line) }, { call ->
         if (call.name == DiagnosticsTool.NAME) PhoneCallWork({ call.run() })
@@ -411,7 +410,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         updateTaskUi(task, state)
         emitStatus()
         scheduleSyncTicker()
-        DshService.refreshWakeLock()
     }
 
     @Volatile private var logger: (String) -> Unit = {}
@@ -457,10 +455,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     }
     val shell: io.github.ccch1mneyyy.dsh_app.phone.shell.AndroidShellController by shellLazy
 
-    /** Immediately disconnects any active root shell lease when the host-root gate locks. */
-    fun revokeRootShell() {
-        if (shellLazy.isInitialized()) shell.revokeRoot()
-    }
     private val previewLazy: Lazy<BackgroundPreview> = lazy {
         BackgroundPreview(app, { taskId -> existingBackground()?.previewTarget(taskId) }, { taskId ->
             val task = sessions.task(taskId)?.tasks?.snapshot()
@@ -525,7 +519,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         if (traceSelfCheckLazy.isInitialized()) traceSelfCheck.stop(client)
     }
 
-    /** Any active phone task or running self-check requiring CPU WakeLock in DshService. */
+    /** Any active phone task or running self-check. */
     fun hasActiveTask(): Boolean =
         sessions.all().any { it.tasks.activeOwner() != null } ||
             (selfCheckLazy.isInitialized() && selfCheck.needsReceiver) ||
@@ -635,7 +629,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         null
     }
 
-    // ── Engine lifecycle (RuntimeController's worker thread) ───────────────────────
+    // ── Engine lifecycle (kept for the phone plugin; no local engine calls it now) ──
 
     /**
      * Before a normal DSH launch, mounts the bridge even with control off: diagnostics is independent.
@@ -746,7 +740,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         PhoneRegistry.overlayGate?.clearStatus { /* Stale displayed status only. */ }
         core.worker.retire()
         refreshScreenOff()
-        DshService.refreshWakeLock()
     }
 
     val bridgeListening: Boolean get() = bridge.listening
@@ -970,7 +963,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         updateTaskUi(tasks, s)
         emitStatus()
         scheduleSyncTicker()
-        DshService.refreshWakeLock()
     }
 
     private fun selectExecution(task: PhoneTasks, owner: PhoneTasks.Owner): (((() -> Unit) -> Boolean)?) {
@@ -979,7 +971,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         // Consecutive calls by the same owner keep its displayed control. Platform sinks
         // run after the short Tasks -> selection commit, never while either lock is held.
         PhoneRegistry.overlayGate?.clearStatus { /* Check displayed status's own guard only. */ }
-        DshService.updateNotification(app)
         LiveActivity.refresh(app)
         emitStatus()
         return displaySelection.guard(ticket)
@@ -996,13 +987,11 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             // Always enqueue: an old displayed status may be stale after B became selected.
             PhoneRegistry.overlayGate?.clearStatus(cleanup)
         }
-        DshService.updateNotification(app)
         LiveActivity.refresh(app)
     }
 
     private fun setStatusLine(text: String?, ifCurrent: (() -> Unit) -> Boolean) {
         if (!displaySelection.status(text, ifCurrent)) return
-        DshService.updateNotification(app)
         LiveActivity.refresh(app)
     }
 
@@ -1033,7 +1022,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             screenReceiver = null
         }
         scheduleSyncTicker()
-        DshService.refreshWakeLock()
     }
 
     /** The local start method runs on main and requires registration before taking a lease. */
@@ -1140,7 +1128,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         val args = raw as? Map<*, *> ?: if (raw == null) emptyMap<String, Any?>() else {
             done(mapOf("error" to "invalid", "detail" to "arguments")); return
         }
-        RuntimeController.get(app).phoneSkills(null) { learnedSkills.ui(method, args, it) }
+        PhoneSkillRuntime.get(app).phoneSkills(null) { learnedSkills.ui(method, args, it) }
             .whenComplete { value, failure -> done(if (failure == null) value else skillError(failure)) }
     }
 
@@ -1151,7 +1139,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         return {
             val op = call.params["op"]
             val value = try {
-                val runtime = RuntimeController.get(app)
+                val runtime = PhoneSkillRuntime.get(app)
                 val origin = runtime.capturePhoneSkillOrigin()
                 if (origin == null || skillRuns.epoch() != epoch || !runtime.phoneSkillOriginCurrent(origin) ||
                     !isEnabled() && op != "catalog" && op != "get") throw PhoneSkillProblem("unavailable", "Phone control is unavailable.")
@@ -1594,7 +1582,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
                 instance ?: PhoneControl(context.applicationContext).also { instance = it }
             }
 
-        /** Without creating it (DshService builds notifications before anything else may exist). */
+        /** Without creating it. */
         fun peek(): PhoneControl? = instance
 
         /** The master switch 「手机操控」, without creating the controller. */

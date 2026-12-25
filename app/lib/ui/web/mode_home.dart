@@ -7,10 +7,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../runtime/android_background_turns.dart';
 import '../../state/sessions_state.dart';
 import '../../state/ui_mode_state.dart';
-import '../modes/mode_switch.dart';
 import '../shell/home_shell.dart';
 import '../theme/theme.dart';
 import 'web_home.dart';
@@ -36,7 +34,6 @@ class _ModeHomeState extends ConsumerState<ModeHome> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(androidBackgroundTurnsProvider);
     final mode = ref.watch(uiModeProvider);
     if (!mode.loaded) {
       // Read back with the rest of the settings: no frame of the other home.
@@ -56,14 +53,11 @@ class _ModeHomeState extends ConsumerState<ModeHome> {
             child: widget.web?.call(_handoff) ?? WebHome(initial: _handoff),
           )
         : KeyedSubtree(key: const ValueKey(UiMode.native), child: widget.native ?? const HomeShell());
-    // A launch into 伙伴 or 酒馆 opens that page over the home first.
-    return ModeLaunch(
-      child: AnimatedSwitcher(
-        duration: AppMotion.of(context, AppMotion.page),
-        switchInCurve: AppMotion.enter,
-        switchOutCurve: AppMotion.exit,
-        child: home,
-      ),
+    return AnimatedSwitcher(
+      duration: AppMotion.of(context, AppMotion.page),
+      switchInCurve: AppMotion.enter,
+      switchOutCurve: AppMotion.exit,
+      child: home,
     );
   }
 }

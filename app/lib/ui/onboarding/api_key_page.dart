@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/app_info.dart';
-import '../../state/onboarding_state.dart';
 import '../../state/settings_state.dart';
 import '../common/field_paste.dart';
 import '../providers/provider_widgets.dart' show FormBottomBar;
@@ -97,7 +96,6 @@ class _ApiKeyPageState extends ConsumerState<ApiKeyPage> with FieldPaste<ApiKeyP
     setState(() => _saving = true);
     try {
       await ref.read(settingsProvider.notifier).setApiKey(key);
-      await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(false);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -118,7 +116,6 @@ class _ApiKeyPageState extends ConsumerState<ApiKeyPage> with FieldPaste<ApiKeyP
 
   Future<void> _skip() async {
     FocusScope.of(context).unfocus();
-    await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true);
     widget.onDone?.call();
   }
 

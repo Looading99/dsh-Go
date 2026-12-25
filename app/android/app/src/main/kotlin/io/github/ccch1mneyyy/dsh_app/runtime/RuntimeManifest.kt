@@ -39,8 +39,8 @@ data class RuntimeManifest(
 
         internal fun fromJson(json: JSONObject): RuntimeManifest {
             val schema = try { if (json.has("schema")) json.getInt("schema") else 1 }
-                catch (_: Exception) { throw RuntimeUpgradeBlocked("manifest") }
-            if (schema == 1 && json.has("layers")) throw RuntimeUpgradeBlocked("manifest")
+                catch (_: Exception) { throw IllegalStateException("manifest") }
+            if (schema == 1 && json.has("layers")) throw IllegalStateException("manifest")
             val archives = when (schema) {
                 1 -> listOf(RuntimeArchive(json.getString("rootfs"), json.optLong("rootfsBytes", -1L),
                     json.optString("rootfsSha256").ifEmpty { null }, json.optLong("uncompressedBytes", -1L)))
@@ -62,9 +62,9 @@ data class RuntimeManifest(
                         }
                     }
                 } catch (_: Exception) {
-                    throw RuntimeUpgradeBlocked("manifest")
+                    throw IllegalStateException("manifest")
                 }
-                else -> throw RuntimeUpgradeBlocked("manifest")
+                else -> throw IllegalStateException("manifest")
             }
             val launch = json.optJSONObject("launch") ?: JSONObject()
             val argvJson = launch.optJSONArray("argv")

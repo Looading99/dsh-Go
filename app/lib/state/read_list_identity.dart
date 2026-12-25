@@ -1,20 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:dsh_client/dsh_client.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 
-import '../runtime/local_paths.dart';
-import '../runtime/runtime_bridge.dart';
-import '../runtime/runtime_state.dart';
-import 'account_state.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
 import 'read_list_epoch.dart';
-import 'settings_state.dart';
 
 /// The source of a *display* snapshot. No endpoint token, password, header or
 /// credential value is retained. The format version separates future DTOs.
@@ -31,37 +24,6 @@ class ReadListIdentity {
   @override
   int get hashCode => digest.hashCode;
 }
-
-/// Resolve the real root asynchronously. An absent/unknown root is not an
-/// identity. Installation changes retry the resolution; start/stop does not.
-final localReadListRootProvider = FutureProvider<String?>((ref) async {
-  ref.watch(
-    localRuntimeProvider.select(
-      (s) => (
-        s.status.installedVersion,
-        s.status.phase == RuntimePhase.installing || s.status.phase == RuntimePhase.notInstalled,
-      ),
-    ),
-  );
-  try {
-    final root = LocalPaths.root ?? '${(await getApplicationSupportDirectory()).path}/runtime/rootfs';
-    return await Directory(root).resolveSymbolicLinks();
-  } on Object {
-    return null;
-  }
-});
-
-class _RootEpoch {
-  bool resetting = false;
-  int generation = 0;
-
-  void observe(bool next) {
-    if (next && !resetting) generation++;
-    resetting = next;
-  }
-}
-
-final _rootEpochProvider = Provider((ref) => _RootEpoch());
 
 class _ResolvedDirectories {
   final _digests = <String, String>{};
@@ -103,7 +65,7 @@ HostConnection? readListConnection(AsyncValue<HostConnection?> value, HostRef se
   if (value.isLoading || value.hasError) return null;
   final connection = value.value;
   if (connection == null || !connection.hasDsh || connection.kind != selected.kind) return null;
-  if (!selected.isLocal && connection.hostId != selected.id) return null;
+  if (connection.hostId != selected.id) return null;
   return connection;
 }
 
@@ -144,47 +106,8 @@ final readListIdentityProvider = Provider<ReadListIdentity?>((ref) {
 
   switch (selected.kind) {
     case HostKind.local:
-      final (loaded, resetting, version, mode) = ref.watch(
-        localRuntimeProvider.select(
-          (s) => (
-            s.loaded,
-            s.loaded && (s.status.phase == RuntimePhase.installing || s.status.phase == RuntimePhase.notInstalled),
-            s.status.installedVersion,
-            s.status.mode,
-          ),
-        ),
-      );
-      final rootEpoch = ref.watch(_rootEpochProvider);
-      rootEpoch.observe(resetting);
-      final root = ref.watch(localReadListRootProvider).value;
-      if (resetting || !loaded || root == null || version == null || version.isEmpty) return null;
-      if (!ref.watch(settingsProvider.select((s) => s.loaded))) return null;
-      // AccountController deliberately keeps the last known login across a
-      // process disconnect. Unknown identities are never inferred as signed out.
-      final account = ref.watch(accountProvider);
-      final accountController = ref.read(accountProvider.notifier);
-      if (connection == null
-          ? !accountController.readListIdentityKnown
-          : !accountController.readListIdentityFor(connection.client)) {
-        return null;
-      }
-      final accountId = switch (account.phase) {
-        AccountPhase.signedIn => account.profile?.id,
-        AccountPhase.signedOut => 'signed-out',
-        AccountPhase.unsupported => 'unsupported',
-        _ => null,
-      };
-      if (accountId == null || accountId.length > 256 || root.length > 4096 || version.length > 256) return null;
-      return ReadListIdentity.of([
-        'local',
-        root,
-        version,
-        mode.name,
-        rootEpoch.generation,
-        account.phase.name,
-        accountId,
-        epoch,
-      ]);
+      // No on-device engine: the placeholder default has no list identity.
+      return null;
     case HostKind.computer:
       // Nothing here vouches for who the lists belong to; they are read afresh.
       return null;

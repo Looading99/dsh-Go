@@ -15,7 +15,6 @@
   "riskPetOverlayAction": "Abrir ajustes",
   "askAiTooltip": "Preguntar a la IA",
   "askAiHelpTitle": "Ayuda",
-  "askAiHelpSubtitle": "¿Dudas? Pregunta a la IA",
   "askAiAboutApp": "Sobre la app DSH Go: {question}",
   "askAiWithGuide": "Sobre la app DSH Go: {question}\nResponde según la guía adjunta.",
   "askAiNoGuide": "Este host no tiene la guía de DSH Go, así que las respuestas podrían no ser exactas",

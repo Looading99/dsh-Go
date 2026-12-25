@@ -9,7 +9,6 @@ import '../../../l10n/l10n.dart';
 import '../../../phone/trace/phone_trace.dart';
 import '../../../phone/trace/phone_trace_channel.dart';
 import '../../../state/artifacts.dart';
-import '../../../state/connection_state.dart';
 import '../../../state/phone_operator_state.dart';
 import '../../common/brief_notice.dart';
 import '../../common/list_page_row.dart';
@@ -37,13 +36,12 @@ class _PhoneTracePageState extends ConsumerState<PhoneTracePage> {
 
   Future<void> _export(PhoneTraceEntry entry, {required bool save}) async {
     if (_exporting != null) return;
-    final client = ref.read(localConnectionProvider).value?.client;
     final files = ref.read(filesChannelProvider);
     setState(() => _exporting = entry.traceId);
     try {
       final json = await _channel.exportJson(
         entry.traceId,
-        localClient: client,
+        localClient: null,
         requestLog: ref.read(phoneOperatorRequestLogProvider),
       );
       if (json == null) throw const FormatException('Phone trace no longer retained');

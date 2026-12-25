@@ -1,6 +1,5 @@
 package io.github.ccch1mneyyy.dsh_app.launch
 
-import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeController
 
 /**
  * Whether this launch is a cold start of the engine: the launch screen then stays for its whole
@@ -10,11 +9,11 @@ import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeController
 internal object LaunchEngine {
     /**
      * [runningAtLaunch]: the engine already ran when the first activity of this process was
-     * created (one that outlived the app, taken over again). [started]: LaunchStart started it
-     * for this launch (null: it hasn't decided yet, then [phaseNow] being `starting` counts).
+     * created (one that outlived the app, taken over again). [started]: the removed LaunchStart started it
+     * for this launch. With the local runtime gone nothing starts it, so this is always false.
      */
     fun cold(runningAtLaunch: Boolean, started: Boolean?, phaseNow: String?): Boolean =
-        !runningAtLaunch && (started ?: (phaseNow == RuntimeController.Phase.STARTING.wire))
+        !runningAtLaunch && (started ?: (phaseNow == "starting"))
 }
 
 /**

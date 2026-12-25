@@ -29,7 +29,6 @@ import 'engagement_widgets.dart';
 import 'market_disclaimer.dart';
 import 'market_widgets.dart';
 import 'official_connectors.dart' show isOfficialConnectorPackage;
-import 'plugin_reload_action.dart';
 import 'native/native_plugin_section.dart';
 import 'plugin_actions.dart';
 import 'plugin_load_status.dart';
@@ -592,7 +591,6 @@ class BundleSheet extends ConsumerWidget {
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary, height: 1.6),
                   ),
                 ),
-              if (!gone) PluginReloadAction(bundle: bundle),
               if (configSeats.isNotEmpty) ...[
                 // A third-party plugin's own config page in DSH Web: its
                 // schema form, its island page, or the way to DSH Web.

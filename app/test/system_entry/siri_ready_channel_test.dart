@@ -50,7 +50,7 @@ void main() {
     expect(received.cast<NewChatEntry>().map((entry) => (entry.text, entry.voice)), [
       (text, false),
       (text, false),
-      ('', true),
+      ('', false),
       ('', false),
     ]);
     await first.cancel();

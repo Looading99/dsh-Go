@@ -8,7 +8,6 @@ import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import io.github.ccch1mneyyy.dsh_app.voice.VoiceDiagnostics
 import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeManifest
 import io.github.ccch1mneyyy.dsh_app.update.ApkInstaller
 import org.json.JSONObject
@@ -26,7 +25,7 @@ import kotlin.concurrent.thread
  *   uncompressedBytes, files}}` (the bundled runtime's `assets/runtime/manifest.json`).
  * - `engineLog {maxBytes}` → the last lines of the engine's log file (`dsh.log`, and the
  *   rotated `dsh.log.1` before it), which outlives the app process. Lines were already
- *   masked when written (`CrashClassifier.redact`); Dart masks them again.
+ *   masked when written; Dart masks them again.
  *
  * - `info.evidence` contains bounded persisted app errors/voice stages and this app's
  *   system exit metadata, with per-source availability. No exception bodies or exit traces.
@@ -62,7 +61,7 @@ class DiagnosticsPlugin : FlutterPlugin, io.flutter.embedding.engine.plugins.act
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "info" -> background(result) { mapOf("app" to app(), "device" to device(), "manifest" to manifest(), "voice" to VoiceDiagnostics.snapshot(context), "evidence" to DiagnosticsEvidence.snapshot(context)) }
+            "info" -> background(result) { mapOf("app" to app(), "device" to device(), "manifest" to manifest(), "evidence" to DiagnosticsEvidence.snapshot(context)) }
             "recordAppError" -> DiagnosticsEvidence.record(context, "appErrors", call.arguments, result)
             "recordVoiceStage" -> DiagnosticsEvidence.record(context, "voiceStages", call.arguments, result)
             "collectSystemIme" -> systemIme.collect(result)

@@ -33,7 +33,7 @@ Follow [README.md](README.md) to prepare the toolchain and runtime. Ordinary app
 - Linux desktop (x64): on Ubuntu/Debian, install `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, `liblzma-dev`, `libayatana-appindicator3-dev`, `libsecret-1-dev`, `libpulse-dev`, `patchelf`, `squashfs-tools`, and `desktop-file-utils` (or distro equivalents). Packaging automatically downloads and SHA-256-verifies Node.js `22.24.0` (`linux-x64`) and the static AppImage runtime.
 - macOS desktop: a Mac (macOS 13 or newer) with a full Xcode. Packaging automatically downloads and SHA-256-verifies Node.js `22.24.0` (`darwin-arm64`, `darwin-x64`).
 
-The bundled runtime uses DSH `0.3.0-rc.2`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `DSH_VERSION` in `runtime/build-runtime.sh`; `runtime/locks/dsh-0.2.1-rc.4/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
+The bundled runtime uses DSH `0.3.0-rc.2`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `DSH_VERSION`; `runtime/locks/dsh-0.2.1-rc.4/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
 
 ## Keep changes focused
 
@@ -105,23 +105,7 @@ node sdk/plugin-kit/scripts/sync-skill.mjs --check
 python3 tooling/check_docs_hygiene.py
 ```
 
-**Linux desktop (x64):** on a Linux `x86_64` host, package the single-file `AppImage` (static FUSE3 Type 2 runtime) and portable `.tar.gz` bundle with `tooling/build-desktop-linux.sh` (bundles SHA-256-verified Node.js `22.24.0` `linux-x64`, non-default desktop plugin libs, `AppRun`, `dsh-go.desktop`, and `install-linux.sh`); options include `--out`, `--format all|appimage|tar`, `--dry-run`, `--build-name`, `--build-number`, `--entry` (and `--flutter`). See `.github/workflows/desktop-linux.yml` for the Ubuntu 22.04 (glibc 2.35 baseline) CI build and verification workflow.
-
-**macOS desktop:** on a Mac with Xcode, package `dsh-go-macos-<arm64|x64>-<version>.dmg` with `tooling/build-desktop-macos.sh` (one universal build thinned per chip, each with SHA-256-verified Node.js `22.24.0` and npm); options include `--out`, `--arch all|arm64|x64`, `--dry-run`, `--build-name`, `--build-number`, `--entry` (and `--flutter`). The signing and notarization variables are in [docs/release.md](docs/release.md). Without a Mac, push to a `macos/**` branch (or start the workflow by hand when nothing of the desktop changed): `.github/workflows/desktop-macos.yml` compiles, installs and walks through it, and keeps the disk images and pictures as artifacts.
-
-```bash
-tooling/build-desktop-linux.sh --dry-run
-tooling/build-desktop-linux.sh --out dist
-```
-
-**HarmonyOS:** after changing `app/ohos/`, run the strict ArkTS compile; after changing `runtime/ohos/`, an engine patch or a HarmonyOS channel, run the full gate (inputs and results are described in [GATES.zh.md](tooling/ohos/GATES.zh.md)). HarmonyOS changes must not change Android's behavior or runtime bytes.
-
-```bash
-JAVA_HOME=/path/to/jdk tooling/ohos/check-arkts.sh --sdk /path/to/ohos-sdk/linux --hms-stubs
-bash tooling/ohos/run-gates.sh --config ../gate-inputs.json --out ../gate-run-001
-```
-
-For APK validation, use the build entry point in the README. For changes to Android processes, PRoot, direct startup, phone control or update installation, record the ABI, Android version, startup mode and device used. Desktop test results do not establish device behavior.
+For APK validation, use the build entry point in the README. For changes to Android processes, phone control or update installation, record the ABI, Android version, startup mode and device used. 
 
 Online checks, deployments and publishing scripts under `services/` and `infra/` are not part of routine contribution checks. When changing a companion service, confirm that tests target your own local environment; do not run examples with production credentials.
 

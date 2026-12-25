@@ -2,9 +2,6 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../phone/phone_channel.dart';
-import 'connection_state.dart';
-import 'hosts_state.dart';
-import 'sessions_state.dart';
 
 /// UI provenance only. Native independently binds its original attachment/root.
 class PhoneSkillUseOrigin {
@@ -14,26 +11,10 @@ class PhoneSkillUseOrigin {
   final String sessionId;
   final int selectionRevision;
 
-  static PhoneSkillUseOrigin? capture(ProviderContainer container, String sessionId) {
-    final active = container.read(activeConnectionProvider);
-    final local = container.read(localConnectionProvider);
-    if (container.read(activeHostProvider) != HostRef.local || active.isLoading || active.hasError ||
-        local.isLoading || local.hasError || active.value?.isLocal != true || local.value?.isLocal != true ||
-        container.read(currentSessionProvider) != sessionId) {
-      return null;
-    }
-    final client = local.value!.client;
-    final generation = client.mux.generation;
-    if (!identical(active.value?.client, client) || generation == null) return null;
-    return PhoneSkillUseOrigin._(client, generation, sessionId,
-      container.read(currentSessionProvider.notifier).selectionRevision);
-  }
+  /// Phone skills belong to the on-device engine, which this build no longer has.
+  static PhoneSkillUseOrigin? capture(ProviderContainer container, String sessionId) => null;
 
-  bool current(ProviderContainer container) {
-    final now = capture(container, sessionId);
-    return now != null && identical(now.client, client) && identical(now.generation, generation) &&
-      now.selectionRevision == selectionRevision;
-  }
+  bool current(ProviderContainer container) => false;
 }
 
 /// One prepared choice, handed to the composer without replacing its source.

@@ -104,7 +104,7 @@ ImageSource imageSourceOf(String url) {
 /// without a known working directory the path stays relative: the Host
 /// resolves it against the session's own.
 String workspaceImagePath(String path, {String? baseDir, String? cwd, bool local = false}) {
-  final base = baseDir ?? cwd ?? (local ? localWorkspaceDir : null);
+  final base = baseDir ?? cwd;
   return resolveSessionPath(path, cwd: base);
 }
 

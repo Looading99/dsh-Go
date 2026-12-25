@@ -5,15 +5,10 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../companion/social/companion_social_controller.dart' show socialStoreProvider;
-import '../companion/social/social_identity.dart';
-import '../companion/social/social_models.dart' show companionSocialProvider;
-import '../forum/forum_auth.dart';
 import '../secrets/secure_storage.dart';
 import '../share_hosted/hosted_links_state.dart';
 import 'android_features.dart';
 import 'hosts_state.dart';
-import 'read_list_epoch.dart';
 import 'settings_state.dart';
 
 final credentialStorageProvider = Provider<AppSecureStorage>(
@@ -50,25 +45,11 @@ class CredentialRecovery {
   /// again after. The stores themselves cache nothing, and saved SSH hosts keep
   /// only their configuration here.
   Future<void> recover() async {
-    await SocialIdentity.recoverStorage(
-      _ref.read(socialIdentityStoreProvider),
-      () => _ref.read(credentialStorageProvider).recover(confirmed: true),
-      _release,
-    );
+    await _ref.read(credentialStorageProvider).recover(confirmed: true);
     _ref.invalidate(credentialsUnreadableProvider);
     // As signing out does: a relay host can't be connected to any more.
     await _ref.read(activeHostProvider.notifier).forget((host) => host.kind == HostKind.relay);
     await _ref.read(settingsProvider.notifier).reloadCredentials();
   }
 
-  void _release() {
-    _ref.read(readListCredentialEpochProvider.notifier).advance();
-    _ref
-      ..invalidate(companionSocialProvider)
-      ..invalidate(socialStoreProvider)
-      ..invalidate(socialIdentityProvider)
-      ..invalidate(hostedLinksProvider)
-      ..invalidate(relayBackendProvider)
-      ..invalidate(forumAuthProvider);
-  }
 }

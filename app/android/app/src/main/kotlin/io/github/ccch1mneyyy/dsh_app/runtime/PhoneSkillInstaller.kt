@@ -1,6 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.runtime
 
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillDraft
+import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhoneSkillRuntime
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
@@ -19,10 +20,10 @@ internal class PhoneSkillWrite(val document: PhoneSkillDraft.Ready,
     private var outcome: PhoneSkillInstallResult? = null
     /** Small immutable receipt metadata; no Markdown or route bytes. */
     data class SaveBinding(val identity: PhoneSkillBundleInstaller.Identity,
-        val origin: RuntimeController.PhoneSkillOrigin?,
+        val origin: PhoneSkillRuntime.PhoneSkillOrigin?,
         val descriptors: Map<String, io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillRoute.Descriptor>)
     private var binding = bundle?.let { SaveBinding(it.identity, null, it.descriptors) }
-    @Synchronized fun bindSaveOrigin(origin: RuntimeController.PhoneSkillOrigin): RuntimeController.PhoneSkillOrigin {
+    @Synchronized fun bindSaveOrigin(origin: PhoneSkillRuntime.PhoneSkillOrigin): PhoneSkillRuntime.PhoneSkillOrigin {
         val current = binding ?: return origin // Single-document write has no bundle query.
         current.origin?.let { return it } // Never borrow a later Runtime/root for this write.
         binding = current.copy(origin = origin)
@@ -67,11 +68,11 @@ internal sealed interface PhoneSkillInstallResult {
 }
 
 /**
- * A new user skill, on RuntimeController's rootfs worker. Never updates a managed/user directory.
+ * A new user skill. The local runtime worker is gone, so callers only ever see STALE.
  * The final directory is exclusively created; a same-directory move publishes the staged SKILL.md.
  * Default move checks for an existing target; ATOMIC_MOVE would allow replacing it.
  * Root swaps share the worker; containment checks do not sandbox a hostile same-UID process
- * concurrently replacing parent directories (the same boundary as ManagedSkillInstaller).
+ * concurrently replacing parent directories.
  */
 internal object PhoneSkillInstaller {
     fun install(

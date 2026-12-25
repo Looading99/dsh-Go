@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../state/engine_control.dart';
 import '../../state/hosts_state.dart';
 import '../../state/plugins_state.dart';
 import '../common/app_dialog.dart';
@@ -28,7 +27,6 @@ Future<PluginInstallJob> runPluginInstall(BuildContext context, PluginInstallReq
   final l10n = context.l10n;
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final navigator = Navigator.of(context, rootNavigator: true);
   final host = container.read(pluginHostProvider);
   final job = await container.read(pluginInstallsProvider.notifier).install(request);
   final name = request.title ?? request.name;
@@ -36,18 +34,12 @@ Future<PluginInstallJob> runPluginInstall(BuildContext context, PluginInstallReq
   if (job.phase == PluginInstallPhase.succeeded) Feel.finished(once: job.requestId);
   switch (job.phase) {
     case PluginInstallPhase.succeeded when job.needsRestart:
-      if (host?.isLocal ?? false) {
-        if (navigator.mounted) {
-          unawaited(offerEngineRestart(navigator.context, container, name));
-        }
-      } else {
-        messenger?.showSnackBar(
-          SnackBar(
-            duration: const Duration(seconds: 6),
-            content: Text(l10n.pluginsInstalledRemoteRestart(name, host?.label ?? l10n.commonRemoteHost)),
-          ),
-        );
-      }
+      messenger?.showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 6),
+          content: Text(l10n.pluginsInstalledRemoteRestart(name, host?.label ?? l10n.commonRemoteHost)),
+        ),
+      );
     case PluginInstallPhase.succeeded:
       messenger?.showBriefNotice(l10n.pluginsInstalledNamed(name));
     case PluginInstallPhase.cancelled:
@@ -182,36 +174,6 @@ Future<bool> confirmMarketRisk(BuildContext context, MarketEntry entry) async {
     return false;
   }
   return true;
-}
-
-/// Restart dialog for the on-device engine after `restart-required`.
-Future<void> offerEngineRestart(BuildContext context, ProviderContainer container, String name) async {
-  final l10n = context.l10n;
-  final restart = await showAppDialog<bool>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(l10n.pluginsRestartRequired),
-      content: Text(l10n.pluginsRestartExplanation(name)),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(l10n.commonLater)),
-        FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(l10n.pluginsRestartEngine)),
-      ],
-    ),
-  );
-  if (restart != true) return;
-  try {
-    if (await EngineControl.restart(container)) return;
-  } on Object {
-    // Native start/stop errors need the same visible failure as a stop timeout.
-  }
-  if (!context.mounted) return;
-  await showAppDialog<void>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      content: Text(l10n.pluginsReloadFailed),
-      actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.commonClose))],
-    ),
-  );
 }
 
 /// A confirmation that a host change retired: nothing was sent. These open
@@ -525,14 +487,7 @@ Future<bool> removePluginBundle(BuildContext context, PluginBundle bundle, {Rout
                 : l10n.pluginsUninstalledRestartRemote(title, host.label),
           ),
           persist: false,
-          action: local
-              ? SnackBarAction(
-                  label: l10n.pluginsRestartNow,
-                  onPressed: () {
-                    if (owned()) unawaited(EngineControl.restart(container));
-                  },
-                )
-              : null,
+          action: null,
         ),
       );
       return true;
@@ -573,12 +528,7 @@ Future<void> togglePluginBundle(BuildContext context, PluginBundle bundle, bool 
                         : l10n.pluginsDisabledRestartRemote(host!.label)),
             ),
             persist: false,
-            action: local
-                ? SnackBarAction(
-                    label: l10n.pluginsRestartNow,
-                    onPressed: () => unawaited(EngineControl.restart(container)),
-                  )
-                : null,
+            action: null,
           ),
         );
     }

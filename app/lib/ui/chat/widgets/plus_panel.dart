@@ -24,16 +24,12 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../plugins/native/native_model.dart';
 import '../../../plugins/native/native_state.dart';
-import '../../../runtime/runtime_state.dart';
-import '../../../state/android_features.dart';
 import '../../../state/chat_state.dart';
 import '../../../state/connection_state.dart';
 import '../../../state/features_state.dart';
 import '../../../state/hosts_state.dart';
 import '../../../state/phone_state.dart';
 import '../../../state/session_modes.dart';
-import '../../../state/settings_state.dart';
-import '../../../state/system_actions_state.dart';
 import '../../common/app_sheet.dart';
 import '../../common/list_page_row.dart';
 import '../../common/risk_notice.dart';
@@ -42,7 +38,6 @@ import '../../common/sheet_title_bar.dart';
 import '../../features/feature_format.dart';
 import '../../features/permission_page.dart' show confirmPermission, writePermissionDefault;
 import '../../phone/phone_control_screen.dart' show PhoneConfirmModeText;
-import '../../phone/system_actions_page.dart';
 import '../../session/conversation_overview.dart' show PanelContextRow;
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
@@ -203,12 +198,6 @@ class _PlusRoot extends ConsumerWidget {
           _ThisChatCard(sessionId: sessionId, contextUse: contextUse),
         ],
         if (phoneOn) ...[const SizedBox(height: 24), const _PhoneCard()],
-        if (dsh &&
-            ref.watch(operatingSystemProvider) == 'ohos' &&
-            ref.watch(systemActionsProvider.select((s) => s.enabled))) ...[
-          const SizedBox(height: 24),
-          const _SystemActionsCard(),
-        ],
         const SizedBox(height: 20),
       ],
     );
@@ -419,31 +408,6 @@ class _PhoneCard extends ConsumerWidget {
   }
 }
 
-/// 系统操作: confirmed the way the chat's permissions say, so there is no mode to
-/// pick here; the row opens its page.
-class _SystemActionsCard extends StatelessWidget {
-  const _SystemActionsCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return ListPageCard(
-      title: l10n.systemActionsTitle,
-      margin: const EdgeInsets.symmetric(horizontal: PlusPanelMetrics.side),
-      children: [
-        ListPageRow(
-          title: l10n.systemActionsConfirmTitle,
-          value: l10n.systemActionsConfirmValue,
-          onTap: () => Navigator.of(
-            context,
-            rootNavigator: true,
-          ).push(MaterialPageRoute<void>(builder: (_) => const SystemActionsPage())),
-        ),
-      ],
-    );
-  }
-}
-
 /// 本对话的权限: the four presets, then what new conversations start with.
 class SessionPermissionPage extends ConsumerStatefulWidget {
   const SessionPermissionPage({super.key, required this.sessionId});
@@ -516,12 +480,7 @@ class _SessionPermissionPageState extends ConsumerState<SessionPermissionPage> {
         ),
       );
     } else {
-      final effectiveDefault = effectiveNewChatPermission(
-        state,
-        local: ref.watch(activeConnectionProvider.select((c) => c.value?.isLocal ?? false)),
-        autoApprove: ref.watch(settingsProvider.select((s) => s.autoApproveCommands)),
-        safeMode: ref.watch(localRuntimeProvider.select((s) => s.status.inSafeMode)),
-      );
+      final effectiveDefault = effectiveNewChatPermission(state);
       final defaults = state.defaultOptions ?? state.options.where((o) => o.value != 'auto').toList();
       final revision = state.defaultRevision;
       final canDefault =

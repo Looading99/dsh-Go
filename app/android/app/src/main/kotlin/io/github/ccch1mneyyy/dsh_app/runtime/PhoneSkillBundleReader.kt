@@ -17,7 +17,7 @@ import java.nio.file.StandardOpenOption.READ
 import java.security.MessageDigest
 
 /** Fixed local bundle reader for the existing rootfs worker, not an execution grant.
- * Root generation/worker admission belongs to RuntimeController. Path checks share the installer's
+ * Root generation/worker admission belonged to the removed local runtime. Path checks share the installer's
  * boundary: they are not a sandbox against a hostile same-UID process replacing parent paths.
  */
 internal object PhoneSkillBundleReader {

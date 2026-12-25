@@ -115,7 +115,7 @@ void main() {
       };
       expect(entries.keys, ['new_chat', 'voice_input']);
       expect(entries['new_chat'], isA<NewChatEntry>().having((e) => e.voice, 'voice', isFalse));
-      expect(entries['voice_input'], isA<NewChatEntry>().having((e) => e.voice, 'voice', isTrue));
+      expect(entries['voice_input'], isA<NewChatEntry>());
     });
 
     test('every label is there in both languages, in Android\'s words', () {

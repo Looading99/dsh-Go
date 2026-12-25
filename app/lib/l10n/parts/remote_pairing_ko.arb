@@ -1,5 +1,4 @@
 {
-  "remotePairEntry": "QR 코드로 컴퓨터 페어링",
   "remotePairTitle": "컴퓨터 페어링",
   "remotePairSubtitle": "Remote 계정 없이 바로 연결하며, DeepSeek 비밀번호나 로그인 자격 증명은 전송되지 않아요",
   "remotePairNeedsDeepSeek": "먼저 DeepSeek에 로그인하세요",

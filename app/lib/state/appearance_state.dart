@@ -12,8 +12,7 @@ import '../themes/accent.dart';
 import '../themes/plugin_theme_mapper.dart';
 import '../themes/theme_library.dart';
 import '../themes/theme_pack.dart';
-import 'hosts_state.dart' show activeHostProvider;
-import 'plugins_state.dart' show installedPluginsProvider, localSafeModeProvider;
+import 'plugins_state.dart' show installedPluginsProvider;
 
 /// 配色从哪来。
 enum AccentSource {
@@ -314,17 +313,8 @@ final themePreviewOverrideProvider =
       ThemePreviewOverrideController.new,
     );
 
-/// Whether the active host suppresses plugin-contributed themes due to local safe mode.
-final activePluginThemeSafeModeProvider = Provider<bool>((ref) {
-  final host = ref.watch(activeHostProvider);
-  if (!host.isLocal) return false;
-  return ref.watch(localSafeModeProvider);
-});
-
 /// Declarative themes contributed by enabled plugins on the active host.
-/// Empty during local safe mode so third-party themes stay inactive.
 final pluginThemePacksProvider = Provider<List<({NativeTheme source, ThemePack pack})>>((ref) {
-  if (ref.watch(activePluginThemeSafeModeProvider)) return const [];
   final themes = ref.watch(nativeThemesProvider);
   return [
     for (final theme in themes) (source: theme, pack: themePackFromNativeTheme(theme)),
@@ -340,10 +330,6 @@ final _resolvedPluginThemeProvider = Provider<({ThemePack? pack, PluginThemeFall
   final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
   if (!isPluginThemeId(id)) {
     return const (pack: null, fallback: PluginThemeFallbackReason.none, fromCache: false);
-  }
-  if (ref.watch(activePluginThemeSafeModeProvider)) {
-    // Preserve persisted themePackId so leaving safe mode smoothly restores the plugin theme.
-    return const (pack: null, fallback: PluginThemeFallbackReason.safeMode, fromCache: false);
   }
   final pluginPacks = ref.watch(pluginThemePacksProvider);
   for (final entry in pluginPacks) {

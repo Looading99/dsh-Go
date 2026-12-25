@@ -19,7 +19,6 @@
   "pullRequestChangesRequested": "要求修改",
   "pullRequestApproved": "已批准",
   "pullRequestReviewRequired": "待审",
-  "pullRequestSignInValue": "登录后可看",
   "pullRequestNoAccessValue": "看不到仓库",
   "pullRequestRateLimitedValue": "GitHub 限流",
   "pullRequestCiFailing": "有检查失败",
@@ -105,38 +104,5 @@
         "type": "String"
       }
     }
-  },
-  "pullRequestSignInNeeded": "{repo} 可能是私有仓库，登录 GitHub 后才能看到它的 PR 和检查。",
-  "@pullRequestSignInNeeded": {
-    "placeholders": {
-      "repo": {
-        "type": "String"
-      }
-    }
-  },
-  "pullRequestNoAccess": "GitHub 账号 @{login} 看不到 {repo}。组织的仓库可能要先在 GitHub 上批准这个应用，或者换一个有权限的账号。",
-  "@pullRequestNoAccess": {
-    "placeholders": {
-      "login": {
-        "type": "String"
-      },
-      "repo": {
-        "type": "String"
-      }
-    }
-  },
-  "pullRequestSignIn": "登录 GitHub",
-  "pullRequestSwitchAccount": "换个账号",
-  "pullRequestSignedIn": "用 GitHub 账号 @{login} 查询",
-  "@pullRequestSignedIn": {
-    "placeholders": {
-      "login": {
-        "type": "String"
-      }
-    }
-  },
-  "pullRequestAnonymous": "没登录 GitHub：只能看公开仓库，GitHub 对同一网络每小时只给 60 次请求",
-  "pullRequestSignOut": "退出",
-  "pullRequestSignInTitle": "登录 GitHub 查看 PR",
-  "pullRequestSignInLead": "登录后能看私有仓库的 PR 和 CI。GitHub 的 repo 权限也包括写入，App 只用它读 PR、检查和评审；令牌只存在这台设备上，只发给 api.github.com。不用了可以在 GitHub 的「Settings › Applications」里撤销。"
+  }
 }

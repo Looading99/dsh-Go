@@ -10,10 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
-import '../runtime/local_paths.dart';
 import 'chat_state.dart';
-import 'connection_state.dart';
-import 'settings_state.dart';
 
 /// What sort of file an artifact is (icon, label, preview, MIME type).
 enum ArtifactKind {
@@ -754,10 +751,8 @@ class PhoneOutputsController extends Notifier<List<PhoneOutput>> {
 
   @override
   List<PhoneOutput> build() {
-    final local = ref.watch(activeConnectionProvider.select((c) => c.value?.isLocal ?? false));
-    final storage = ref.watch(settingsProvider.select((s) => s.phoneStorage));
-    _enabled = local && (storage || LocalPaths.noGuest);
-    if (_enabled) unawaited(refresh());
+    // The on-device engine's output folder is gone; nothing to scan locally.
+    _enabled = false;
     return const [];
   }
 

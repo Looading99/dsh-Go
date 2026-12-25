@@ -6,9 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../runtime/local_footprint.dart';
-import '../../runtime/runtime_bridge.dart';
-import '../../runtime/runtime_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/android_features.dart';
 import '../../state/hosts_state.dart';
@@ -17,7 +14,6 @@ import '../../state/phone_overlay_prefs.dart';
 import '../../state/phone_skills_state.dart';
 import '../../state/phone_state.dart';
 import '../../state/phone_turn_end.dart';
-import '../../state/skydive_state.dart';
 import '../common/app_sheet.dart';
 import '../common/app_dialog.dart';
 import '../common/ask_ai.dart';
@@ -28,7 +24,6 @@ import '../settings/background_guide_page.dart';
 import '../settings/index/spots.dart';
 import '../settings/index/spot_anchor.dart';
 import '../common/list_page_row.dart';
-import '../common/status_chip.dart';
 import '../common/overview_card.dart';
 import '../features/feature_kit.dart';
 import '../shell/page_frame.dart';
@@ -40,7 +35,6 @@ import 'a11y_restore_sheet.dart';
 import 'always_allow_page.dart';
 import 'app_rules_page.dart';
 import 'dnd_mode_page.dart';
-import 'ios_pet_pip_section.dart';
 import 'ios_phone_link_section.dart';
 import 'phone_disclosure_sheet.dart';
 import 'phone_operator_model_picker.dart';
@@ -52,7 +46,6 @@ import 'phone_skills_page.dart';
 import 'phone_widgets.dart';
 import 'restricted_settings_guide.dart';
 import 'screen_text_sheet.dart';
-import 'skydive/skydive_lab_page.dart';
 
 extension PhoneConfirmModeText on PhoneConfirmMode {
   String get label => switch (this) {
@@ -254,15 +247,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
       _toast(next ? context.l10n.phoneEnableFailed : context.l10n.phoneDisableFailed);
       return;
     }
-    final runtime = ref.read(localRuntimeProvider).status;
-    final String done;
-    if (result.restarting) {
-      done = next ? context.l10n.phoneControlEnabledRestarting : context.l10n.phoneControlDisabledRestarting;
-    } else if (next && runtime.phase != RuntimePhase.running) {
-      done = context.l10n.phoneControlEnabledPending;
-    } else {
-      done = next ? context.l10n.phoneEnabled : context.l10n.phoneDisabled;
-    }
+    final done = next ? context.l10n.phoneEnabled : context.l10n.phoneDisabled;
     // A confirmation: brief. The failure above keeps the default four seconds.
     showBriefNotice(context, done);
     if (next) await _offerBackgroundGuide();
@@ -348,7 +333,6 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
     final state = ref.watch(phoneProvider);
     final dismiss = state.policies?.autoDismissEnabled;
     final blocker = ref.watch(phoneBlockerProvider);
-    final runtime = ref.watch(localRuntimeProvider.select((s) => s.status));
     final status = state.status;
     final ready = state.loaded && status.ready;
     final toggle = _switchHandler(state, blocker);
@@ -386,7 +370,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
             duration: AppMotion.of(context, AppMotion.quick),
             layoutBuilder: (current, previous) =>
                 Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
-            child: Text(_statusLine(state, runtime, blocker), key: ValueKey(_statusLine(state, runtime, blocker))),
+            child: Text(_statusLine(state, blocker), key: ValueKey(_statusLine(state, blocker))),
           ),
           onTap: toggle == null ? null : () => _onToggle(!status.enabled),
           trailing: state.toggling
@@ -522,10 +506,6 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
           const QuietSpinner(padding: EdgeInsets.symmetric(vertical: 32))
         else if (ready) ...[
           if (status.enabled) ..._setup(status) else const _WhatItDoes(),
-          if (ref.watch(operatingSystemProvider) == 'android') ...[
-            gap,
-            _SkydiveEntryCard(onTap: () => _push(const SkydiveLabPage())),
-          ],
           gap,
           ..._rules(state),
           gap,
@@ -719,8 +699,6 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
           const PhoneLinkSection(),
           PageFootnote(l10n.iosPhoneLinkIntro),
           const SizedBox(height: 24),
-          const IosPetPipSection(),
-          PageFootnote(l10n.iosPetPipHint),
           const SizedBox(height: 24),
           ListPageCard(children: [returnRow]),
           const SizedBox(height: 24),
@@ -733,22 +711,18 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
   ValueChanged<bool>? _switchHandler(PhoneState state, PhoneBlocker? blocker) {
     if (state.toggling || !state.loaded) return null;
     if (blocker == PhoneBlocker.notReady) return null;
-    // Safe mode loads no plugins: allow turning off (the plugin may be the
-    // problem), not on.
-    if (blocker == PhoneBlocker.safeMode && !state.status.enabled) return null;
+    // Without the on-device engine the switch can only be turned off.
+    if (blocker != null && !state.status.enabled) return null;
     return (v) => unawaited(_onToggle(v));
   }
 
   /// The overview's one line: what state it is in, or the one thing left.
-  String _statusLine(PhoneState state, RuntimeStatus runtime, PhoneBlocker? blocker) {
+  String _statusLine(PhoneState state, PhoneBlocker? blocker) {
     final s = state.status;
     if (!state.loaded) return context.l10n.phoneControlReadingEllipsis;
     if (blocker == PhoneBlocker.notReady) return context.l10n.phoneControlNotReady;
     if (!s.enabled) return context.l10n.phoneControlNotEnabled;
-    if (blocker == PhoneBlocker.safeMode) return context.l10n.phoneControlSafeModeNotLoaded;
     if (blocker == PhoneBlocker.remoteHost) return context.l10n.phoneControlLocalOnly;
-    if (runtime.runtimeMissing) return context.l10n.localEnvPhoneNeedsRuntime;
-    if (runtime.phase != RuntimePhase.running) return context.l10n.phoneControlAfterEngineStarts;
     if (!s.a11y.enabled) return context.l10n.phoneControlNeedsAccessibility;
     return context.l10n.phoneControlReady;
   }
@@ -1038,12 +1012,6 @@ class _BlockerNote extends ConsumerWidget {
         title: l10n.phoneControlNotReady,
         text: l10n.phoneControlModuleNotReady,
       ),
-      PhoneBlocker.safeMode => PhoneNote(
-        tone: NoteTone.warn,
-        icon: AppIcons.safeMode,
-        title: l10n.phoneControlSafeModeUnavailable,
-        text: l10n.phoneControlSafeModeHint,
-      ),
       PhoneBlocker.remoteHost => PhoneNote(
         icon: AppIcons.remoteHost,
         title: l10n.phoneControlRemoteHost,
@@ -1215,49 +1183,6 @@ class _SkillsRow extends ConsumerWidget {
       onTap: () =>
           Navigator.of(context)
               .push(MaterialPageRoute<void>(builder: (_) => PhoneSkillsPage(drafts: drafts > 0 && skills == 0))),
-    );
-  }
-}
-
-class _SkydiveEntryCard extends ConsumerWidget {
-  const _SkydiveEntryCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (creds, enabled, active, voiceEnabled, activeVoice) = ref.watch(
-      skydiveStateProvider.select(
-        (s) => (s.credentials, s.useAsExperimentalChannel, s.sessionActive, s.voiceEnabled, s.activeVoiceEnabled),
-      ),
-    );
-    final showVoiceIcon = active ? activeVoice : voiceEnabled;
-    final subtitle = active
-        ? (activeVoice ? '实时语音控屏运行中 · 点击控制' : '实时会话运行中 · 点击查看与控制')
-        : enabled && creds != null
-        ? '${voiceEnabled ? '实时语音已就绪' : '已启用实验渠道'} · ${creds.email ?? creds.planLabel}'
-        : creds != null
-        ? '已登录（${creds.planLabel}）· 点击进入实验室'
-        : '未登录 ChatGPT · 点击进入实验室';
-    final (chipTone, chipLabel) = active
-        ? (StatusTone.ok, '运行中')
-        : enabled && creds != null
-        ? (StatusTone.ok, voiceEnabled ? '语音已开' : '已启用')
-        : creds != null
-        ? (StatusTone.idle, creds.planLabel)
-        : (StatusTone.idle, '实验性');
-    return ListPageCard(
-      children: [
-        ListPageRow(
-          key: const ValueKey('phone-skydive-entry'),
-          icon: showVoiceIcon ? AppIcons.voice : AppIcons.running,
-          title: 'Skydive 实时视觉渠道',
-          subtitle: subtitle,
-          trailing: StatusChip(tone: chipTone, label: chipLabel),
-          chevron: true,
-          onTap: onTap,
-        ),
-      ],
     );
   }
 }

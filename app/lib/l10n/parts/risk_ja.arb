@@ -15,7 +15,6 @@
   "riskPetOverlayAction": "設定を開く",
   "askAiTooltip": "AIに聞く",
   "askAiHelpTitle": "ヘルプ",
-  "askAiHelpSubtitle": "分からないことはAIに質問できます",
   "askAiAboutApp": "DSH Goアプリについて：{question}",
   "askAiWithGuide": "DSH Goアプリについて：{question}\n添付の使い方ガイドに沿って回答してください。",
   "askAiNoGuide": "このホストにはDSH Goの使い方ガイドがないため、回答が正確でない場合があります",

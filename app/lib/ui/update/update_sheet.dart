@@ -7,8 +7,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../state/root_state.dart' show localRootUnlockedProvider;
-import '../../state/star_prompt.dart' show starPromptGateProvider, starPromptProvider;
 import '../../state/update_state.dart';
 import '../../update/release.dart' show releaseNotesFor;
 import '../../update/privileged_installer.dart';
@@ -21,7 +19,6 @@ import '../common/sheet_title_bar.dart';
 import '../settings/settings_widgets.dart' show SettingsSection;
 import '../phone/android_shell_page.dart';
 import '../shell/brand_mark.dart';
-import '../star/star_prompt_dialog.dart' show openStarProject;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../common/brief_notice.dart';
@@ -120,7 +117,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
   /// The route on screen: a Root route left behind by a removed Root plugin
   /// reads as the normal installer (the controller drops it too once idle).
   UpdateInstallRoute _route(AppUpdateState update) =>
-      update.installRoute == UpdateInstallRoute.root && !ref.read(localRootUnlockedProvider)
+      update.installRoute == UpdateInstallRoute.root
       ? UpdateInstallRoute.system
       : update.installRoute;
 
@@ -357,7 +354,6 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     final controller = ref.read(appUpdateProvider.notifier);
     final status = update.privilegedStatus;
     // Root is offered only while a Root plugin is enabled on this phone.
-    final rootUnlocked = ref.watch(localRootUnlockedProvider);
     final route = _route(update);
     final small = Theme.of(context).textTheme.bodySmall;
     final uid = status.shizukuUid;
@@ -373,7 +369,6 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
             DropdownMenuItem(value: UpdateInstallRoute.system, child: Text(l10n.selfUpdateSystem)),
             DropdownMenuItem(value: UpdateInstallRoute.shizuku, child: Text(l10n.selfUpdateShizuku)),
             DropdownMenuItem(value: UpdateInstallRoute.adb, child: Text(l10n.selfUpdateAdb)),
-            if (rootUnlocked) DropdownMenuItem(value: UpdateInstallRoute.root, child: Text(l10n.selfUpdateRoot)),
           ],
           onChanged: update.loadingInstallStatus ? null : (value) {
             if (value == null) return;
@@ -382,7 +377,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
           },
         ),
         const SizedBox(height: 8),
-        Text(rootUnlocked ? l10n.selfUpdateSecurityNoteRoot : l10n.selfUpdateSecurityNote, style: small),
+        Text(l10n.selfUpdateSecurityNote, style: small),
         if (route != UpdateInstallRoute.system) ...[
           const SizedBox(height: 8),
           Text(route == UpdateInstallRoute.root ? l10n.selfUpdateRootHint : l10n.selfUpdateNativeConfirm, style: small),
@@ -678,48 +673,11 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     }
     switch (update.task) {
       case UpdateTaskPhase.idle:
-        // Public builds also ask for a star here, until the star prompt is answered.
-        final askStar = ref.watch(starPromptGateProvider) && !ref.watch(starPromptProvider).finished;
-        void star() => unawaited(
-          openStarProject(ProviderScope.containerOf(context, listen: false), ScaffoldMessenger.maybeOf(context)),
-        );
-        const tight = EdgeInsets.symmetric(horizontal: 8);
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (askStar)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(minimumSize: _buttonSize, padding: tight),
-                      onPressed: close,
-                      child: Text(l10n.commonLater),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      key: const ValueKey('update-star'),
-                      style: FilledButton.styleFrom(minimumSize: _buttonSize, padding: tight),
-                      onPressed: star,
-                      icon: const Icon(AppIcons.starProject, size: 18),
-                      label: Text(l10n.updateStarProject),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: _buttonSize, padding: tight),
-                      onPressed: () => unawaited(controller.startDownload()),
-                      child: Text(l10n.updateUpdateNow),
-                    ),
-                  ),
-                ],
-              )
-            else
-              pair(l10n.commonLater, close, l10n.updateUpdateNow, () => unawaited(controller.startDownload())),
+            pair(l10n.commonLater, close, l10n.updateUpdateNow, () => unawaited(controller.startDownload())),
             if (!update.isSkipped)
               TextButton(
                 onPressed: () {

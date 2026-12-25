@@ -35,7 +35,6 @@ import io.github.ccch1mneyyy.dsh_app.files.saf.SafOpenMode
 import io.github.ccch1mneyyy.dsh_app.files.saf.SafPathResolver
 import io.github.ccch1mneyyy.dsh_app.files.saf.SafScope
 import io.github.ccch1mneyyy.dsh_app.files.saf.SafSharePrefs
-import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeController
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -58,7 +57,7 @@ class DshDocumentsProvider : DocumentsProvider() {
         documents = SafDocuments(
             SafPathResolver(rootfs, posix),
             SafSharePrefs.get(app).state,
-            { RuntimeController.get(app).isRootfsSafeForMaintenance() },
+            { SafSharePrefs.get(app).state.rootMaintenanceReady },
             invalidated = revocations::invalidate,
             mimeTypeFromExtension = MimeTypeMap.getSingleton()::getMimeTypeFromExtension,
         )
@@ -75,7 +74,7 @@ class DshDocumentsProvider : DocumentsProvider() {
             val segments = uri.pathSegments
             if (uri.authority == authority && segments.size == 4 && segments[0] == "tree" && segments[2] == "document") {
                 val id = SafDocumentId.parse(segments[3])
-                state.withAccess(id.scope.id, { RuntimeController.get(app).isRootfsSafeForMaintenance() }) {
+                state.withAccess(id.scope.id, { SafSharePrefs.get(app).state.rootMaintenanceReady }) {
                     super.canonicalize(uri)
                 }
             } else super.canonicalize(uri)
@@ -284,8 +283,6 @@ class DshDocumentsProvider : DocumentsProvider() {
     }
 
     private inline fun <T> documentCall(block: () -> T): T = try {
-        // A cold persisted maintenance gate waits for the controller's worker verification.
-        if (SafSharePrefs.get(app).state.rootMaintenanceEnabled) RuntimeController.get(app)
         block()
     }
     catch (error: FileNotFoundException) { throw error }

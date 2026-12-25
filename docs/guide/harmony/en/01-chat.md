@@ -19,7 +19,6 @@ On a phone, tap into the composer, then tap the model under it. On a tablet or w
 
 ## Images, files and voice
 
-Tap the plus button next to the composer and choose **Photos**, **Take photo** or **File**. You can attach up to 9 items per message. Under **This chat** in the same panel you can change this chat's **Permissions** and turn **Plan mode** on or off; while system actions are on, a **System actions** card is there too, and **Confirmation** in it opens their page.
 
 - On DSH Remote, **File** appears when the host's Remote plugin supports uploads. The normal 200 MB per-file attachment limit applies, while the host checks its plugin version and network path (Relay/TURN typically allow up to 20 MB). Files upload in chunks to the current chat's working folder and auto-rename on collision without overwriting; if an upload fails, the message is not sent. Older hosts accept images only — update their Remote plugin and reconnect.
 - If the current model can't view images, they're sent to the AI as files. Switch to a vision-capable model to let the AI see them.
@@ -34,27 +33,19 @@ When signed in to DeepSeek or using an API key, DeepSeek's recognizer is used by
 
 ## Read aloud and voice calls
 
-Under each reply there is a **Read aloud** key: tap to hear the reply, tap again to stop. It's also in the reply's long-press menu and on Tavern character messages. Code blocks, tables and raw URLs are skipped. DeepSeek's voice is used by default (billed to your signed-in DeepSeek account, or the API key in Settings when signed out); you can also switch to the phone's own voice, which costs nothing and works offline:
 
-<!-- nav: commonSettings,voiceSettingsTitle,speechVoiceTitle -->
-`Settings › Voice › Reading voice` · [Open](dshgo://open/voice-reading)
 
-**Voice call** in the plus panel opens a call: speak and pause to send, and answers are read as they stream. Speaking while the AI talks interrupts it to listen (turn off **Interrupt by speaking** in Settings); tap the center orb to skip a reply. Controls at the bottom are **Mute**, **Hang up** and **Speaker** / **Earpiece**, and approval or question cards appear right on the call screen. The top-right button changes **Call background** (**Deep sea**, **My picture**, or your **Companion**). **Keep call in background** is on by default, using a continuous background task to keep calls alive when switching apps or locking the screen (if the system denies or revokes the task, calls still end in the background); turn it off in Settings or Call settings. Live captions come from HarmonyOS's on-device recognizer (Mandarin) with no download needed; the text sent to the AI still uses the recognition mode in Voice settings (cloud modes upload the recording).
 
 ## Create images and video
 
 When the current host has the image and video plugin, the plus panel adds a **Create** tile. Tap it to enter create mode: a capsule above the composer shows settings such as "Image · 3:4 · 2 images". Tap the capsule to switch type, model, aspect, count and quality (plus duration and sound for video), or tap × to leave create mode while keeping your text. You can also just ask the AI, "draw a cat napping on the windowsill".
 
-Add reference images from the plus panel as usual; for video, the first image is the **First** frame and the second is the **Last** frame.
 
 - Results show **AI-generated**, the model, aspect and an estimated cost when available; tap any image to swipe through the batch full screen.
 - Under images you can save, share or **Regenerate**; More has **Edit**, **Copy prompt** and **Details**. If a prompt fails moderation, tap **Revise** to edit it in the composer; if an image fails to load, **Reload image** re-reads the file without generating again or charging again.
 - Tap a video for in-app playback, pause and seeking (if it won't play, tap **Open in another app**); saving to the gallery asks for system confirmation each time. Remote videos download only when you open them.
 
-If the host lacks the plugin, **Create** offers **Install on this host**. Configure providers and API keys in [Settings](10-settings.md):
 
-<!-- nav: commonSettings,mediaSettingsTitle -->
-`Settings › Images and video` · [Open](dshgo://open/media)
 
 ## Commands
 
@@ -122,7 +113,6 @@ Swipe right to left over a chat to slide in **Shortcuts** (horizontally scrollab
 
 With a chat open, the panel shows **Info** and **Plugins** tabs, with terminal and full chat details at the top right:
 
-- **Basics**: full title (tap to rename), time, steps, changed files, output speed (tokens/sec), context use and tokens spent — each number jumps to its tab in chat details. On the Trajectory tab of **Chat details**, finished turns start collapsed with their start time; tap a turn card to jump straight back to that turn in chat, or tap the right-hand arrow to expand its steps.
 - Quick controls: workspace, **Runs on** (choose whether this chat runs commands and reads/writes files on this host or a chosen folder on an SSH host), model, thinking depth, permissions, plan mode, agent preset, host and DSH version; model, thinking depth, permissions and plan mode can be changed right here.
 - GitHub PR tracking: when the workspace is a GitHub repo and its branch has a pull request, a **PR** row shows state (open/draft/closed/merged) and CI status dot. Tap for failed checks (with the rest folded up to 100), review/merge status and Open on GitHub; closed or merged PRs show only while the branch's current commit is in them. Public repos need no sign-in (60 req/hr, 5-minute refresh); private repos can sign in to GitHub (`repo` scope, token kept on device, refreshes every minute and after each turn).
 - Status cards: **Progress** (goal and open to-dos), **Background jobs** (running first; tap for output) and **Subagents** appear when present; tap a card title to open chat details.

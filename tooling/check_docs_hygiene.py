@@ -59,8 +59,6 @@ CORE_ENTRY_FILES = (
     "CONTRIBUTING.md",
     "CONTRIBUTING.en.md",
     "docs/architecture.md",
-    "app/ios/README.md",
-    "app/ohos/README.md",
 )
 
 # Single-patch maintenance contracts are retired; only these consolidated or
@@ -76,8 +74,6 @@ ALLOWED_MAINTENANCE_FILES = frozenset({
 HASH_LOCKED_DOCS = frozenset({
     "docs/design/harmonyos/speech-pcm.md",
     "runtime/ohos/linux/native/README.md",
-    "tooling/ohos/embedding-fixes/LICENSE.flutter_har_zip.md",
-    "tooling/ohos/research/tinyemu-sleep-micros/README.zh.md",
 })
 
 FORBIDDEN_PRIVATE_PHRASES = (

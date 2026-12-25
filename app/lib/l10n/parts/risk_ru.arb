@@ -15,7 +15,6 @@
   "riskPetOverlayAction": "Открыть настройки",
   "askAiTooltip": "Спросить ИИ",
   "askAiHelpTitle": "Справка",
-  "askAiHelpSubtitle": "Спросите ИИ обо всём непонятном",
   "askAiAboutApp": "О приложении DSH Go: {question}",
   "askAiWithGuide": "О приложении DSH Go: {question}\nОтветьте по приложенному руководству.",
   "askAiNoGuide": "На этом хосте нет руководства DSH Go, поэтому ответы могут быть неточными",

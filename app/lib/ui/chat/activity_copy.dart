@@ -229,32 +229,21 @@ List<String> get universalTipPhrases => [
   appL10n.activityTipHoldSettings,
   appL10n.activityTipFork,
   appL10n.activityTipEditResend,
-  appL10n.activityTipVoiceCall,
-  appL10n.activityTipReadAloud,
   appL10n.activityTipShareReplay,
   appL10n.activityTipArchiveRestore,
   appL10n.activityTipWebMode,
   appL10n.activityTipRemoteHosts,
   appL10n.activityTipAllFeatures,
-  appL10n.activityTipPetDrag,
-  appL10n.activityTipCompanionPat,
-  appL10n.activityTipTavern,
-  appL10n.activityTipWorkshop,
   appL10n.activityTipSchedules,
 ];
 
 /// Android 专属技巧(仅在 `operatingSystem == 'android'` 混入)。
 List<String> get androidTipPhrases => [
-  appL10n.activityTipAndroidFloatPet,
-  appL10n.activityTipAndroidSnapAsk,
-  appL10n.activityTipAndroidPetJump,
   appL10n.activityTipAndroidPhoneControl,
 ];
 
 /// iOS 专属技巧(仅在 `operatingSystem == 'ios'` 混入)。
 List<String> get iosTipPhrases => [
-  appL10n.activityTipIosLiveActivity,
-  appL10n.activityTipIosPetPip,
   appL10n.activityTipIosLinux,
   appL10n.activityTipIosPhoneControl,
 ];
@@ -263,7 +252,6 @@ List<String> get iosTipPhrases => [
 List<String> get ohosTipPhrases => [
   appL10n.activityTipOhosSystemActions,
   appL10n.activityTipOhosLinux,
-  appL10n.activityTipOhosWidget,
 ];
 
 /// 桌面端实用技巧(右键与快捷键文案,不出现手机专属手势与功能)。

@@ -10,9 +10,9 @@ import java.nio.file.LinkOption
 /**
  * Where a path of the local Linux environment lives on Android.
  *
- * proot maps the guest root onto the rootfs (`filesDir/runtime/rootfs`, see
- * RuntimeInstaller) and, with phone storage on, binds the shared storage at
- * `/sdcard` and `/storage` (PhoneStorage.binds). Symlinks usually hold guest
+ * Paths of the old PRoot rootfs (`filesDir/runtime/rootfs`) are still resolved for the
+ * native-files feature, and, with phone storage on, shared storage at `/sdcard` and
+ * `/storage` (PhoneStorage). Symlinks usually hold guest
  * targets (`/usr/lib/…`), but `--link2symlink` uses host-absolute targets in
  * the rootfs's `/root/.l2s`. Rebase those targets before following each link
  * in the guest world, not by Android. tawc's opaque hard-link names instead

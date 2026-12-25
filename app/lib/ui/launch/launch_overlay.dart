@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../launch/custom_launch.dart';
@@ -19,8 +18,6 @@ import '../../launch/launch_media.dart';
 import '../../launch/launch_motion.dart';
 import '../../launch/launch_state.dart';
 import '../../launch/whale_motion.dart';
-import '../../runtime/runtime_bridge.dart';
-import '../../runtime/runtime_state.dart';
 import '../../state/app_info.dart';
 import '../theme/theme.dart';
 import 'whale_painter.dart';
@@ -39,8 +36,7 @@ class LaunchLayer extends StatelessWidget {
     valueListenable: LaunchController.active,
     builder: (context, controller, _) {
       if (controller == null) return const SizedBox.shrink();
-      final overlay = LaunchOverlay(key: ObjectKey(controller), controller: controller);
-      return controller.snapshot.coldEngine ? _EngineWatch(controller: controller, child: overlay) : overlay;
+      return LaunchOverlay(key: ObjectKey(controller), controller: controller);
     },
   );
 }
@@ -111,24 +107,6 @@ class _LaunchUnderState extends State<LaunchUnder> {
       covered: covered,
       child: Offstage(offstage: covered, child: widget.child),
     );
-  }
-}
-
-/// Passes "this phone's engine is running" to a cold start's [controller].
-class _EngineWatch extends ConsumerWidget {
-  const _EngineWatch({required this.controller, required this.child});
-
-  final LaunchController controller;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final running = ref.watch(localRuntimeProvider.select((s) => s.status.phase == RuntimePhase.running));
-    if (running) {
-      // Not during a build: the overlay rebuilds on what this changes.
-      SchedulerBinding.instance.addPostFrameCallback((_) => controller.engineReady());
-    }
-    return child;
   }
 }
 

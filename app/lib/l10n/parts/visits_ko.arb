@@ -15,7 +15,6 @@
   "visitMilestone100": "100일째, 이 바다에도 당신의 자리가 생겼어요",
   "visitMilestone365": "꼬박 일 년, 매일 찾아와 주어 고마워요",
   "visitTopLine": "{count}일 방문",
-  "visitStarsLine": "GitHub에서 {stars}명이 Star를 눌렀어요",
   "talkHeatPastYear": "지난 1년간의 대화",
   "talkHeatTurnsUnit": "{count, plural, other{턴}}",
   "talkHeatLess": "적음",

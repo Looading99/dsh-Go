@@ -21,14 +21,9 @@ import '../../l10n/l10n.dart';
 import '../common/expand_reveal.dart';
 import '../common/fluid_bits.dart';
 import '../common/smooth_size.dart';
-import '../fx/voice_glow/voice_beam.dart';
-import '../pets/pet_perch.dart';
-import '../settings/voice_settings_page.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'fullscreen_draft.dart';
-import 'voice/voice_controller.dart';
-import 'voice/voice_widgets.dart';
 import 'widgets/quote_chip.dart' show ClosingTrayChild;
 
 /// The editor's line height, as a multiple of its font size.
@@ -66,7 +61,6 @@ class Composer extends StatefulWidget {
     this.tray,
     this.hasAttachments = false,
     this.onSendOptions,
-    this.voice,
     this.onKeyEvent,
     this.placeholder,
     this.waiting = false,
@@ -126,7 +120,6 @@ class Composer extends StatefulWidget {
   final VoidCallback? onSendOptions;
 
   /// 语音输入;null 或不可用时没有麦克风。
-  final VoiceInputController? voice;
 
   /// Hardware keys in the text field first go here (the `@` picker's
   /// arrows / Enter / Esc).
@@ -398,8 +391,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     final keys = HardwareKeyboard.instance;
     final key = event.logicalKey;
     final onDesktopPaste = widget.onDesktopPaste;
-    final dictating = widget.voice?.active ?? false;
-    if (isDesktop && onDesktopPaste != null && !dictating && isDesktopPasteKeyEvent(event)) {
+    if (isDesktop && onDesktopPaste != null && isDesktopPasteKeyEvent(event)) {
       if (!_pasting) {
         _pasting = true;
         final editable =
@@ -428,8 +420,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     if (sendEnter && (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter)) {
       if (event is KeyRepeatEvent) return KeyEventResult.handled;
       final draft = widget.controller.text.trim().isNotEmpty || widget.hasAttachments || widget.sendWhenEmpty;
-      final dictating = widget.voice?.active ?? false;
-      if (draft && widget.connected && !widget.busy && !dictating) _send();
+      if (draft && widget.connected && !widget.busy) _send();
       return KeyEventResult.handled;
     }
     if (event is KeyRepeatEvent) return KeyEventResult.ignored;
@@ -454,7 +445,6 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
   void initState() {
     super.initState();
     widget.controller.addListener(_draftChanged);
-    widget.voice?.onMessage = _voiceMessage;
     widget.focusNode?.addListener(_focusChanged);
   }
 
@@ -494,12 +484,6 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     } else if (oldWidget.maxLines != widget.maxLines && !_typing) {
       _scheduleMeasure();
     }
-    if (oldWidget.voice != widget.voice) {
-      if (oldWidget.voice?.onMessage == _voiceMessage) {
-        oldWidget.voice?.onMessage = null;
-      }
-      widget.voice?.onMessage = _voiceMessage;
-    }
   }
 
   @override
@@ -510,40 +494,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     _footerFade.dispose();
     _open.dispose();
     _openController.dispose();
-    if (widget.voice?.onMessage == _voiceMessage) {
-      widget.voice?.onMessage = null;
-    }
     super.dispose();
-  }
-
-  void _voiceMessage(VoiceMessage message) {
-    if (!mounted) return;
-    final voice = widget.voice;
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message.text),
-          persist: false,
-          action: message.openSettings && voice != null
-              ? SnackBarAction(label: appL10n.chatGoToSettings, onPressed: () => voice.bridge.openSettings())
-              : message.change
-              ? SnackBarAction(
-                  label: appL10n.nearbyChange,
-                  onPressed: () =>
-                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VoiceSettingsPage())),
-                )
-              : null,
-        ),
-      );
-  }
-
-  void _startVoice({bool hold = false}) {
-    final voice = widget.voice;
-    if (voice == null) return;
-    // Dictation shows the text in the field; the keyboard only covers it.
-    (widget.focusNode ?? FocusManager.instance.primaryFocus)?.unfocus();
-    unawaited(voice.start(hold: hold));
   }
 
   @override
@@ -556,81 +507,37 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     // the current text size (very large text just grows the row).
     final line = MediaQuery.textScalerOf(context).scale(_fontSize) * _lineHeight;
     final textPad = math.max(4.0, (_keySize - line) / 2);
-    final voice = widget.voice;
-    voice?.ensureFresh();
     final themeStyle = DshThemeStyle.of(context);
     final themeHint = themeStyle.localized(themeStyle.components.composerHint);
 
-    // The chat page's pet stands on the composer's top edge (outside a pet
-    // stage this is a plain pass-through).
-    return PetPerch(
-      kind: PerchKind.composer,
-      child: _ComposerGlass(
+    return _ComposerGlass(
         open: _open,
         child: ListenableBuilder(
           // The editor listens to text, selection and composing changes itself.
           // Its surrounding controls only need the draft's empty/nonempty edge.
-          listenable: Listenable.merge([_draftEmpty, ?voice]),
+          listenable: _draftEmpty,
           builder: (context, _) {
             final fullscreen = widget.fullscreen;
-            final phase = voice?.phase ?? VoicePhase.idle;
-            final dictating = phase == VoicePhase.listening || phase == VoicePhase.transcribing;
             final empty = _draftEmpty.value && !widget.hasAttachments;
-            final showStop = widget.running && empty && !dictating;
-            final micAvailable = !dictating && !showStop && !widget.busy && (voice?.available ?? false);
-            final showMic = micAvailable && empty;
+            final showStop = widget.running && empty;
             final enabled =
                 !widget.busy && widget.connected && widget.sessionReady && (showStop || !empty || widget.sendWhenEmpty);
-            final emptySend = empty && widget.sendWhenEmpty && !showStop && !showMic && !dictating;
+            final emptySend = empty && widget.sendWhenEmpty && !showStop;
             final waiting = widget.waiting || widget.waitHint != null;
-            final hint = switch (phase) {
-              VoicePhase.listening => l10n.chatListeningEllipsis,
-              VoicePhase.transcribing => l10n.chatTranscribingEllipsis,
-              _ =>
-                !widget.connected
-                    ? l10n.chatConnectToSend
-                    : !widget.sessionReady
-                    ? l10n.stateChatSynchronizing
-                    : widget.waitHint ??
-                          (widget.running && !waiting
-                              ? widget.runningHint ?? l10n.chatGeneratingSteerHint
-                              : widget.placeholder ?? themeHint ?? l10n.chatComposerHint),
-            };
-            final leading = dictating
-                ? VoiceCancelKey(key: const ValueKey('voice-cancel'), onPressed: voice!.cancel)
-                : widget.leading;
-            final accessory = dictating
-                ? VoiceWaveform(level: voice!.level, active: phase == VoicePhase.listening)
-                : widget.accessory;
+            final hint = !widget.connected
+                ? l10n.chatConnectToSend
+                : !widget.sessionReady
+                ? l10n.stateChatSynchronizing
+                : widget.waitHint ??
+                      (widget.running && !waiting
+                          ? widget.runningHint ?? l10n.chatGeneratingSteerHint
+                          : widget.placeholder ?? themeHint ?? l10n.chatComposerHint);
+            final leading = widget.leading;
+            final accessory = widget.accessory;
 
-            final _KeyMode mode;
-            if (dictating) {
-              mode = _KeyMode.stopVoice;
-            } else if (showStop) {
-              mode = _KeyMode.stopRun;
-            } else if (showMic) {
-              mode = _KeyMode.mic;
-            } else {
-              mode = _KeyMode.send;
-            }
-            final keyBusy =
-                widget.busy ||
-                (showStop && widget.stopping) ||
-                phase == VoicePhase.transcribing ||
-                phase == VoicePhase.starting;
-            // Keep the same recognizer until release, even after partial text arrives.
-            final holdTarget = voice?.holding == true || (_draftEmpty.value && micAvailable && !keyBusy);
-
-            final leadingKey = leading == null
-                ? null
-                : AnimatedSwitcher(
-                    duration: AppMotion.of(context, AppMotion.quick),
-                    transitionBuilder: (child, anim) => FadeTransition(
-                      opacity: anim,
-                      child: ScaleTransition(scale: anim, child: child),
-                    ),
-                    child: KeyedSubtree(key: ValueKey(dictating), child: leading),
-                  );
+            final mode = showStop ? _KeyMode.stopRun : _KeyMode.send;
+            final keyBusy = widget.busy || (showStop && widget.stopping);
+            final leadingKey = leading;
             final field = Focus(
               key: _fieldKey,
               canRequestFocus: false,
@@ -643,10 +550,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 canRequestFocus: false,
                 skipTraversal: true,
                 onKeyEvent: fullscreen ? null : widget.onKeyEvent,
-                child: VoicePressTarget(
-                  onStart: holdTarget && !fullscreen ? () => _startVoice(hold: true) : null,
-                  onEnd: (interrupted) => voice?.releaseHold(interrupted: interrupted),
-                  child: TextField(
+                child: TextField(
                     groupId: widget.groupId,
                     controller: widget.controller,
                     focusNode: widget.focusNode,
@@ -659,7 +563,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                     },
                     contextMenuBuilder: (context, editableTextState) {
                       final onDesktopPaste = widget.onDesktopPaste;
-                      if (isDesktop && onDesktopPaste != null && !dictating && phase != VoicePhase.starting) {
+                      if (isDesktop && onDesktopPaste != null) {
                         return buildDesktopPasteContextMenu(
                           context,
                           editableTextState,
@@ -669,7 +573,6 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                       }
                       return AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState);
                     },
-                    readOnly: dictating || phase == VoicePhase.starting,
                     expands: fullscreen,
                     minLines: fullscreen ? null : 1,
                     maxLines: fullscreen ? null : widget.maxLines,
@@ -696,7 +599,6 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                       contentPadding: EdgeInsets.symmetric(vertical: textPad),
                     ),
                   ),
-                ),
               ),
             );
             if (fullscreen) {
@@ -712,22 +614,13 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
               busy: keyBusy,
               quiet: (showStop && waiting && !widget.stopping) || emptySend,
               sendLabel: emptySend ? widget.emptySendLabel : null,
-              enabled: switch (mode) {
-                _KeyMode.mic => true,
-                _KeyMode.stopVoice => phase == VoicePhase.listening,
-                _ => enabled,
-              },
+              enabled: enabled,
               onLongPress: mode != _KeyMode.send || !enabled ? null : widget.onSendOptions,
               onTap: () {
-                switch (mode) {
-                  case _KeyMode.stopRun:
-                    _stop();
-                  case _KeyMode.send:
-                    _send();
-                  case _KeyMode.mic:
-                    _startVoice();
-                  case _KeyMode.stopVoice:
-                    voice?.stop();
+                if (mode == _KeyMode.stopRun) {
+                  _stop();
+                } else {
+                  _send();
                 }
               },
             );
@@ -747,23 +640,13 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 child: accessory == null
                     ? const SizedBox.shrink(key: ValueKey('none'))
                     : Padding(
-                        key: ValueKey(dictating ? 'voice-wave' : 'accessory'),
+                        key: const ValueKey('accessory'),
                         padding: EdgeInsets.only(right: footer == null ? 2 : _keyGap),
                         child: accessory,
                       ),
               ),
             );
-            final actions = <Widget>[
-              accessorySlot,
-              // Holding the mic talks, as holding the empty field does.
-              VoicePressTarget(
-                onStart: voice?.holding == true || (mode == _KeyMode.mic && !keyBusy)
-                    ? () => _startVoice(hold: true)
-                    : null,
-                onEnd: (interrupted) => voice?.releaseHold(interrupted: interrupted),
-                child: sendKey,
-              ),
-            ];
+            final actions = <Widget>[accessorySlot, sendKey];
             final row = _ComposerRows(
               open: _open,
               onRestWidthChanged: _onRestWidthChanged,
@@ -776,7 +659,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 child: field,
               ),
               leading: leadingKey ?? const SizedBox.shrink(),
-              footer: dictating || footer == null
+              footer: footer == null
                   ? const SizedBox.shrink()
                   : FadeTransition(
                       opacity: _footerFade,
@@ -826,40 +709,9 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
               padding: EdgeInsets.fromLTRB(leading == null ? 18 : _keyGap, _keyGap, _keyGap, _keyGap),
               child: content,
             );
-            final closedBeamRadius = themeStyle.pack == null ? AppShape.xl : themeStyle.composerRadius;
-            final openedBeamRadius = themeStyle.pack == null ? AppShape.lg : themeStyle.scaleRadius(AppShape.lg);
-            Widget buildVoiceBeam(double radius) => VoiceBeam(
-              active: dictating,
-              level: voice!.level,
-              levelScale: voice.engine == VoiceEngine.system ? VoiceLevelScale.linear : VoiceLevelScale.playback,
-              borderRadius: radius,
-              child: const SizedBox.expand(),
-            );
-            // Dictating: the pet steps away from the voice controls, and a soft light
-            // (Libraries.dev Voice) rises from the glass's bottom edge with the voice,
-            // under the text and keys.
-            return PetCover(
-              active: dictating,
-              child: voice == null
-                  ? padded
-                  : Stack(
-                      children: [
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: AnimatedBuilder(
-                              animation: _open,
-                              builder: (_, _) =>
-                                  buildVoiceBeam(ui.lerpDouble(closedBeamRadius, openedBeamRadius, _open.value)!),
-                            ),
-                          ),
-                        ),
-                        padded,
-                      ],
-                    ),
-            );
+            return padded;
           },
         ),
-      ),
     );
   }
 }
@@ -1093,12 +945,6 @@ enum _KeyMode {
 
   /// ■ stop the running turn.
   stopRun,
-
-  /// 🎙 start dictating (draft empty).
-  mic,
-
-  /// ■ stop dictating and keep the text.
-  stopVoice,
 }
 
 /// 40 圆键:↑ 发送 / ■ 停止(实心主色);🎙 麦克风是 ＋ 键那样的淡底圆。
@@ -1142,14 +988,11 @@ class _SendButtonState extends State<_SendButton> {
     final mode = widget.mode;
     final themeStyle = DshThemeStyle.of(context);
     final sendStyle = themeStyle.components.sendButtonStyle;
-    final inkMic = mode == _KeyMode.mic && sendStyle == ThemeSendButtonStyle.ink;
     final tonalKey = sendStyle == ThemeSendButtonStyle.tonal;
     final outlinedKey = sendStyle == ThemeSendButtonStyle.outlined;
-    final mic = mode == _KeyMode.mic || widget.quiet;
+    final mic = widget.quiet;
     final active = enabled || widget.busy;
-    final bg = inkMic
-        ? colors.onSurface
-        : mic
+    final bg = mic
         ? colors.onSurface.withValues(alpha: 0.06)
         : active
         ? (themeStyle.sendButton ??
@@ -1159,9 +1002,7 @@ class _SendButtonState extends State<_SendButton> {
                   ? colors.primaryContainer
                   : colors.primary))
         : colors.onSurface.withValues(alpha: 0.12);
-    final fg = inkMic
-        ? colors.surface
-        : mic
+    final fg = mic
         ? colors.onSurface
         : active
         ? (themeStyle.onSendButton ??
@@ -1171,16 +1012,13 @@ class _SendButtonState extends State<_SendButton> {
                   ? colors.onPrimaryContainer
                   : colors.onPrimary))
         : colors.onSurface.withValues(alpha: 0.38);
-    // The outline belongs to the filled state: the mic and the disabled key keep their own look.
-    final outline = outlinedKey && !inkMic && !mic && active
+    final outline = outlinedKey && !mic && active
         ? BorderSide(color: colors.primary, width: 1.5)
         : BorderSide.none;
     final keyShape = themeStyle.keyShape;
     final (icon, size, label) = switch (mode) {
       _KeyMode.send => (AppIcons.send, 20.0, widget.sendLabel ?? l10n.commonSend),
       _KeyMode.stopRun => (AppIcons.stopGenerating, 18.0, l10n.chatStopGenerating),
-      _KeyMode.mic => (AppIcons.voice, 20.0, l10n.chatVoiceInput),
-      _KeyMode.stopVoice => (AppIcons.stopGenerating, 18.0, l10n.chatStopVoiceInput),
     };
     final button = Semantics(
       button: true,

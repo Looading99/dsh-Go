@@ -1,9 +1,8 @@
 """Exercise the shipped build-apk shell with tiny files and a fake Flutter.
 
-No Flutter, Gradle, JVM, actual runtime archive or APK is built by these tests.
+No Flutter, Gradle, JVM or actual APK is built by these tests.
 """
 
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,8 +14,6 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parent.parent
-ABIS = {"arm64": "arm64-v8a", "x64": "x86_64"}
-JNI = ("libproot.so", "libproot-loader.so", "libtalloc.so", "libandroid-shmem.so")
 
 
 class BuildApkRuntimeTest(unittest.TestCase):
@@ -26,29 +23,14 @@ class BuildApkRuntimeTest(unittest.TestCase):
         self.root = Path(temporary.name)
         (self.root / "tooling").mkdir()
         (self.root / "app").mkdir()
-        for name in ("build-apk.sh", "build_number.py", "check_runtime_bundle.py"):
+        for name in ("build-apk.sh", "build_number.py"):
             shutil.copy2(ROOT / "tooling" / name, self.root / "tooling" / name)
         (self.root / "app/pubspec.yaml").write_text("version: 1.0.0+1\n")
-        # Stand-in for runtime/tawcroot/build.py: TAWCROOT_EXIT decides whether it "builds".
-        tawcroot = self.root / "runtime/tawcroot"
-        tawcroot.mkdir(parents=True)
-        (tawcroot / "build.py").write_text("import os, sys\nsys.exit(int(os.environ.get('TAWCROOT_EXIT', '0')))\n")
-        # Stand-in for runtime/root-pty/build.py: ROOT_PTY_EXIT decides whether it "builds".
-        root_pty = self.root / "runtime/root-pty"
-        root_pty.mkdir(parents=True)
-        (root_pty / "build.py").write_text("import os, sys\nsys.exit(int(os.environ.get('ROOT_PTY_EXIT', '0')))\n")
         # Stand-in for tooling/check_apk_jni.py: notes each APK; JNI_CHECK_EXIT decides whether it passes.
         self.jni_file = self.root / "jni-checks.txt"
         (self.root / "tooling/check_apk_jni.py").write_text(
             "import os, sys\nopen(os.environ['RUNTIME_GATE_TEST_JNI'], 'a').write(sys.argv[1] + '\\n')\n"
             "sys.exit(int(os.environ.get('JNI_CHECK_EXIT', '0')))\n")
-        # Stand-in for tooling/companion_pack.py: notes each call; the pack is a placeholder file.
-        self.pack_file = self.root / "pack-calls.txt"
-        (self.root / "tooling/companion_pack.py").write_text(
-            "import os, sys\nopen(os.environ['RUNTIME_GATE_TEST_PACK'], 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
-            "sys.exit(int(os.environ.get('PACK_CHECK_EXIT', '0')) if sys.argv[1] == 'check' else 0)\n")
-        pack = self.root / "whale-girl-source.zip"
-        pack.write_bytes(b"pack")
         self.calls_file = self.root / "flutter-calls.jsonl"
         tools = self.root / "bin"
         tools.mkdir()
@@ -71,8 +53,7 @@ apk.write_bytes(b'fake APK: shell flow only')
 ''')
         aapt.chmod(0o755)
         self.env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"],
-                        RUNTIME_GATE_TEST_CALLS=str(self.calls_file), RUNTIME_GATE_TEST_JNI=str(self.jni_file),
-                        RUNTIME_GATE_TEST_PACK=str(self.pack_file), DSH_COMPANION_PACK=str(pack))
+                        RUNTIME_GATE_TEST_CALLS=str(self.calls_file), RUNTIME_GATE_TEST_JNI=str(self.jni_file))
 
     def run_script(self, *args, keep_daemon=True):
         self.calls_file.unlink(missing_ok=True)
@@ -81,32 +62,18 @@ apk.write_bytes(b'fake APK: shell flow only')
                                "--build-name", "1.0.0", "-n", "10251234", *args],
                               env=self.env, capture_output=True, text=True, timeout=15)
 
-    def test_release_places_and_checks_the_companion_pack(self):
-        self.make_bundle("arm64", 2)
+    def test_release_build_calls_flutter_and_checks_jni(self):
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
-        place, check = self.pack_file.read_text().splitlines()
-        self.assertTrue(place.startswith("place ") and check.startswith("check "), (place, check))
+        self.assertEqual(len(self.calls()), 1)
+        checked = [Path(line).name for line in self.jni_file.read_text().splitlines()]
+        self.assertEqual(checked, ["app-arm64-release.apk"])
 
-        self.env["PACK_CHECK_EXIT"] = "1"
+    def test_an_apk_without_the_onnx_jni_classes_stops_the_build(self):
+        self.env["JNI_CHECK_EXIT"] = "1"
         result = self.run_script()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("companion pack", result.stderr)
-        del self.env["PACK_CHECK_EXIT"]
-
-        self.pack_file.unlink()
-        self.env["DSH_COMPANION_PACK"] = str(self.root / "missing.zip")
-        result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("--no-companion", result.stderr)
-        # A pack an earlier build placed sits out a --no-companion build and comes back after.
-        placed = self.root / "app/assets/companion/whale-girl.zip"
-        placed.parent.mkdir(parents=True)
-        placed.write_bytes(b"placed")
-        self.assertEqual(self.run_script("--no-companion").returncode, 0)
-        self.assertFalse(self.pack_file.exists())
-        self.assertEqual(placed.read_bytes(), b"placed")
-        self.assertFalse((self.root / "app/build/.whale-girl.zip.held").exists())
+        self.assertIn("proguard-rules.pro", result.stderr)
 
     def test_exit_cleanup_leaves_daemons_outside_gradle_stop_alive(self):
         android = self.root / "app/android"
@@ -154,167 +121,24 @@ apk.write_bytes(b'fake APK: shell flow only')
             return []
         return [json.loads(line) for line in self.calls_file.read_text().splitlines()]
 
-    def make_bundle(self, flavor, schema):
-        abi = ABIS[flavor]
-        bundle = self.root / "runtime/out" / abi
-        assets = bundle / "assets/runtime"
-        assets.mkdir(parents=True, exist_ok=True)
-        jni = bundle / "jniLibs" / abi
-        jni.mkdir(parents=True, exist_ok=True)
-        records = {}
-        for name in JNI:
-            payload = f"fixture {abi} {name}".encode()
-            (jni / name).write_bytes(payload)
-            records[name] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
-        data = {"schema": schema, "abi": abi, "jniLibs": records}
-        archives = {}
-        for kind in (("rootfs",) if schema == 1 else ("base", "engine")):
-            payload = f"fixture {abi} {kind} archive".encode()
-            name = f"{kind}-{abi}.tar.xz"
-            (assets / name).write_bytes(payload)
-            archives[kind] = {"asset": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
-        if schema == 1:
-            rootfs = archives["rootfs"]
-            data.update(rootfs=rootfs["asset"], rootfsBytes=rootfs["bytes"], rootfsSha256=rootfs["sha256"])
-        else:
-            data["layers"] = archives
-        path = assets / "manifest.json"
-        path.write_text(json.dumps(data))
-        return path, data
-
-    def assert_blocked(self, result, message):
-        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn(message, result.stderr)
-        self.assertEqual(self.calls(), [], "preflight must finish before any Flutter build")
-
-    def test_release_missing_runtime_blocks_each_flavor(self):
-        for flavor in ("arm64", "x64", "all"):
-            with self.subTest(flavor=flavor):
-                self.assert_blocked(self.run_script("--release", "-f", flavor), "manifest.json")
-
-    def test_all_preflights_both_before_building_either(self):
-        self.make_bundle("arm64", 1)
-        self.assert_blocked(self.run_script("-f", "all"), "x86_64/assets/runtime/manifest.json")
-
-    def test_both_schemas_and_abis_accept_complete_bundles(self):
-        for flavor in ABIS:
-            for schema in (1, 2):
-                with self.subTest(flavor=flavor, schema=schema):
-                    self.make_bundle(flavor, schema)
-                    result = self.run_script("-f", flavor)
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertEqual(len(self.calls()), 1)
-
     def test_all_complete_flavors_build_with_one_number(self):
-        self.make_bundle("arm64", 1)
-        self.make_bundle("x64", 2)
         result = self.run_script("-f", "all")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual([args[args.index("--flavor") + 1] for args in self.calls()], ["arm64", "x64"])
         self.assertEqual({args[args.index("--build-number") + 1] for args in self.calls()}, {"10251234"})
-        checked = [Path(line).name for line in self.jni_file.read_text().splitlines()]
-        self.assertEqual(checked, ["app-arm64-release.apk", "app-x64-release.apk"])
 
-    def test_an_apk_without_the_onnx_jni_classes_stops_the_build(self):
-        self.make_bundle("arm64", 1)
-        self.env["JNI_CHECK_EXIT"] = "1"
-        result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("proguard-rules.pro", result.stderr)
-
-    def test_each_archive_is_required(self):
-        for schema, kind in ((1, "rootfs"), (2, "base"), (2, "engine")):
-            with self.subTest(schema=schema, kind=kind):
-                path, data = self.make_bundle("arm64", schema)
-                name = data["rootfs"] if schema == 1 else data["layers"][kind]["asset"]
-                (path.parent / name).unlink()
-                self.assert_blocked(self.run_script(), name)
-
-    def test_each_required_jni_file_is_required(self):
-        for name in JNI:
-            with self.subTest(name=name):
-                self.make_bundle("arm64", 2)
-                (self.root / "runtime/out/arm64-v8a/jniLibs/arm64-v8a" / name).unlink()
-                self.assert_blocked(self.run_script(), name)
-
-    def test_jni_cannot_be_omitted_from_manifest(self):
-        path, data = self.make_bundle("arm64", 2)
-        del data["jniLibs"]["libproot-loader.so"]
-        path.write_text(json.dumps(data))
-        self.assert_blocked(self.run_script(), "libproot-loader.so")
-
-    def test_declared_archive_and_jni_size_and_hash_are_checked(self):
-        for item in ("archive", "jni"):
-            for field, value, message in (("bytes", 1, "size mismatch"), ("sha256", "0" * 64, "sha256 mismatch")):
-                with self.subTest(item=item, field=field):
-                    path, data = self.make_bundle("arm64", 2)
-                    record = data["layers"]["engine"] if item == "archive" else data["jniLibs"]["libproot.so"]
-                    record[field] = value
-                    path.write_text(json.dumps(data))
-                    self.assert_blocked(self.run_script(), message)
-
-    def test_wrong_abi_unknown_schema_and_mixed_manifests_fail(self):
-        cases = [(1, {"abi": "x86_64"}, "expected ABI"), (1, {"schema": 9}, "schema"),
-                 (1, {"layers": {}}, "schema 1"), (2, {"rootfs": "old.tar.xz"}, "schema 2")]
-        for schema, change, message in cases:
-            with self.subTest(change=change):
-                path, data = self.make_bundle("arm64", schema)
-                data.update(change)
-                path.write_text(json.dumps(data))
-                self.assert_blocked(self.run_script(), message)
-
-    def test_release_needs_libtawcroot_and_debug_goes_on_without_it(self):
-        self.make_bundle("arm64", 2)
-        self.env["TAWCROOT_EXIT"] = "1"
-        self.assert_blocked(self.run_script("--release", "-f", "arm64"), "libtawcroot.so did not build")
-        result = self.run_script("--debug", "-f", "arm64")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("tawcroot launch option will be unavailable", result.stderr)
-        self.assertEqual(len(self.calls()), 1)
-
-    def test_release_needs_libdsh_pty_and_debug_goes_on_without_it(self):
-        self.make_bundle("arm64", 2)
-        self.env["ROOT_PTY_EXIT"] = "1"
-        self.assert_blocked(self.run_script("--release", "-f", "arm64"), "libdsh-pty.so did not build")
-        result = self.run_script("--debug", "-f", "arm64")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("interactive root PTY will be unavailable", result.stderr)
-        self.assertEqual(len(self.calls()), 1)
-
-    def test_debug_and_profile_keep_allowing_no_runtime(self):
+    def test_debug_and_profile_work(self):
         for mode in ("debug", "profile"):
             with self.subTest(mode=mode):
                 result = self.run_script("--" + mode, "-f", "x64")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(len(self.calls()), 1)
 
-    def test_dry_run_does_not_require_runtime_or_invoke_flutter(self):
+    def test_dry_run_does_not_invoke_flutter(self):
         result = self.run_script("--dry-run", "-f", "all")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls(), [])
         self.assertEqual(result.stdout.count("flutter build apk"), 2)
-
-    def test_public_release_builds_ask_for_a_star(self):
-        star = "--dart-define-from-file=../tooling/star-prompt-on.json"
-        self.assertEqual(json.loads((ROOT / "tooling/star-prompt-on.json").read_text()), {"DSH_STAR_PROMPT": "true"})
-        self.make_bundle("arm64", 2)
-        result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(star, self.calls()[0])
-        # Ahead of the extra flags: a DSH_STAR_PROMPT there, inline or in a file, wins.
-        result = self.run_script("--", "--dart-define-from-file=release.json")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        args = self.calls()[0]
-        self.assertLess(args.index(star), args.index("--dart-define-from-file=release.json"))
-        token = self.root / "beta.token"
-        token.write_text("dshc_fixture\n")
-        token.chmod(0o600)
-        self.env["DSH_BETA_TOKEN_FILE"] = str(token)
-        for args in (("--no-star",), ("--side",), ("--beta",), ("--debug",)):
-            with self.subTest(args=args):
-                result = self.run_script(*args)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertNotIn(star, self.calls()[0])
 
     def test_leading_zero_build_number_uses_one_decimal_value(self):
         result = self.run_script("--debug", "-n", "00010251234")
@@ -323,23 +147,30 @@ apk.write_bytes(b'fake APK: shell flow only')
         args = self.calls()[0]
         self.assertEqual(args[args.index("--build-number") + 1], "10251234")
         self.assertIn("--dart-define=DSH_APP_VERSION=1.0.0+10251234", args)
-        # The existing fake aapt2 returns integer metadata 10251234; the actual
-        # shell has completed its readback check, without running Flutter/Gradle.
 
     def test_placeholder_build_number_is_rejected_before_flutter(self):
         for value in ("1", "0001"):
             with self.subTest(value=value):
-                self.assert_blocked(self.run_script("--debug", "-n", value), "reserved")
+                result = self.run_script("--debug", "-n", value)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("reserved", result.stderr)
+                self.assertEqual(self.calls(), [])
 
     def test_invalid_custom_build_number_is_rejected_before_flutter(self):
         for value in ("0", "0000", "2100000001"):
             with self.subTest(value=value):
-                self.assert_blocked(self.run_script("--debug", "-n", value), "versionCode must be")
+                result = self.run_script("--debug", "-n", value)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("versionCode must be", result.stderr)
+                self.assertEqual(self.calls(), [])
 
     def test_extra_mode_flags_cannot_bypass_the_release_gate(self):
         for arg in ("--release", "--profile", "--debug", "--no-debug", "--release=true"):
             with self.subTest(arg=arg):
-                self.assert_blocked(self.run_script("--debug", "--", arg), "set by this script")
+                result = self.run_script("--debug", "--", arg)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("set by this script", result.stderr)
+                self.assertEqual(self.calls(), [])
 
 
 if __name__ == "__main__":

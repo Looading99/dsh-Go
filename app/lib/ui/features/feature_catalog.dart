@@ -8,29 +8,18 @@ import 'package:dsh_client/dsh_client.dart' show DshGoPanel, PluginBundle;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/dsh_presence.dart' show dshPresenceProvider;
 import '../../l10n/l10n.dart';
 import '../../plugins/native/native_icons.dart';
 import '../../plugins/native/native_model.dart' show NativeCanvas;
 import '../../plugins/native/native_state.dart';
 import '../../plugins/seams/seams.dart';
-import '../../state/agent_backend_state.dart' show activeAgentBackendProvider;
-import '../../state/android_features.dart';
 import '../../state/connection_state.dart' show activeConnectionProvider;
-import '../../state/hosts_state.dart' show activeHostProvider;
 import '../../state/plugins_state.dart';
-import '../../state/slim_mode_state.dart';
 import '../common/feature_tile.dart';
 import '../agents/team_page.dart';
-import '../hive/hive_front.dart';
-import '../hive/hive_page.dart';
-import '../bots/bots_page.dart';
-import '../community/community_page.dart';
 import '../cordis/cordis_page.dart';
 import '../files/files_page.dart';
-import '../forum/forum_home_page.dart';
 import '../phone/phone_control_screen.dart';
-import '../phone/system_actions_page.dart';
 import '../plugins/native/native_taps.dart' show openNativeCanvas;
 import '../plugins/plugin_detail_sheet.dart';
 import '../plugins/plugins_screen.dart';
@@ -40,7 +29,6 @@ import '../providers/providers_page.dart';
 import '../remote/remote_screen.dart';
 import '../session/session_artifacts.dart';
 import '../session/session_detail_page.dart';
-import '../share_code/profile_share_sheet.dart';
 import '../shell/session_search_page.dart';
 import '../terminal/terminal_page.dart';
 import '../theme/app_icons.dart';
@@ -161,10 +149,6 @@ class FeatureSection {
 }
 
 String _session(String? id) => id ?? '';
-
-/// 社区, with the forum card at its top opening the forum's home.
-Widget communityPage() =>
-    Builder(builder: (context) => CommunityPage(onOpenForum: () => Navigator.of(context).push(ForumHomePage.route())));
 
 /// Back to the chat, where the composer does the rest (`@`, the mic).
 void _backToChat(BuildContext context, WidgetRef ref, String? _) =>
@@ -324,13 +308,6 @@ final featureSections = <FeatureSection>[
       native: (id) => CordisPage(sessionId: id),
     ),
     FeatureItem.localized(
-      id: 'hive',
-      title: (l10n) => l10n.hiveTitle,
-      summary: (l10n) => l10n.hiveSubtitle,
-      icon: AppIcons.hive,
-      native: (_) => const HiveInFront(child: HivePage()),
-    ),
-    FeatureItem.localized(
       id: 'agent-team',
       title: (l10n) => l10n.catalogAgentTeam,
       summary: (l10n) => l10n.catalogAgentTeamSummary,
@@ -354,39 +331,6 @@ final featureSections = <FeatureSection>[
       action: _backToChat,
       // l10n:keep DSH Web plugin title aliases used for deep-link matching
       web: const DshWebTarget(pluginItem: ['语音输入', 'Voice input']),
-    ),
-  ]),
-  FeatureSection.localized((l10n) => l10n.catalogCommunitySharingSection, [
-    FeatureItem.localized(
-      id: 'forum',
-      title: (l10n) => l10n.catalogForum,
-      summary: (l10n) => l10n.catalogForumSummary,
-      icon: AppIcons.forum,
-      native: (_) => const ForumHomePage(),
-    ),
-    FeatureItem.localized(
-      id: 'community',
-      title: (l10n) => l10n.catalogCommunity,
-      summary: (l10n) => l10n.catalogCommunitySummary,
-      icon: AppIcons.community,
-      tile: FeatureKind.community,
-      native: (_) => communityPage(),
-    ),
-    FeatureItem.localized(
-      id: 'ds-bot',
-      title: (_) => 'DS Bot',
-      summary: (l10n) => l10n.catalogBotSummary,
-      icon: AppIcons.bot,
-      requiresDsh: true,
-      native: (_) => const BotsPage(),
-    ),
-    FeatureItem.localized(
-      id: 'share-profile',
-      title: (l10n) => l10n.catalogShareProfile,
-      summary: (l10n) => l10n.catalogShareProfileSummary,
-      icon: AppIcons.shareConfig,
-      requiresDsh: true,
-      action: (context, ref, _) => showShareProfileSheet(context),
     ),
   ]),
   FeatureSection.localized((l10n) => l10n.catalogToolsSection, [
@@ -459,69 +403,16 @@ final featureSections = <FeatureSection>[
   ], id: settingsFeatureSection),
 ];
 
-/// [featureSections] with HarmonyOS's own page where 手机操控 isn't there
-/// (androidSystemFeaturesProvider).
-final _sectionsWithoutAndroid = <FeatureSection>[
-  for (final section in featureSections)
-    section.items.any((item) => item.id == 'phone')
-        ? FeatureSection.localized(
-            section.titleIn,
-            [
-              for (final item in section.items)
-                if (item.id != 'phone')
-                  item
-                else
-                  FeatureItem.localized(
-                    id: 'system-actions',
-                    title: (l10n) => l10n.catalogSystemActions,
-                    summary: (l10n) => l10n.catalogSystemActionsSummary,
-                    icon: AppIcons.phoneControl,
-                    tile: FeatureKind.phone,
-                    native: (_) => const SystemActionsPage(),
-                  ),
-            ],
-            note: section.note,
-            id: section.id,
-          )
-        : section,
-];
-
 /// The section the host's plugin panels join.
 String get pluginFeatureSection => appL10n.catalogPlugins;
 
-/// What 精简模式's 社区 takes out of 全部功能.
-const _communityItems = {'forum', 'community'};
-
-/// [sections] without the forum and the groups.
-List<FeatureSection> _withoutCommunity(List<FeatureSection> sections) => [
-  for (final section in sections)
-    if (section.items.any((item) => _communityItems.contains(item.id)))
-      FeatureSection.localized(
-        section.titleIn,
-        [
-          for (final item in section.items)
-            if (!_communityItems.contains(item.id)) item,
-        ],
-        note: section.note,
-        id: section.id,
-      )
-    else
-      section,
-];
-
 /// Whether DSH-only entries in 全部功能 should be shown and probed.
 ///
-/// False on hosts without DSH (`hasDsh == false`) or while an external agent is
-/// active without a live DSH connection (`hasDsh != true`). Offline DSH mode
-/// (`hasDsh == null && externalAgent == false`) stays true.
+/// False on hosts without DSH (`hasDsh == false`). Unknown (`hasDsh == null`)
+/// stays true.
 final dshFeaturesAvailableProvider = Provider.autoDispose<bool>((ref) {
-  final externalAgent = ref.watch(activeAgentBackendProvider) != null;
-  final host = ref.watch(activeHostProvider);
-  if (host.isThisComputer && externalAgent && !ref.exists(activeConnectionProvider)) {
-    return ref.watch(dshPresenceProvider).value?.running == true;
-  }
   final hasDsh = ref.watch(activeConnectionProvider.select((c) => c.value?.hasDsh));
-  return !(hasDsh == false || (externalAgent && hasDsh != true));
+  return hasDsh != false;
 });
 
 /// [sections] without DSH-only items (dropping any section left empty).
@@ -543,9 +434,7 @@ List<FeatureSection> _withoutDsh(List<FeatureSection> sections) => [
 /// at the end of 插件, and without 社区 when 精简模式 put it away. Exactly
 /// [featureSections] without either (on Android).
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
-  final base = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
-  final community = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
-  final sections = community ? base : _withoutCommunity(base);
+  final sections = featureSections;
   if (!ref.watch(dshFeaturesAvailableProvider)) return _withoutDsh(sections);
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
   final items = plan.visible;

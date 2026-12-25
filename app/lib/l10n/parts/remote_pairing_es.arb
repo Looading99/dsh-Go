@@ -1,5 +1,4 @@
 {
-  "remotePairEntry": "Emparejar equipo con QR",
   "remotePairTitle": "Emparejar un equipo",
   "remotePairSubtitle": "Sin cuenta Remote; nunca se envían tu contraseña ni tus tokens de DeepSeek.",
   "remotePairNeedsDeepSeek": "Inicia sesión en DeepSeek primero",

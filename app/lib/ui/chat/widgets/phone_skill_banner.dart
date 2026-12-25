@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../runtime/runtime_state.dart';
 import '../../../state/phone_skill_draft_target.dart';
 import '../../../state/phone_skills_state.dart';
 import '../../../state/phone_state.dart';
@@ -42,11 +41,7 @@ class _PhoneSkillBannerState extends ConsumerState<PhoneSkillBanner> {
         onResume: () {
           if (ModalRoute.isCurrentOf(context) == false) return;
           final listing = ref.read(phoneSkillsProvider);
-          if (listing.hasError &&
-              !listing.hasValue &&
-              !listing.isLoading &&
-              !listing.retrying &&
-              ref.read(localRuntimeProvider).status.installedVersion != null) {
+          if (listing.hasError && !listing.hasValue && !listing.isLoading && !listing.retrying) {
             // A failed first list released its subscription. Rebuilding reinstates both.
             ref.invalidate(phoneSkillsProvider);
           }

@@ -21,7 +21,7 @@ import java.util.UUID
 
 internal class AcceptedSkillWriteException(val fingerprint: String, cause: IOException) : IOException(cause)
 
-/** Access on RuntimeController's serialized rootfs worker. No task or registry lock crosses IO.
+/** Access on the serialized rootfs worker. No task or registry lock crosses IO.
  * Only the app-private record is authoritative. An app-private staged publication is replayed
  * after interruption; a conflicting independently edited guest document is never silently replaced. */
 internal class PhoneSkillStore(

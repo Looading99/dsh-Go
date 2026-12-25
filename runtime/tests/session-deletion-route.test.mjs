@@ -282,12 +282,12 @@ test('onSessionDeleted runs during cleanup for deleted sessions and tolerates ho
     tree: ['child-1'],
     onSessionDeleted: async (id) => {
       cleaned.push(id);
-      if (id === 'child-1') throw new Error('hive store busy');
+      if (id === 'child-1') throw new Error('store busy');
     },
   });
   const { last } = await h.request('POST', DEL, { body: '{"sessionId":"s1"}' });
   assert.deepEqual(last, [200, { deleted: true, sessionId: 's1' }]);
   assert.deepEqual(cleaned, ['child-1', 's1']);
   assert.equal(h.warnings.length, 1);
-  assert.match(h.warnings[0], /hive cleanup failed.*hive store busy/);
+  assert.match(h.warnings[0], /cleanup failed.*store busy/);
 });

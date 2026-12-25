@@ -1,40 +1,7 @@
 {
   "rootTerminalTitle": "Terminal root",
   "rootTerminalRevokedTitle": "Se retiró el acceso root",
-  "rootTerminalRevokedBody": "El plugin de root se desactivó o se quitó, o el motor entró en modo seguro, así que todos los procesos root terminaron. Vuelve a activar el plugin de root para abrirlo de nuevo.",
   "rootTerminalDenied": "El gestor de root denegó el acceso",
-  "rootSettingsTitle": "Acceso root",
-  "rootSettingsProviders": "Desbloqueado por",
-  "rootSettingsAuthorized": "Permiso root",
-  "rootSettingsAuthorizedYes": "Concedido",
-  "rootSettingsAuthorizedNo": "No concedido",
-  "rootSettingsAuthorizedDone": "Acceso root concedido",
-  "rootSettingsActivePty": "Terminales root en ejecución",
-  "rootSettingsPolicy": "Cómo confirmar las solicitudes de plugins",
-  "rootPolicyAskEveryTime": "Preguntar siempre",
-  "rootPolicyAskForWrites": "Preguntar solo por escrituras y comandos",
-  "rootPolicyTimedSession": "No preguntar durante 15 minutos",
-  "rootPolicyTimedSessionUntil": "Sin preguntar hasta las {time}; bloquear la pantalla lo termina",
-  "@rootPolicyTimedSessionUntil": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "rootSettingsBridge": "Permitir solicitudes root de plugins",
-  "rootSettingsBridgeHint": "Desactivado, los plugins no pueden enviar ninguna solicitud root. Activado, cada solicitud se confirma como elegiste arriba.",
-  "rootSettingsOpenTerminal": "Abrir terminal root",
-  "rootSettingsRevokeAll": "Terminar todos los procesos root",
-  "rootSettingsRevoked": "Se terminaron todos los procesos root",
-  "rootSettingsFailed": "No se completó ({code})",
-  "@rootSettingsFailed": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
   "rootAuthorizeRiskTitle": "¿Dar acceso root a DSH Go?",
   "rootAuthorizeRiskBody": "Después lo pedirá tu gestor de root. Con el permiso, los plugins de root activos podrán leer y escribir archivos del sistema y ejecutar comandos como UID 0, confirmándolo como hayas elegido.",
   "rootAuthorizeRiskAction": "Permitir root",
@@ -58,6 +25,5 @@
   "androidShellConnectRoot": "Conectar el canal root",
   "androidShellRootAvailable": "Plugin de root activo",
   "selfUpdateRoot": "Root",
-  "selfUpdateSecurityNoteRoot": "Todas las vías respetan la firma y la política de seguridad del sistema, y ninguna garantiza saltarse el análisis. La vía root la ofrece un plugin de root activo; un fallo nunca cambia de vía por sí solo.",
   "selfUpdateRootHint": "Instala como UID 0 solo actualizaciones verificadas de esta app. Tu gestor de root puede pedir permiso."
 }

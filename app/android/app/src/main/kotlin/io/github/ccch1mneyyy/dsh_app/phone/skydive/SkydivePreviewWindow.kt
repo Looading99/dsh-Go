@@ -11,7 +11,7 @@ import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import io.github.ccch1mneyyy.dsh_app.R
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
-import io.github.ccch1mneyyy.dsh_app.pet.SafeArea
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.SafeArea
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.CapsuleState
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.MarkLook
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.OverlayPalette

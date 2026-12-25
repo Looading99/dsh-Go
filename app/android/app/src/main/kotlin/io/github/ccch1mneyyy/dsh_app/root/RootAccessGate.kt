@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.FileObserver
 import android.system.Os
 import io.github.ccch1mneyyy.dsh_app.files.GuestFiles
-import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeController
 import io.github.ccch1mneyyy.dsh_app.runtime.TawcrootLinks
 import org.json.JSONArray
 import org.json.JSONObject
@@ -20,9 +19,9 @@ import java.util.concurrent.atomic.AtomicLong
  * Single disk-backed source of truth for whether host-root capabilities are unlocked.
  *
  * Scans `/root/.dsh/profiles/web/package.json` and enabled third-party package manifests for
- * the neutral capability `"host-root"` (no hardcoded package names or keys). Safe mode and
- * runtime maintenance force-lock immediately; a stopped non-safe runtime still evaluates disk
- * state so interactive root PTY and root self-update remain usable.
+ * the neutral capability `"host-root"` (no hardcoded package names or keys). A caller-supplied
+ * runtimeBlockerProvider can force-lock it; the privileged self-update root transport is the
+ * remaining reader after the local runtime was removed.
  */
 class RootAccessGate internal constructor(
     private val rootfsProvider: () -> File,
@@ -340,7 +339,6 @@ class RootAccessGate internal constructor(
             return instance ?: synchronized(this) {
                 instance ?: RootAccessGate(
                     rootfsProvider = { GuestFiles.rootfs(app) },
-                    runtimeBlockerProvider = { RuntimeController.peek()?.rootGateBlocker() },
                     enableFileObserver = true,
                 ).also { instance = it }
             }

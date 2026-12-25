@@ -21,9 +21,7 @@ const _expected = <String, String>{
   'DSHA': 'Copyright (c) 2026 qiannianhuanxiang',
   'Libraries.dev': 'Copyright (c) 2026 Jakub Antalik',
   'Paper Shaders': 'Copyright (c) Paper Design, Inc.',
-  'werift': 'Copyright (c) shinyoshiaki',
   'Shizuku-API': 'Copyright (c) 2021 RikkaW',
-  'tawcroot (tawc)': 'Copyright (c) 2026 Sophie Winter',
   'libadb-android': 'Copyright 2021 Muntashir Al-Islam',
   'spake2-android': 'Copyright 2021 Muntashir Al-Islam',
   'Conscrypt': 'Copyright 2016 The Android Open Source Project',
@@ -31,24 +29,14 @@ const _expected = <String, String>{
   'XZ for Java': 'Copyright (C) The XZ for Java authors and contributors',
   'AndroidX WebKit': 'The Android Open Source Project',
   'AndroidX Media3': 'The Android Open Source Project',
-  'ONNX Runtime': 'Copyright (c) Microsoft Corporation',
-  'Silero VAD': 'Copyright (c) 2020-present Silero Team',
-  'smart-turn': 'Copyright (c) 2024–2025, Daily',
   'flutter_webrtc': 'Copyright (c) 2015 Howard Yang',
   'WebRTC': 'Copyright (c) 2011, The WebRTC project authors',
   'AudioSwitch': 'Copyright 2020 Twilio, inc.',
   'Phosphor Icons': 'Copyright (c) 2023 Phosphor Icons',
   'Material Icons': 'Google',
-  'discourse-emojis': 'Joffrey Jaffeux',
-  'Lobe Icons': 'Copyright (c) 2023 LobeHub',
   'JetBrains Mono': 'Copyright 2020 The JetBrains Mono Project Authors',
   'Noto Serif SC': '© 2017-2023 Adobe (http://www.adobe.com/)',
   'Cormorant Garamond': 'Copyright 2015 The Cormorant Project Authors',
-  'jQuery': 'Copyright OpenJS Foundation and other contributors, https://openjsf.org/',
-  'Lodash': 'Copyright OpenJS Foundation and other contributors <https://openjsf.org/>',
-  'Zod': 'Copyright (c) 2025 Colin McDonnell',
-  'YAML (eemeli/yaml)': 'Copyright Eemeli Aro <eemeli@gmail.com>',
-  'Streaming Zipformer zh-en (sherpa-onnx)': 'csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20',
 };
 
 const _mit = 'Permission is hereby granted, free of charge';
@@ -82,14 +70,9 @@ void main() {
       'XZ for Java',
       'AndroidX WebKit',
       'AndroidX Media3',
-      'ONNX Runtime',
-      'Silero VAD',
-      'smart-turn',
-      'tawcroot (tawc)',
       'flutter_webrtc',
       'AudioSwitch',
       'WebRTC',
-      'Streaming Zipformer zh-en (sherpa-onnx)',
     ];
 
     setUp(() async {
@@ -178,11 +161,8 @@ void main() {
       'DeepSeek Harness',
       'ds-harness-remote',
       'DSHA',
-      'werift',
       'Shizuku-API',
       'Phosphor Icons',
-      'discourse-emojis',
-      'Lobe Icons',
     ]) {
       expect(textOf(package), contains(_mit), reason: package);
       expect(textOf(package), isNot(contains('Apache License')), reason: package);
@@ -199,21 +179,6 @@ void main() {
     ]) {
       expect(textOf(package), contains(_apache), reason: package);
     }
-    expect(
-      textOf('werift'),
-      allOf([
-        contains('werift-webrtc 0.29.4'),
-        contains('dns-packet@5.6.1'),
-        contains('Copyright (c) 2016 Mathias Buus'),
-        contains('multicast-dns@7.2.5'),
-        contains('Copyright (c) 2015 Mathias Buus'),
-        contains('thunky@1.1.0'),
-        contains('Copyright (c) 2018 Mathias Buus'),
-        contains('@leichtgewicht/ip-codec@2.0.5'),
-        contains('Copyright (c) 2021 Martin Heidegger'),
-        contains(_mit),
-      ]),
-    );
     expect(textOf('spake2-android'), allOf(contains(_lgpl), contains(_gpl)));
     expect(
       textOf('Phase'),
@@ -227,47 +192,5 @@ void main() {
       expect(textOf(font), contains('SIL OPEN FONT LICENSE Version 1.1'), reason: font);
     }
     expect(textOf('Unicode Character Database (15.0.0)'), File('tool/unicode-15.0-LICENSE.txt').readAsStringSync());
-    // The canvas libraries: their own LICENSE files, as published (npm tarball integrity in
-    // THIRD_PARTY_NOTICES.md), and the shipped builds those files go with.
-    for (final (package, license, build, licenseSha, buildSha) in [
-      (
-        'jQuery',
-        'assets/licenses/jquery-3.7.1-LICENSE.txt',
-        'assets/tavern/jquery-3.7.1.min.js',
-        'd4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d',
-        'fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a',
-      ),
-      (
-        'Lodash',
-        'assets/licenses/lodash-4.17.21-LICENSE.txt',
-        'assets/tavern/lodash-4.17.21.min.js',
-        'f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc',
-        'a9705dfc47c0763380d851ab1801be6f76019f6b67e40e9b873f8b4a0603f7a9',
-      ),
-      (
-        'Zod',
-        'assets/licenses/zod-4.6.7-LICENSE.txt',
-        'assets/tavern/zod-4.6.7.min.js',
-        '3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8',
-        '3320c08ae7b97e5a977aac7ea438f9cb1238020e3a8b3bc7cfde2d1965a4e38a',
-      ),
-      (
-        'YAML (eemeli/yaml)',
-        'assets/licenses/yaml-2.9.1-LICENSE.txt',
-        'assets/tavern/yaml-2.9.1.min.js',
-        '5bba27375d93e9119f76c1015f7672cf9ad5f70952296e0842fb2243d6376869',
-        'ccdebd91f1f455d059da218b7f794aaa794705781740e67e94cd0dba0419df29',
-      ),
-    ]) {
-      expect(textOf(package), File(license).readAsStringSync(), reason: package);
-      // YAML's is ISC, the others MIT.
-      expect(
-        textOf(package),
-        contains(package.startsWith('YAML') ? 'Permission to use, copy, modify' : _mit),
-        reason: package,
-      );
-      expect(sha256.convert(File(license).readAsBytesSync()).toString(), licenseSha, reason: license);
-      expect(sha256.convert(File(build).readAsBytesSync()).toString(), buildSha, reason: build);
-    }
   });
 }

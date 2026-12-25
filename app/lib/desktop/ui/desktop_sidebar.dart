@@ -17,26 +17,17 @@
 //     2 台设备在线                   ⚙
 // ```
 
-import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
-import 'package:dsh_client/dsh_client.dart' show AgentBackendInfo, AgentLiveSession;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../state/agent_backend_state.dart';
-import '../../state/agent_known_state.dart';
-import '../../state/agent_live_state.dart';
 import '../../state/drawer_view_state.dart';
-import '../../state/hive_state.dart';
 import '../../state/update_state.dart';
 import '../../state/workspaces_state.dart';
-import '../../ui/chat/agent/agent_mark.dart';
 import '../../ui/common/scroll_edge_fade.dart';
 import '../../ui/common/status_dot.dart';
-import '../../ui/remote/channels/agent_route_chip.dart';
-import '../../ui/remote/channels/channel_bits.dart' show agentHasChannels;
 import '../../ui/shell/drawer/drawer_actions.dart' show openDrawerViewOptions;
 import '../../ui/shell/drawer/drawer_filter_bar.dart';
 import '../../ui/shell/sessions_drawer.dart';
@@ -61,7 +52,6 @@ class DesktopSidebar extends ConsumerWidget {
     required this.onFeatures,
     required this.onSettings,
     required this.onManageWorkspaces,
-    this.onAgentSignIn,
     this.onUpdate,
   });
 
@@ -82,9 +72,6 @@ class DesktopSidebar extends ConsumerWidget {
   final VoidCallback onFeatures;
   final VoidCallback onSettings;
   final VoidCallback onManageWorkspaces;
-
-  /// Opens sign-in beside the sidebar when an agent needs an account before use.
-  final ValueChanged<String>? onAgentSignIn;
 
   /// Opens the in-app update dialog when a desktop update pill is clicked.
   final VoidCallback? onUpdate;
@@ -111,7 +98,6 @@ class DesktopSidebar extends ConsumerWidget {
             onNewChat: onNewChat,
             onChatShown: onChatShown,
             onManageWorkspaces: onManageWorkspaces,
-            onAgentSignIn: onAgentSignIn,
           ),
         ),
       ),
@@ -188,13 +174,10 @@ class _Nav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final waiting = ref.watch(hiveProvider.select((h) => h.rooms.where((room) => room.question != null).length));
     final online = ref.watch(thisComputerProvider.select((c) => c.gateway?.devices.where((d) => d.online).length)) ?? 0;
     final items = [
       (DesktopSection.chat, AppIcons.conversations, l10n.desktopChats, null),
-      (DesktopSection.hive, AppIcons.hive, l10n.hiveTitle, waiting > 0 ? '$waiting' : null),
       (DesktopSection.devices, AppIcons.computer, l10n.desktopDevices, online > 0 ? '$online' : null),
-      (DesktopSection.agents, AppIcons.subagents, l10n.desktopAgents, null),
     ];
     final index = items.indexWhere((item) => item.$1 == section);
     final theme = Theme.of(context);
@@ -342,18 +325,15 @@ class _Chats extends ConsumerWidget {
     required this.onNewChat,
     required this.onChatShown,
     required this.onManageWorkspaces,
-    this.onAgentSignIn,
   });
 
   final VoidCallback onNewChat;
   final VoidCallback onChatShown;
   final VoidCallback onManageWorkspaces;
-  final ValueChanged<String>? onAgentSignIn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n, theme = Theme.of(context), colors = DshColors.of(context);
-    final external = ref.watch(activeAgentBackendProvider) != null;
     final switcher =
         ref.watch(workspacesProvider.select((s) => s.ready)) || ref.watch(drawerScopeProvider)?.readOnly == true;
     return Material(
@@ -361,9 +341,6 @@ class _Chats extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RepaintBoundary(
-            child: DesktopAgentSwitcher(onChatShown: onChatShown, onSignIn: onAgentSignIn),
-          ),
           Padding(
             padding: const EdgeInsets.only(right: DesktopSidebar.edge),
             child: Row(
@@ -379,14 +356,12 @@ class _Chats extends ConsumerWidget {
                           ),
                         ),
                 ),
-                if (!external) ...[
-                  DesktopKey(
-                    icon: AppIcons.more,
-                    tooltip: l10n.shellChatList,
-                    onPressed: () => openDrawerViewOptions(context, ref),
-                  ),
-                  const SizedBox(width: 2),
-                ],
+                DesktopKey(
+                  icon: AppIcons.more,
+                  tooltip: l10n.shellChatList,
+                  onPressed: () => openDrawerViewOptions(context, ref),
+                ),
+                const SizedBox(width: 2),
                 DesktopKey(
                   icon: AppIcons.newChat,
                   tooltip: '${l10n.commonNewChat}  ${commandKeys('N')}',
@@ -395,100 +370,14 @@ class _Chats extends ConsumerWidget {
               ],
             ),
           ),
-          if (!external) ...[
-            const SizedBox(height: 6),
-            const DrawerFilterBar(),
-          ],
+          const SizedBox(height: 6),
+          const DrawerFilterBar(),
           const SizedBox(height: 4),
           Expanded(
             child: ScrollEdgeFade(child: DrawerSessionList(onClose: onChatShown)),
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Compact mouse-friendly agent switcher above the desktop sidebar's conversation list.
-class DesktopAgentSwitcher extends ConsumerWidget {
-  const DesktopAgentSwitcher({super.key, required this.onChatShown, this.onSignIn});
-
-  final VoidCallback onChatShown;
-  final ValueChanged<String>? onSignIn;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    // Trigger cached agent detection promptly on desktop startup so the switcher
-    // populates without requiring a visit to AgentsPage first.
-    final backends = ref.watch(agentBackendsProvider.select((s) => s.value?.backends));
-    final known = ref.watch(knownAgentsProvider);
-    final effectiveKnown = known.isNotEmpty
-        ? known
-        : knownAgentsFromBackends(backends ?? const <AgentBackendInfo>[]);
-    final hasNativeDsh = ref.watch(activeHostHasNativeDshProvider);
-    final options = resolveAgentEngineOptions(
-      known: effectiveKnown,
-      dshLabel: l10n.agentBackendDsh,
-      hasNativeDsh: hasNativeDsh,
-    );
-    if (options.isEmpty) return const SizedBox.shrink();
-
-    final choice = ref.watch(agentBackendChoiceProvider);
-    final chosen = backends?.where((b) => b.id == choice).firstOrNull;
-    final live = TickerMode.valuesOf(context).enabled
-        ? ref.watch(agentLiveProvider).value ?? const <AgentLiveSession>[]
-        : const <AgentLiveSession>[];
-    StatusTone? toneOf(String id) {
-      final mine = live.where((s) => s.backendId == id);
-      if (mine.any((s) => s.status == 'requires-action')) return StatusTone.warn;
-      return mine.any((s) => s.status == 'running') ? StatusTone.busy : null;
-    }
-
-    void pick(AgentEngineOption option) {
-      if (option.signInMissing && option.backendId != null) {
-        onSignIn?.call(option.backendId!);
-        return;
-      }
-      if (choice != option.backendId) {
-        unawaited(ref.read(agentBackendChoiceProvider.notifier).select(option.backendId));
-      }
-      onChatShown();
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(DesktopSidebar.edge, 0, DesktopSidebar.edge, 10),
-          child: Wrap(
-            spacing: 5,
-            runSpacing: 5,
-            children: [
-              for (final option in options)
-                _DesktopAgentPill(
-                  key: ValueKey('desktop-agent-pill-${option.backendId ?? AgentMark.dshId}'),
-                  option: option,
-                  selected: choice == option.backendId,
-                  tone: option.backendId == null ? null : toneOf(option.backendId!),
-                  onTap: () => pick(option),
-                ),
-            ],
-          ),
-        ),
-        // What the chosen agent runs on; a click switches it.
-        if (choice != null && agentHasChannels(chosen))
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DesktopSidebar.edge, 0, DesktopSidebar.edge, 10),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: AgentRouteChip(backendId: choice),
-            ),
-          ),
-        const _SidebarDivider(key: ValueKey('desktop-sidebar-switcher-divider')),
-        const SizedBox(height: 8),
-      ],
     );
   }
 }
@@ -512,93 +401,6 @@ class _SidebarDivider extends StatelessWidget {
   }
 }
 
-class _DesktopAgentPill extends StatelessWidget {
-  const _DesktopAgentPill({
-    super.key,
-    required this.option,
-    required this.selected,
-    required this.onTap,
-    this.tone,
-  });
-
-  final AgentEngineOption option;
-  final bool selected;
-  final StatusTone? tone;
-  final VoidCallback onTap;
-
-  static final _pillRadius = BorderRadius.circular(999);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final dark = theme.brightness == Brightness.dark;
-    final surfaces = DshSurfaces.maybeOf(context);
-    final pillSurface =
-        surfaces?.pill.fill ??
-        (dark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.72));
-    final hairline =
-        surfaces?.pill.hairline ?? scheme.outlineVariant.withValues(alpha: dark ? 0.34 : 0.55);
-    final ink = selected ? scheme.surface : scheme.onSurface.withValues(alpha: dark ? 0.84 : 0.78);
-    final rest = selected
-        ? scheme.onSurface
-        : Color.alphaBlend(scheme.primary.withValues(alpha: dark ? 0.055 : 0.035), pillSurface);
-    final border = selected
-        ? BorderSide(color: scheme.onSurface.withValues(alpha: dark ? 0.16 : 0.08), width: 0.5)
-        : BorderSide(
-            color: Color.alphaBlend(scheme.primary.withValues(alpha: dark ? 0.16 : 0.12), hairline),
-            width: 0.5,
-          );
-    final hoverBorder = selected
-        ? border
-        : BorderSide(
-            color: Color.alphaBlend(scheme.primary.withValues(alpha: dark ? 0.32 : 0.26), hairline),
-            width: 0.5,
-          );
-    return DesktopHover(
-      onTap: onTap,
-      selected: selected,
-      semanticLabel: option.label,
-      borderRadius: _pillRadius,
-      rest: rest,
-      border: border,
-      hoverBorder: hoverBorder,
-      duration: const Duration(milliseconds: 120),
-      cursor: SystemMouseCursors.click,
-      child: SizedBox(
-        height: 27,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 9.5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AgentGlyph(id: option.iconId, label: option.label, size: 13.5, color: ink),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  option.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontSize: 12,
-                    height: 1.1,
-                    letterSpacing: 0.1,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: ink,
-                  ),
-                ),
-              ),
-              if (tone case final tone?) ...[const SizedBox(width: 5), StatusDot(tone: tone, size: 6)],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Subtle update pill above the footer when a desktop update is waiting or downloading.
 class _UpdatePill extends ConsumerWidget {
   const _UpdatePill({required this.fold, required this.onTap});
 

@@ -12,10 +12,7 @@ PiP does not approve tools, disable safe mode or resume a phone task you manuall
 
 ## Linux and Python on iPhone
 
-<!-- nav: commonSettings,hubSettingsEngine -->
-`Settings › Local engine` · [Open](dshgo://open/engine)
 
-On iPhone, find the **Linux environment** section on that page.
 
 Install the optional environment, then restart the local engine. It uses Alpine. Installing the environment does not also install Python, git or rg. Commands have a different available set when Linux is missing or paused; check its actual status first.
 
@@ -35,21 +32,12 @@ The first time you open the app, choose how to use it:
 
 - **This phone**: installs the runtime on your phone; everything runs on this phone. The option shows the storage and memory it needs.
 - **Remote host**: uses DSH on your computer or server, with nothing installed on the phone. Recommended when the phone is short on memory or storage.
-- **Chat with characters**: the tavern only, with nothing installed; the app opens straight into the tavern, now and on later launches. Bringing chats over from DeepSeek starts here too.
 
-You can add DSH to this phone anytime: tap **Install runtime** on the engine page, or tap **This phone** when switching hosts. It starts once installed.
 
 ## This phone's engine
 
-<!-- nav: commonSettings,hubSettingsEngine -->
-`Settings › Local engine` · [Open](dshgo://open/engine)
 
 - **Start**, **Stop**, **Restart**: stopping asks first; both stopping and restarting interrupt active chats.
-- If the engine fails to start, the page shows the cause and ways to fix it, such as retrying, **Start in Safe mode** or viewing logs.
-- **Start when DSH Go opens**: on by default. As long as DSH is installed on this phone, opening the app starts it, even while you use a remote host. Turn it off if you don't need that.
-- **Automatic Safe mode**: on by default. After two failed starts in a row, starts without plugins.
-- **Start in Safe mode**: enter Safe mode by hand. Once fixed, tap **Return to normal mode**. Entering and leaving both restart the engine.
-- **Logs**: the engine's live output.
 - **Background running** and **Diagnostics**: see [FAQ](11-faq.md).
 
 ## Resume after restart and account notices
@@ -66,46 +54,26 @@ Before a base-system change, take a full external backup while the engine is sto
 
 ## Workspace index recovery
 
-<!-- nav: commonSettings,hubSettingsEngine,workspaceRecoveryEnable -->
-`Settings › Local engine › Use a recovery workspace index`
 
-If the local workspace index becomes damaged, switch to an isolated recovery index to rescue chats: enabling it restarts the local engine and rebuilds the list from existing folders without deleting the original index, chats, plugins or credentials (old custom names, order and archive state are not carried over, and empty folders may not appear). Tap **Use the original index again** anytime to switch back.
 
 ## Ubuntu directory sharing (Android)
 
-<!-- nav: commonSettings,hubSettingsEngine,fileSharingWorkspaceTitle -->
-`Settings › Local engine › Share workspace directory`
 
-<!-- nav: commonSettings,hubSettingsEngine,fileSharingRootMaintenanceTitle -->
-`Settings › Local engine › Ubuntu rootfs (maintenance mode)`
 
-<!-- nav: commonSettings,hubSettingsEngine,fileSharingOpenFilesTitle -->
-`Settings › Local engine › Open in file manager`
 
 Shown on Android once the local runtime is unpacked. Exposes directories to external SAF file managers (such as MT Manager or Material Files); these folders do not appear over USB (MTP).
 
-- **Share workspace directory**: lets SAF file managers read and write `/root/workspace` concurrently while the engine runs; turning it off revokes external bookmarks immediately.
-- **Ubuntu rootfs (maintenance mode)**: high-risk repair switch. Stops and locks the engine so external file managers can repair system libraries or configs inside the full rootfs; turn it off when done to resume engine starts.
-- **Open in file manager**: launches the system file browser, or shows manual mount instructions on ROMs without a native entry.
 
 ## Reset the runtime
 
-<!-- nav: commonSettings,hubSettingsEngine,phoneEngineReset -->
-`Settings › Local engine › Reset runtime`
 
 Deletes data on this phone and reinstalls the runtime, to fix a runtime that won't start. In the dialog:
 
-- **Keep interface settings and skills**: on by default.
-- **Keep installed plugins and settings**: off by default.
 
-With the defaults, chats, workspaces, plugins and settings are deleted, including custom model providers; the DeepSeek key saved in the app is filled back in. Anything else in the home folder (`/root`) goes too, including files in your workspaces, `AGENTS.md` and data that plugins store themselves, such as memories. The dialog spells out what will go; tap **Delete and reset** and the app reinstalls the runtime. A reset can't be undone, so export chats you need first with `/export` or **Export chat log** in All features.
 
 ## Uninstall the runtime
 
-<!-- nav: commonSettings,hubSettingsEngine,localEnvUninstall -->
-`Settings › Local engine › Uninstall runtime`
 
-Frees up storage. Chats, workspaces, plugins, settings, interface settings and skills on this phone are all deleted, and nothing is reinstalled. To use this phone's engine again, tap **Install runtime** on the same page. If you only need a break, stop the engine and turn off **Start when DSH Go opens**.
 
 ## Switch hosts
 
@@ -152,7 +120,6 @@ No network setup, end-to-end encrypted. Good for computers on another network.
 
 Once signed in, the account sits at the top of the remote hosts page, with **Sign out** beside it; its hosts are listed below. The host list refreshes each time you open the page, or tap the refresh button at the top right. Tapping an offline host checks again and tells you if it's still offline.
 
-When the server supports it, you can also choose **Pair a computer by scanning**: sign in to DeepSeek in the app, scan the code shown by the computer’s Remote plugin, check the computer fingerprint, then enter the verification code as prompted. Camera permission is only for capturing the QR code; reading an image from photos or pasting the pairing link still works without it. Opening the scanner initializes the shared ML Kit SDK on demand, without requiring or enabling phone control’s text recognition. See the [FAQ](11-faq.md#local-text-recognition-and-google-ml-kit) for SDK statistics disclosures.
 
 Connections automatically try LAN / P2P, then TURN, and finally Relay without a direct-connection switch. Each path requires compatible server and Host support. Tap the route label on the connection card or beside a Host to see the actual route, connection time, available round-trip latency and fallback reason. WebRTC routes also show the selected ICE candidates' phone/Host IPv4 or IPv6 and UDP or TCP, never raw IP addresses. Unmeasured or unconfirmed values are not presented as known results.
 
@@ -188,7 +155,6 @@ Remote currently connects to one host at a time, so copying uses backup-to-phone
 <!-- nav: commonSettings,hubSettingsInterface,hubInterfaceOpenWeb -->
 `Settings › Interface › Open the web app`
 
-Once a DSH Remote host is connected, DSH Web opens the same way as on any host: tap **Switch mode** at the top of the chat list and choose **Switch to Web**, or open it once from here or **Web** in All features (see [Web mode](05-web.md)). The host needs DS Harness Remote plugin 0.6.6 or later with DSH Web running; otherwise the entry tells you what's missing. Android and iPhone use an embedded page without another sign-in, landing on DSH Web's home page.
 
 DSH Web travels through the Remote server's web tunnel: the phone reaches the tunnel over HTTPS, but the tunnel decrypts the traffic before passing it to the host, so this part isn't end-to-end encrypted. Native conversations still use the end-to-end encrypted connection; if that matters, use the native interface or connect to that computer over SSH.
 

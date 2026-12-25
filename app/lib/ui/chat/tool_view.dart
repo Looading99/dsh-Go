@@ -6,10 +6,8 @@ import '../../l10n/l10n.dart';
 import '../common/tool_glyph.dart';
 import 'dsh_ui/dsh_ui_model.dart' show DshUiParse, DshUiParsed;
 import 'dsh_ui/dsh_ui_plugin.dart';
-import '../../state/sessions_state.dart' show localWorkspaceDir;
 import 'render/code_block.dart' show languageForPath;
 import 'render/diff_view.dart';
-import 'widgets/peer_message.dart' show peerName;
 
 /// 插件工具的原生卡片(结果 meta 里的 `dsh-go/view`,见
 /// `docs/design/native-plugins-views.md` §8):null = 没有;
@@ -241,7 +239,7 @@ class ToolView {
       if (arg('reply_to') != null) return appL10n.peersReply;
       final to = arg('to');
       if (to != null) {
-        final who = peerName(to);
+        final who = to;
         return args?['expect_reply'] == false ? appL10n.peersTell(who) : appL10n.peersAsk(who);
       }
     }
@@ -370,7 +368,7 @@ class ToolView {
       case 'peers_send':
         return oneLine(arg('message') ?? '');
       case 'peers_read':
-        return arg('from') == null ? '' : peerName(arg('from')!);
+        return arg('from') ?? '';
       case 'peers' || 'peers_wait':
         return '';
       case 'peers_work':
@@ -801,11 +799,15 @@ class ToolView {
   }
 }
 
-/// 工作区内的路径去掉工作区前缀,其余原样。
+/// 路径原样显示: 本机引擎的工作区前缀已随本地运行时移除。
+/// The on-device engine's default workspace, as its Linux guest sees it.
+/// Tool paths inside it are shown relative to it.
+const _guestWorkspaceDir = '/root/workspace';
+
 String displayPath(String path) {
-  final prefix = '$localWorkspaceDir/';
+  const prefix = '$_guestWorkspaceDir/';
   if (path.startsWith(prefix)) return path.substring(prefix.length);
-  if (path == localWorkspaceDir) return '.';
+  if (path == _guestWorkspaceDir) return '.';
   return path;
 }
 

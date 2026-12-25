@@ -44,15 +44,7 @@ enum SpotCondition {
 
   /// Only with animations on.
   animationsOn,
-
-  /// Only in builds that come with a Workshop.
-  workshopBuilt,
-
-  /// Only while 精简模式 hasn't put the pet away.
-  petsShown,
-
-  /// Only while 精简模式 hasn't put 社区 away.
-  communityShown;
+;
 
   String label(L10n l10n) => switch (this) {
     localHost => l10n.searchNeedsLocal,
@@ -61,8 +53,6 @@ enum SpotCondition {
     engineField => l10n.searchNeedsEngineField,
     openChat => l10n.searchNeedsChat,
     animationsOn => l10n.searchNeedsAnimations,
-    workshopBuilt => l10n.searchNeedsWorkshop,
-    petsShown || communityShown => l10n.searchNeedsSlimShown,
   };
 }
 
@@ -70,10 +60,8 @@ enum SpotCondition {
 enum SettingsPageId {
   hub,
   models,
-  agentChannels,
   permission,
   personalization,
-  replyPrefs,
   agentPresets,
   phone,
   phoneAppRules,
@@ -82,23 +70,16 @@ enum SettingsPageId {
   phoneDnd,
   phoneSkills,
   phoneUnlocks,
-  systemActions,
-  linuxEnvironment,
   webSearch,
-  media,
   plugins,
   appearance,
-  pets,
   interface,
   notifications,
-  voice,
-  voiceReading,
   performance,
   background,
   systemAccess,
   privacy,
   sharedLinks,
-  engine,
   remote,
   engineParams,
   subagent,
@@ -400,13 +381,6 @@ final _pages = <SettingsPageMeta>[
   // Agents' official sign-in or a channel (ModelChannelsPage); reached from
   // the Agents row and search, no row of its own on the hub.
   SettingsPageMeta(
-    SettingsPageId.agentChannels,
-    title: (l) => l.modelChannelsTitle,
-    keywords: (l) => l.searchKwAgentChannels,
-    links: const ['agent-channels'],
-    row: false,
-  ),
-  SettingsPageMeta(
     SettingsPageId.permission,
     title: (l) => l.featuresPermissions,
     group: _ai,
@@ -420,13 +394,6 @@ final _pages = <SettingsPageMeta>[
     group: _ai,
     keywords: (l) => l.searchKwPersonalization,
     links: const ['personalization'],
-  ),
-  SettingsPageMeta(
-    SettingsPageId.replyPrefs,
-    title: (l) => l.hubSettingsPreferences,
-    parent: SettingsPageId.personalization,
-    keywords: (l) => l.searchKwReplyPrefs,
-    condition: SpotCondition.localHost,
   ),
   SettingsPageMeta(
     SettingsPageId.agentPresets,
@@ -445,24 +412,6 @@ final _pages = <SettingsPageMeta>[
     links: const ['phone'],
     androidOnly: true,
     iosToo: true,
-  ),
-  SettingsPageMeta(
-    SettingsPageId.systemActions,
-    title: (l) => l.systemActionsTitle,
-    group: _abilities,
-    keywords: (l) => l.searchKwSystemActions,
-    freq: Freq.medium,
-    links: const ['system-actions'],
-    ohosOnly: true,
-  ),
-  SettingsPageMeta(
-    SettingsPageId.linuxEnvironment,
-    title: (l) => l.linuxTitle,
-    group: _abilities,
-    keywords: (l) => l.searchKwLinux,
-    freq: Freq.low,
-    links: const ['linux'],
-    ohosOnly: true,
   ),
   SettingsPageMeta(
     SettingsPageId.phoneAppRules,
@@ -513,14 +462,6 @@ final _pages = <SettingsPageMeta>[
     links: const ['web-search'],
   ),
   SettingsPageMeta(
-    SettingsPageId.media,
-    title: (l) => l.mediaSettingsTitle,
-    group: _abilities,
-    keywords: (l) => l.searchKwMediaGeneration,
-    freq: Freq.medium,
-    links: const ['media'],
-  ),
-  SettingsPageMeta(
     SettingsPageId.plugins,
     title: (l) => l.hubPlugins,
     group: _abilities,
@@ -537,16 +478,6 @@ final _pages = <SettingsPageMeta>[
     freq: Freq.medium,
     links: const ['appearance'],
   ),
-  SettingsPageMeta(
-    SettingsPageId.pets,
-    title: (l) => l.botsPets,
-    group: _look,
-    keywords: (l) => l.searchKwPets,
-    ohosKeywords: (l) => l.harmonyKwPets,
-    freq: Freq.medium,
-    links: const ['pets'],
-    condition: SpotCondition.petsShown,
-  ),
   // 通用
   SettingsPageMeta(
     SettingsPageId.interface,
@@ -562,21 +493,6 @@ final _pages = <SettingsPageMeta>[
     keywords: (l) => l.searchKwNotifications,
     freq: Freq.medium,
     links: const ['notifications'],
-  ),
-  SettingsPageMeta(
-    SettingsPageId.voice,
-    title: (l) => l.voiceSettingsTitle,
-    group: _general,
-    keywords: (l) => l.searchKwVoice,
-    ohosKeywords: (l) => l.harmonyKwVoice,
-    links: const ['voice'],
-  ),
-  SettingsPageMeta(
-    SettingsPageId.voiceReading,
-    title: (l) => l.speechVoiceTitle,
-    parent: SettingsPageId.voice,
-    keywords: (l) => l.searchKwVoiceReading,
-    links: const ['voice-reading'],
   ),
   SettingsPageMeta(
     SettingsPageId.performance,
@@ -618,14 +534,6 @@ final _pages = <SettingsPageMeta>[
     links: const ['shared-links'],
   ),
   // 主机
-  SettingsPageMeta(
-    SettingsPageId.engine,
-    title: (l) => l.hubSettingsEngine,
-    group: _hosts,
-    keywords: (l) => l.searchKwEngine,
-    freq: Freq.medium,
-    links: const ['engine'],
-  ),
   SettingsPageMeta(
     SettingsPageId.remote,
     title: (l) => l.commonRemoteHost,
@@ -737,15 +645,6 @@ abstract final class Spots {
     keywords: (l) => l.searchKwHelp,
     condition: SpotCondition.nativeUi,
   );
-  static final community = SettingSpot(
-    'community',
-    page: SettingsPageId.hub,
-    group: _help,
-    title: (l) => l.hubSettingsCommunity,
-    keywords: (l) => l.searchKwCommunity,
-    condition: SpotCondition.communityShown,
-  );
-
   // The agents the Host can run (AgentsPage); a row of the hub, not an
   // indexed page: its rows are whatever the Host has.
   static final agents = SettingSpot(
@@ -795,15 +694,6 @@ abstract final class Spots {
     title: (l) => l.hubPermissionPhoneConfirm,
     keywords: (l) => l.searchKwPhoneConfirmEntry,
     androidOnly: true,
-  );
-
-  // 个性化.
-  static final visualReplies = SettingSpot(
-    'visual-replies',
-    page: SettingsPageId.personalization,
-    title: (l) => l.hubSettingsVisualReplies,
-    keywords: (l) => l.searchKwVisualReplies,
-    condition: SpotCondition.localHost,
   );
 
   // 手机操控.
@@ -925,78 +815,7 @@ abstract final class Spots {
     keywords: (l) => l.searchKwWallpaper,
   );
 
-  // 宠物.
-  static final petSize = SettingSpot(
-    'pet-size',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetSize,
-    keywords: (l) => l.searchKwPetSize,
-  );
-  static final petQuiet = SettingSpot(
-    'pet-quiet',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetQuiet,
-    keywords: (l) => l.searchKwPetQuiet,
-  );
-  static final petOutsideApp = SettingSpot(
-    'pet-outside-app',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetOutsideApp,
-    keywords: (l) => l.searchKwPetOutside,
-    androidOnly: true,
-    iosToo: true,
-  );
-  static final petDisplayWhen = SettingSpot(
-    'pet-display-when',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetDisplayWhen,
-    keywords: (l) => l.searchKwPetDisplayWhen,
-    androidOnly: true,
-    iosToo: true,
-  );
-  static final petOverlayFade = SettingSpot(
-    'pet-overlay-fade',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetFadeIdle,
-    keywords: (l) => l.searchKwPetFade,
-    androidOnly: true,
-  );
-  static final petOverlayShows = SettingSpot(
-    'pet-overlay-shows',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetOverlayShows,
-    keywords: (l) => l.searchKwPetOverlayShows,
-    androidOnly: true,
-  );
-  static final petOverlayFraming = SettingSpot(
-    'pet-overlay-framing',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetOverlayFraming,
-    keywords: (l) => l.searchKwPetOverlayFraming,
-    androidOnly: true,
-  );
-  static final petMake = SettingSpot(
-    'pet-make',
-    page: SettingsPageId.pets,
-    title: (l) => l.botsPetMake,
-    keywords: (l) => l.searchKwPets,
-  );
-  static final workshop = SettingSpot(
-    'workshop',
-    page: SettingsPageId.pets,
-    title: (l) => l.workshopTitle,
-    keywords: (l) => l.searchKwWorkshop,
-    condition: SpotCondition.workshopBuilt,
-  );
-
   // 界面.
-  static final slimMode = SettingSpot(
-    'slim-mode',
-    page: SettingsPageId.interface,
-    title: (l) => l.slimTitle,
-    keywords: (l) => l.searchKwSlimMode,
-    link: 'slim-mode',
-  );
   static final uiMode = SettingSpot(
     'ui-mode',
     page: SettingsPageId.interface,
@@ -1226,70 +1045,6 @@ abstract final class Spots {
     condition: SpotCondition.engineField,
   );
 
-  // 本机引擎.
-  static final autoStart = SettingSpot(
-    'auto-start',
-    page: SettingsPageId.engine,
-    title: (l) => l.phoneEngineAutoStart,
-    keywords: (l) => l.searchKwAutoStart,
-  );
-  static final autoSafe = SettingSpot(
-    'auto-safe',
-    page: SettingsPageId.engine,
-    title: (l) => l.phoneSafeAutoSettings,
-    keywords: (l) => l.searchKwAutoSafe,
-    androidOnly: true,
-  );
-  static final safeMode = SettingSpot(
-    'safe-mode',
-    page: SettingsPageId.engine,
-    title: (l) => l.phoneSafeStartSettings,
-    altTitle: (l) => l.phoneSafeLeave,
-    keywords: (l) => l.searchKwSafeMode,
-    iosLacks: true,
-  );
-  static final workspaceRecovery = SettingSpot(
-    'workspace-recovery',
-    page: SettingsPageId.engine,
-    title: (l) => l.workspaceRecoveryEnable,
-    altTitle: (l) => l.workspaceRecoveryDisable,
-    keywords: (l) => l.searchKwWorkspaceRecovery,
-  );
-  static final workspaceShare = SettingSpot(
-    'saf-workspace-share',
-    page: SettingsPageId.engine,
-    title: (l) => l.fileSharingWorkspaceTitle,
-    keywords: (l) => l.searchKwWorkspaceShare,
-    androidOnly: true,
-  );
-  static final rootMaintenance = SettingSpot(
-    'saf-root-maintenance',
-    page: SettingsPageId.engine,
-    title: (l) => l.fileSharingRootMaintenanceTitle,
-    keywords: (l) => l.searchKwRootMaintenance,
-    androidOnly: true,
-  );
-  static final openDocumentsUi = SettingSpot(
-    'saf-open-documents-ui',
-    page: SettingsPageId.engine,
-    title: (l) => l.fileSharingOpenFilesTitle,
-    keywords: (l) => l.searchKwOpenDocumentsUi,
-    androidOnly: true,
-  );
-  static final engineReset = SettingSpot(
-    'engine-reset',
-    page: SettingsPageId.engine,
-    title: (l) => l.phoneEngineReset,
-    keywords: (l) => l.searchKwEngineReset,
-  );
-  static final engineUninstall = SettingSpot(
-    'engine-uninstall',
-    page: SettingsPageId.engine,
-    title: (l) => l.localEnvUninstall,
-    keywords: (l) => l.searchKwEngineUninstall,
-    ohosKeywords: (l) => l.harmonyKwEngineUninstall,
-  );
-
   // 远程主机.
   static final pairComputer = SettingSpot(
     'pair-computer',
@@ -1388,14 +1143,11 @@ final _rows = <SettingSpot>[
   Spots.foldTurns,
   Spots.language,
   Spots.askAi,
-  Spots.community,
-  Spots.agents,
   Spots.addProvider,
   Spots.permissionCurrent,
   Spots.permissionDefault,
   Spots.phoneFiles,
   Spots.permissionPhoneConfirm,
-  Spots.visualReplies,
   Spots.phoneA11yRestore,
   Spots.phoneConfirm,
   Spots.phoneAutoCollapse,
@@ -1412,16 +1164,6 @@ final _rows = <SettingSpot>[
   Spots.iconShortcut,
   Spots.launchScreen,
   Spots.wallpaper,
-  Spots.petSize,
-  Spots.petQuiet,
-  Spots.petOutsideApp,
-  Spots.petDisplayWhen,
-  Spots.petOverlayFade,
-  Spots.petOverlayShows,
-  Spots.petOverlayFraming,
-  Spots.petMake,
-  Spots.workshop,
-  Spots.slimMode,
   Spots.uiMode,
   Spots.hardwareEnterSends,
   Spots.chatSuggestions,
@@ -1455,15 +1197,6 @@ final _rows = <SettingSpot>[
   Spots.shareConfig,
   Spots.usageStats,
   Spots.chatLogUpload,
-  Spots.autoStart,
-  Spots.autoSafe,
-  Spots.safeMode,
-  Spots.workspaceRecovery,
-  Spots.workspaceShare,
-  Spots.rootMaintenance,
-  Spots.openDocumentsUi,
-  Spots.engineReset,
-  Spots.engineUninstall,
   Spots.pairComputer,
   Spots.addSshHost,
   Spots.remoteAutoConnect,
@@ -1475,6 +1208,5 @@ final _rows = <SettingSpot>[
   Spots.version,
   Spots.updateCheck,
   Spots.updateAuto,
-  Spots.star,
   Spots.licenses,
 ];

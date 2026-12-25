@@ -14,11 +14,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../runtime/local_paths.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart' show HostKind;
-import '../../state/sessions_state.dart' show localWorkspaceDir;
-import '../../state/settings_state.dart';
 import '../../state/workspaces_state.dart';
 import '../common/app_sheet.dart';
 import '../common/breadcrumb_row.dart';
@@ -67,36 +64,9 @@ class DirectoryShortcut {
   final String? subtitle;
 }
 
-/// Where to start: the home folder and the engine's default folder; on the
-/// phone also its shared storage (when the engine can see it).
-List<DirectoryShortcut> directoryShortcuts({required bool local, required bool phoneStorage, String? workingDir}) {
-  if (local) {
-    return [
-      DirectoryShortcut(
-        AppIcons.defaultFolder,
-        appL10n.remoteDirectoryDefault,
-        localWorkspaceDir,
-        subtitle: displayPath(localWorkspaceDir, local: true),
-      ),
-      // HarmonyOS: the sandbox lets the engine at its default folder and no further.
-      if (!LocalPaths.noGuest) DirectoryShortcut(AppIcons.home, appL10n.remoteDirectoryHome, localHome, subtitle: '~'),
-      if (phoneStorage) ...[
-        DirectoryShortcut(AppIcons.phoneStorage, appL10n.remoteDirectoryPhoneStorage, phoneStorageRoot),
-        DirectoryShortcut(
-          AppIcons.downloads,
-          appL10n.remoteDirectoryDownloads,
-          '$phoneStorageRoot/Download',
-          subtitle: appL10n.remoteDirectoryDownloadsPath,
-        ),
-        DirectoryShortcut(
-          AppIcons.document,
-          appL10n.remoteDirectoryDocuments,
-          '$phoneStorageRoot/Documents',
-          subtitle: appL10n.remoteDirectoryDocumentsPath,
-        ),
-      ],
-    ];
-  }
+/// Where to start: the host's home folder and its configured working
+/// directory. The local engine's shared-storage shortcuts are gone with it.
+List<DirectoryShortcut> directoryShortcuts({String? workingDir}) {
   return [
     DirectoryShortcut(AppIcons.home, appL10n.remoteDirectoryHome, null, subtitle: '~'),
     if (workingDir != null && workingDir.isNotEmpty)
@@ -191,10 +161,8 @@ class _DirectoryLocationsSheetState extends ConsumerState<DirectoryLocationsShee
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final conn = ref.watch(activeConnectionProvider).value;
-    final local = conn?.isLocal ?? true;
-    final phoneStorage = ref.watch(settingsProvider.select((s) => s.phoneStorage));
     final recent = ref.watch(workspacePrefsProvider.select((p) => p.recent));
-    final shortcuts = directoryShortcuts(local: local, phoneStorage: phoneStorage, workingDir: conn?.workingDirectory);
+    final shortcuts = directoryShortcuts(workingDir: conn?.workingDirectory);
     final canBrowse = conn?.client.canBrowseDirectories ?? false;
     final known = {for (final s in shortcuts) ?s.path};
     final places = [
@@ -234,7 +202,7 @@ class _DirectoryLocationsSheetState extends ConsumerState<DirectoryLocationsShee
                         ListPageRow(
                           icon: AppIcons.history,
                           title: folderName(p),
-                          subtitle: displayPath(p, local: local),
+                          subtitle: displayPath(p, local: false),
                           onTap: () => _browse(p),
                         ),
                     ],
@@ -287,7 +255,6 @@ Future<String?> askFolderPath(
   final path = await showTextPrompt(
     context,
     title: l10n.remoteDirectoryEnterPath,
-    hint: localWorkspaceDir,
     confirm: confirm ?? l10n.remoteDirectoryGo,
     mono: true,
     onRouteChanged: onRouteChanged,

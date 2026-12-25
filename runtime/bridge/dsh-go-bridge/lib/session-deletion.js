@@ -49,7 +49,7 @@ export function createSessionDeletion(ctx, { readBody, send, onSessionDeleted })
         try {
           await onSessionDeleted(sessionId);
         } catch (error) {
-          ctx.logger?.warn?.(`session deletion: hive cleanup failed (${error?.message ?? error})`);
+          ctx.logger?.warn?.(`session deletion: cleanup failed (${error?.message ?? error})`);
         }
       }
     },

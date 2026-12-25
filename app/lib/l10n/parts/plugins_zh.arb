@@ -1,20 +1,5 @@
 {
   "pluginsOperationHostChanged": "主机已切换，未执行",
-  "pluginsReloadLocal": "重启内核以重载",
-  "pluginsReloadInterrupts": "会中断正在运行的任务",
-  "pluginsReloadConfirm": "重载「{name}」？",
-  "pluginsReloadExplanation": "将重启本机内核，重新加载插件。正在运行的任务会中断。",
-  "pluginsReloadProceed": "重启并重载",
-  "pluginsReloadRequested": "已请求重启内核",
-  "pluginsReloadChanged": "主机或插件状态已变化，请重试",
-  "pluginsReloadFailed": "未能重启内核，请查看引擎日志",
-  "@pluginsReloadConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "pluginsFile": "文件",
   "pluginsChat": "对话",
   "pluginsImage": "图片",
@@ -89,21 +74,6 @@
   "pluginsSettingsReadFailed": "没能读取这台主机的设置",
   "pluginsSettingUnavailable": "这台主机没有这项设置",
   "pluginsSettingsReadOnly": "这台主机的设置是只读的",
-  "pluginsImportLocal": "从本地导入",
-  "pluginsImportLocalConfirm": "包名：{name} · 版本：{version}\n\n插件代码将在本机引擎中运行，请只安装可信来源的包。",
-  "@pluginsImportLocalConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "pluginsImportLocalInvalid": "请选择由 npm pack 生成的 .tgz 插件包。",
-  "pluginsImportLocalTooLarge": "插件包过大：压缩包上限 32 MB，解压后上限 128 MB。",
-  "pluginsImportLocalReadFailed": "读写插件包失败，请重新选择文件。",
   "pluginsImportLocalOnly": "只能导入到本机",
   "pluginsReplaceSkill": "替换同名技能",
   "pluginsReplaceContent": "替换现有内容",
@@ -155,7 +125,6 @@
   "pluginsMarketLoading": "正在载入插件目录…",
   "pluginsMarketLoadFailed": "插件目录没打开",
   "pluginsMarketInvalid": "目录格式有误",
-  "pluginsAll": "全部",
   "pluginsMarketCount": "{count} 个插件 · 来自 {source}",
   "@pluginsMarketCount": {
     "placeholders": {
@@ -225,16 +194,6 @@
       }
     }
   },
-  "pluginsRestartRequired": "需要重启引擎",
-  "pluginsRestartExplanation": "重启引擎后「{name}」生效，进行中的回复会中断。",
-  "@pluginsRestartExplanation": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "pluginsRestartEngine": "重启引擎",
   "pluginsAllowBuildScripts": "允许构建脚本？",
   "pluginsBuildScriptPackages": "下面这些包要在安装时运行脚本：",
   "pluginsBuildScriptWarning": "脚本将以 DSH 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
@@ -281,7 +240,6 @@
       }
     }
   },
-  "pluginsRestartNow": "立即重启",
   "pluginsUninstallFailed": "没能卸载",
   "pluginsThatComputer": "那台电脑",
   "pluginsCommandAfterInstall": "装好后重启那台电脑上的 DSH，再回来刷新",
@@ -422,11 +380,9 @@
   "pluginsIconChanged": "桌面图标已选择，回到桌面后更新",
   "pluginsIconChangeFailed": "没能更换，稍后再试",
   "pluginsTheme": "主题",
-  "pluginsAppearance": "外观",
   "pluginsColors": "配色",
   "pluginsFeatureIcons": "功能图标",
   "pluginsAppIcon": "桌面图标",
-  "pluginsPet": "宠物",
   "pluginsCustomColor": "自定义",
   "pluginsColorLabel": "配色：{label}",
   "@pluginsColorLabel": {
@@ -541,14 +497,7 @@
   "pluginsDiagnosticsCopied": "已复制诊断信息",
   "pluginsDiagnostics": "诊断",
   "pluginsDiagnosticsDescription": "反馈问题时附上，不含 Key 和令牌",
-  "pluginsRuntime": "运行环境",
-  "pluginsArchitecture": "架构",
-  "pluginsBundledVersion": "内置版本",
-  "pluginsInstalledVersion": "已安装版本",
-  "pluginsErrorLabel": "错误",
   "pluginsConnection": "连接",
-  "pluginsAddress": "地址",
-  "pluginsClient": "客户端",
   "pluginsConfigured": "已设置",
   "pluginsExport": "导出",
   "pluginsCopyDiagnostics": "复制诊断信息",
@@ -592,9 +541,6 @@
   "pluginsSoundBannerLockScreen": "声音、横幅与锁屏",
   "pluginsEnableFloatingNotifications": "横幅不弹时，开启「悬浮通知」",
   "pluginsPersonalPreferences": "个人偏好",
-  "pluginsPreferencesDescription": "新对话会照这里的要求回答",
-  "pluginsPreferencesHint": "比如：用中文回答，我主要写 Flutter",
-  "pluginsSaving": "正在保存",
   "pluginsShareLink": "分享链接",
   "pluginsInstallPlugin": "安装插件",
   "pluginsImportProfile": "导入配置",
@@ -646,7 +592,6 @@
     }
   },
   "pluginsCouldNotInstall": "没能安装",
-  "pluginsEngineRestartToApply": "重启引擎后生效",
   "pluginsRemoteRestartToApply": "重启{host}上的 DSH 后生效",
   "@pluginsRemoteRestartToApply": {
     "placeholders": {
@@ -866,25 +811,7 @@
       }
     }
   },
-  "pluginsWorkshopSection": "创意工坊作品",
-  "pluginsWorkshopCount": "{count} 件工坊作品",
-  "@pluginsWorkshopCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "pluginsWorkshopNotFound": "工坊目录中未找到",
-  "pluginsWorkshopUnavailable": "当前无法从工坊安装",
   "pluginsWorkshopNeedHostForPlugins": "需要连接可安装插件的主机",
-  "pluginsWorkshopShareTitle": "分享桌搭",
-  "pluginsWorkshopShareDefaultName": "我的桌搭",
-  "pluginsWorkshopShareNameHint": "合集名称（选填）",
-  "pluginsWorkshopKindPet": "像素宠物",
-  "pluginsWorkshopKindCompanion": "伙伴",
-  "pluginsWorkshopKindTheme": "主题包",
-  "pluginsWorkshopInstallFailed": "没能从工坊安装",
   "connectorsTitle": "连接器与 MCP",
   "connectorsEntrySubtitle": "官方连接器的账号，和主机上的 MCP 服务器",
   "connectorsHint": "飞书、钉钉这些官方连接器，和主机上运行的 MCP 服务器。点开一个连接器登录它的账号。",

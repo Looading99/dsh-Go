@@ -22,9 +22,6 @@ import '../desktop/dsh_presence.dart';
 import '../desktop/platform.dart';
 import '../l10n/l10n.dart';
 import '../remote/computer/computer_link.dart';
-import '../runtime/local_footprint.dart';
-import '../runtime/runtime_bridge.dart';
-import '../runtime/runtime_state.dart';
 import 'account_api.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
@@ -34,33 +31,27 @@ export 'account_api.dart';
 
 // ── Dependencies (overridable in tests) ─────────────────────────────────────
 
-/// Account API of the on-device engine; null until it is running and connected.
+/// Account API of this computer's own DSH on desktop; null everywhere else.
 ///
-/// Only the engine running on this device qualifies (the phone's local runtime,
-/// or this computer's DSH via [HostRef.thisComputer] on desktop): the local
-/// browser must reach `/oauth/callback`, and remote Hosts stay isolated.
+/// The on-device mobile engine is gone, and remote Hosts stay isolated (the
+/// local browser cannot reach their `/oauth/callback`), so only
+/// [HostRef.thisComputer] qualifies.
 final accountApiProvider = Provider<AccountApi?>((ref) {
-  if (ref.watch(defaultHostProvider).isThisComputer) {
-    final client = ref.watch(
-      remoteConnectionProvider(HostRef.thisComputer).select((async) {
-        if (async.hasError) return null;
-        final conn = async.value;
-        if (conn == null || !conn.hasDsh || !conn.isThisComputer) return null;
-        return conn.client;
-      }),
-    );
-    if (client == null) return null;
-    final carrier = client.carrier;
-    if (carrier is! DshHttpCarrier) return null;
-    final origin = loopbackCallbackOrigin(carrier.connection.baseUri.toString());
-    if (origin == null) return null;
-    return DshAccountApi(client, callbackOrigin: origin);
-  }
-  final conn = ref.watch(localConnectionProvider).value;
-  if (conn == null || !conn.isLocal) return null;
-  final origin = loopbackCallbackOrigin(ref.read(localRuntimeProvider).status.baseUrl);
+  if (!ref.watch(defaultHostProvider).isThisComputer) return null;
+  final client = ref.watch(
+    remoteConnectionProvider(HostRef.thisComputer).select((async) {
+      if (async.hasError) return null;
+      final conn = async.value;
+      if (conn == null || !conn.hasDsh || !conn.isThisComputer) return null;
+      return conn.client;
+    }),
+  );
+  if (client == null) return null;
+  final carrier = client.carrier;
+  if (carrier is! DshHttpCarrier) return null;
+  final origin = loopbackCallbackOrigin(carrier.connection.baseUri.toString());
   if (origin == null) return null;
-  return DshAccountApi(conn.client, callbackOrigin: origin);
+  return DshAccountApi(client, callbackOrigin: origin);
 });
 
 /// Opens Platform pages (authorization, top-up) outside the app's WebView.
@@ -95,8 +86,8 @@ class SystemAccountBrowser implements AccountBrowser {
 
 final accountBrowserProvider = Provider<AccountBrowser>((ref) => const SystemAccountBrowser());
 
-/// Starts the local engine when it is installed but stopped (onboarding can
-/// reach the sign-in step on a relaunch before anything started it).
+/// Starts this computer's own DSH on desktop when it is not running yet.
+/// A phone has no on-device engine to start any more.
 final accountEngineStarterProvider = Provider<Future<void> Function()>((ref) {
   if (ref.watch(defaultHostProvider).isThisComputer) {
     return () async {
@@ -116,12 +107,7 @@ final accountEngineStarterProvider = Provider<Future<void> Function()>((ref) {
       }
     };
   }
-  return () async {
-    final phase = ref.read(localRuntimeProvider).status.phase;
-    if (phase == RuntimePhase.installed || phase == RuntimePhase.error) {
-      await ref.read(localRuntimeProvider.notifier).start();
-    }
-  };
+  return () async {};
 });
 
 // ── State ────────────────────────────────────────────────────────────────────
@@ -659,9 +645,6 @@ class AccountController extends Notifier<AccountState> {
         _fail(run, const SignInFailure(SignInFailureKind.noRuntime));
         return;
       }
-    } else if (ref.exists(localRuntimeProvider) && ref.read(localRuntimeProvider).status.runtimeMissing) {
-      _fail(run, const SignInFailure(SignInFailureKind.noRuntime));
-      return;
     }
     try {
       await ref.read(accountEngineStarterProvider)();

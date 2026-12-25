@@ -4,6 +4,5 @@
   "nearbyNewChatDefault": "Для новых чатов: {name}",
   "nearbySetAsDefault": "По умолчанию для новых чатов",
   "nearbyManageModels": "Управление моделями",
-  "nearbyPermissionPill": "Разрешения чата: {name}",
-  "nearbyChange": "Изменить"
+  "nearbyPermissionPill": "Разрешения чата: {name}"
 }

@@ -9,7 +9,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
 import '../phone/phone_channel.dart';
-import '../runtime/runtime_bridge.dart';
-import '../runtime/runtime_state.dart';
 import '../state/android_features.dart';
-import '../state/connection_state.dart';
 import '../state/notify_state.dart' show appForegroundProvider;
 import '../state/phone_state.dart' show phoneChannelProvider;
 import '../state/update_state.dart';
@@ -79,10 +75,6 @@ final usageResumesProvider = Provider<VoidCallback Function(VoidCallback onResum
 bool phoneTaskStarted(PhoneTaskStatus before, PhoneTaskStatus now) =>
     now.active && (!before.active || (now.id != null && now.id != before.id));
 
-/// The on-device engine's launch while it runs (`direct`, `proot`).
-String? _engineMode(LocalRuntimeState s) =>
-    s.status.phase == RuntimePhase.running ? s.status.currentExecutionMode : null;
-
 class UsageStatsController extends Notifier<UsageStatsState> {
   static const enabledKey = 'usage_stats_enabled';
   static const noticedKey = 'usage_stats_noticed';
@@ -108,8 +100,6 @@ class UsageStatsController extends Notifier<UsageStatsState> {
   Future<void>? _v4Sending;
   DateTime? _v4Failed;
   String? _v4ClosedDay;
-  Future<void> _engineUsageQueue = Future.value();
-  Timer? _usageTimer;
   Timer? _saveTimer;
   Timer? _v4SaveTimer;
   String? _iid;
@@ -186,72 +176,13 @@ class UsageStatsController extends Notifier<UsageStatsState> {
     ref.onDispose(ref.read(usageResumesProvider)(() => unawaited(foreground())));
     // A cold start comes up in front.
     unawaited(foreground());
-    void Function(UsageOutcome, {UsageOperation? actual})? launch;
-    ref.listen(localRuntimeProvider.select((s) => s.status), (previous, next) {
-      if (next.phase == RuntimePhase.starting) {
-        launch ??= beginOperation(UsageOperation.runtimeOther);
-        return;
-      }
-      if (previous?.phase != RuntimePhase.starting) return;
-      launch?.call(
-        switch (next.phase) {
-          RuntimePhase.running when next.isRunning => UsageOutcome.ready,
-          RuntimePhase.error => UsageOutcome.failed,
-          RuntimePhase.stopping => UsageOutcome.cancelled,
-          _ => UsageOutcome.unknown,
-        },
-        actual: switch (next.currentExecutionMode ?? previous?.currentExecutionMode) {
-          'direct' => UsageOperation.runtimeDirect,
-          'proot' => UsageOperation.runtimeProot,
-          _ => UsageOperation.runtimeOther,
-        },
-      );
-      launch = null;
-    });
-    ref.listen(localRuntimeProvider.select(_engineMode), (_, mode) {
-      if (mode != null) _record((ledger, now) => ledger.engine(mode, now));
-    }, fireImmediately: true);
-    void syncLocal() {
-      if (!observesChatLogUsage) return;
-      final client = ref.read(localConnectionProvider).value?.client;
-      if (client != null) unawaited(_syncEngineUsage(client, true));
-    }
-
-    void stopUsageTimer() {
-      _usageTimer?.cancel();
-      _usageTimer = null;
-    }
-
-    void syncUsageTimer() {
-      if (!_v4Platform) return;
-      final localEngineRunning = ref.read(localRuntimeProvider).status.phase == RuntimePhase.running;
-      if (ref.read(appForegroundProvider) || localEngineRunning) {
-        _usageTimer ??= Timer.periodic(const Duration(minutes: 1), (_) => syncLocal());
-      } else {
-        stopUsageTimer();
-      }
-    }
-
-    ref.listen(localRuntimeProvider.select((s) => s.status.phase == RuntimePhase.running), (_, _) {
-      syncUsageTimer();
-    });
     ref.listen(appForegroundProvider, (previous, foreground) {
-      syncUsageTimer();
-      if (foreground) {
-        if (_v4Platform && previous == false) syncLocal();
-      } else {
-        if (_v4Platform) syncLocal();
-        _flushSaves();
-      }
+      if (!foreground) _flushSaves();
     }, fireImmediately: true);
     ref.onDispose(() {
-      stopUsageTimer();
       _cancelSaveTimers();
     });
     if (_v4Platform) {
-      ref.listen(localConnectionProvider.select((s) => s.value?.client), (_, client) {
-        if (client != null && observesChatLogUsage) unawaited(_syncEngineUsage(client, true));
-      });
       void Function(UsageOutcome, {UsageOperation? actual})? download;
       void Function(UsageOutcome, {UsageOperation? actual})? install;
       ref.listen(appUpdateProvider, (previous, next) {
@@ -326,10 +257,6 @@ class UsageStatsController extends Notifier<UsageStatsState> {
   /// One more [c] today.
   void count(UsageCount c) {
     _record((ledger, now) => ledger.count(c, now));
-    if (c == UsageCount.turns && _v4Platform && observesChatLogUsage) {
-      final client = ref.read(localConnectionProvider).value?.client;
-      if (client != null) unawaited(_syncEngineUsage(client, true));
-    }
   }
 
   /// A model reply reported its tokens: [input] (cached input included) and
@@ -339,40 +266,6 @@ class UsageStatsController extends Notifier<UsageStatsState> {
   void chatLogUsage(Map<String, Object?>? rawUsage, {bool partial = false, required bool local}) {
     if (local) return; // Local settlements are owned by the bridge.
     tokenUsage(UsageTokenSource.chatLog, rawUsage, partial: partial);
-  }
-
-  // Use the authenticated local carrier. Stock hosts just have no route.
-  Future<void> _syncEngineUsage(DshClient client, bool enabled) {
-    final ledger = _v4;
-    return _engineUsageQueue = _engineUsageQueue.then((_) async {
-      if (enabled && (!ref.mounted || !identical(ledger, _v4) || !observesChatLogUsage)) return;
-      final carrier = client.carrier;
-      if (carrier is! DshHttpCarrier) return;
-      try {
-        final response = await carrier.connection.postBytes(
-          '/dsh-go/v1/usage/collect',
-          utf8.encode(enabled ? 'on' : 'off'),
-          followRedirects: false,
-          timeout: const Duration(seconds: 3),
-          maxResponseBytes: 8192,
-        );
-        if (!enabled ||
-            !ref.mounted ||
-            !identical(ledger, _v4) ||
-            !observesChatLogUsage ||
-            ref.read(localConnectionProvider).value?.client != client) {
-          return;
-        }
-        if (response.statusCode != 200) return;
-        final reply = jsonDecode(response.text);
-        if (reply case {'v': 1, 'epoch': final String epoch, 'days': final Map<String, dynamic> days}) {
-          ledger.engineSnapshot(_now(), epoch, days);
-          await _saveV4();
-        }
-      } on Exception {
-        // A disconnected/restarted host can be read on the next foreground or poll.
-      }
-    });
   }
 
   void tokenUsage(UsageTokenSource source, Map<String, Object?>? rawUsage, {bool partial = false}) {
@@ -433,7 +326,6 @@ class UsageStatsController extends Notifier<UsageStatsState> {
   Future<void> setEnabled(bool enabled) async {
     await _loaded;
     if (!ref.mounted) return;
-    final local = !enabled && _v4Platform && UsageBuild.active ? ref.read(localConnectionProvider).value?.client : null;
     state = state.copyWith(enabled: enabled, noticed: true);
     String? daily;
     if (!enabled) {
@@ -450,7 +342,6 @@ class UsageStatsController extends Notifier<UsageStatsState> {
       _v4Saved = daily;
       _v4Failed = null;
       _v4ClosedDay = null;
-      if (local != null) unawaited(_syncEngineUsage(local, false));
     }
     await _write((prefs) async {
       await prefs.setBool(enabledKey, enabled);
@@ -483,9 +374,6 @@ class UsageStatsController extends Notifier<UsageStatsState> {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle == null || lifecycle == AppLifecycleState.resumed) _v4.foreground(_now());
     if (full) {
-      final client = ref.read(localConnectionProvider).value?.client;
-      if (client != null) await _syncEngineUsage(client, true);
-      if (!ref.mounted) return;
       unawaited(_readExits());
     }
     unawaited(_saveV4());

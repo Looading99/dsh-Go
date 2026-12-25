@@ -6,8 +6,6 @@ So HarmonyOS has no accessibility service, floating bar, app rules, lifted limit
 
 ## Turn it on
 
-<!-- nav: commonSettings,systemActionsTitle -->
-`Settings › System actions` · [Open](dshgo://open/system-actions)
 
 Turn on the switch at the top of the page. The first time, it explains what it can do, when, who gets the results, what it never does and how to stop; tap **Agree**. You can also pick it when choosing permissions the first time you open the app.
 
@@ -31,7 +29,6 @@ Once on, the top of the page says where things stand; if it isn't working, see [
 
 ## Confirmation
 
-**Confirmation** is always **Follows permissions**, with nothing else to pick: it follows the chat's permissions, so it usually asks each time, and not with full access. For permissions, see Permissions in [Settings](10-settings.md). The last step of a call, a share or a calendar event is always yours, in the system page.
 
 ## Only with DSH Go on screen
 

@@ -40,18 +40,11 @@ class PluginHost {
   bool get canInstall => !safeMode && !installRefused && client.canInstallPlugins;
 }
 
-/// The on-device engine runs in safe mode. A seam of its own so plugin state
-/// doesn't need the native runtime (tests override it).
-final localSafeModeProvider = Provider<bool>(
-  (ref) => ref.watch(localRuntimeProvider.select((s) => s.status.inSafeMode)),
-);
-
 final pluginHostProvider = Provider<PluginHost?>((ref) {
   final connection = ref.watch(readListLiveConnectionProvider);
   if (connection == null) return null;
-  final safeMode = connection.isLocal && ref.watch(localSafeModeProvider);
   final installRefused = ref.watch(operatingSystemProvider) == 'ohos' && ref.watch(marketInstallRefusedProvider);
-  return PluginHost.of(connection, safeMode: safeMode, installRefused: installRefused);
+  return PluginHost.of(connection, installRefused: installRefused);
 });
 
 // ── Installed bundles ────────────────────────────────────────────────────────

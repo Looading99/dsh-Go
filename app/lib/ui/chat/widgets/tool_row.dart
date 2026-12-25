@@ -26,7 +26,6 @@ import '../tool_view.dart';
 import '../turn_summary.dart';
 import 'approval_card.dart';
 import 'change_card.dart' show DiffCounts;
-import 'peer_message.dart' show peerMark;
 import 'question_reply_card.dart';
 import 'stream_motion.dart';
 import 'stream_row.dart';
@@ -273,8 +272,6 @@ class _ToolHeader extends StatelessWidget {
           children: [
             if (blocked)
               const _LockGlyph()
-            else if (peer != null)
-              peerMark(peer, size: StreamRow.lead)
             else
               ToolGlyph(name: name, size: StreamRow.lead),
             const SizedBox(width: StreamRow.gap),

@@ -30,7 +30,7 @@ import '../../common/segmented_pill.dart';
 import '../../common/sheet_navigator.dart';
 import '../../common/sheet_title_bar.dart';
 import '../../common/smooth_size.dart';
-import '../../forum/forum_widgets.dart' show forumAgo;
+import '../../common/relative_time.dart' show forumAgo;
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../run_info.dart' show formatSpan;

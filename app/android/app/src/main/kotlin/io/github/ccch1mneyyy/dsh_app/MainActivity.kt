@@ -24,23 +24,17 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
-import io.github.ccch1mneyyy.dsh_app.companion.CompanionAssistant
 import io.github.ccch1mneyyy.dsh_app.launch.LaunchScreen
 import io.github.ccch1mneyyy.dsh_app.launch.LaunchThemeSync
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.remote.RemoteBackgroundService
 import io.github.ccch1mneyyy.dsh_app.runtime.AndroidBackgroundProtection
-import io.github.ccch1mneyyy.dsh_app.runtime.LaunchStart
 import io.github.ccch1mneyyy.dsh_app.text.CachedTextActions
 import java.lang.ref.WeakReference
 import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     private var appChannel: MethodChannel? = null
-    private val assistantMain = Handler(Looper.getMainLooper())
-    private var assistantYield: MethodChannel.Result? = null
-    private val assistantYieldTimeout = Runnable { finishAssistantYield(false) }
-
     /** The selection toolbar's text actions, asked of the engine once (see [CachedTextActions]). */
     private var textActions: CachedTextActions? = null
 
@@ -62,8 +56,6 @@ class MainActivity : FlutterActivity() {
         packageManager.getActivityInfo(ComponentName(this, MainActivity::class.java), PackageManager.GET_META_DATA).metaData
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // 「打开 App 时自动启动」: DSH boots while Flutter starts, not after its first frame.
-        LaunchStart.onActivityCreate(this)
         // 启动画面: the first activity of a cold start hands the system's launch window to Dart's.
         val launchVariant = LaunchScreen.onActivityCreate(this, coldDart = FlutterEngineCache.getInstance().get(ENGINE_ID) == null)
         // Recreated, or reopened from recents: the launch intent is an old notification tap or
@@ -112,12 +104,10 @@ class MainActivity : FlutterActivity() {
         AndroidBackgroundProtection.get(this).setAppVisible(false)
         super.onStop()
         PhoneControl.peek()?.onAppVisibilityChanged(resumed = false)
-        finishAssistantYield(true)
     }
 
     override fun onResume() {
         super.onResume()
-        io.github.ccch1mneyyy.dsh_app.companion.CompanionNoticesPlugin.refreshBindingIfEnabled(this)
         io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.peek()?.let { bg ->
             (PhoneControl.peek()?.background ?: bg).restoreKeptChannel()
         }
@@ -211,12 +201,6 @@ class MainActivity : FlutterActivity() {
         PhoneControl.peek()?.onAppVisibilityChanged(resumed = false)
     }
 
-    private fun finishAssistantYield(stopped: Boolean) {
-        assistantMain.removeCallbacks(assistantYieldTimeout)
-        assistantYield?.success(stopped)
-        assistantYield = null
-    }
-
     /** Per activity: the handler acts on this activity, so it goes with it (see [cleanUpFlutterEngine]). */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -225,33 +209,6 @@ class MainActivity : FlutterActivity() {
         appChannel!!.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getTimeZoneId" -> result.success(TimeZone.getDefault().id)
-                "companionAssistantStatus" -> result.success(mapOf(
-                    "selected" to CompanionAssistant.selected(this),
-                    "sharePage" to CompanionAssistant.sharePage(this),
-                    "calendarAllowed" to (checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED),
-                ))
-                "requestCompanionCalendar" -> {
-                    requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), CALENDAR_PERMISSION_REQUEST)
-                    result.success(null)
-                }
-                "openCompanionPermissions" -> {
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-                    result.success(null)
-                }
-                "configureCompanionAssistantPage" -> {
-                    CompanionAssistant.setSharePage(this, call.arguments as Boolean)
-                    result.success(null)
-                }
-                "openCompanionAssistantSettings" -> result.success(CompanionAssistant.openSettings(this))
-                "yieldCompanionAssistant" -> {
-                    if (!inForeground) {
-                        result.success(true)
-                    } else {
-                        assistantYield = result
-                        if (moveTaskToBack(true)) assistantMain.postDelayed(assistantYieldTimeout, 2_000)
-                        else finishAssistantYield(false)
-                    }
-                }
                 "initializePairingScanner" -> {
                     try {
                         io.github.ccch1mneyyy.dsh_app.mlkit.MlKitRuntime.initialize(applicationContext)
@@ -288,7 +245,6 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        finishAssistantYield(false)
         appChannel?.setMethodCallHandler(null)
         appChannel = null
         textActions = null

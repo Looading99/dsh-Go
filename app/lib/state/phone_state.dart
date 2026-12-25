@@ -6,12 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../phone/phone_channel.dart';
 import '../l10n/l10n.dart';
-import '../runtime/runtime_bridge.dart';
-import '../runtime/runtime_state.dart';
 import 'android_features.dart';
-import 'connection_state.dart';
-import 'engine_control.dart';
-import 'hosts_state.dart';
 
 export '../phone/phone_channel.dart';
 
@@ -77,12 +72,9 @@ class PhoneState {
 
 /// Outcome of flipping the master switch.
 class PhoneToggleResult {
-  const PhoneToggleResult({required this.ok, this.restarting = false});
+  const PhoneToggleResult({required this.ok});
 
   final bool ok;
-
-  /// The local engine is restarting so the plugin mounts or unmounts.
-  final bool restarting;
 }
 
 class PhoneController extends Notifier<PhoneState> {
@@ -196,29 +188,19 @@ class PhoneController extends Notifier<PhoneState> {
     } catch (_) {}
   }
 
-  /// Flips 「手机操控」, then restarts a running local engine so the phone plugin
-  /// mounts or unmounts (tools are fixed per DSH launch). In safe mode nothing
-  /// loads plugins anyway: turning on is refused, turning off needs no restart.
+  /// Flips 「手机操控」. The on-device engine that mounted the phone plugin is
+  /// gone, so there is no engine restart to follow the switch; the native
+  /// switch can still be turned off (its tools can never be used again).
   Future<PhoneToggleResult> setEnabled(bool enabled) async {
     if (state.toggling) return const PhoneToggleResult(ok: false);
-    final runtime = ref.read(localRuntimeProvider).status;
-    if (enabled && runtime.inSafeMode) {
-      return const PhoneToggleResult(ok: false);
-    }
     state = state.copyWith(toggling: true);
-    var restarting = false;
     try {
       final ok = await _channel.setEnabled(enabled);
       if (!ref.mounted) return PhoneToggleResult(ok: ok);
       if (!ok) return const PhoneToggleResult(ok: false);
       state = state.copyWith(status: state.status.copyWith(enabled: enabled));
-      final now = ref.read(localRuntimeProvider).status;
-      if (!now.inSafeMode && (now.phase == RuntimePhase.running || now.phase == RuntimePhase.starting)) {
-        restarting = true;
-        unawaited(EngineControl.restart(ref.container));
-      }
       unawaited(refreshStatus());
-      return PhoneToggleResult(ok: true, restarting: restarting);
+      return const PhoneToggleResult(ok: true);
     } finally {
       if (ref.mounted) state = state.copyWith(toggling: false);
     }
@@ -523,21 +505,16 @@ enum PhoneBlocker {
   /// The native module didn't answer: 未就绪.
   notReady,
 
-  /// The local engine runs (or will start) the rescue profile, which loads no plugins.
-  safeMode,
-
-  /// The chat is on a remote host; phone tools exist only in the local engine.
+  /// Phone tools existed only in the on-device engine, which this build removed.
   remoteHost,
 }
 
 final phoneBlockerProvider = Provider<PhoneBlocker?>((ref) {
   final phone = ref.watch(phoneProvider.select((s) => (s.loaded, s.status.ready)));
   if (phone.$1 && !phone.$2) return PhoneBlocker.notReady;
-  if (ref.watch(localRuntimeProvider.select((s) => s.status.inSafeMode))) {
-    return PhoneBlocker.safeMode;
-  }
-  if (!ref.watch(activeHostProvider).isLocal) return PhoneBlocker.remoteHost;
-  return null;
+  // Phone tools ran only inside the on-device engine; it is gone, so the
+  // entry stays visible but can never be enabled.
+  return PhoneBlocker.remoteHost;
 });
 
 /// A first-run 确认方式 still pending ([PhoneController.chooseConfirmMode]) is
@@ -583,7 +560,6 @@ final phoneStopWatcherProvider = Provider<void>((ref) {
     // No native side (tests, an older build): nothing to watch.
     if (disposed || !acceptStatus(status)) return;
     var userStopped = status.task.stopped && (status.task.stopSource == null || status.task.stopSource == 'USER');
-    var active = status.task.active;
     var launch = status.callerCapability?.launch;
     // iOS reports its authenticated singleton owner on task, without Android's task list.
     var modernSeen =
@@ -602,7 +578,6 @@ final phoneStopWatcherProvider = Provider<void>((ref) {
         modernSeen = (previousLaunch == null && modernSeen) || capability.modernSeen || modernTasks;
         versioned = true;
         userStopped = s.task.stopped && (s.task.stopSource == null || s.task.stopSource == 'USER');
-        active = s.task.active;
         return; // A new launch is a baseline, not a stop edge.
       }
       modernSeen = modernSeen || capability?.modernSeen == true || modernTasks;
@@ -615,29 +590,11 @@ final phoneStopWatcherProvider = Provider<void>((ref) {
       // Newer native says so itself, decided as it stopped. Status pushes are re-sampled, not
       // queued, so the neighbouring snapshots can miss a task that just began or just ended;
       // they are only the fallback for a native that doesn't report it.
-      final interrupted = s.task.interrupted ?? (active || s.task.active);
       // Ambient interruption stops phone work, not every conversation on the host.
       final userStop = s.task.stopped && (s.task.stopSource == null || s.task.stopSource == 'USER');
-      if (userStop && !userStopped && interrupted && !modernSeen && (capability != null || !versioned)) {
-        unawaited(_cancelLocalTurns(ref));
-      }
       // A later ambient source in the same hold must not re-arm cancel-all.
       userStopped = s.task.stopped && (userStopped || userStop);
-      active = s.task.active;
     }, onError: (_) {});
   }());
 });
 
-Future<void> _cancelLocalTurns(Ref ref) async {
-  final client = ref.read(localConnectionProvider).value?.client;
-  if (client == null) return;
-  try {
-    for (final s in await client.listSessions()) {
-      if (s.running) {
-        await client.cancel(s.sessionId).catchError((Object _) {});
-      }
-    }
-  } catch (_) {
-    // The engine may be restarting; nothing left to stop then.
-  }
-}

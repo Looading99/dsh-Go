@@ -36,7 +36,6 @@ import '../../common/app_sheet.dart';
 import '../../common/bleed.dart';
 import '../../common/brief_notice.dart';
 import '../../fx/image_gen/image_generation.dart';
-import '../../settings/media_settings_page.dart' show MediaSettingsPage;
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../artifact_preview.dart' show ArtifactPreviewPage;
@@ -609,12 +608,6 @@ class _StateBox extends StatelessWidget {
         final revise = MediaCardActions.maybeOf(context)?.revise;
         if (revise == null || (meta.prompt?.trim() ?? '').isEmpty) return null;
         action = (l10n.mediaRevise, () => revise(meta));
-      case 'auth' || 'unauthorized' || 'quota' || 'daily-limit':
-        action = (
-          l10n.chatGoToSettings,
-          () =>
-              unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MediaSettingsPage()))),
-        );
       default:
         return null;
     }

@@ -78,7 +78,7 @@ class SafSharePrefs private constructor(private val app: Context) {
             val (ids, overflow) = drainTrackedIds("rootfs")
             revokeScopePermissions(app, "rootfs", ids, forceAll = overflow || !state.workspaceEnabled)
         },
-        changed = {}, // RuntimeController publishes after releasing its admission barrier.
+        changed = {}, // the caller publishes after releasing its admission barrier.
         onEnabled = onEnabled,
     )
 

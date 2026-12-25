@@ -1,3 +1,5 @@
+> **dsh-go-slim fork**: Android-only, remote hosts only (no on-device PRoot engine). Removed: local engine/safe mode/root terminal, tavern, companion/social, pets, workshop, whale island/Star, external agents/Hive, speech/read-aloud/calls, media generation, forum/community. Where this doc differs from the source, the source wins.
+
 <p align="center">
   <a href="README.md">简体中文</a> · <b>English</b>
 </p>

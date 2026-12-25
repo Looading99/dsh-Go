@@ -58,13 +58,6 @@ class FeatureOffline extends ConsumerWidget {
     final host = ref.watch(activeHostProvider);
     final name = host.isLocal ? null : ref.watch(hostNameProvider(host)) ?? l10n.commonRemoteHost;
     if (connection.hasError) {
-      if (host.isLocal) {
-        return FeatureMessage(
-          icon: AppIcons.error,
-          title: l10n.commonEngineUnreachable,
-          action: (l10n.commonRetry, () => ref.invalidate(localConnectionProvider)),
-        );
-      }
       final status = ref.watch(hostLinkStatusProvider(host)).value ?? HostLinkStatus.idle;
       return FeatureMessage(
         icon: AppIcons.disconnected,

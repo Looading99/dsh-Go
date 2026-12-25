@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/app_info.dart';
-import '../../state/star_prompt.dart' show starLinkOpenerProvider;
+import '../../state/external_link.dart' show starLinkOpenerProvider;
 import '../common/fade_in.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
@@ -30,7 +30,7 @@ class OfficialChannelsPage extends ConsumerWidget {
     final l10n = context.l10n;
     final colors = DshColors.of(context);
     return OnboardingScaffold(
-      showRuntime: false,
+      
       children: [
         const Spacer(),
         FadeSlideIn(

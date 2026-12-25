@@ -1015,8 +1015,7 @@ def bridge_shared_rows():
     with open(source, encoding="utf-8") as patch:
         rows = patch.read().split("    # --- shared rows ---\n", 1)[1]
     # Local runtimes load the bridge by path; it is not a profile dependency.
-    return rows.replace("name: dsh-go-bridge/companion/full-context",
-                        "name: %s/lib/companion/full-context.js" % DSH_GO_BRIDGE)
+    return rows
 
 
 def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridge=False):

@@ -23,7 +23,7 @@ import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
 import '../common/list_page_row.dart';
 import '../common/status_chip.dart';
-import '../forum/forum_widgets.dart' show forumAgo;
+import '../common/relative_time.dart' show forumAgo;
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';

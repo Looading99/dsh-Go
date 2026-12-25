@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../plugins/native/native_state.dart';
-import '../../runtime/runtime_state.dart';
 import '../../state/agents_state.dart' show selectSubagent, subagentLineageProvider, subagentParentProvider;
 import '../../state/chat_state.dart';
 import '../../state/connection_state.dart';
@@ -614,8 +613,7 @@ class _Basics extends ConsumerWidget {
       null => null,
     };
     final connection = ref.watch(activeConnectionProvider).value;
-    final localVersion = ref.watch(localRuntimeProvider.select((r) => r.status.dshVersion));
-    final version = (connection?.isLocal ?? true) ? localVersion : connection?.client.carrier.hostVersion;
+    final version = connection?.client.carrier.hostVersion;
     final workspace = folderLabel(cwd);
     final schedules = ref.watch(sessionSchedulesProvider(sessionId)).value ?? const <ScheduleTask>[];
     final next = schedules.firstOrNull?.scheduledAt;

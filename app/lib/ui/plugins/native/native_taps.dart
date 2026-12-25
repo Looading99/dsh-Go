@@ -32,20 +32,17 @@ import '../../../state/chat_reveal.dart';
 import '../../../state/chat_state.dart';
 import '../../../state/composer_insert.dart';
 import '../../../state/hosts_state.dart';
-import '../../../state/root_state.dart';
 import '../../../state/sessions_state.dart';
 import '../../../ui_config/ui_config_model.dart';
 import '../../features/all_features_page.dart' show dshWebOpenerProvider;
 import '../../common/app_dialog.dart';
 import '../../features/feature_catalog.dart';
 import '../../files/files_page.dart' show WorkspaceFilesPage;
-import '../../root/root_settings_sheet.dart';
-import '../../session/agent_conversation_panel.dart' show AgentConversationPanel, openAgentDetail;
 import '../../session/session_artifacts.dart' show SessionArtifactsPage;
 import '../../session/session_detail_page.dart' show SessionDetailPage, SessionTab;
 import '../../settings/index/settings_pages.dart' show SettingsIndex, settingsPageForLink;
 import '../../settings/settings_screen.dart';
-import '../../terminal/terminal_open.dart' show openRootTerminal, openTerminal;
+import '../../terminal/terminal_open.dart' show openTerminal;
 import '../canvas/canvas_view.dart' show openNativeCanvasScreen;
 import 'native_panel.dart';
 import 'native_prompt_sheet.dart';
@@ -1088,26 +1085,9 @@ Future<void> _hostRoot(
   required List<NativeIssue> issues,
   VoidCallback? onDone,
 }) async {
-  final allowed =
-      fresh &&
-      ref.read(activeHostProvider).isLocal &&
-      ref.read(localRootUnlockedProvider) &&
-      plugin.capabilities.contains('host-root') &&
-      (stream?.negotiatedFeatures.contains('host-root') ?? false);
-  if (!allowed) {
-    issues.add(NativeIssue('/effects', nativeIssueText('bad-effect'), code: 'bad-effect'));
-    return;
-  }
-  switch (effect.op) {
-    case DshGoHostRootEffect.authorize:
-      await authorizeRoot(context, ref);
-      onDone?.call();
-    case DshGoHostRootEffect.terminal:
-      await openRootTerminal(context, ref);
-    case DshGoHostRootEffect.settings:
-      await showRootSettingsSheet(context);
-      onDone?.call();
-  }
+  // `host-root` belonged to the phone's own engine and its Root plugin; that
+  // runtime is gone, so the effect is refused whatever the bridge allowed.
+  issues.add(NativeIssue('/effects', nativeIssueText('bad-effect'), code: 'bad-effect'));
 }
 
 // ── Shared with ui.json ──────────────────────────────────────────────────────
@@ -1194,15 +1174,6 @@ SessionTab? _sessionTabForParam(Object? raw) => switch (raw) {
   _ => null,
 };
 
-String? _agentPaneForParam(Object? raw) => switch (raw) {
-  'overview' => AgentConversationPanel.info,
-  'progress' => AgentConversationPanel.progress,
-  'files' => AgentConversationPanel.changes,
-  'subagents' => AgentConversationPanel.subagents,
-  'plugins' => AgentConversationPanel.plugins,
-  _ => null,
-};
-
 /// An app page by its ui.json / 全部功能 id, `new-chat`, `settings`, or `session`,
 /// optionally carrying validated v1.5 [params].
 Future<void> openNativePage(
@@ -1225,7 +1196,6 @@ Future<void> openNativePage(
   if (os != 'ohos' && SettingsIndex.ohosOnlyLink(page)) return;
   final navigator = Navigator.of(context);
   final effectiveSession = params['sessionId'] is String ? params['sessionId'] as String : sessionId;
-  final isExternal = _isExternalSessionId(effectiveSession) || (backend != 'dsh' && params['sessionId'] == null);
   switch (page) {
     case 'new-chat':
       final sessions = ref.read(currentSessionProvider.notifier);
@@ -1247,10 +1217,6 @@ Future<void> openNativePage(
       }
       return;
     case 'session-detail':
-      if (isExternal) {
-        openAgentDetail(context, pane: _agentPaneForParam(params['tab']));
-        return;
-      }
       if (effectiveSession == null || effectiveSession.isEmpty) {
         _toast(context, context.l10n.plugslotsNeedsChat);
         return;

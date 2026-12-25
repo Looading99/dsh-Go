@@ -24,12 +24,10 @@ import android.util.Log
 import io.github.ccch1mneyyy.dsh_app.MainActivity
 import io.github.ccch1mneyyy.dsh_app.R
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
-import io.github.ccch1mneyyy.dsh_app.pet.PetOverlay
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneNotificationMarker
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.IconPainter
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.StatusLines
-import io.github.ccch1mneyyy.dsh_app.runtime.DshService
 import io.github.ccch1mneyyy.dsh_app.runtime.VendorSettings
 import io.github.ccch1mneyyy.dsh_app.theme.ThemeAccent
 
@@ -750,21 +748,6 @@ object LiveActivity {
         }
 
         when {
-            c.kind == LiveContent.Kind.PHONE && c.phoneTaskId != null -> {
-                // 暂停 / 继续 first, as on the floating bar; 停止 after it.
-                val pause = PendingIntent.getService(
-                    ctx, ID + 1, DshService.phonePauseIntent(ctx, c.phoneTaskId, !c.phonePaused),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
-                val pauseLabel = AppStrings.getForLocale(ctx, c.locale, if (c.phonePaused) R.string.live_phone_resume else R.string.live_phone_pause)
-                registerAction(pauseLabel, Notification.Action.Builder(null, PhoneNotificationMarker.label(pauseLabel), pause).build())
-                val stop = PendingIntent.getService(
-                    ctx, ID, DshService.phoneStopIntent(ctx, c.phoneTaskId),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
-                val stopLabel = AppStrings.getForLocale(ctx, c.locale, R.string.service_stop_phone)
-                registerAction(stopLabel, Notification.Action.Builder(null, PhoneNotificationMarker.label(stopLabel), stop).build())
-            }
             c.canStop && !c.host.isNullOrBlank() && !c.sessionId.isNullOrBlank() -> {
                 val stopLabel = AppStrings.getForLocale(ctx, c.locale, R.string.overlay_stop)
                 val stopPi = liveStopIntent(ctx, c.host, c.sessionId)
@@ -810,10 +793,6 @@ object LiveActivity {
     }
 
     private fun openIntent(ctx: Context, c: LiveContent): PendingIntent {
-        // Phone control: 回到 DSH Go, pausing a task on the person's own screen first.
-        if (c.kind == LiveContent.Kind.PHONE && c.phoneTaskId != null) {
-            return PendingIntent.getService(ctx, ID + 2, DshService.phoneBackIntent(ctx, c.phoneTaskId), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        }
         val session = c.sessionId
         val host = c.host
         if (session != null && host != null) return ChatNotifier(ctx).sessionIntent(session, host, "live", c.eventId, ID)
@@ -892,12 +871,5 @@ object LiveActivity {
     }
 
     /** The pet doing what the activity says, in the shade and in HyperOS's island. */
-    private fun portraitOf(ctx: Context, pack: String, mood: String): Bitmap? {
-        val key = "$pack/$mood"
-        if (key == portraitKey) return portrait
-        val px = (PORTRAIT_DP * ctx.resources.displayMetrics.density).toInt().coerceIn(96, 256)
-        portrait = PetOverlay.portrait(pack, mood, px)
-        portraitKey = key
-        return portrait
-    }
+    private fun portraitOf(ctx: Context, pack: String, mood: String): Bitmap? = null
 }

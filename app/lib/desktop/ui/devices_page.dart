@@ -26,7 +26,6 @@ import '../../ui/common/app_dialog.dart';
 import '../../ui/common/empty_view.dart';
 import '../../ui/common/expand_reveal.dart';
 import '../../ui/common/status_dot.dart';
-import '../../ui/hive/hive_bits.dart' show hiveAgo;
 import '../../ui/remote/host_status.dart' show hostKindIcon;
 import '../../ui/remote/ssh_host_form.dart';
 import '../../ui/shell/page_frame.dart';
@@ -860,9 +859,7 @@ class _DeviceRowState extends ConsumerState<_DeviceRow> {
         ? (device.platform.isEmpty ? l10n.desktopOnline : _platformName(device.platform))
         : device.lastSeen == null
         ? l10n.desktopAway
-        : l10n.desktopAwaySince(
-            hiveAgo(l10n, device.lastSeen!.millisecondsSinceEpoch, pairClock().millisecondsSinceEpoch),
-          );
+        : l10n.desktopAway;
     final path = device.online ? device.path : null;
     void menu() => unawaited(_remove(context, ref));
     return Semantics(

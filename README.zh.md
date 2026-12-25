@@ -1,3 +1,5 @@
+> **dsh-go-slim fork**：只保留 Android，且只走远程主机（无本机 PRoot 引擎）。已删：本机引擎/安全模式/root 终端、酒馆、伙伴小屋/社交、宠物、创意工坊、鲸屿/Star、外部 Agent/Hive、语音/朗读/通话、生图生视频、社区/论坛。文档若与源码不一致，以源码为准。
+
 <p align="center">
   <a href="README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a>
 </p>
