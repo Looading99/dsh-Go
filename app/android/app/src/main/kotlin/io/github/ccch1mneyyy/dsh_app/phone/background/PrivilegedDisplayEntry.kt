@@ -70,10 +70,9 @@ class PrivilegedDisplayService(context: Context) : IPrivilegedDisplay.Stub() {
 }
 
 /**
- * The self-ADB entry, started as `CLASSPATH=<apk> app_process /system/bin <thisClass>` over an
- * adb shell stream. It speaks the same request/response [Bundle]s as the Shizuku binder, but
- * framed over stdin/stdout ([Frames] + [Bundles]) because an adb-launched process has no Binder
- * the app can look up. One privileged engine, two transports.
+ * The Root entry, started as `CLASSPATH=<apk> app_process /system/bin <thisClass>` over stdin/stdout.
+ * It speaks the same request/response [Bundle]s as the Shizuku binder, but framed over
+ * stdin/stdout ([Frames] + [Bundles]) because that process has no Binder the app can look up.
  */
 object PrivilegedDisplayMain {
     @JvmStatic

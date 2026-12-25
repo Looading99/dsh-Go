@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -19,7 +18,6 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'phone_widgets.dart';
 import 'background_preview.dart';
-import 'restricted_settings_guide.dart' show RomFamily;
 
 /// Shizuku's own download page (official site).
 const shizukuDownloadUrl = 'https://shizuku.rikka.app/download/';
@@ -31,7 +29,6 @@ extension PhoneChannelLabel on PhonePrivilegedMode {
     PhonePrivilegedMode.shizuku => 'Shizuku',
     PhonePrivilegedMode.sui => l10n.phonePrivilegedSui,
     PhonePrivilegedMode.root => l10n.phonePrivilegedRoot,
-    PhonePrivilegedMode.adb => l10n.phoneDndDirectAdb,
   };
 }
 
@@ -69,8 +66,7 @@ bool _rare(PhonePrivilegedMode mode) => mode == PhonePrivilegedMode.root || mode
 bool _shizukuInstalled(ShizukuStatus s) => s.provider == 'shizuku' || (s.appInstalled ?? s.installed);
 
 /// 不打扰模式: Agent works on a virtual display through a privileged channel —
-/// Shizuku, Sui, root or the app's own wireless-debugging connection — that
-/// the person picks here. Advanced, off by default; the page says plainly what
+/// Shizuku, Sui or root — that the person picks here. Advanced, off by default; the page says plainly what
 /// each channel needs and why one isn't working.
 ///
 /// A row unfolds its channel; only the button inside picks it. Nothing here
@@ -181,20 +177,6 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
     if (!ok && mounted) {
       _toast(context.l10n.phoneDndBrowserFailed(shizukuDownloadUrl));
     }
-  }
-
-  Future<void> _manualPair() async {
-    final l10n = context.l10n;
-    final entered = await showAppDialog<(String, int?)>(context: context, builder: (_) => const _PairDialog());
-    if (entered == null) return;
-    await _run(() => _phone.adbPair(entered.$1, port: entered.$2), done: l10n.phoneDndPairedConnect);
-  }
-
-  Future<void> _manualConnect() async {
-    final l10n = context.l10n;
-    final port = await showAppDialog<int>(context: context, builder: (_) => const _ConnectDialog());
-    if (port == null || !mounted) return;
-    await _run(() => _phone.adbConnect(port: port), done: l10n.phoneDndConnected);
   }
 
   bool _hasSlotMetadata(PhoneStatus status) =>
@@ -409,9 +391,7 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
           BulletLines([
             l10n.phoneDndKeepUnlocked,
             if (!bg.keep.enabled) l10n.phoneDndReactivate,
-            if (using == PhonePrivilegedMode.off ||
-                using == PhonePrivilegedMode.shizuku ||
-                using == PhonePrivilegedMode.adb)
+            if (using == PhonePrivilegedMode.off || using == PhonePrivilegedMode.shizuku)
               l10n.phoneDndKeepDebugging,
           ]),
         ],
@@ -453,7 +433,6 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
         titleMaxLines: 2,
         subtitle: switch (mode) {
           PhonePrivilegedMode.root => l10n.phoneKeepRootDescription,
-          PhonePrivilegedMode.adb => l10n.phoneKeepAdbDescription,
           _ => l10n.phoneKeepSharedDescription,
         },
         // What keeping means is the consent: never cut short.
@@ -475,7 +454,6 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
           'serviceUnavailable' || 'providerChanged' => l10n.phoneKeepWaitingService,
           'permissionRequired' => l10n.phoneKeepWaitingPermission,
           'networkUnavailable' => l10n.phoneKeepWaitingNetwork,
-          'notPaired' => l10n.phoneKeepNotPaired,
           _ => l10n.phoneKeepWaiting,
         },
         accent,
@@ -507,7 +485,6 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
                 PhonePrivilegedMode.shizuku => l10n.phoneDndShizukuFor,
                 PhonePrivilegedMode.sui => l10n.phoneDndSuiFor,
                 PhonePrivilegedMode.root => l10n.phoneDndRootFor,
-                PhonePrivilegedMode.adb => l10n.phoneDndAdbFor,
               },
         subtitleMaxLines: 2,
         meta: open ? state : null,
@@ -551,11 +528,6 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
         PhoneRootStatus(checked: false) => (l10n.phonePrivilegedRootUnchecked, quiet),
         _ => (l10n.phoneDndStateDisconnected, quiet),
       },
-      PhonePrivilegedMode.adb => switch (bg.adb) {
-        AdbStatus(connected: true) => (l10n.phoneDndConnected, colors.success),
-        AdbStatus(paired: true) => (l10n.phoneDndPaired, quiet),
-        _ => (l10n.phoneDndStateNotPaired, quiet),
-      },
     };
   }
 
@@ -564,11 +536,9 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
     PhonePrivilegedMode.shizuku => _shizuku(bg),
     PhonePrivilegedMode.sui => _sui(bg),
     PhonePrivilegedMode.root => _root(bg),
-    PhonePrivilegedMode.adb => _adb(bg),
   };
 
-  /// 用 X 开启, or 改用 X while another channel is in use (worded per channel:
-  /// 自连 ADB takes no space after 用).
+  /// 用 X 开启, or 改用 X while another channel is in use.
   Widget _useButton(PhonePrivilegedMode mode, PhoneBackgroundStatus bg) {
     final l10n = context.l10n;
     return FilledButton(
@@ -665,75 +635,7 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
     ];
   }
 
-  List<Widget> _adb(PhoneBackgroundStatus bg) {
-    final l10n = context.l10n;
-    final a = bg.adb;
-    final usable = _ready && bg.androidOk;
-    final maker = ref.watch(phoneProvider.select((s) => s.status.device.manufacturer));
-    final xiaomi = RomFamily.of(maker) == RomFamily.xiaomi;
-    return [
-      if (!a.paired) ...[
-        _Next(
-          text: l10n.phoneDndPairNext,
-          button: OutlinedButton(
-            onPressed: usable && !_busy
-                ? () => _run(_phone.adbStartPairing, done: l10n.phoneDndPairingNotificationSent)
-                : null,
-            child: Text(l10n.phoneDndStartPairing),
-          ),
-        ),
-        PhoneOptionsFold(
-          key: const ValueKey('phone-adb-pairing-help'),
-          title: l10n.phoneDndPairingHelp,
-          children: [
-            NumberedSteps([
-              l10n.phoneDndDeveloperOptionsStep,
-              l10n.phoneDndWirelessDebuggingStep,
-              l10n.phoneDndStartPairingStep,
-              l10n.phoneDndGetPairingCodeStep,
-              l10n.phoneDndEnterPairingCodeStep,
-            ]),
-            _Next(
-              text: l10n.phoneDndManualEntryHint,
-              button: OutlinedButton(
-                onPressed: usable && !_busy ? _manualPair : null,
-                child: Text(l10n.phoneDndManualEntry),
-              ),
-            ),
-            if (xiaomi) _Fine(l10n.phoneDndXiaomiUsbHint),
-          ],
-        ),
-      ] else if (!a.connected) ...[
-        _Next(
-          text: l10n.phoneDndPairedConnect,
-          button: OutlinedButton(
-            onPressed: usable && !_busy ? () => _run(_phone.adbConnect, done: l10n.phoneDndConnected) : null,
-            child: Text(l10n.phoneDndConnect),
-          ),
-        ),
-        PhoneOptionsFold(
-          key: const ValueKey('phone-adb-connect-help'),
-          title: l10n.phoneDndConnectHelp,
-          children: [
-            _Next(
-              button: TextButton(
-                onPressed: usable && !_busy ? _manualConnect : null,
-                child: Text(l10n.phoneDndManualConnect),
-              ),
-            ),
-            _Next(
-              button: TextButton(
-                onPressed: usable && !_busy ? _manualPair : null,
-                child: Text(l10n.phoneDndManualEntry),
-              ),
-            ),
-            if (xiaomi) _Fine(l10n.phoneDndXiaomiUsbHint),
-          ],
-        ),
-      ] else if (bg.effectiveMode != PhonePrivilegedMode.adb || !bg.effectiveReady)
-        _Next(button: _useButton(PhonePrivilegedMode.adb, bg)),
-    ];
-  }
+
 }
 
 /// What to do next inside an unfolded channel: a line, a button, or both.
@@ -778,110 +680,4 @@ class _Fine extends StatelessWidget {
       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary, height: 1.5),
     ),
   );
-}
-
-/// The in-app pairing fallback: six-digit code, optional port.
-class _PairDialog extends StatefulWidget {
-  const _PairDialog();
-
-  @override
-  State<_PairDialog> createState() => _PairDialogState();
-}
-
-/// ROMs with broken mDNS can connect to the device's current adbd port directly.
-class _ConnectDialog extends StatefulWidget {
-  const _ConnectDialog();
-
-  @override
-  State<_ConnectDialog> createState() => _ConnectDialogState();
-}
-
-class _ConnectDialogState extends State<_ConnectDialog> {
-  final _port = TextEditingController();
-
-  @override
-  void dispose() {
-    _port.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final port = int.tryParse(_port.text.trim());
-    final valid = port != null && port >= 1 && port <= 65535;
-    return AlertDialog(
-      title: Text(l10n.phoneDndManualConnect),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(l10n.phoneDndConnectPortHint),
-          TextField(
-            key: const ValueKey('adb-connect-port'),
-            controller: _port,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            maxLength: 5,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: l10n.phoneDndConnectPortLabel),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonCancel)),
-        FilledButton(onPressed: valid ? () => Navigator.pop(context, port) : null, child: Text(l10n.phoneDndConnect)),
-      ],
-    );
-  }
-}
-
-class _PairDialogState extends State<_PairDialog> {
-  final _code = TextEditingController();
-  final _port = TextEditingController();
-
-  @override
-  void dispose() {
-    _code.dispose();
-    _port.dispose();
-    super.dispose();
-  }
-
-  bool get _valid => RegExp(r'^\d{6}$').hasMatch(_code.text.trim());
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.phoneDndEnterCodeTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _code,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            maxLength: 6,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: l10n.phoneDndCodeLabel),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _port,
-            keyboardType: TextInputType.number,
-            maxLength: 5,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: l10n.phoneDndPortLabel, helperText: l10n.phoneDndPortHint),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonCancel)),
-        FilledButton(
-          onPressed: _valid ? () => Navigator.pop(context, (_code.text.trim(), int.tryParse(_port.text.trim()))) : null,
-          child: Text(l10n.phoneDndPair),
-        ),
-      ],
-    );
-  }
 }

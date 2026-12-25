@@ -1,13 +1,12 @@
 package io.github.ccch1mneyyy.dsh_app.phone.background
 
 import android.os.Bundle
-import io.github.muntashirakon.adb.AdbStream
 
 /**
- * One live link to the privileged engine. Three implementations, one contract: the driver
- * sends a request Bundle and gets a response Bundle, never caring whether the engine is
- * reached over a Shizuku binder or an adb stream. Agent calls have priority over optional
- * preview polls on each live channel; [execute] blocks, [tryExecute] skips a busy channel.
+ * One live link to the privileged engine. Two implementations (Shizuku/Sui and Root), one
+ * contract: the driver sends a request Bundle and gets a response Bundle. Agent calls have
+ * priority over optional preview polls on each live channel; [execute] blocks, [tryExecute]
+ * skips a busy channel.
  */
 interface PrivilegedChannel {
     /** Slots this live link carries ([backgroundRequestLimit]); 0 once it is closed. No IPC here. */
@@ -45,57 +44,6 @@ class ShizukuChannel(private val remote: IPrivilegedDisplay, private val peer: S
             supportedBackgroundLimit = backgroundRequestLimit(response.get(Proto.OK), peer != null)
         response
     } catch (error: Exception) { close(); throw error }
-}
-
-/** Same candidate owns its streams from plain PROBE through the complete mux handshake. */
-class AdbChannel(private val stream: AdbStream) : PrivilegedChannel {
-    private val setup = Any()
-    @Volatile private var calls = PrivilegedCalls()
-    @Volatile private var peer: String? = null
-    private var closed = false
-    @Volatile private var supportedBackgroundLimit = 0
-    override val backgroundLimit: Int get() = if (calls.alive()) supportedBackgroundLimit else 0
-    private val session = AdbFramedSession(stream.openInputStream(), stream.openOutputStream(),
-        transportAlive = { !stream.isClosed }, closeTransport = { stream.close() })
-
-    internal fun negotiate(probe: Bundle) {
-        val expected = MuxProtocol.peer(probe)
-        if (expected != null) {
-            val ack = execute(MuxProtocol.optIn(expected))
-            MuxProtocol.acknowledge(ack, expected)
-        }
-        val limit = backgroundRequestLimit(probe.get(Proto.OK), expected != null)
-        synchronized(setup) {
-            check(!closed)
-            if (expected != null) {
-                val admitted = PrivilegedCalls(3)
-                calls = admitted
-                peer = expected
-                session.installMux(expected, admitted::retire)
-            }
-            supportedBackgroundLimit = limit
-        }
-    }
-    override fun execute(request: Bundle, beforeSend: () -> Unit): Bundle =
-        calls.execute(MuxProtocol.global(request), beforeSend, { MuxProtocol.destroyed(request, it) }) { exchange(request) }
-    override fun tryExecute(request: Bundle): Bundle? = calls.tryPreview { exchange(request) }
-    private fun exchange(request: Bundle): Bundle = try {
-        val expected = peer
-        val response = if (expected != null) session.exchangeMux(request, expected)
-        else session.exchange(Bundles.marshal(request))?.let(Bundles::unmarshal) ?: throw java.io.IOException("deviceUnavailable")
-        if (request.get(Proto.OP) == Proto.OP_PROBE)
-            supportedBackgroundLimit = backgroundRequestLimit(response.get(Proto.OK), expected != null)
-        response
-    } catch (error: Exception) {
-        close()
-        Bundle().apply { putBoolean(Proto.OK, false); putString(Proto.ERROR, "deviceUnavailable") }
-    }
-    override val resourcesGone: Boolean get() = calls.destroyConfirmed
-    override fun alive(): Boolean = calls.alive() && session.alive()
-    override fun close() {
-        synchronized(setup) { if (closed) return; closed = true; calls.retire() }
-        session.close()
-    }
 }
 
 /**

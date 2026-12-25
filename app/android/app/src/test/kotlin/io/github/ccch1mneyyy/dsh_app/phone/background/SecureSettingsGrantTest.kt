@@ -7,28 +7,25 @@ import org.junit.Test
 class SecureSettingsGrantTest {
     @Test fun suiUsesTheExistingPermissionAndGrantRoutesWithoutAnApk() {
         val sui = ShizukuStatus.fromFacts(false, true, true, false)
-        val noAdb = AdbStatus(paired = false, wirelessDebugging = false, connected = false)
-        assertEquals(SecureSettingsGrant.SHIZUKU_PERMISSION, SecureSettingsGrant.path(false, sui, noAdb))
-        assertEquals(SecureSettingsGrant.SHIZUKU, SecureSettingsGrant.path(false, sui.copy(granted = true), noAdb))
+        assertEquals(SecureSettingsGrant.SHIZUKU_PERMISSION, SecureSettingsGrant.path(false, sui))
+        assertEquals(SecureSettingsGrant.SHIZUKU, SecureSettingsGrant.path(false, sui.copy(granted = true)))
         assertEquals(SecureSettingsGrant.SETUP,
-            SecureSettingsGrant.path(false, ShizukuStatus.fromFacts(false, true, false, true), noAdb))
+            SecureSettingsGrant.path(false, ShizukuStatus.fromFacts(false, true, false, true)))
     }
 
     @Test fun prefersAnAuthorizedChannelWithoutAnotherPrompt() {
         val shizuku = ShizukuStatus(installed = true, running = true, granted = true)
-        val adb = AdbStatus(paired = true, wirelessDebugging = true, connected = false)
-        assertEquals(SecureSettingsGrant.GRANTED, SecureSettingsGrant.path(true, shizuku, adb))
-        assertEquals(SecureSettingsGrant.SHIZUKU, SecureSettingsGrant.path(false, shizuku, adb))
-        assertEquals(SecureSettingsGrant.ADB, SecureSettingsGrant.path(false, shizuku.copy(granted = false), adb))
+        assertEquals(SecureSettingsGrant.GRANTED, SecureSettingsGrant.path(true, shizuku))
+        assertEquals(SecureSettingsGrant.SHIZUKU, SecureSettingsGrant.path(false, shizuku))
         assertEquals(SecureSettingsGrant.SHIZUKU_PERMISSION,
-            SecureSettingsGrant.path(false, shizuku.copy(granted = false), adb.copy(wirelessDebugging = false)))
+            SecureSettingsGrant.path(false, shizuku.copy(granted = false)))
     }
 
-    @Test fun explicitSystemDenialIsNotReportedAsAnAdbDisconnection() {
+    @Test fun explicitSystemDenialIsNotReportedAsAGenericFailure() {
         val reason = SecureSettingsGrant.failureReason(false,
             SecureSettingsGrant.attempt(false, "systemOperationDenied"))
         assertEquals(R.string.a11y_keeper_grant_denied, reason)
-        assertNotEquals(R.string.background_adb_disconnected, reason)
+        assertNotEquals(R.string.a11y_keeper_grant_failed, reason)
     }
 
     @Test fun acknowledgementWithoutPermissionHasItsOwnFailure() {

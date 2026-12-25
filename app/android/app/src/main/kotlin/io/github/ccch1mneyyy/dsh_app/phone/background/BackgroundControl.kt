@@ -8,11 +8,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
-import android.provider.Settings
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.MlKitLocalOcr
@@ -23,8 +18,8 @@ import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 
 /**
  * The 不打扰模式 surface the core's `PhonePlugin` calls into: the `background` block of `status`,
- * and the actions behind `setBackgroundMode`, `requestShizukuPermission`, `adbStartPairing`,
- * `adbPair`, `adbConnect`. It owns the shared Shizuku/Sui, self-ADB and explicit root starters.
+ * and the actions behind `setBackgroundMode` and `requestShizukuPermission`. It owns the shared
+ * Shizuku/Sui and explicit root starters.
  *
  * Admission is only: a mode other than off, Android 14+, and the selected channel connected and
  * authorized ([BackgroundPolicy.capacity]), minus real momentary occupancy. Choosing a channel
@@ -177,7 +172,6 @@ class BackgroundControl private constructor(context: Context) {
         // Starter identity is checked outside controller locks; the reservation blocks new setup.
         val published = when (borrowed.selection.mode) {
             "root" -> rootLazy.isInitialized() && root.isPublished(borrowed.channel)
-            "adb" -> adbLazy.isInitialized() && adb.isPublished(borrowed.channel)
             "shizuku", "sui" -> shizukuLazy.isInitialized() && shizuku.isPublished(borrowed.channel)
             else -> false
         }
@@ -231,14 +225,9 @@ class BackgroundControl private constructor(context: Context) {
         }
     }
     private val recovery by recoveryLazy
-    // Pairing from the App and from the notification share one queue: an older attempt can't
-    // stop a newer one's discovery, and its result can't replace the newer one's notification.
-    private val pairing by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "dsh-adb-pair").apply { isDaemon = true } } }
     @Volatile private var restoring: FutureTask<PrivilegedChannel?>? = null
     private var restoringTicket: PrivilegedKeepState.Ticket? = null
     private var restoreAgain = false
-    private val networkGuard = Any()
-    private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
     // Only an actual failed attempt records a transport error.
     private val gate = BackgroundGateState()
@@ -248,8 +237,6 @@ class BackgroundControl private constructor(context: Context) {
         }) { transportChanged("sharedApi") }
     }
     private val shizuku: ShizukuStarter by shizukuLazy
-    private val adbLazy = lazy { AdbStarter(app) { transportChanged("adb") } }
-    private val adb: AdbStarter by adbLazy
     private val rootLazy = lazy { RootStarter(app) { transportChanged("root") } }
     private val root: RootStarter by rootLazy
 
@@ -324,7 +311,6 @@ class BackgroundControl private constructor(context: Context) {
         val changed = synchronized(this) { synchronized(keepGuard) { channel === peer && replaceChannel(null) } }
         if (changed) onPreviewChanged()
         if (shizukuLazy.isInitialized()) shizuku.disconnectIfCurrent(peer)
-        if (adbLazy.isInitialized()) adb.disconnectIfCurrent(peer)
         if (rootLazy.isInitialized()) root.disconnectIfCurrent(peer)
         peer.close()
     }
@@ -341,7 +327,6 @@ class BackgroundControl private constructor(context: Context) {
         }
         if (changed || withdrawn) onPreviewChanged()
         if (shizukuLazy.isInitialized()) shizuku.disconnectIfCurrent(peer)
-        if (adbLazy.isInitialized()) adb.disconnectIfCurrent(peer)
         if (rootLazy.isInitialized()) root.disconnectIfCurrent(peer)
         peer.close()
         notifyChanged()
@@ -356,7 +341,6 @@ class BackgroundControl private constructor(context: Context) {
     internal data class StatusSnapshot(
         val map: Map<String, Any?>,
         val shizuku: ShizukuStatus,
-        val adb: AdbStatus,
     )
 
     /** The `background` sub-map of the `dsh/phone` `status` method. */
@@ -371,10 +355,8 @@ class BackgroundControl private constructor(context: Context) {
         viewportPreset = viewport.preset,
         keepMap = keep.map(channel?.alive() == true),
         readShizuku = shizuku::status,
-        readAdb = adb::status,
         readRoot = root::status,
         shizukuReason = shizuku::reason,
-        adbReason = adb::reason,
         rootReason = ::rootReason,
         connectionReason = ::connectionReason,
         providerMismatch = { expected, actual -> AppStrings.get(app, R.string.background_provider_mismatch, expected, actual) },
@@ -596,7 +578,6 @@ class BackgroundControl private constructor(context: Context) {
         // Published peers stay pinned.
         if (rootLazy.isInitialized()) root.cancelUnwantedPending()
         if (shizukuLazy.isInitialized()) shizuku.cancelUnwantedPending()
-        if (adbLazy.isInitialized()) adb.cancelUnwantedPending()
     }
 
     fun cancelRootSelection() {
@@ -619,60 +600,16 @@ class BackgroundControl private constructor(context: Context) {
         } finally { endTransportUse() }
     }
 
-    fun adbStartPairing(): Map<String, Any?> {
-        if (!androidOk()) return mapOf("ok" to false, "reason" to AppStrings.get(app, R.string.background_requires_android))
-        return pairing.submit<Map<String, Any?>> {
-            AdbPairingNotification.show(app)
-            adb.startPairing()
-        }.get()
-    }
-
-    fun adbPair(code: String, port: Int?): Map<String, Any?> = pairing.submit<Map<String, Any?>> { adb.pair(code, port) }.get()
-
-    /** The code typed into the notification: paired after anything queued, its result shown from the queue. */
-    fun adbPairFromNotification(code: String) {
-        pairing.execute { AdbPairingNotification.showResult(app, adb.pair(code, null)) }
-    }
-
-    fun adbConnect(port: Int? = null, mayStart: () -> Boolean = { true }): Map<String, Any?> {
-        if (!beginTransportUse()) return transportBusy()
-        var ownsSelection = false
-        try {
-            if (!androidOk()) return mapOf("ok" to false, "reason" to AppStrings.get(app, R.string.background_requires_android))
-            if (port != null && port !in 1..65535)
-                return mapOf("ok" to false, "reason" to AppStrings.get(app, R.string.background_adb_invalid_port))
-            val original = synchronized(this) {
-                synchronized(keepGuard) {
-                    if (mode != "adb") null
-                    else taskResource.boundPeer ?: run {
-                        if (transportUsers != 1 || restoring?.isDone == false || selectionChange != null)
-                            return transportBusy()
-                        selectingResource = true
-                        ownsSelection = true
-                        null
-                    }
-                }
-            }
-            val connected = if (original != null) mayStart() && original.alive()
-                else adb.connect(port, mayStart = { mayStart() && !interruptRequested }) != null
-            return mapOf("ok" to connected, "reason" to if (connected) null else adb.reason())
-        } finally {
-            if (ownsSelection) synchronized(this) { selectingResource = false }
-            endTransportUse()
-            notifyChanged()
-        }
-    }
-
     // ---- 自动恢复无障碍 (WRITE_SECURE_SETTINGS through the engine) -------------
 
     /** The one-tap way to the permission right now ([SecureSettingsGrant.path]). */
     fun grantPath(granted: Boolean): String =
-        if (granted) SecureSettingsGrant.GRANTED else SecureSettingsGrant.path(false, shizuku.status(), adb.status())
+        if (granted) SecureSettingsGrant.GRANTED else SecureSettingsGrant.path(false, shizuku.status())
 
     /**
-     * Has the engine grant the permission over [via] (`shizuku` / `adb`): 不打扰模式's channel when it
-     * uses the same starter, else one opened for this and closed after. Blocks (an adb connect can
-     * take seconds). Retains this attempt before closing any temporary channel.
+     * Has the engine grant the permission over [via] (`shizuku` / `sui`): 不打扰模式's channel when it
+     * uses the same starter, else one opened for this and closed after. Retains this attempt before
+     * closing any temporary channel.
      */
     fun grantSecureSettings(via: String, mayStart: () -> Boolean): SecureSettingsGrant.Attempt {
         if (!beginTransportUse()) return SecureSettingsGrant.Attempt.UNAVAILABLE
@@ -683,7 +620,7 @@ class BackgroundControl private constructor(context: Context) {
             val ch = when {
                 shared -> activeChannel(mayStart, transportReserved = true)
                 sharedApi -> shizuku.connect(mayStart = mayStart)
-                else -> adb.connect(mayStart = mayStart)
+                else -> null
             }
             try {
                 // A connect may return null because the original UI lease was cancelled.
@@ -699,7 +636,7 @@ class BackgroundControl private constructor(context: Context) {
                 }.getOrDefault(SecureSettingsGrant.Attempt.UNAVAILABLE)
             } finally {
                 // Shared task channels remain owned by their task; only retire this temporary link.
-                if (!shared) if (sharedApi) shizuku.disconnectIfCurrent(ch) else adb.disconnectIfCurrent(ch)
+                if (!shared && sharedApi) shizuku.disconnectIfCurrent(ch)
             }
         } finally { endTransportUse() }
     }
@@ -790,7 +727,6 @@ class BackgroundControl private constructor(context: Context) {
                 }
             }
             "root" -> rootReason() ?: connectionReason()
-            "adb" -> adb.reason() ?: connectionReason()
             else -> null
         }
         return when (val unready = BackgroundPolicy.unready(mode, androidOk(), selectingResource, channelReason)) {
@@ -1004,7 +940,6 @@ class BackgroundControl private constructor(context: Context) {
                 "shizuku", "sui" -> shizuku.connect(mayStart = allowed)
                     ?: if (shizuku.connectReasonCode == "protocolMismatch") shizuku.connect(mayStart = allowed) else null
                 "root" -> root.connect()
-                "adb" -> adb.connect(mayStart = allowed)
                 else -> null
             } ?: return null
             return synchronized(this) {
@@ -1032,7 +967,6 @@ class BackgroundControl private constructor(context: Context) {
 
     private fun disconnectTransports(closes: (String) -> Boolean) {
         if (closes("shizuku") && shizukuLazy.isInitialized()) shizuku.disconnect()
-        if (closes("adb") && adbLazy.isInitialized()) adb.disconnect()
         if (closes("root") && rootLazy.isInitialized()) root.disconnect()
     }
 
@@ -1046,7 +980,6 @@ class BackgroundControl private constructor(context: Context) {
         when (mode) {
             "shizuku", "sui" -> shizuku.reason()
             "root" -> rootReason()
-            "adb" -> adb.reason()
             else -> AppStrings.get(app, R.string.background_off)
         }?.let { return it }
         var peer = connectSelected(selection, mayStart)
@@ -1216,16 +1149,6 @@ class BackgroundControl private constructor(context: Context) {
                     else shizuku.connect(whenAvailable = { recoveryAvailable(ticket) }, mayStart = { allowed() })
                         .also { if (it == null) failure = "connectFailed" }
                 }
-                "adb" -> {
-                    val facts = adb.status()
-                    if (!facts.paired) { waiting = true; failure = "notPaired"; null }
-                    else if (!wifiAvailable()) { waiting = true; failure = "networkUnavailable"; null }
-                    else {
-                        enableWirelessOnce(ticket, facts.wirelessDebugging)
-                        adb.connect(whenAvailable = { recoveryAvailable(ticket) }, mayStart = { allowed() })
-                            .also { if (it == null) failure = "connectFailed" }
-                    }
-                }
                 else -> null
             }
             val connected = value?.takeIf { it.alive() }
@@ -1278,41 +1201,8 @@ class BackgroundControl private constructor(context: Context) {
             restoreKeptChannel()
     }
 
-    private fun wifiAvailable(): Boolean = runCatching {
-        val cm = app.getSystemService(ConnectivityManager::class.java)
-        cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
-    }.getOrDefault(false)
-
-    private fun enableWirelessOnce(ticket: PrivilegedKeepState.Ticket, wireless: Boolean?) {
-        if (wireless == true || !secureSettingsGranted()) return
-        if (runCatching { Settings.Global.getInt(app.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) }.getOrDefault(0) != 1) return
-        if (keep.takeWirelessAttempt(ticket)) runCatching { Settings.Global.putInt(app.contentResolver, "adb_wifi_enabled", 1) }
-    }
-
     private fun updateKeepListeners() {
         if (keep.enabled && mode in setOf("shizuku", "sui")) shizuku.ensureListeners()
-        synchronized(networkGuard) {
-            val cm = app.getSystemService(ConnectivityManager::class.java)
-            if (keep.enabled && mode == "adb") {
-                if (networkCallback == null) {
-                    val callback = object : ConnectivityManager.NetworkCallback() {
-                        override fun onAvailable(network: Network) {
-                            notifyChanged()
-                            val current = synchronized(networkGuard) { networkCallback === this }
-                            if (current && keep.enabled && mode == "adb") restoreKeptChannel()
-                        }
-                        override fun onLost(network: Network) { notifyChanged() }
-                    }
-                    runCatching {
-                        cm.registerNetworkCallback(NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), callback)
-                        networkCallback = callback
-                    }
-                }
-            } else {
-                networkCallback?.let { runCatching { cm.unregisterNetworkCallback(it) } }
-                networkCallback = null
-            }
-        }
     }
 
     companion object {
@@ -1349,10 +1239,8 @@ internal fun buildBackgroundStatusSnapshot(
     viewportPreset: String,
     keepMap: Map<String, Any?>,
     readShizuku: () -> ShizukuStatus,
-    readAdb: () -> AdbStatus,
     readRoot: () -> RootStatus,
     shizukuReason: (ShizukuStatus) -> String?,
-    adbReason: (AdbStatus) -> String?,
     rootReason: (RootStatus) -> String?,
     connectionReason: () -> String?,
     providerMismatch: (expected: String, actual: String) -> String,
@@ -1361,7 +1249,6 @@ internal fun buildBackgroundStatusSnapshot(
     rootLegacyClient: () -> String,
 ): BackgroundControl.StatusSnapshot {
     val shizukuStatus = readShizuku()
-    val adbStatus = readAdb()
     val rootStatus = readRoot()
     val channelReason = when (mode) {
         "shizuku", "sui" -> shizukuReason(shizukuStatus) ?: when (shizukuStatus.provider) {
@@ -1371,7 +1258,6 @@ internal fun buildBackgroundStatusSnapshot(
             else -> notReady()
         }
         "root" -> rootReason(rootStatus) ?: connectionReason()
-        "adb" -> adbReason(adbStatus) ?: connectionReason()
         else -> null
     }
     val reason = when (val unready = BackgroundPolicy.unready(mode, androidOk, selectingResource, channelReason)) {
@@ -1386,7 +1272,6 @@ internal fun buildBackgroundStatusSnapshot(
         "androidOk" to androidOk,
         "viewport" to mapOf("v" to 1, "preset" to viewportPreset),
         "shizuku" to shizukuStatus.map(),
-        "adb" to adbStatus.map(),
         "root" to rootStatus.map(),
         "privileged" to mapOf(
             "v" to 1,
@@ -1397,14 +1282,14 @@ internal fun buildBackgroundStatusSnapshot(
             "recommendedMode" to PrivilegedPathPolicy.recommended(
                 mode, reason == null, androidOk, shizukuStatus.provider,
                 shizukuStatus.running, shizukuStatus.granted, rootSelected,
-                rootStatus.connected, adbStatus.paired, adbStatus.wirelessDebugging,
+                rootStatus.connected,
             ),
             "grantPath" to SecureSettingsGrant.privilegedPath(
-                secureSettingsGranted, shizukuStatus, adbStatus, rootSelected, rootStatus.connected,
+                secureSettingsGranted, shizukuStatus, rootSelected, rootStatus.connected,
             ),
             "rootSelected" to rootSelected,
             "keep" to keepMap,
         ),
     )
-    return BackgroundControl.StatusSnapshot(map, shizukuStatus, adbStatus)
+    return BackgroundControl.StatusSnapshot(map, shizukuStatus)
 }

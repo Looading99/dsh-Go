@@ -24,32 +24,31 @@ void main() {
     answer = (_) => {
       'v': 1,
       'shizuku': {'installed': true, 'running': true, 'granted': true, 'uid': 0},
-      'adb': {'paired': true},
+      'root': {'available': true},
       'pending': {'state': 'none'},
     };
     final status = await installer.status();
     expect(status.supported, isTrue);
     expect(status.shizukuUid, 0);
-    expect(status.adbPaired, isTrue);
+    expect(status.rootAvailable, isTrue);
     expect(calls.map((call) => call.method), ['privilegedInstallStatus']);
   });
 
-  test('the root route: gate state read passively, backend sent as root without a port', () async {
+  test('the root route: availability is read passively and backend is sent as root', () async {
     answer = (_) => {
       'v': 1,
       'shizuku': {},
-      'adb': {},
-      'root': {'unlocked': true},
+      'root': {'available': true},
       'pending': {'state': 'pending', 'backend': 'root'},
     };
     final status = await installer.status();
-    expect(status.rootUnlocked, isTrue);
+    expect(status.rootAvailable, isTrue);
     expect(status.pending.backend, UpdateInstallRoute.root);
     answer = (_) => {'status': 'success', 'submitted': true, 'outcomeUnknown': false};
     await installer.install(path: '/u/a.apk', sha256: 'a' * 64, versionCode: 3, backend: UpdateInstallRoute.root);
     expect(calls.last.arguments, {'path': '/u/a.apk', 'sha256': 'a' * 64, 'versionCode': 3, 'backend': 'root'});
-    answer = (_) => {'v': 1, 'shizuku': {}, 'adb': {}};
-    expect((await installer.status()).rootUnlocked, isFalse);
+    answer = (_) => {'v': 1, 'shizuku': {}, 'root': {}};
+    expect((await installer.status()).rootAvailable, isFalse);
   });
 
   test('permission is a separate explicit RPC, not install confirmation', () async {
@@ -62,14 +61,14 @@ void main() {
     answer = (_) => {'status': 'unknown', 'submitted': true, 'outcomeUnknown': true, 'errorCode': 'outcomeUnknown'};
     final result = await installer.install(
       path: '/private/cache/updates/dsh.apk', sha256: 'a' * 64, versionCode: 2,
-      backend: UpdateInstallRoute.adb, port: 37123,
+      backend: UpdateInstallRoute.shizuku,
     );
     expect(result.status, PrivilegedInstallOutcome.unknown);
     expect(result.submitted, isTrue);
     expect(result.outcomeUnknown, isTrue);
     expect(calls.single.method, 'installPrivileged');
     expect(calls.single.arguments, {
-      'path': '/private/cache/updates/dsh.apk', 'sha256': 'a' * 64, 'versionCode': 2, 'backend': 'adb', 'port': 37123,
+      'path': '/private/cache/updates/dsh.apk', 'sha256': 'a' * 64, 'versionCode': 2, 'backend': 'shizuku',
     });
   });
 
@@ -124,11 +123,11 @@ void main() {
 
   test('reconcile and acknowledge use distinct read and native-confirmed RPCs', () async {
     answer = (call) => call.method == 'reconcileSelfUpdate'
-      ? {'state': 'unknown', 'backend': 'adb', 'versionCode': 2, 'canAcknowledge': true}
+      ? {'state': 'unknown', 'backend': 'root', 'versionCode': 2, 'canAcknowledge': true}
       : {'state': 'none'};
     final pending = await installer.reconcile();
     expect(pending.canAcknowledge, isTrue);
-    expect(pending.backend, UpdateInstallRoute.adb);
+    expect(pending.backend, UpdateInstallRoute.root);
     expect((await installer.acknowledgeUnknown()).state, SelfUpdatePendingState.none);
     expect(calls.map((call) => call.method), ['reconcileSelfUpdate', 'acknowledgeUnknownSelfUpdate']);
   });

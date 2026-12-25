@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.background
 
-/** The shell commands the ADB and root paths run: fixed text plus the APK paths ApplicationInfo gives. */
+/** The shell command the root path runs: fixed text plus the APK paths ApplicationInfo gives. */
 object PrivilegedCommands {
     fun appProcess(sourceDir: String, splitSourceDirs: List<String> = emptyList()): String =
         appProcessFor(PrivilegedDisplayMain::class.java.name, sourceDir, splitSourceDirs)

@@ -8,8 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.os.Build
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.A11yKeeper
@@ -55,8 +53,6 @@ class PrivilegedKeepJob : JobService() {
             val mode = wanted(context)
             if (mode == "off") return
             val job = JobInfo.Builder(JOB_ID, ComponentName(context, PrivilegedKeepJob::class.java))
-            if (mode == "adb") job.setRequiredNetwork(NetworkRequest.Builder()
-                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build())
             runCatching { context.getSystemService(JobScheduler::class.java).schedule(job.build()) }
         }
         fun cancel(context: Context) {

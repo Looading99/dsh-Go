@@ -13,7 +13,7 @@ class L10nZh extends L10n {
   String get a11yRestoreTitle => '自动恢复无障碍';
 
   @override
-  String get searchKwA11yRestore => '无障碍,恢复,重连,自动恢复,掉线,授权,ADB,Shizuku,Sui,root';
+  String get searchKwA11yRestore => '无障碍,恢复,重连,自动恢复,掉线,授权,Shizuku,Sui,root';
 
   @override
   String get a11yRestoreNeedsGrant => '需要授权';
@@ -34,13 +34,10 @@ class L10nZh extends L10n {
   String get a11yRestoreGrantShizukuPermission => '先授权 Shizuku，再授予权限';
 
   @override
-  String get a11yRestoreGrantAdb => '通过自连 ADB 授予';
-
-  @override
   String get a11yRestoreRootNote => '通过已授权的 root 连接，只授予这一项权限。';
 
   @override
-  String get a11yRestoreSetup => '配置 Shizuku 或无线调试';
+  String get a11yRestoreSetup => '配置 Shizuku';
 
   @override
   String get a11yRestoreWaiting => '请在 Shizuku 中允许授权';
@@ -1703,7 +1700,7 @@ class L10nZh extends L10n {
   String get androidShellEntryHint => '独立的系统命令通道，默认关闭';
 
   @override
-  String get androidShellSubtitle => '经 Shizuku 或自连 ADB 执行本机 Android 系统命令（独立于 Ubuntu 里的 bash）。';
+  String get androidShellSubtitle => '经 Shizuku 或 Root 执行本机 Android 系统命令（独立于 Ubuntu 里的 bash）。';
 
   @override
   String get androidShellEnable => '允许 Android Shell';
@@ -1739,12 +1736,6 @@ class L10nZh extends L10n {
   String get androidShellShizukuHint => '使用已启动的 Shizuku（需单独授权），不要求 Android 14、无障碍或不打扰模式。';
 
   @override
-  String get androidShellAdb => '自连 ADB';
-
-  @override
-  String get androidShellAdbHint => '连本机无线调试，用 App 私有 ADB 身份，不连其他设备。';
-
-  @override
   String get androidShellInstalled => 'Shizuku 已安装';
 
   @override
@@ -1754,10 +1745,7 @@ class L10nZh extends L10n {
   String get androidShellGranted => 'Shizuku 已授权';
 
   @override
-  String get androidShellPaired => 'ADB 已配对';
-
-  @override
-  String get androidShellConnected => 'ADB 已连接';
+  String get androidShellConnected => '通道已连接';
 
   @override
   String get androidShellAuthorize => '申请 Shizuku 授权';
@@ -1784,37 +1772,7 @@ class L10nZh extends L10n {
   String get androidShellStopHint => '取消当前命令并停用独立 Shell，不影响屏幕操控。';
 
   @override
-  String get androidShellPairingGuide => '在「开发者选项 → 无线调试」中点「使用配对码配对设备」。配对码仅本次有效，不保存、不写入日志。';
-
-  @override
-  String get androidShellStartPairing => '打开配对引导';
-
-  @override
-  String get androidShellPair => '输入配对码';
-
-  @override
-  String get androidShellPairSubmit => '配对';
-
-  @override
-  String get androidShellPairCode => '六位配对码';
-
-  @override
-  String get androidShellPairPort => '配对端口（可选）';
-
-  @override
-  String get androidShellPairPortHint => '填配对弹窗里的端口（非无线调试主页的连接端口），留空则自动发现。';
-
-  @override
-  String get androidShellConnect => '连接 ADB';
-
-  @override
   String get androidShellConnectChannel => '连接所选通道';
-
-  @override
-  String get androidShellConnectPort => '连接端口（可选）';
-
-  @override
-  String get androidShellConnectPortHint => '填无线调试主页「IP 地址和端口」里的端口（非配对端口）。仅连本机，留空则自动发现。';
 
   @override
   String androidShellErrorCode(String code) {
@@ -1842,10 +1800,7 @@ class L10nZh extends L10n {
   String get androidShellErrorPermissionRequired => '需要你在 Shizuku 中明确授权。';
 
   @override
-  String get androidShellErrorAdbNotPaired => '请先完成本机无线调试配对，再连接 ADB。';
-
-  @override
-  String get androidShellErrorConnectFailed => '连接失败。请核对所选通道和无线调试连接端口后重试。';
+  String get androidShellErrorConnectFailed => '连接失败。请检查所选通道及其授权或运行状态后重试。';
 
   @override
   String get androidShellErrorIdentityChanged => '通道身份已改变，请停止后重新授权或连接。';
@@ -1857,7 +1812,7 @@ class L10nZh extends L10n {
   String get androidShellErrorBusy => '有操作正在进行，请稍后重试或先停止 Android Shell。';
 
   @override
-  String get androidShellErrorInvalidArguments => '格式不对：配对码需为 6 位数字，端口范围 1–65535。';
+  String get androidShellErrorInvalidArguments => '输入无效，请重新选择连接方式后重试。';
 
   @override
   String get androidShellErrorCancelled => '操作已取消。';
@@ -11063,9 +11018,6 @@ class L10nZh extends L10n {
   String get phoneDndShizukuPermissionFailed => '未获授权，请在 Shizuku「应用管理」里允许 DSH Go';
 
   @override
-  String get phoneDndPairedConnect => '配对成功，点「连接」';
-
-  @override
   String get phoneDndTitle => '不打扰模式';
 
   @override
@@ -11084,13 +11036,10 @@ class L10nZh extends L10n {
   String get phoneDndReactivate => '重启手机后重新激活。';
 
   @override
-  String get phoneDndKeepDebugging => '用 Shizuku 或自连 ADB 时，连接 Wi‑Fi 并保持无线调试开启。';
+  String get phoneDndKeepDebugging => '用 Shizuku 时，按 Shizuku 的说明保持无线调试可用。';
 
   @override
   String get phoneReady => '可以用了';
-
-  @override
-  String get phoneDndDirectAdb => '自连 ADB';
 
   @override
   String get phoneDndChannels => '连接方式';
@@ -11103,9 +11052,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneDndRootFor => '已 root 的手机';
-
-  @override
-  String get phoneDndAdbFor => '不装别的 App，用无线调试';
 
   @override
   String get phoneDndStateInUse => '使用中';
@@ -11136,9 +11082,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneDndStateDisconnected => '未连接';
-
-  @override
-  String get phoneDndStateNotPaired => '未配对';
 
   @override
   String get phoneDndShizukuViaSui => '这台手机的 Shizuku 接口由 Sui 提供，请改用 Sui。';
@@ -11187,60 +11130,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneDndShizukuCompatibility => '这版 Android 与官方版 Shizuku 存在兼容问题。';
-
-  @override
-  String get phoneDndPaired => '已配对';
-
-  @override
-  String get phoneDndConnected => '已连接';
-
-  @override
-  String get phoneDndDeveloperOptionsStep => '开启开发者选项：在「关于手机」连点「版本号」7 次。\n\n小米在「我的设备 → 全部参数与信息」点「OS 版本」，vivo 点「软件版本号」。';
-
-  @override
-  String get phoneDndWirelessDebuggingStep => '连上 Wi‑Fi，在开发者选项（多在「系统」或「其他设置」里）开启「无线调试」。';
-
-  @override
-  String get phoneDndStartPairingStep => '回到这里点「开始配对」，DSH 会发一条通知。';
-
-  @override
-  String get phoneDndGetPairingCodeStep => '在「无线调试」点「使用配对码配对设备」，记下 6 位配对码。';
-
-  @override
-  String get phoneDndEnterPairingCodeStep => '下拉通知栏把配对码填进 DSH 通知，配对后点「连接」。';
-
-  @override
-  String get phoneDndStartPairing => '开始配对';
-
-  @override
-  String get phoneDndPairingNotificationSent => '通知已发出，去「无线调试」里拿配对码';
-
-  @override
-  String get phoneDndManualEntry => '手动填写';
-
-  @override
-  String get phoneDndConnect => '连接';
-
-  @override
-  String get phoneDndManualEntryHint => '通知里没有输入框时，用「手动填写」';
-
-  @override
-  String get phoneDndXiaomiUsbHint => '打开「USB 调试（安全设置）」需插入 SIM 卡并登录小米账号。';
-
-  @override
-  String get phoneDndEnterCodeTitle => '填写配对码';
-
-  @override
-  String get phoneDndCodeLabel => '6 位配对码';
-
-  @override
-  String get phoneDndPortLabel => '端口（可不填）';
-
-  @override
-  String get phoneDndPortHint => '配对码下面「IP 地址和端口」冒号后的数字';
-
-  @override
-  String get phoneDndPair => '配对';
 
   @override
   String get phoneConfirmAsk => '每次都询问';
@@ -11316,15 +11205,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneDndChangeChannel => '更换连接方式';
-
-  @override
-  String get phoneDndPairingHelp => '配对帮助 / 手动填写';
-
-  @override
-  String get phoneDndConnectHelp => '连接不上？';
-
-  @override
-  String get phoneDndPairNext => '先在开发者选项开启「无线调试」，再点「开始配对」并按通知填配对码。';
 
   @override
   String get phoneControlKeepAliveHint => '防止系统关掉无障碍';
@@ -11674,7 +11554,6 @@ class L10nZh extends L10n {
       'shizuku': '用 Shizuku 开启',
       'sui': '用 Sui 开启',
       'root': '用 Root 开启',
-      'adb': '用自连 ADB 开启',
       'other': '启用不打扰模式',
     });
     return '$_temp0';
@@ -11686,7 +11565,6 @@ class L10nZh extends L10n {
       'shizuku': '改用 Shizuku',
       'sui': '改用 Sui',
       'root': '改用 Root',
-      'adb': '改用自连 ADB',
       'other': '改用这个通道',
     });
     return '$_temp0';
@@ -11759,15 +11637,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneSystemIslandUnsupported => '这台手机没有可用的系统灵动岛，用悬浮条';
-
-  @override
-  String get phoneDndManualConnect => '按端口连接';
-
-  @override
-  String get phoneDndConnectPortLabel => '连接端口';
-
-  @override
-  String get phoneDndConnectPortHint => '填「无线调试」首页「IP 地址和端口」冒号后的数字（别填配对码弹窗里的端口）。';
 
   @override
   String get phonePreviewTitle => '实时查看后台屏';
@@ -12189,6 +12058,9 @@ class L10nZh extends L10n {
   String get phoneIosNeedsSetup => '运行器未就绪，请检查本机引擎和开发者环境配置。';
 
   @override
+  String get phoneDndConnected => '已连接';
+
+  @override
   String get phoneBackgroundGuideTitle => '后台确认与返回';
 
   @override
@@ -12252,7 +12124,6 @@ class L10nZh extends L10n {
       'shizuku': '保持 Shizuku 通道',
       'sui': '保持 Sui 通道',
       'root': '保持 root 通道',
-      'adb': '保持自连 ADB 通道',
       'other': '保持这个通道',
     });
     return '$_temp0';
@@ -12263,9 +12134,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneKeepSharedDescription => '断开、重开 App 或重启手机后，DSH Go 用已有的授权自己连回去，不会替你申请授权。';
-
-  @override
-  String get phoneKeepAdbDescription => '断开、重开 App 或重启手机后，DSH Go 用已有的配对在 Wi‑Fi 下自己连回去；有「自动恢复无障碍」的权限时，还会试着打开一次无线调试。';
 
   @override
   String get phoneKeepRestoring => '正在重新连接';
@@ -12281,9 +12149,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneKeepWaitingNetwork => '等连上 Wi‑Fi 后再连';
-
-  @override
-  String get phoneKeepNotPaired => '还没有配对，请先完成无线调试配对';
 
   @override
   String get phoneKeepFailed => '没连上；下次打开 App 或开始操控时再试';
@@ -16916,28 +16781,28 @@ class L10nZh extends L10n {
   String get androidShellRootBackend => 'Root';
 
   @override
-  String get androidShellErrorRootPluginRequired => 'Root 插件已停用或卸载。重新启用它，或切回 Shizuku / ADB。';
-
-  @override
   String get androidShellErrorRootCancelled => 'Root 授权已取消';
 
   @override
   String get androidShellErrorRootStartFailed => 'Root 通道没有启动，看看 Root 管理器是否已授权';
 
   @override
-  String get androidShellRootHint => 'Root 后端以 UID 0 运行命令，仍需逐条确认；只在 Root 插件启用时可用。';
+  String get androidShellRootHint => 'Root 后端以 UID 0 运行命令，仍需逐条确认；需要手机已 root 且 Root 管理器允许 DSH Go 使用 su。';
 
   @override
   String get androidShellConnectRoot => '连接 Root 通道';
 
   @override
-  String get androidShellRootAvailable => 'Root 插件已启用';
+  String get androidShellRootAvailable => 'Root 可用';
 
   @override
   String get selfUpdateRoot => 'Root';
 
   @override
   String get selfUpdateRootHint => '仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。';
+
+  @override
+  String get androidShellErrorRootUnavailable => '未检测到可用的 su。请确认手机已 root（KernelSU / Magisk / APatch）且授予 DSH Go 权限。';
 
   @override
   String get schemaDocumentationTitle => '字段说明';
@@ -16998,7 +16863,7 @@ class L10nZh extends L10n {
   String get searchKwAppRules => '名单,黑名单,白名单,禁止,应用';
 
   @override
-  String get searchKwDnd => '免打扰,Shizuku,Sui,root,ADB,后台操作';
+  String get searchKwDnd => '免打扰,Shizuku,Sui,root,后台操作';
 
   @override
   String get searchKwBackground => '后台保活,保活,后台,电池优化,自启动,被杀,杀后台,省电';
@@ -17267,10 +17132,7 @@ class L10nZh extends L10n {
   String get selfUpdateShizuku => 'Shizuku';
 
   @override
-  String get selfUpdateAdb => '本机 ADB';
-
-  @override
-  String get selfUpdateSecurityNote => '所有方式都受签名和系统安全策略限制，不保证跳过扫描。不支持 root，失败也不会自动换路线。';
+  String get selfUpdateSecurityNote => '所有方式都受签名和系统安全策略限制，不保证跳过扫描。失败也不会自动换路线。';
 
   @override
   String get selfUpdateNativeConfirm => '仅安装校验通过的本应用更新，仍需系统弹窗确认。授权 Shizuku 不等于直接安装，也无需开手机操控。';
@@ -17293,19 +17155,7 @@ class L10nZh extends L10n {
   String get selfUpdatePermissionRequired => '请先安装、启动并授权 Shizuku';
 
   @override
-  String get selfUpdateUnsupportedIdentity => '仅支持 shell (UID 2000)，不支持 root 或其他身份';
-
-  @override
-  String get selfUpdateAdbHint => '复用本机无线调试配对，点安装才连接，无需开手机操控或 AI Shell。配对码和端口不保存、不记日志。';
-
-  @override
-  String get selfUpdatePairing => '打开 Android Shell 配对引导';
-
-  @override
-  String get selfUpdateAdbPaired => '本机 ADB 已配对';
-
-  @override
-  String get selfUpdateAdbNotPaired => '本机 ADB 尚未配对';
+  String get selfUpdateUnsupportedIdentity => 'Shizuku 只支持 shell (UID 2000) 身份';
 
   @override
   String get selfUpdatePendingTitle => '正在核实安装结果';
@@ -19783,7 +19633,7 @@ class L10nZh extends L10n {
   String get updateInstallBlocked => '安装被拦截了';
 
   @override
-  String get updateInstallBlockedMessage => '请在系统弹窗中允许安装。若被系统直接拦截（小米等机型），可在下方「安装路线」改用 Shizuku 或本机 ADB，无需重签。';
+  String get updateInstallBlockedMessage => '请在系统弹窗中允许安装。若被系统直接拦截（小米等机型），可在下方「安装路线」改用 Shizuku 或 Root，无需重签。';
 
   @override
   String get updateInstallIncomplete => '安装没有完成';
@@ -19879,7 +19729,7 @@ class L10nZh extends L10n {
 
   @override
   String get updateExportApkMessage =>
-      '将已校验的安装包复制到「下载/DSH-Go」，供 MT 管理器等工具重签安装。\n\n注意：自签名与官方签名不同，之后 App 内更新都会提示「签名不一致」，每次需手动重签。\n\n若只是系统拦截（小米等机型），建议先试「安装路线」里的 Shizuku 或本机 ADB，无需重签。';
+      '将已校验的安装包复制到「下载/DSH-Go」，供 MT 管理器等工具重签安装。\n\n注意：自签名与官方签名不同，之后 App 内更新都会提示「签名不一致」，每次需手动重签。\n\n若只是系统拦截（小米等机型），建议先试「安装路线」里的 Shizuku 或 Root，无需重签。';
 
   @override
   String updateExportApkDone(String path) {

@@ -2,7 +2,6 @@ package io.github.ccch1mneyyy.dsh_app.phone.shell
 
 import android.os.Bundle
 import io.github.ccch1mneyyy.dsh_app.phone.background.Bundles
-import io.github.muntashirakon.adb.AdbStream
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -72,12 +71,12 @@ internal class ShellLink private constructor(
         } catch (error: TimeoutException) {
             future.cancel(true)
             close()
-            throw IOException("transportLost")
+            throw IOException(if (backend == "root") "rootTimeout" else "transportLost")
         } catch (error: InterruptedException) {
             future.cancel(true)
             close()
             Thread.currentThread().interrupt()
-            throw IOException("transportLost")
+            throw IOException(if (backend == "root") "rootCancelled" else "transportLost")
         } catch (_: Exception) {
             future.cancel(true)
             close()
@@ -94,16 +93,46 @@ internal class ShellLink private constructor(
     }
 
     companion object {
-        fun adb(stream: AdbStream): ShellLink {
+        fun root(process: Process, initialProbeTimeoutMs: Long = ShellRootBackend.INITIAL_PROBE_TIMEOUT_MS): ShellLink {
+            // Drain su / root-manager stderr without exposing it or letting the pipe block.
+            thread(isDaemon = true, name = "dsh-shell-root-stderr") {
+                runCatching {
+                    val err = process.errorStream
+                    val buf = ByteArray(4096)
+                    while (err.read(buf) >= 0) {
+                    }
+                }
+            }
             var synced = false
-            val input = stream.openInputStream()
-            val output = stream.openOutputStream()
-            return ShellLink("adb", { request ->
-                if (!synced) { ShellWire.sync(input); synced = true }
-                ShellWire.write(output, Bundles.marshal(request))
-                Bundles.unmarshal(ShellWire.read(input) ?: throw IOException("transportLost"))
-            }, { !stream.isClosed }, { stream.close() })
+            val input = process.inputStream
+            val output = process.outputStream
+            return ShellLink(
+                backend = "root",
+                exchangeMap = MapExchange { body ->
+                    if (!synced) {
+                        ShellWire.sync(input)
+                        synced = true
+                    }
+                    ShellWire.write(output, Bundles.marshal(shellBundle(body)))
+                    Bundles.unmarshal(ShellWire.read(input) ?: throw IOException("transportLost")).shellMap()
+                },
+                transportAlive = { process.isAlive },
+                retire = {
+                    if (synced) {
+                        runCatching {
+                            ShellWire.write(
+                                output,
+                                Bundles.marshal(shellBundle(mapOf("revision" to ShellProtocol.REVISION, "op" to "destroy"))),
+                            )
+                        }
+                    }
+                    runCatching { output.close() }
+                    runCatching { process.destroyForcibly() }
+                    runCatching { input.close() }
+                    runCatching { process.errorStream.close() }
+                },
+                initialProbeTimeoutMs = initialProbeTimeoutMs,
+            )
         }
-
     }
 }

@@ -447,7 +447,6 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   void selectInstallRoute(UpdateInstallRoute route) {
     if (_noticeOnly) return;
     if (state.busy || state.loadingInstallStatus) return;
-    if (route == UpdateInstallRoute.root) return;
     state = state.copyWith(installRoute: route, privilegedErrorCode: () => null);
     if (route != UpdateInstallRoute.system) unawaited(refreshInstallStatus());
   }
@@ -500,7 +499,6 @@ class AppUpdateController extends Notifier<AppUpdateState> {
         _reconcileRead++;
         state = state.copyWith(
           selfUpdate: pending,
-          installRoute: state.installRoute == UpdateInstallRoute.root ? UpdateInstallRoute.system : null,
           task: _apk?.isFor(state) == true ? UpdateTaskPhase.ready : UpdateTaskPhase.idle,
           problem: () => null,
           privilegedErrorCode: () => null,
@@ -566,9 +564,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       );
     }
     if (!ref.mounted || read != _reconcileRead || run != _run) return;
-    final reconciledRoute = pending.backend == UpdateInstallRoute.root && !pending.unresolved
-        ? UpdateInstallRoute.system
-        : pending.backend;
+    final reconciledRoute = pending.backend;
     state = state.copyWith(
       selfUpdate: pending,
       installRoute: reconciledRoute,
@@ -997,12 +993,12 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   void cancelDownload() => _cancel?.cancel();
 
   /// 「重试」: install again when the APK is already here, else resume the download.
-  Future<void> retry({int? port}) async {
+  Future<void> retry() async {
     if (_noticeOnly) return;
     if (state.busy) return;
     final apk = _apk;
     if (apk != null && await apk.file.exists()) {
-      await install(route: state.installRoute, port: port);
+      await install(route: state.installRoute);
     } else {
       await startDownload();
     }
@@ -1050,13 +1046,8 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     }
   }
 
-  Future<void> install({UpdateInstallRoute route = UpdateInstallRoute.system, int? port}) async {
+  Future<void> install({UpdateInstallRoute route = UpdateInstallRoute.system}) async {
     if (_noticeOnly) return;
-    // Root self-update came from the on-device Root plugin; it is not offered.
-    if (route == UpdateInstallRoute.root) {
-      state = state.copyWith(privilegedErrorCode: () => 'rootPluginRequired');
-      return;
-    }
     final effectiveRoute = state.desktopInstaller ? UpdateInstallRoute.system : route;
     final apk = _apk;
     if (!ref.mounted || apk == null || state.busy) return;
@@ -1146,7 +1137,6 @@ class AppUpdateController extends Notifier<AppUpdateState> {
             sha256: apk.sha256,
             versionCode: versionCode,
             backend: effectiveRoute,
-            port: port,
           );
         } catch (_) {
           if (owns()) {

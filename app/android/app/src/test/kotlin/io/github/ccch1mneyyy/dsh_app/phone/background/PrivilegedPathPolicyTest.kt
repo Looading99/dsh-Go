@@ -6,15 +6,16 @@ import org.junit.Test
 class PrivilegedPathPolicyTest {
     private fun recommend(mode: String = "off", ready: Boolean = false, androidOk: Boolean = true,
                           provider: String? = null, running: Boolean = false, granted: Boolean = false,
-                          rootSelected: Boolean = false, rootConnected: Boolean = false,
-                          paired: Boolean = false, wireless: Boolean? = null): String =
+                          rootSelected: Boolean = false, rootConnected: Boolean = false): String =
         PrivilegedPathPolicy.recommended(mode, ready, androidOk, provider, running, granted,
-            rootSelected, rootConnected, paired, wireless)
+            rootSelected, rootConnected)
 
-    @Test fun fiveModesAndLegacyProjectionAreExplicit() {
-        assertEquals(listOf("off", "shizuku", "sui", "root", "adb"), PrivilegedPathPolicy.modes)
+    @Test fun fourModesAndLegacyProjectionAreExplicit() {
+        assertEquals(listOf("off", "shizuku", "sui", "root"), PrivilegedPathPolicy.modes)
         assertEquals("shizuku", PrivilegedPathPolicy.legacyMode("sui"))
+        assertEquals("shizuku", PrivilegedPathPolicy.legacyMode("shizuku"))
         assertEquals("off", PrivilegedPathPolicy.legacyMode("root"))
+        assertEquals("off", PrivilegedPathPolicy.legacyMode("adb"))
         assertFalse(PrivilegedPathPolicy.legacyReady("root", true))
         assertFalse(PrivilegedPathPolicy.legacyReady("off", true))
         assertTrue(PrivilegedPathPolicy.legacyReady("sui", true))
@@ -26,6 +27,7 @@ class PrivilegedPathPolicyTest {
         assertEquals("sui", PrivilegedPathPolicy.canonicalMode("shizuku", "sui"))
         assertEquals("shizuku", PrivilegedPathPolicy.canonicalMode("shizuku", "shizuku"))
         assertNull(PrivilegedPathPolicy.canonicalMode("su -c anything", null))
+        assertNull(PrivilegedPathPolicy.canonicalMode("adb", null))
         assertEquals("root", PrivilegedPathPolicy.canonicalMode("root", "sui"))
     }
 
@@ -36,13 +38,11 @@ class PrivilegedPathPolicyTest {
             assertEquals(failure, PrivilegedPathPolicy.legacyReason("root", failure, compatibility))
         }
         assertNull(PrivilegedPathPolicy.legacyReason("sui", null, compatibility))
-        assertEquals("adb off", PrivilegedPathPolicy.legacyReason("adb", "adb off", compatibility))
     }
 
     @Test fun screenOffKeepsRootBecauseOnlyAnExplicitChoiceReopensIt() {
-        // The Shizuku/Sui UserService rebinds and self-ADB reconnects on the next task.
+        // The Shizuku/Sui UserService rebinds on the next task.
         assertTrue(PrivilegedPathPolicy.closesOnInterrupt("shizuku"))
-        assertTrue(PrivilegedPathPolicy.closesOnInterrupt("adb"))
         // A closed root connection stays closed (tasks never run su) until root is chosen again,
         // so closing it on every screen-off would break root 不打扰模式 after the first lock.
         val state = RootState()
@@ -57,7 +57,6 @@ class PrivilegedPathPolicyTest {
         assertTrue(PrivilegedPathPolicy.sharesGrantChannel("sui", "shizuku"))
         assertTrue(PrivilegedPathPolicy.sharesGrantChannel("sui", "sui"))
         assertTrue(PrivilegedPathPolicy.sharesGrantChannel("shizuku", "sui"))
-        assertTrue(PrivilegedPathPolicy.sharesGrantChannel("adb", "adb"))
         assertFalse(PrivilegedPathPolicy.sharesGrantChannel("off", "shizuku"))
         assertFalse(PrivilegedPathPolicy.sharesGrantChannel("root", "shizuku"))
         assertFalse(PrivilegedPathPolicy.sharesGrantChannel("sui", "adb"))
@@ -72,16 +71,11 @@ class PrivilegedPathPolicyTest {
     }
 
     @Test fun keepReadySelectionThenPreferAnAuthorizedSharedInterface() {
-        assertEquals("adb", recommend("adb", true, provider = "sui", running = true, granted = true))
+        assertEquals("root", recommend("root", true, provider = "sui", running = true, granted = true))
         assertEquals("sui", recommend(provider = "sui", running = true, granted = true,
-            rootSelected = true, rootConnected = true, paired = true))
+            rootSelected = true, rootConnected = true))
         assertEquals("shizuku", recommend(provider = "shizuku", running = true, granted = true))
-    }
-
-    @Test fun pairedAdbPrecedesANewPermissionPromptUnlessWirelessDebuggingIsOff() {
-        assertEquals("adb", recommend(provider = "sui", running = true, paired = true))
-        assertEquals("sui", recommend(provider = "sui", running = true, paired = true, wireless = false))
-        assertEquals("off", recommend(paired = true, wireless = false))
+        assertEquals("root", recommend(provider = "shizuku", running = true, rootSelected = true, rootConnected = true))
     }
 
     @Test fun unsupportedAndroidDoesNotRecommendAVirtualDisplay() {
@@ -91,13 +85,11 @@ class PrivilegedPathPolicyTest {
 
     @Test fun newGrantPathsPreserveLegacyPathsAndTheExplicitRootChoice() {
         val sui = ShizukuStatus.fromFacts(false, true, true, true)
-        val adb = AdbStatus(true, true, true)
-        assertEquals("shizuku", SecureSettingsGrant.path(false, sui, adb))
-        assertEquals("sui", SecureSettingsGrant.privilegedPath(false, sui, adb, false, false))
-        assertEquals("root", SecureSettingsGrant.privilegedPath(false, sui, adb, true, true))
-        assertEquals("setup", SecureSettingsGrant.privilegedPath(false, sui, adb, true, false))
-        assertEquals("granted", SecureSettingsGrant.privilegedPath(true, sui, adb, true, false))
-        assertEquals("suiPermission", SecureSettingsGrant.privilegedPath(false, sui.copy(granted = false),
-            adb.copy(paired = false), false, false))
+        assertEquals("shizuku", SecureSettingsGrant.path(false, sui))
+        assertEquals("sui", SecureSettingsGrant.privilegedPath(false, sui, false, false))
+        assertEquals("root", SecureSettingsGrant.privilegedPath(false, sui, true, true))
+        assertEquals("setup", SecureSettingsGrant.privilegedPath(false, sui, true, false))
+        assertEquals("granted", SecureSettingsGrant.privilegedPath(true, sui, true, false))
+        assertEquals("suiPermission", SecureSettingsGrant.privilegedPath(false, sui.copy(granted = false), false, false))
     }
 }

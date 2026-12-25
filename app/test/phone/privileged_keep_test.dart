@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _modes = ['off', 'shizuku', 'sui', 'root', 'adb'];
+const _modes = ['off', 'shizuku', 'sui', 'root'];
 const _methods = MethodChannel('dsh/phone');
 
 Map<String, Object?> _wire({
@@ -113,19 +113,19 @@ void main() {
   test('legacy and v1 status without keep default to disabled without changing readiness', () {
     for (final modern in [false, true]) {
       final status = PhoneStatus.fromMap(
-        _wire(modern: modern, mode: 'adb', ready: true),
+        _wire(modern: modern, mode: 'shizuku', ready: true),
       ).background;
       expect(status.keep.enabled, isFalse);
       expect(status.keep.mode, PhonePrivilegedMode.off);
       expect(status.keep.phase, PhoneKeepPhase.disabled);
       expect(status.keep.reasonCode, isNull);
-      expect(status.effectiveMode, PhonePrivilegedMode.adb);
+      expect(status.effectiveMode, PhonePrivilegedMode.shizuku);
       expect(status.effectiveReady, isTrue);
     }
   });
 
   test(
-    'all four explicit targets and six phases retain their separate wire facts',
+    'all explicit targets and keep phases retain their separate wire facts',
     () {
       for (final mode in PhonePrivilegedMode.values.where(
         (mode) => mode != PhonePrivilegedMode.off,
@@ -224,7 +224,7 @@ void main() {
           });
         }
       }
-      expect(n.calls, hasLength(8));
+      expect(n.calls, hasLength(6));
     },
   );
 
@@ -327,7 +327,7 @@ void main() {
   });
 
   test('old native capabilities reject unsupported root keep before sending the method', () async {
-    final n = native()..value = _wire(modern: false, mode: 'adb');
+    final n = native()..value = _wire(modern: false, mode: 'shizuku');
     final c = container(n);
     await settle();
     expect(

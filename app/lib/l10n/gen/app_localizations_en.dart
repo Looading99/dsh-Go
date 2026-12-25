@@ -13,8 +13,7 @@ class L10nEn extends L10n {
   String get a11yRestoreTitle => 'Restore accessibility automatically';
 
   @override
-  String get searchKwA11yRestore =>
-      'accessibility,restore,reconnect,automatic recovery,permission,ADB,Shizuku,Sui,root';
+  String get searchKwA11yRestore => 'accessibility,restore,reconnect,automatic recovery,permission,Shizuku,Sui,root';
 
   @override
   String get a11yRestoreNeedsGrant => 'Authorization required';
@@ -36,13 +35,10 @@ class L10nEn extends L10n {
   String get a11yRestoreGrantShizukuPermission => 'Authorize Shizuku, then grant';
 
   @override
-  String get a11yRestoreGrantAdb => 'Grant with Direct ADB';
-
-  @override
   String get a11yRestoreRootNote => 'Uses the authorized root connection to grant only this permission.';
 
   @override
-  String get a11yRestoreSetup => 'Set up Shizuku or wireless debugging';
+  String get a11yRestoreSetup => 'Set up Shizuku';
 
   @override
   String get a11yRestoreWaiting => 'Allow the request in Shizuku';
@@ -1783,7 +1779,7 @@ class L10nEn extends L10n {
 
   @override
   String get androidShellSubtitle =>
-      'Run Android system commands on this phone via Shizuku or self-ADB (separate from Ubuntu bash).';
+      'Run Android system commands on this phone via Shizuku or Root (separate from Ubuntu bash).';
 
   @override
   String get androidShellEnable => 'Allow Android Shell';
@@ -1823,13 +1819,6 @@ class L10nEn extends L10n {
       'Uses a running Shizuku (requires separate authorization). Doesn\'t need Android 14, accessibility, or non-disruptive mode.';
 
   @override
-  String get androidShellAdb => 'Self-ADB';
-
-  @override
-  String get androidShellAdbHint =>
-      'Connects to this phone\'s wireless debugging with the app\'s private ADB identity only.';
-
-  @override
   String get androidShellInstalled => 'Shizuku installed';
 
   @override
@@ -1839,10 +1828,7 @@ class L10nEn extends L10n {
   String get androidShellGranted => 'Shizuku authorized';
 
   @override
-  String get androidShellPaired => 'ADB paired';
-
-  @override
-  String get androidShellConnected => 'ADB connected';
+  String get androidShellConnected => 'Channel connected';
 
   @override
   String get androidShellAuthorize => 'Request Shizuku authorization';
@@ -1870,40 +1856,7 @@ class L10nEn extends L10n {
   String get androidShellStopHint => 'Cancels running commands and stops Android Shell; screen control stays on.';
 
   @override
-  String get androidShellPairingGuide =>
-      'In Developer options → Wireless debugging, tap “Pair device with pairing code”. The code is one-time only—never saved or logged.';
-
-  @override
-  String get androidShellStartPairing => 'Open pairing guidance';
-
-  @override
-  String get androidShellPair => 'Enter pairing code';
-
-  @override
-  String get androidShellPairSubmit => 'Pair';
-
-  @override
-  String get androidShellPairCode => 'Six-digit pairing code';
-
-  @override
-  String get androidShellPairPort => 'Pairing port (optional)';
-
-  @override
-  String get androidShellPairPortHint =>
-      'Port shown in the pairing dialog (not the main Wireless debugging port). Leave blank to auto-discover.';
-
-  @override
-  String get androidShellConnect => 'Connect ADB';
-
-  @override
   String get androidShellConnectChannel => 'Connect selected channel';
-
-  @override
-  String get androidShellConnectPort => 'Connection port (optional)';
-
-  @override
-  String get androidShellConnectPortHint =>
-      'Port under “IP address & port” on the Wireless debugging page (not the pairing port). Connects to this phone only; leave blank to auto-discover.';
 
   @override
   String androidShellErrorCode(String code) {
@@ -1931,11 +1884,8 @@ class L10nEn extends L10n {
   String get androidShellErrorPermissionRequired => 'Explicit authorization in Shizuku is required.';
 
   @override
-  String get androidShellErrorAdbNotPaired => 'Pair this phone with wireless debugging, then connect ADB.';
-
-  @override
   String get androidShellErrorConnectFailed =>
-      'Connection failed. Check the selected channel and wireless debugging port, then try again.';
+      'Connection failed. Check the selected channel and its authorization or running state, then try again.';
 
   @override
   String get androidShellErrorIdentityChanged => 'The channel identity changed. Stop, then authorize or connect again.';
@@ -1947,8 +1897,7 @@ class L10nEn extends L10n {
   String get androidShellErrorBusy => 'Another operation is in progress. Try again later or stop Android Shell.';
 
   @override
-  String get androidShellErrorInvalidArguments =>
-      'Invalid input: enter a 6-digit pairing code and a port from 1–65535.';
+  String get androidShellErrorInvalidArguments => 'Invalid input. Pick the connection method again and retry.';
 
   @override
   String get androidShellErrorCancelled => 'The operation was cancelled.';
@@ -11647,9 +11596,6 @@ class L10nEn extends L10n {
   String get phoneDndShizukuPermissionFailed => 'Not authorized. Allow DSH Go in Shizuku’s “Application management”.';
 
   @override
-  String get phoneDndPairedConnect => 'Paired. Tap “Connect”.';
-
-  @override
   String get phoneDndTitle => 'Non-disruptive mode';
 
   @override
@@ -11668,13 +11614,10 @@ class L10nEn extends L10n {
   String get phoneDndReactivate => 'Reactivate after restarting your phone.';
 
   @override
-  String get phoneDndKeepDebugging => 'With Shizuku or Direct ADB, stay on Wi-Fi with Wireless debugging on.';
+  String get phoneDndKeepDebugging => 'With Shizuku, keep wireless debugging available as Shizuku requires.';
 
   @override
   String get phoneReady => 'Ready';
-
-  @override
-  String get phoneDndDirectAdb => 'Direct ADB';
 
   @override
   String get phoneDndChannels => 'Connection';
@@ -11687,9 +11630,6 @@ class L10nEn extends L10n {
 
   @override
   String get phoneDndRootFor => 'Rooted phones';
-
-  @override
-  String get phoneDndAdbFor => 'No extra app, uses wireless debugging';
 
   @override
   String get phoneDndStateInUse => 'In use';
@@ -11720,9 +11660,6 @@ class L10nEn extends L10n {
 
   @override
   String get phoneDndStateDisconnected => 'Not connected';
-
-  @override
-  String get phoneDndStateNotPaired => 'Not paired';
 
   @override
   String get phoneDndShizukuViaSui => 'On this phone the Shizuku interface comes from Sui. Use Sui instead.';
@@ -11777,64 +11714,6 @@ class L10nEn extends L10n {
   @override
   String get phoneDndShizukuCompatibility =>
       'This Android version has compatibility issues with the official Shizuku release.';
-
-  @override
-  String get phoneDndPaired => 'Paired';
-
-  @override
-  String get phoneDndConnected => 'Connected';
-
-  @override
-  String get phoneDndDeveloperOptionsStep =>
-      'Enable Developer options: tap “Build number” 7 times in “About phone”.\n\nOn Xiaomi, tap “OS version” in “My device → Detailed info and specs”; on vivo, tap “Software version”.';
-
-  @override
-  String get phoneDndWirelessDebuggingStep =>
-      'On Wi-Fi, turn on “Wireless debugging” in Developer options (usually under “System” or “Additional settings”).';
-
-  @override
-  String get phoneDndStartPairingStep => 'Return here and tap “Start pairing”. DSH sends a notification.';
-
-  @override
-  String get phoneDndGetPairingCodeStep =>
-      'In “Wireless debugging”, tap “Pair device with pairing code” to get the 6-digit code.';
-
-  @override
-  String get phoneDndEnterPairingCodeStep => 'Enter the code in DSH’s notification, then tap “Connect” once paired.';
-
-  @override
-  String get phoneDndStartPairing => 'Start pairing';
-
-  @override
-  String get phoneDndPairingNotificationSent => 'Notification sent. Get the code in “Wireless debugging”.';
-
-  @override
-  String get phoneDndManualEntry => 'Enter manually';
-
-  @override
-  String get phoneDndConnect => 'Connect';
-
-  @override
-  String get phoneDndManualEntryHint => 'No input field in the notification? Use “Enter manually”.';
-
-  @override
-  String get phoneDndXiaomiUsbHint =>
-      'Turning on “USB debugging (Security settings)” requires a SIM card and a Xiaomi account.';
-
-  @override
-  String get phoneDndEnterCodeTitle => 'Enter pairing code';
-
-  @override
-  String get phoneDndCodeLabel => '6-digit pairing code';
-
-  @override
-  String get phoneDndPortLabel => 'Port (optional)';
-
-  @override
-  String get phoneDndPortHint => 'The number after the colon in “IP address & port” below the pairing code';
-
-  @override
-  String get phoneDndPair => 'Pair';
 
   @override
   String get phoneConfirmAsk => 'Always ask';
@@ -11911,16 +11790,6 @@ class L10nEn extends L10n {
 
   @override
   String get phoneDndChangeChannel => 'Change connection';
-
-  @override
-  String get phoneDndPairingHelp => 'Pairing help / manual entry';
-
-  @override
-  String get phoneDndConnectHelp => 'Cannot connect?';
-
-  @override
-  String get phoneDndPairNext =>
-      'Turn on “Wireless debugging” in Developer options, tap “Start pairing”, then enter the code in the notification.';
 
   @override
   String get phoneControlKeepAliveHint => 'Prevent Android from turning off accessibility';
@@ -12294,7 +12163,6 @@ class L10nEn extends L10n {
       'shizuku': 'Turn on with Shizuku',
       'sui': 'Turn on with Sui',
       'root': 'Turn on with Root',
-      'adb': 'Turn on with Direct ADB',
       'other': 'Turn on',
     });
     return '$_temp0';
@@ -12306,7 +12174,6 @@ class L10nEn extends L10n {
       'shizuku': 'Switch to Shizuku',
       'sui': 'Switch to Sui',
       'root': 'Switch to Root',
-      'adb': 'Switch to Direct ADB',
       'other': 'Switch to this channel',
     });
     return '$_temp0';
@@ -12394,16 +12261,6 @@ class L10nEn extends L10n {
 
   @override
   String get phoneSystemIslandUnsupported => 'This phone has no system island to use; the floating bar shows';
-
-  @override
-  String get phoneDndManualConnect => 'Connect by port';
-
-  @override
-  String get phoneDndConnectPortLabel => 'Connection port';
-
-  @override
-  String get phoneDndConnectPortHint =>
-      'Enter the port after the colon under “IP address & port” on the Wireless debugging home screen—not the pairing dialog’s port.';
 
   @override
   String get phonePreviewTitle => 'Live background preview';
@@ -12843,6 +12700,9 @@ class L10nEn extends L10n {
   String get phoneIosNeedsSetup => 'Runner not ready. Verify the local engine and developer setup.';
 
   @override
+  String get phoneDndConnected => 'Connected';
+
+  @override
   String get phoneBackgroundGuideTitle => 'Confirmations and return';
 
   @override
@@ -12910,7 +12770,6 @@ class L10nEn extends L10n {
       'shizuku': 'Keep Shizuku channel',
       'sui': 'Keep Sui channel',
       'root': 'Keep root channel',
-      'adb': 'Keep Direct ADB channel',
       'other': 'Keep this channel',
     });
     return '$_temp0';
@@ -12923,10 +12782,6 @@ class L10nEn extends L10n {
   @override
   String get phoneKeepSharedDescription =>
       'After a drop, an app restart or a reboot, DSH Go reconnects with the permission it already has. It never asks for permission.';
-
-  @override
-  String get phoneKeepAdbDescription =>
-      'After a drop, an app restart or a reboot, DSH Go reconnects over Wi‑Fi with the existing pairing. With the permission from “Restore accessibility automatically”, it also tries once to turn on wireless debugging.';
 
   @override
   String get phoneKeepRestoring => 'Reconnecting';
@@ -12942,9 +12797,6 @@ class L10nEn extends L10n {
 
   @override
   String get phoneKeepWaitingNetwork => 'Waiting for Wi‑Fi';
-
-  @override
-  String get phoneKeepNotPaired => 'Not paired. Pair wireless debugging first.';
 
   @override
   String get phoneKeepFailed => 'Couldn’t reconnect. Tries again when you open the app or start a task.';
@@ -17821,10 +17673,6 @@ class L10nEn extends L10n {
   String get androidShellRootBackend => 'Root';
 
   @override
-  String get androidShellErrorRootPluginRequired =>
-      'The Root plugin was turned off or removed. Turn it back on, or switch back to Shizuku / ADB.';
-
-  @override
   String get androidShellErrorRootCancelled => 'Root access was cancelled';
 
   @override
@@ -17833,13 +17681,13 @@ class L10nEn extends L10n {
 
   @override
   String get androidShellRootHint =>
-      'The Root backend runs commands as UID 0, each still confirmed; it\'s available only while a Root plugin is enabled.';
+      'The Root backend runs commands as UID 0, each still confirmed. The phone must be rooted and its root manager must allow DSH Go to use su.';
 
   @override
   String get androidShellConnectRoot => 'Connect the Root channel';
 
   @override
-  String get androidShellRootAvailable => 'Root plugin enabled';
+  String get androidShellRootAvailable => 'Root available';
 
   @override
   String get selfUpdateRoot => 'Root';
@@ -17847,6 +17695,10 @@ class L10nEn extends L10n {
   @override
   String get selfUpdateRootHint =>
       'Installs only verified updates of this app, as UID 0. Your root manager may ask for access.';
+
+  @override
+  String get androidShellErrorRootUnavailable =>
+      'No usable su was found. Make sure the phone is rooted (KernelSU / Magisk / APatch) and that DSH Go is allowed to use su.';
 
   @override
   String get schemaDocumentationTitle => 'Field descriptions';
@@ -17907,7 +17759,7 @@ class L10nEn extends L10n {
   String get searchKwAppRules => 'apps,blocklist,allowlist,deny,app list';
 
   @override
-  String get searchKwDnd => 'dnd,shizuku,sui,root,adb,background';
+  String get searchKwDnd => 'dnd,shizuku,sui,root,background';
 
   @override
   String get searchKwBackground => 'keep alive,background activity,battery optimization,autostart,killed';
@@ -18179,11 +18031,8 @@ class L10nEn extends L10n {
   String get selfUpdateShizuku => 'Shizuku';
 
   @override
-  String get selfUpdateAdb => 'Local ADB';
-
-  @override
   String get selfUpdateSecurityNote =>
-      'All routes follow APK signature and system security rules; scans may still run. Root isn’t supported, and failed routes won’t switch automatically.';
+      'All routes follow APK signature and system security rules; scans may still run. Failed routes won’t switch automatically.';
 
   @override
   String get selfUpdateNativeConfirm =>
@@ -18207,21 +18056,7 @@ class L10nEn extends L10n {
   String get selfUpdatePermissionRequired => 'Install, start, and authorize Shizuku first';
 
   @override
-  String get selfUpdateUnsupportedIdentity =>
-      'Supports shell UID 2000 only; root and other identities aren’t supported';
-
-  @override
-  String get selfUpdateAdbHint =>
-      'Uses this phone’s wireless-debugging pairing and connects only on Install—no need to enable Phone control or AI Shell. Pairing codes and ports are never saved or logged.';
-
-  @override
-  String get selfUpdatePairing => 'Open Android Shell pairing guidance';
-
-  @override
-  String get selfUpdateAdbPaired => 'Local ADB paired';
-
-  @override
-  String get selfUpdateAdbNotPaired => 'Local ADB not paired';
+  String get selfUpdateUnsupportedIdentity => 'Shizuku supports only the shell UID 2000 identity';
 
   @override
   String get selfUpdatePendingTitle => 'Verifying installation outcome';
@@ -20870,7 +20705,7 @@ class L10nEn extends L10n {
 
   @override
   String get updateInstallBlockedMessage =>
-      'Allow installation in the system prompt. If blocked outright (e.g., Xiaomi), try Shizuku or on-device ADB under “Installation route”—no re-signing needed.';
+      'Allow installation in the system prompt. If blocked outright (e.g., Xiaomi), try Shizuku or Root under “Installation route”—no re-signing needed.';
 
   @override
   String get updateInstallIncomplete => 'Installation incomplete';
@@ -20967,7 +20802,7 @@ class L10nEn extends L10n {
 
   @override
   String get updateExportApkMessage =>
-      'Copies the verified package to Downloads/DSH-Go so you can re-sign and install it (e.g., with MT Manager).\n\nNote: self-signed builds won\'t match our official signature, so future in-app updates will always fail with a signature mismatch and need manual re-signing.\n\nIf the system just blocks installs (e.g., Xiaomi), try Shizuku or on-device ADB under “Installation route” first—no re-signing needed.';
+      'Copies the verified package to Downloads/DSH-Go so you can re-sign and install it (e.g., with MT Manager).\n\nNote: self-signed builds won\'t match our official signature, so future in-app updates will always fail with a signature mismatch and need manual re-signing.\n\nIf the system just blocks installs (e.g., Xiaomi), try Shizuku or Root under “Installation route” first—no re-signing needed.';
 
   @override
   String updateExportApkDone(String path) {

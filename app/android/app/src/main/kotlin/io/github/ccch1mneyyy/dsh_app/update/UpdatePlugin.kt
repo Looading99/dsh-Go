@@ -143,7 +143,7 @@ class UpdatePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         worker.execute {
             var attempted = false
             val outcome = try {
-                updater.prepare(request.path, request.sha256, request.versionCode, request.backend, request.port).use { prepared ->
+                updater.prepare(request.path, request.sha256, request.versionCode, request.backend).use { prepared ->
                     val message = AppStrings.get(appContext, R.string.self_update_confirm,
                         prepared.backend, prepared.uid, prepared.versionName,
                         prepared.versionCode, prepared.sha256)

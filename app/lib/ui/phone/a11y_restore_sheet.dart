@@ -134,7 +134,6 @@ class _A11yRestoreSheetState extends ConsumerState<A11yRestoreSheet> {
                         'sui' => l10n.phonePrivilegedGrantSui,
                         'suiPermission' => l10n.phonePrivilegedGrantSuiPermission,
                         'root' => l10n.phonePrivilegedGrantRoot,
-                        'adb' => l10n.a11yRestoreGrantAdb,
                         _ => l10n.a11yRestoreGrant,
                       }),
                     ),

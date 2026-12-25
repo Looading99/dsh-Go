@@ -25,7 +25,7 @@ object BackgroundPolicy {
      */
     fun unready(mode: String, androidOk: Boolean, switching: Boolean, channelReason: String?): Unready? = when {
         mode == "off" -> Unready.OFF
-        mode !in setOf("shizuku", "sui", "root", "adb") -> Unready.UNKNOWN_MODE
+        mode !in setOf("shizuku", "sui", "root") -> Unready.UNKNOWN_MODE
         !androidOk -> Unready.ANDROID
         switching -> Unready.SWITCHING
         channelReason != null -> Unready.CHANNEL

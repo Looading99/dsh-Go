@@ -12,7 +12,7 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Actual Root/ADB reader and pending table. The codec marshals each request/response once. */
+/** Actual Root reader and pending table. The codec marshals each request/response once. */
 internal class FramedMuxSession<R>(
     private val input: InputStream,
     private val output: OutputStream,
@@ -98,7 +98,7 @@ internal class FramedMuxSession<R>(
     }
 
     companion object {
-        /** Root and ADB alike: a reply that never comes retires the channel instead of holding its caller. */
+        /** Root: a reply that never comes retires the channel instead of holding its caller. */
         const val REQUEST_DEADLINE_MS = 30_000L
     }
 }

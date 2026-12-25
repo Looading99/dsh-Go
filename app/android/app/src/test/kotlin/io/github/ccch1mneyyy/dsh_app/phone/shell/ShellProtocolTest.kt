@@ -38,8 +38,7 @@ class ShellProtocolTest {
     }
 
     @Test fun actualUidMustMatchExplicitBackend() {
-        assertTrue(ShellProtocol.validUid("adb", 2000))
-        assertFalse(ShellProtocol.validUid("adb", 0))
+        assertFalse(ShellProtocol.validUid("adb", 2000))
         assertTrue(ShellProtocol.validUid("shizuku", 2000))
         assertTrue(ShellProtocol.validUid("shizuku", 0))
         assertFalse(ShellProtocol.validUid("shizuku", 10_000))

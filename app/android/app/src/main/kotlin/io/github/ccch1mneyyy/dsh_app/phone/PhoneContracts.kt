@@ -10,7 +10,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeWait
 //
 //   PhoneBridge (MCP over a unix socket) ── SafetyGate ──┬── main screen:  PhoneA11yService  (accessibility)
 //                                                        └── background:   BackgroundDisplay (virtual display
-//                                                                          via Shizuku or self-ADB)
+//                                                                          via Shizuku or Root)
 //   UserGate: who asks the person (overlay on the main screen, heads-up notification otherwise).
 //
 // Everything here is plain Kotlin with blocking calls: the bridge runs every

@@ -11,23 +11,24 @@ void main() {
   test('status is standalone, typed and read-only', () async {
     final native = ShellNative(
       status: {
-        ...shellStatus(enabled: true, backend: 'adb', ready: true, uid: 2000, reasonCode: null),
-        'adb': {'paired': true, 'connected': true},
+        ...shellStatus(enabled: true, backend: 'root', ready: true, uid: 0, reasonCode: null),
+        'root': {'available': true, 'connected': true, 'starting': false},
       },
     )..install();
     final status = await channel.status();
     expect(native.calls.map((call) => call.method), ['androidShellStatus']);
     expect(status.supported, isTrue);
     expect(status.enabled, isTrue);
-    expect(status.backend, AndroidShellBackend.adb);
+    expect(status.backend, AndroidShellBackend.root);
     expect(status.ready, isTrue);
-    expect(status.uid, 2000);
+    expect(status.uid, 0);
     expect(status.reasonCode, isNull);
     expect(status.shizuku.installed, isTrue);
     expect(status.shizuku.running, isTrue);
     expect(status.shizuku.granted, isFalse);
-    expect(status.adb.paired, isTrue);
-    expect(status.adb.connected, isTrue);
+    expect(status.root.available, isTrue);
+    expect(status.root.connected, isTrue);
+    expect(status.root.starting, isFalse);
     expect(status.limits['maxCommandBytes'], 2048);
   });
 
@@ -36,14 +37,19 @@ void main() {
     expect(legacy.supported, isTrue);
     expect(legacy.backend, AndroidShellBackend.root);
     expect(legacy.root.available, isFalse);
-    final unlocked = AndroidShellStatus.fromMap({
+    final available = AndroidShellStatus.fromMap({
       ...shellStatus(backend: 'root'),
-      'rootUnlocked': true,
       'root': {'available': true, 'connected': true, 'starting': false},
     });
-    expect(unlocked.root.available, isTrue);
-    expect(unlocked.root.connected, isTrue);
-    expect(unlocked.root.starting, isFalse);
+    expect(available.root.available, isTrue);
+    expect(available.root.connected, isTrue);
+    expect(available.root.starting, isFalse);
+  });
+
+  test('removed ADB backend is rejected instead of falling back', () {
+    final status = AndroidShellStatus.fromMap({...shellStatus(), 'backend': 'adb'});
+    expect(status.supported, isFalse);
+    expect(status.reasonCode, 'invalidResponse');
   });
 
   test('absent, malformed or unknown protocols fail closed without fallback', () {
@@ -77,43 +83,22 @@ void main() {
     expect(AndroidShellStatus.fromMap({...shellStatus(), 'reasonCode': 'private input 123456'}).reasonCode, isNull);
   });
 
-  test('explicit setup methods use their own native contract and separate ports', () async {
+  test('explicit setup methods use their own native contract', () async {
     final native = ShellNative()..install();
-    expect((await channel.configure(enabled: false, backend: AndroidShellBackend.adb)).ok, isTrue);
+    expect((await channel.configure(enabled: true, backend: AndroidShellBackend.root)).ok, isTrue);
     expect(await channel.requestPermission(), isTrue);
-    expect((await channel.startPairing()).ok, isTrue);
-    expect((await channel.pair('654321', port: 37111)).ok, isTrue);
-    expect((await channel.connect(port: 42123)).ok, isTrue);
-    expect((await channel.pair('123456')).ok, isTrue);
     expect((await channel.connect()).ok, isTrue);
     expect(await channel.stop(), isTrue);
     expect(native.calls.map((call) => call.method), [
       'configureAndroidShell',
       'androidShellRequestPermission',
-      'androidShellStartPairing',
-      'androidShellPair',
-      'androidShellConnect',
-      'androidShellPair',
       'androidShellConnect',
       'androidShellStop',
     ]);
-    expect(native.calls[0].arguments, {'enabled': false, 'backend': 'adb'});
-    expect(native.calls[3].arguments, {'code': '654321', 'port': 37111});
-    expect(native.calls[4].arguments, {'port': 42123});
-    expect(native.calls[5].arguments, {'code': '123456'});
-    expect(native.calls[6].arguments, isEmpty);
-  });
-
-  test('invalid pairing input never reaches native', () async {
-    final native = ShellNative()..install();
-    for (final code in ['12345', '1234567', 'abc123', '123456\n']) {
-      expect((await channel.pair(code)).errorCode, 'invalidArguments');
-    }
-    for (final port in [0, -1, 65536]) {
-      expect((await channel.pair('123456', port: port)).ok, isFalse);
-      expect((await channel.connect(port: port)).ok, isFalse);
-    }
-    expect(native.calls, isEmpty);
+    expect(native.calls[0].arguments, {'enabled': true, 'backend': 'root'});
+    expect(native.calls[1].arguments, isNull);
+    expect(native.calls[2].arguments, isNull);
+    expect(native.calls[3].arguments, isNull);
   });
 
   test('missing native support returns stable unavailability and false booleans', () async {
@@ -124,8 +109,6 @@ void main() {
       (await channel.configure(enabled: true, backend: AndroidShellBackend.shizuku)).errorCode,
       'nativeUnavailable',
     );
-    expect((await channel.startPairing()).errorCode, 'nativeUnavailable');
-    expect((await channel.pair('123456')).errorCode, 'nativeUnavailable');
     expect((await channel.connect()).errorCode, 'nativeUnavailable');
     expect(await channel.requestPermission(), isFalse);
     expect(await channel.stop(), isFalse);
@@ -133,8 +116,8 @@ void main() {
 
   test('native errors expose stable codes, not raw reason or exception messages', () async {
     final native = ShellNative()..install();
-    native.replies['androidShellPair'] = {'ok': false, 'errorCode': 'timeout', 'reason': 'code 654321'};
-    expect((await channel.pair('654321')).errorCode, 'timeout');
+    native.replies['androidShellConnect'] = {'ok': false, 'errorCode': 'rootStartFailed', 'reason': 'secret detail'};
+    expect((await channel.connect()).errorCode, 'rootStartFailed');
     native.onCall = (_) => throw PlatformException(code: 'transportLost', message: 'private code 654321');
     expect((await channel.status()).reasonCode, 'transportLost');
     expect((await channel.connect()).errorCode, 'transportLost');

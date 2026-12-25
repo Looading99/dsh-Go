@@ -8,8 +8,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Opt-in shell capability, independent of screen-control configuration and confirmation modes.
- * Backends are Shizuku and self-ADB only; the old local-root plugin backend is gone with the
- * local PRoot runtime.
+ * Backends are Shizuku and direct Root (`su`) only.
  */
 class AndroidShellController internal constructor(
     context: Context,
@@ -25,13 +24,13 @@ class AndroidShellController internal constructor(
     private val preferences = this.context.getSharedPreferences("android-shell-v1", Context.MODE_PRIVATE)
     private val guard = Any()
     private var enabled = preferences.getBoolean("enabled", false)
-    private var backend = preferences.getString("backend", "shizuku").takeIf { it in setOf("adb", "shizuku") } ?: "shizuku"
+    private var backend = preferences.getString("backend", "shizuku").takeIf { it in setOf("shizuku", "root") } ?: "shizuku"
     private var generation = 0L
     private var setupBusy = false
     private var active: Lease? = null
     @Volatile private var readyLink: ShellLink? = null
-    private val adb = if (includePlatformBackends) ShellAdbBackend(this.context, onChanged) else null
     private val shizuku = if (includePlatformBackends) ShellShizukuBackend(this.context, onChanged) else null
+    private val root = ShellRootBackend(this.context, onChanged)
 
     private class Lease(val ownerId: Long, val generation: Long, val backend: String) {
         val id = UUID.randomUUID().toString()
@@ -43,7 +42,7 @@ class AndroidShellController internal constructor(
     fun status(): Map<String, Any?> {
         val config = synchronized(guard) { enabled to backend }
         val shizukuStatus = shizuku?.status() ?: mapOf("installed" to false, "running" to false, "granted" to false)
-        val adbStatus = adb?.status() ?: mapOf("paired" to false)
+        val rootStatus = root.status()
         val link = readyLink?.takeIf {
             it.backend == config.second && it.alive() &&
                 (config.second != "shizuku" || shizukuStatus["granted"] == true)
@@ -51,16 +50,16 @@ class AndroidShellController internal constructor(
         val reason = when {
             !config.first -> "disabled"
             link != null -> null
+            config.second == "root" && rootStatus["available"] != true -> "rootUnavailable"
             config.second == "shizuku" && shizukuStatus["installed"] != true -> "shizukuMissing"
             config.second == "shizuku" && shizukuStatus["running"] != true -> "shizukuStopped"
             config.second == "shizuku" && shizukuStatus["granted"] != true -> "permissionRequired"
-            config.second == "adb" && adbStatus["paired"] != true -> "adbNotPaired"
             else -> "notConnected"
         }
         return mapOf(
             "v" to 1, "enabled" to config.first, "backend" to config.second,
             "ready" to (config.first && link != null), "uid" to link?.uid,
-            "reasonCode" to reason, "shizuku" to shizukuStatus, "adb" to adbStatus,
+            "reasonCode" to reason, "shizuku" to shizukuStatus, "root" to rootStatus,
             "limits" to mapOf("defaultTimeoutMs" to ShellProtocol.DEFAULT_TIMEOUT_MS,
                 "maxTimeoutMs" to ShellProtocol.MAX_TIMEOUT_MS, "maxOutputBytes" to ShellProtocol.MAX_OUTPUT_BYTES,
                 "maxCommandBytes" to ShellProtocol.MAX_COMMAND_BYTES),
@@ -68,7 +67,7 @@ class AndroidShellController internal constructor(
     }
 
     fun configure(enabled: Boolean, backend: String): Map<String, Any?> {
-        if (backend !in setOf("shizuku", "adb")) return mapOf("ok" to false, "errorCode" to "invalidArguments")
+        if (backend !in setOf("shizuku", "root")) return mapOf("ok" to false, "errorCode" to "invalidArguments")
         val changed = synchronized(guard) {
             if (this.enabled == enabled && this.backend == backend) false else {
                 this.enabled = enabled; this.backend = backend; ++generation
@@ -78,24 +77,14 @@ class AndroidShellController internal constructor(
                 true
             }
         }
-        if (changed) { adb?.disconnect(); shizuku?.disconnect(); onChanged() }
+        if (changed) { shizuku?.disconnect(); root.disconnect(); onChanged() }
         return status() + mapOf("ok" to true, "errorCode" to null)
     }
 
     fun requestShizukuPermission(): Boolean = shizuku?.requestPermission() == true
-    fun startAdbPairing(): Map<String, Any?> = adb?.startPairing() ?: mapOf("ok" to false, "errorCode" to "unavailable")
-
-    fun pairAdb(code: String, port: Int?): Map<String, Any?> {
-        val ticket = synchronized(guard) {
-            if (setupBusy || active != null) return mapOf("ok" to false, "errorCode" to "busy")
-            setupBusy = true; generation
-        }
-        return try { adb?.pair(code, port) { synchronized(guard) { generation == ticket } } ?: mapOf("ok" to false, "errorCode" to "unavailable") }
-        finally { synchronized(guard) { setupBusy = false }; onChanged() }
-    }
 
     /** Explicit setup only. status/configure never start a privileged process. */
-    fun connect(port: Int? = null): Map<String, Any?> {
+    fun connect(): Map<String, Any?> {
         val selection = synchronized(guard) {
             if (!enabled) return mapOf("ok" to false, "errorCode" to "disabled")
             if (setupBusy || active != null) return mapOf("ok" to false, "errorCode" to "busy")
@@ -103,7 +92,7 @@ class AndroidShellController internal constructor(
         }
         val wanted = { synchronized(guard) { enabled && generation == selection.first && backend == selection.second } }
         return try {
-            val connection = connection(selection.second, port, wanted)
+            val connection = connection(selection.second, wanted)
             val link = connection.link ?: return mapOf("ok" to false, "errorCode" to connection.errorCode)
             if (!wanted()) { link.close(); return mapOf("ok" to false, "errorCode" to "cancelled") }
             readyLink = link
@@ -131,7 +120,7 @@ class AndroidShellController internal constructor(
         var restoreInterrupt = false
         try {
             if (!wanted()) return result(lease, ShellProtocol.failure("cancelled"))
-            val connection = connection(lease.backend, null, ::wanted)
+            val connection = connection(lease.backend, ::wanted)
             val link = connection.link ?: return result(lease, ShellProtocol.failure(connection.errorCode ?: "connectFailed"))
             lease.link = link
             if (!wanted()) return result(lease, ShellProtocol.failure("cancelled"))
@@ -181,8 +170,8 @@ class AndroidShellController internal constructor(
     private fun result(lease: Lease, values: Map<String, Any?>): Map<String, Any?> =
         values + mapOf("backend" to lease.backend, "uid" to lease.link?.uid?.takeIf { it >= 0 })
 
-    private fun connection(backend: String, port: Int?, wanted: () -> Boolean): ShellConnection = when (backend) {
-        "adb" -> adb?.connect(port, wanted) ?: ShellConnection(errorCode = "connectFailed")
+    private fun connection(backend: String, wanted: () -> Boolean): ShellConnection = when (backend) {
+        "root" -> root.connect(wanted)
         else -> shizuku?.connect(wanted) ?: ShellConnection(errorCode = "connectFailed")
     }
 
@@ -192,7 +181,7 @@ class AndroidShellController internal constructor(
         } ?: return
         if (lease.link == null) {
             when (lease.backend) {
-                "adb" -> adb?.disconnect()
+                "root" -> root.disconnect()
                 else -> shizuku?.disconnect()
             }
         } else cancelRemote(lease)
@@ -205,7 +194,7 @@ class AndroidShellController internal constructor(
             active?.also { it.cancelled = true }
         }
         if (lease != null) cancelRemote(lease)
-        adb?.disconnect(); shizuku?.disconnect(); onChanged()
+        root.disconnect(); shizuku?.disconnect(); onChanged()
     }
 
     private fun cancelRemote(lease: Lease) {

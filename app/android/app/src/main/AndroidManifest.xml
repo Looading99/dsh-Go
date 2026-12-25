@@ -53,9 +53,6 @@
     <!-- In-app update: installs the downloaded APK through a PackageInstaller session (update/). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- libadb-android declares no targetSdk, so the merger implies READ_PHONE_STATE ("读取手机状态");
-         nothing here reads it. -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
     <!-- flutter_webrtc's AudioSwitch asks for these; DSH Remote is data only and must not
          manage system audio routing. Its native audio module uses media attributes (webrtc_peer.dart). -->
     <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
@@ -322,15 +319,6 @@
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-
-        <!-- 不打扰模式: self-ADB wireless-debugging pairing code, typed in the notification. -->
-        <receiver
-            android:name=".phone.background.AdbPairingNotification$Receiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="io.github.ccch1mneyyy.dsh_app.PHONE_ADB_PAIR_CODE" />
-            </intent-filter>
-        </receiver>
 
         <!-- 伙伴小屋 on the home screen (companion/CompanionWidget.kt). -->
         

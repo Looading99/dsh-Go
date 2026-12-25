@@ -300,11 +300,8 @@ class PhoneController extends Notifier<PhoneState> {
 
   Future<bool> requestShizukuPermission() => _thenRefresh(_channel.requestShizukuPermission());
 
-  Future<PhoneResult> adbStartPairing() => _thenRefresh(_channel.adbStartPairing());
 
-  Future<PhoneResult> adbPair(String code, {int? port}) => _thenRefresh(_channel.adbPair(code, port: port));
 
-  Future<PhoneResult> adbConnect({int? port}) => _thenRefresh(_channel.adbConnect(port: port));
 
   /// Changes one app's rule; false when the native side refused (nothing changes).
   Future<bool> setRule(String package, AppRule rule) async {

@@ -15,7 +15,7 @@ class BackgroundAdmissionTest {
         // A PROBE with only ok=true: no owner-scope, release-receipt, recovery or self-check fields.
         assertEquals(1, backgroundRequestLimit(true, multiplexed = false))
         assertEquals(3, backgroundRequestLimit(true, multiplexed = true))
-        for (mode in listOf("shizuku", "sui", "root", "adb")) {
+        for (mode in listOf("shizuku", "sui", "root")) {
             assertNull(mode, BackgroundPolicy.unready(mode, androidOk = true, switching = false, channelReason = null))
             assertEquals(BackgroundPolicy.Capacity(3, null), capacity(mode))
         }
@@ -50,7 +50,7 @@ class BackgroundAdmissionTest {
 
     @Test fun offOldAndroidUnconnectedOrSwitchingIsNotReady() {
         assertEquals(BackgroundPolicy.Unready.OFF, BackgroundPolicy.unready("off", true, false, null))
-        assertEquals(BackgroundPolicy.Unready.ANDROID, BackgroundPolicy.unready("adb", false, false, null))
+        assertEquals(BackgroundPolicy.Unready.ANDROID, BackgroundPolicy.unready("shizuku", false, false, null))
         assertEquals(BackgroundPolicy.Unready.SWITCHING, BackgroundPolicy.unready("root", true, true, null))
         assertEquals(BackgroundPolicy.Unready.CHANNEL, BackgroundPolicy.unready("shizuku", true, false, "not authorized"))
         assertEquals(BackgroundPolicy.Unready.UNKNOWN_MODE, BackgroundPolicy.unready("gate", true, false, null))

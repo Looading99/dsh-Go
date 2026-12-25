@@ -43,12 +43,10 @@ String get phoneNotReadyReason => appL10n.statePhoneNotReady;
 /// Where 不打扰模式 gets its shell identity from.
 enum PhoneBackgroundMode {
   off,
-  shizuku,
-  adb;
+  shizuku;
 
   static PhoneBackgroundMode parse(Object? wire) => switch (wire) {
     'shizuku' => shizuku,
-    'adb' => adb,
     _ => off,
   };
 }
@@ -58,15 +56,13 @@ enum PhonePrivilegedMode {
   off,
   shizuku,
   sui,
-  root,
-  adb;
+  root;
 
   static PhonePrivilegedMode? tryParse(Object? wire) => switch (wire) {
     'off' => off,
     'shizuku' => shizuku,
     'sui' => sui,
     'root' => root,
-    'adb' => adb,
     _ => null,
   };
 }
@@ -150,7 +146,7 @@ class PhonePrivilegedStatus {
     final parsed = PhonePrivilegedMode.tryParse(m['mode']);
     final supported = [for (final name in _strings(m['supportedModes'])) ?PhonePrivilegedMode.tryParse(name)];
     final recommended = PhonePrivilegedMode.tryParse(m['recommendedMode']);
-    const grantPaths = {'granted', 'shizuku', 'shizukuPermission', 'sui', 'suiPermission', 'root', 'adb', 'setup'};
+    const grantPaths = {'granted', 'shizuku', 'shizukuPermission', 'sui', 'suiPermission', 'root', 'setup'};
     return PhonePrivilegedStatus(
       mode: parsed ?? PhonePrivilegedMode.off,
       ready: supported.contains(parsed) && _flag(m['ready']),
@@ -212,21 +208,6 @@ class ShizukuStatus {
   final bool? appInstalled;
 }
 
-class AdbStatus {
-  const AdbStatus({this.wirelessDebugging, this.paired = false, this.connected = false});
-
-  factory AdbStatus.fromMap(Map<Object?, Object?> m) => AdbStatus(
-    wirelessDebugging: _maybeFlag(m['wirelessDebugging']),
-    paired: _flag(m['paired']),
-    connected: _flag(m['connected']),
-  );
-
-  /// Null when the system won't say (Android 17 hides the ADB settings from apps).
-  final bool? wirelessDebugging;
-  final bool paired;
-  final bool connected;
-}
-
 enum PhoneBackgroundViewport {
   portrait, landscape;
 
@@ -277,7 +258,6 @@ class PhoneBackgroundStatus {
     this.reason,
     this.androidOk = false,
     this.shizuku = const ShizukuStatus(),
-    this.adb = const AdbStatus(),
     this.root = const PhoneRootStatus(),
     this.privileged,
     this.viewport,
@@ -292,7 +272,6 @@ class PhoneBackgroundStatus {
     reason: _text(m['reason']),
     androidOk: _flag(m['androidOk']),
     shizuku: ShizukuStatus.fromMap(_map(m['shizuku'])),
-    adb: AdbStatus.fromMap(_map(m['adb'])),
     root: PhoneRootStatus.fromMap(_map(m['root'])),
     privileged: PhonePrivilegedStatus.parse(m['privileged']),
     viewport: PhoneBackgroundViewport.fromMap(_map(m['viewport'])),
@@ -312,7 +291,6 @@ class PhoneBackgroundStatus {
   /// Android 14 or later (the practical floor).
   final bool androidOk;
   final ShizukuStatus shizuku;
-  final AdbStatus adb;
   final PhoneRootStatus root;
   final PhonePrivilegedStatus? privileged;
   final PhoneBackgroundViewport? viewport;
@@ -325,7 +303,6 @@ class PhoneBackgroundStatus {
       switch (mode) {
         PhoneBackgroundMode.off => PhonePrivilegedMode.off,
         PhoneBackgroundMode.shizuku => PhonePrivilegedMode.shizuku,
-        PhoneBackgroundMode.adb => PhonePrivilegedMode.adb,
       };
 
   bool get effectiveReady => privileged?.ready ?? ready;
@@ -335,7 +312,7 @@ class PhoneBackgroundStatus {
 
   List<PhonePrivilegedMode> get supportedModes =>
       privileged?.supportedModes ??
-      const [PhonePrivilegedMode.off, PhonePrivilegedMode.shizuku, PhonePrivilegedMode.adb];
+      const [PhonePrivilegedMode.off, PhonePrivilegedMode.shizuku];
 }
 
 /// Only the caller's target is published; no holder/session/UID is retained here.
@@ -705,7 +682,7 @@ class PhoneStatus {
   final A11yKeeperStatus a11yKeeper;
   final bool overlay;
 
-  /// The app may post notifications (confirmations, 停止, ADB pairing code).
+  /// The app may post notifications (confirmations, 停止).
   final bool notifications;
 
   /// Dedicated phone-confirmation channel is available at high importance.
@@ -1586,14 +1563,6 @@ class PhoneChannel {
       _bool('requestShizukuPermission', {'provider': provider});
 
   Future<bool> requestShizukuPermission() => _bool('requestShizukuPermission');
-
-  /// Posts the notification with a code field for 「使用配对码配对设备」.
-  Future<PhoneResult> adbStartPairing() => _result('adbStartPairing');
-
-  /// The in-app fallback: the six-digit code (and port) typed here.
-  Future<PhoneResult> adbPair(String code, {int? port}) => _result('adbPair', {'code': code, 'port': port});
-
-  Future<PhoneResult> adbConnect({int? port}) => _result('adbConnect', port == null ? null : {'port': port});
 
   Future<PhonePolicies?> getPolicies() async {
     try {

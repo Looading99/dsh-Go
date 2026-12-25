@@ -48,7 +48,7 @@ internal object SelfUpdatePolicy {
 
     fun requireIdentity(backend: String, uid: Int) {
         val valid = when (backend) {
-            "shizuku", "adb" -> uid == 2000
+            "shizuku" -> uid == 2000
             "root" -> uid == 0
             else -> false
         }
@@ -71,11 +71,15 @@ internal object SelfUpdatePolicy {
         return listOf("/system/bin/cmd", "package", "install", "-r", "--user", userId.toString(), "-S", size.toString(), "-")
     }
 
-    fun adbInstallService(userId: Int, size: Long): String =
-        "exec:" + installArgv(userId, size).let { listOf("cmd") + it.drop(1) }.joinToString(" ")
-
-    fun rootInstallCommand(userId: Int, size: Long): List<String> =
-        listOf("su", "-c", "exec " + installArgv(userId, size).joinToString(" "))
+    /**
+     * Root installs a verified, privately stored snapshot by path. Android 16's `cmd package
+     * install` rejects the stdin spelling `-` that older releases accepted, so never stream here.
+     */
+    fun rootInstallCommand(userId: Int, path: String): List<String> {
+        if (userId !in 0..21474) throw SelfUpdateException("invalidArguments")
+        if (!path.startsWith('/') || !path.matches(Regex("[A-Za-z0-9_./-]+"))) throw SelfUpdateException("invalidArguments")
+        return listOf("su", "-c", "exec /system/bin/cmd package install -r --user $userId '$path'")
+    }
 
     fun inputFile(path: String, updates: File): File {
         val root = updates.canonicalFile

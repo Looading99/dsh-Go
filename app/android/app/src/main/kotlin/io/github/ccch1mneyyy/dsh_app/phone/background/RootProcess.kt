@@ -1,6 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.phone.background
 
 import android.os.Bundle
+import io.github.ccch1mneyyy.dsh_app.root.RootAccess
 import java.io.Closeable
 import java.io.IOException
 import java.util.concurrent.Callable
@@ -88,7 +89,7 @@ internal class RootProcess private constructor(private val process: Process) : C
             require(command.size == 3 && command[0] == "su" && command[1] == "-c" && command[2].isNotBlank()) {
                 "Only fixed `su -c <command>` argv may launch through RootProcess"
             }
-            return ProcessBuilder(command).start()
+            return ProcessBuilder(listOf(RootAccess.suPath() ?: "su") + command.drop(1)).start()
         }
 
         fun launch(command: List<String>, spawn: (List<String>) -> Process = { ProcessBuilder(it).start() }): RootProcess =

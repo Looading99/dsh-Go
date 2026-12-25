@@ -5,18 +5,16 @@ import org.junit.Test
 
 class SelfUpdateArgumentsTest {
     private fun valid() = mapOf<String, Any?>("path" to "/private/cache/updates/update.apk",
-        "sha256" to "ab".repeat(32), "versionCode" to 11091500, "backend" to "adb")
+        "sha256" to "ab".repeat(32), "versionCode" to 11091500, "backend" to "root")
 
     @Test fun parsesOnlyTheDedicatedUpdateSchema() {
         val value = SelfUpdateArguments.parse(valid())!!
-        assertEquals("adb", value.backend)
+        assertEquals("root", value.backend)
         assertEquals(11091500L, value.versionCode)
-        assertNull(value.port)
     }
 
-    @Test fun acceptsRangeCheckedIntegerPortAndVersion() {
-        val value = SelfUpdateArguments.parse(valid() + mapOf("port" to 65535L, "versionCode" to Long.MAX_VALUE))!!
-        assertEquals(65535, value.port)
+    @Test fun acceptsRangeCheckedIntegralVersion() {
+        val value = SelfUpdateArguments.parse(valid() + mapOf("versionCode" to Long.MAX_VALUE))!!
         assertEquals(Long.MAX_VALUE, value.versionCode)
     }
 
@@ -25,21 +23,16 @@ class SelfUpdateArgumentsTest {
             assertNull(SelfUpdateArguments.parse(valid() + ("versionCode" to bad)))
     }
 
-    @Test fun rejectsInvalidPortsWithoutCoercion() {
-        for (bad in listOf(0, -1, 65536, 4294967297L, 1.0, "5555", true))
-            assertNull(SelfUpdateArguments.parse(valid() + ("port" to bad)))
-    }
-
-    @Test fun rejectsPortsForShizukuAndRoot() {
-        assertNull(SelfUpdateArguments.parse(valid() + mapOf("backend" to "shizuku", "port" to 5555)))
+    @Test fun acceptsShizukuAndRootButRejectsAdb() {
         assertNotNull(SelfUpdateArguments.parse(valid() + ("backend" to "shizuku")))
-        assertNull(SelfUpdateArguments.parse(valid() + mapOf("backend" to "root", "port" to 5555)))
         assertEquals("root", SelfUpdateArguments.parse(valid() + ("backend" to "root"))?.backend)
+        assertNull(SelfUpdateArguments.parse(valid() + ("backend" to "adb")))
     }
 
-    @Test fun neverAcceptsACommandTargetOrInstallerIdentity() {
-        for (key in listOf("command", "package", "installerPackageName", "flags"))
-            assertNull(SelfUpdateArguments.parse(valid() + (key to "untrusted")))
+    @Test fun neverAcceptsAPortCommandTargetOrInstallerIdentity() {
+        for (key in listOf("port", "command", "package", "installerPackageName", "flags"))
+            assertNull(SelfUpdateArguments.parse(valid() + (key to 5555)))
+        assertNull(SelfUpdateArguments.parse(valid() + ("port" to 5555)))
     }
 
     @Test fun rejectsUnknownAndAutomaticRoutes() {

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const modes = ['off', 'shizuku', 'sui', 'root', 'adb'];
+const modes = ['off', 'shizuku', 'sui', 'root'];
 
 Map<String, Object?> privileged({String mode = 'root', bool ready = true, bool rootSelected = true}) => {
   'v': 1,
@@ -96,12 +96,12 @@ void main() {
     return result;
   }
 
-  test('old native status preserves the legacy three modes and unknown root facts', () {
-    final s = PhoneBackgroundStatus.fromMap({'mode': 'adb', 'ready': true, 'androidOk': true});
+  test('old native status preserves the legacy Shizuku mode and unknown root facts', () {
+    final s = PhoneBackgroundStatus.fromMap({'mode': 'shizuku', 'ready': true, 'androidOk': true});
     expect(s.privileged, isNull);
-    expect(s.effectiveMode, PhonePrivilegedMode.adb);
+    expect(s.effectiveMode, PhonePrivilegedMode.shizuku);
     expect(s.effectiveReady, isTrue);
-    expect(s.supportedModes, [PhonePrivilegedMode.off, PhonePrivilegedMode.shizuku, PhonePrivilegedMode.adb]);
+    expect(s.supportedModes, [PhonePrivilegedMode.off, PhonePrivilegedMode.shizuku]);
     expect(s.root.checked, isFalse);
     expect(s.root.available, isNull);
     expect(s.shizuku.provider, isNull);
@@ -134,7 +134,7 @@ void main() {
     expect(s.privileged!.rootSelected, isTrue);
   });
 
-  test('all five modern choices and their reasons parse', () {
+  test('all four modern choices and their reasons parse', () {
     for (final mode in modes) {
       final s = PhoneBackgroundStatus.fromMap({'privileged': privileged(mode: mode, ready: mode != 'off')});
       expect(s.effectiveMode.name, mode);
@@ -149,12 +149,12 @@ void main() {
   test('unknown or malformed versions cannot advertise root capabilities', () {
     for (final version in [null, false, '1', 1.0, 2]) {
       final s = PhoneBackgroundStatus.fromMap({
-        'mode': 'adb',
+        'mode': 'shizuku',
         'ready': true,
         'privileged': {...privileged(), 'v': version},
       });
       expect(s.privileged, isNull);
-      expect(s.effectiveMode, PhonePrivilegedMode.adb);
+      expect(s.effectiveMode, PhonePrivilegedMode.shizuku);
       expect(s.supportedModes, isNot(contains(PhonePrivilegedMode.root)));
     }
   });
@@ -176,14 +176,14 @@ void main() {
       'shizuku': {'provider': 23, 'appInstalled': 'false'},
       'privileged': {
         ...privileged(),
-        'supportedModes': ['off', 'future', 5, 'adb', 'adb'],
+        'supportedModes': ['off', 'future', 5, 'shizuku', 'shizuku'],
       },
     });
     expect(s.root.checked || s.root.connected || s.root.starting, isFalse);
     expect(s.root.available, isNull);
     expect(s.shizuku.provider, isNull);
     expect(s.shizuku.appInstalled, isNull);
-    expect(s.supportedModes, [PhonePrivilegedMode.off, PhonePrivilegedMode.adb]);
+    expect(s.supportedModes, [PhonePrivilegedMode.off, PhonePrivilegedMode.shizuku]);
     expect(s.effectiveReady, isFalse);
   });
 

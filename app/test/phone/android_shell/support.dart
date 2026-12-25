@@ -10,7 +10,9 @@ Map<String, Object?> shellStatus({
   String backend = 'shizuku',
   bool ready = false,
   bool shizukuGranted = false,
-  bool adbPaired = false,
+  bool rootAvailable = false,
+  bool rootConnected = false,
+  bool rootStarting = false,
   int? uid,
   String? reasonCode = 'disabled',
 }) => {
@@ -21,7 +23,7 @@ Map<String, Object?> shellStatus({
   'uid': uid,
   'reasonCode': reasonCode,
   'shizuku': {'installed': true, 'running': true, 'granted': shizukuGranted},
-  'adb': {'paired': adbPaired, 'connected': false},
+  'root': {'available': rootAvailable, 'connected': rootConnected, 'starting': rootStarting},
   'limits': {'defaultTimeoutMs': 10000, 'maxTimeoutMs': 30000, 'maxOutputBytes': 65536, 'maxCommandBytes': 2048},
 };
 
@@ -54,13 +56,7 @@ class ShellNative {
         return {'ok': true};
       case 'androidShellRequestPermission':
         return true;
-      case 'androidShellPair':
-        status = {
-          ...status,
-          'adb': {'paired': true, 'connected': false},
-        };
-        return {'ok': true};
-      case 'androidShellStartPairing' || 'androidShellConnect':
+      case 'androidShellConnect':
         return {'ok': true};
       case 'androidShellStop':
         return true;

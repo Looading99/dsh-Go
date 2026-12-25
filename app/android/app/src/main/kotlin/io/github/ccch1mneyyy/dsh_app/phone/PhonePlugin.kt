@@ -414,28 +414,16 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                 val args = call.arguments as? Map<*, *>
                 val enabled = args?.get("enabled") as? Boolean
                 val backend = args?.get("backend") as? String
-                if (args?.keys != setOf("enabled", "backend") || enabled == null || backend !in setOf("shizuku", "adb")) {
+                if (args?.keys != setOf("enabled", "backend") || enabled == null || backend !in setOf("shizuku", "root")) {
                     result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
                 } else if (enabled && !control.isEnabled()) {
                     result.success(mapOf("ok" to false, "errorCode" to "disabled"))
                 } else async(result, shortControl = true) { control.shell.configure(enabled, backend!!) }
             }
             "androidShellRequestPermission" -> async(result) { control.shell.requestShizukuPermission() }
-            "androidShellStartPairing" -> async(result) { control.shell.startAdbPairing() }
-            "androidShellPair" -> {
-                val args = call.arguments as? Map<*, *>
-                val code = args?.get("code") as? String
-                val port = args?.get("port") as? Int
-                if (args == null || args.keys.any { it !in setOf("code", "port") } || code == null ||
-                    args["port"] != null && port == null) result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
-                else async(result) { control.shell.pairAdb(code, port) }
-            }
             "androidShellConnect" -> {
-                val args = call.arguments as? Map<*, *>
-                val port = args?.get("port") as? Int
-                if (call.arguments != null && (args == null || args.keys.any { it != "port" } ||
-                    args["port"] != null && port == null)) result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
-                else async(result) { control.shell.connect(port) }
+                if (call.arguments != null) result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
+                else async(result) { control.shell.connect() }
             }
             "androidShellStop" -> { control.shell.cancelAll(); result.success(true) }
             "acknowledgeTaskInterruption" -> async(result) {
@@ -528,15 +516,6 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                 control.background.cancelUnwantedPending()
                 async(result) { if (live()) control.background.prepareRoot(live) else cancelledSelection() }
             }
-            "adbStartPairing" -> async(result) { control.background.adbStartPairing() }
-            "adbPair" -> async(result) {
-                val code = call.argument<String>("code")?.trim().orEmpty()
-                if (code.isEmpty()) mapOf("ok" to false, "reason" to AppStrings.get(appContext, R.string.pairing_enter_code_error)) else control.background.adbPair(code, call.argument<Int>("port"))
-            }
-            "adbConnect" -> {
-                val live = stillWanted(privilegedActions.snapshot())
-                async(result) { control.background.adbConnect(call.argument<Int>("port"), live) }
-            }
             "getPolicies" -> async(result) { control.policiesMap() }
             "setPolicies" -> async(result) { control.setPolicies(call.arguments as? Map<*, *>) }
             "actionLog" -> result.success(control.log.toMaps(call.argument<Int>("limit") ?: 100))
@@ -595,7 +574,7 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
             }
             else -> result.notImplemented()
         }
-        if (call.method == "setBackgroundMode" || call.method == "adbConnect" || call.method == "requestShizukuPermission") {
+        if (call.method == "setBackgroundMode" || call.method == "requestShizukuPermission") {
             boundControl?.emitStatus()
         }
     }

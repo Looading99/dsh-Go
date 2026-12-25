@@ -29,7 +29,9 @@
 
 ## 原生、桥接与兼容
 
-- Android 原生删除了 companion、pet、speech、voice 代码及对应测试；`DshService` 删除，`PhoneSkillRuntime` 是「不可用」占位。`AndroidShellPage` 的配对/授权与 Shizuku、ADB、更新、分享、通知等设施仍保留。
+- Android 原生删除了 companion、pet、speech、voice 代码及对应测试；`DshService` 删除，`PhoneSkillRuntime` 是「不可用」占位。`AndroidShellPage` 的授权与 Shizuku、Root、更新、分享、通知等设施仍保留。
+- ADB 自连已整体删除：Android Shell 的 ADB 后端与配对 UI、自更新的本机 ADB 路线与端口输入、不打扰模式的后台 ADB starter/配对通知/密钥存储都已移除；同时移除 libadb-android、Conscrypt、BouncyCastle 依赖和对应清单项。
+- 新增直接 Root 支持（需手机已 root，`su` 由 KernelSU / Magisk / APatch 提供）：Android Shell 与自更新安装均可用 Root 通道（实际 UID 0，逐次确认，自更新仅安装校验通过、位于 App 私有目录的本应用 APK 快照）。Root 自更新按快照路径调用 `cmd package install`：Android 16 的该命令不再接受旧代码使用的 `-S <大小> -` 标准输入写法。原依赖本机引擎 `host-root` 插件的 `RootAccessGate` 门禁已删除；后台不打扰模式原有的 Root 通道保留，`su` 通过 Root 管理器授权。
 - `android_shell` 工具已删除。
 - bridge 删除 companion、speech、agents、hive 和 usage 相关路由/计数；保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
 - 手机操控代码与子页保留，但入口固定显示「不可用」、开关禁用，不提供切回本机路径。
@@ -41,7 +43,7 @@
 
 ## 当前保留范围
 
-保留 Flutter 原生界面、DSH 聊天、子代理/Agent 团队/预设、插件市场、主题包、远程主机、分享、通知、终端、工作区、自动化任务和更新。手机操控仅保留代码与权限设施，入口不可用。
+保留 Flutter 原生界面、DSH 聊天、子代理/Agent 团队/预设、插件市场、主题包、远程主机、分享、通知、终端、工作区、自动化任务和更新。手机操控仅保留代码与权限设施，入口不可用。特权通道保留 Shizuku 与直接 Root，ADB 自连已删除。
 
 ## 文档边界
 

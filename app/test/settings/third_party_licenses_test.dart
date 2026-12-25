@@ -22,10 +22,6 @@ const _expected = <String, String>{
   'Libraries.dev': 'Copyright (c) 2026 Jakub Antalik',
   'Paper Shaders': 'Copyright (c) Paper Design, Inc.',
   'Shizuku-API': 'Copyright (c) 2021 RikkaW',
-  'libadb-android': 'Copyright 2021 Muntashir Al-Islam',
-  'spake2-android': 'Copyright 2021 Muntashir Al-Islam',
-  'Conscrypt': 'Copyright 2016 The Android Open Source Project',
-  'Bouncy Castle': 'Copyright (c) 2000-2023 The Legion of the Bouncy Castle Inc.',
   'XZ for Java': 'Copyright (C) The XZ for Java authors and contributors',
   'AndroidX WebKit': 'The Android Open Source Project',
   'AndroidX Media3': 'The Android Open Source Project',
@@ -41,8 +37,6 @@ const _expected = <String, String>{
 
 const _mit = 'Permission is hereby granted, free of charge';
 const _apache = 'Apache License\n                           Version 2.0, January 2004';
-const _lgpl = 'GNU LESSER GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007';
-const _gpl = 'GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -115,8 +109,6 @@ void main() {
     }
     for (final package in [
       'DS Bot',
-      'libadb-android',
-      'Conscrypt',
       'AndroidX WebKit',
       'AndroidX Media3',
       'flutter_webrtc',
@@ -125,12 +117,10 @@ void main() {
     ]) {
       expect(textOf(package), contains(_apache), reason: package);
     }
-    expect(textOf('spake2-android'), allOf(contains(_lgpl), contains(_gpl)));
     expect(
       textOf('Phase'),
       allOf(contains("with the author's permission"), contains('Copyright (c) 2026 CikeSeven'), contains(_mit)),
     );
-    expect(textOf('Bouncy Castle'), contains(_mit));
     expect(textOf('flutter_webrtc'), contains(_mit));
     expect(textOf('WebRTC'), allOf(contains('Neither the name of Google'), contains('Additional IP Rights Grant')));
     expect(textOf('XZ for Java'), contains('Permission to use, copy, modify, and/or distribute'));

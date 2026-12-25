@@ -856,7 +856,7 @@ class SkydiveController(
     private fun setupBackgroundVirtual(session: ActiveSession, initialPkg: String?) {
         val bg = BackgroundControl.get(appContext)
         val borrow = bg.borrowForSkydive(mayStart = { !session.stopping.get() }, allowSharedChannel = true)
-            ?: throw SessionStartException("privileged_unavailable", "特权后台通道未就绪（请先在「不打扰模式」连接 Shizuku/ADB/Root）")
+            ?: throw SessionStartException("privileged_unavailable", "特权后台通道未就绪（请先在「不打扰模式」连接 Shizuku/Root）")
         session.borrowRef.set(borrow)
         if (session.stopping.get()) {
             session.borrowRef.getAndSet(null)?.let { bg.releaseSkydiveBorrow(it) }
@@ -900,7 +900,7 @@ class SkydiveController(
     private fun setupMainPrivileged(session: ActiveSession, initialPkg: String?) {
         val bg = BackgroundControl.get(appContext)
         val borrow = bg.borrowForSkydive(mayStart = { !session.stopping.get() }, allowSharedChannel = true)
-            ?: throw SessionStartException("privileged_unavailable", "特权通道未就绪（请先在「不打扰模式」连接 Shizuku/ADB/Root）")
+            ?: throw SessionStartException("privileged_unavailable", "特权通道未就绪（请先在「不打扰模式」连接 Shizuku/Root）")
         session.borrowRef.set(borrow)
         if (session.stopping.get()) {
             session.borrowRef.getAndSet(null)?.let { bg.releaseSkydiveBorrow(it) }

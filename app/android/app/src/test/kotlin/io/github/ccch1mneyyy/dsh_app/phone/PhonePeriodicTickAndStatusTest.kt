@@ -1,6 +1,5 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import io.github.ccch1mneyyy.dsh_app.phone.background.AdbStatus
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundPolicy
 import io.github.ccch1mneyyy.dsh_app.phone.background.RootStatus
 import io.github.ccch1mneyyy.dsh_app.phone.background.ShizukuStatus
@@ -125,7 +124,6 @@ class PhonePeriodicTickAndStatusTest {
     @Test fun backgroundStatusReadsEachStarterExactlyOnceAcrossAllModes() {
         val shizukuFacts = ShizukuStatus.fromFacts(appInstalled = true, suiInitialized = false, binderAlive = true, permissionGranted = true)
         val suiFacts = ShizukuStatus.fromFacts(appInstalled = false, suiInitialized = true, binderAlive = true, permissionGranted = true)
-        val adbFacts = AdbStatus(wirelessDebugging = true, paired = true, connected = true)
         val rootFacts = RootStatus(checked = true, available = true, connected = true, starting = false, reasonCode = null)
 
         for ((mode, shizuku) in listOf(
@@ -134,11 +132,9 @@ class PhonePeriodicTickAndStatusTest {
             "shizuku" to suiFacts, // mismatch path previously called shizuku.status() 3x
             "sui" to suiFacts,
             "sui" to shizukuFacts,
-            "adb" to shizukuFacts,
             "root" to shizukuFacts,
         )) {
             var shizukuReads = 0
-            var adbReads = 0
             var rootReads = 0
 
             val snap = buildBackgroundStatusSnapshot(
@@ -150,10 +146,8 @@ class PhonePeriodicTickAndStatusTest {
                 viewportPreset = "portrait",
                 keepMap = mapOf("enabled" to false),
                 readShizuku = { shizukuReads++; shizuku },
-                readAdb = { adbReads++; adbFacts },
                 readRoot = { rootReads++; rootFacts },
                 shizukuReason = { if (it.installed && it.running && it.granted) null else "shizuku_not_ready" },
-                adbReason = { if (it.connected) null else "adb_not_ready" },
                 rootReason = { if (it.connected) null else "root_not_ready" },
                 connectionReason = { null },
                 providerMismatch = { expected, actual -> "mismatch:$expected:$actual" },
@@ -163,10 +157,8 @@ class PhonePeriodicTickAndStatusTest {
             )
 
             assertEquals("mode=$mode shizukuReads", 1, shizukuReads)
-            assertEquals("mode=$mode adbReads", 1, adbReads)
             assertEquals("mode=$mode rootReads", 1, rootReads)
             assertSame(shizuku, snap.shizuku)
-            assertSame(adbFacts, snap.adb)
 
             val privileged = snap.map["privileged"] as Map<*, *>
             if (mode == "shizuku" && shizuku.provider == ShizukuStatus.SUI) {

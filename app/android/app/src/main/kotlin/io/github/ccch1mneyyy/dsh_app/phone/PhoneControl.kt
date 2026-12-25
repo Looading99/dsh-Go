@@ -1250,7 +1250,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         val granted = A11yKeeper.granted(app)
         val path = when {
             granted -> SecureSettingsGrant.GRANTED
-            snapshot != null -> SecureSettingsGrant.path(false, snapshot.shizuku, snapshot.adb)
+            snapshot != null -> SecureSettingsGrant.path(false, snapshot.shizuku)
             else -> runCatching { background.grantPath(false) }.getOrDefault(SecureSettingsGrant.SETUP)
         }
         return linkedMapOf(
@@ -1261,16 +1261,16 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     }
 
     /**
-     * 自动恢复无障碍 → the one tap: the shell-uid engine grants WRITE_SECURE_SETTINGS over Shizuku or
-     * self-ADB. Shizuku without its own permission asks for that first (`pending`) and grants once
-     * the person allows. Blocks; the plugin thread.
+     * 自动恢复无障碍 → the one tap: the shell-uid engine grants WRITE_SECURE_SETTINGS over Shizuku.
+     * Shizuku without its own permission asks for that first (`pending`) and grants once the person
+     * allows. Blocks; the plugin thread.
      */
     fun grantSecureSettings(mayStart: () -> Boolean): Map<String, Any?> {
         if (!mayStart()) return mapOf("ok" to false,
             "reason" to AppStrings.get(app, R.string.background_selection_cancelled))
         return when (val path = background.grantPath(A11yKeeper.granted(app))) {
             SecureSettingsGrant.GRANTED -> mapOf("ok" to true)
-            SecureSettingsGrant.SHIZUKU, SecureSettingsGrant.ADB -> {
+            SecureSettingsGrant.SHIZUKU -> {
                 val attempt = background.grantSecureSettings(path, mayStart)
                 val ok = A11yKeeper.granted(app)
                 if (ok) ticker.execute(::keep)

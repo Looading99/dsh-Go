@@ -70,7 +70,7 @@
   "updatePackageCorrupt": "安装包已损坏",
   "updatePackageCorruptMessage": "已删除，请重新下载。",
   "updateInstallBlocked": "安装被拦截了",
-  "updateInstallBlockedMessage": "请在系统弹窗中允许安装。若被系统直接拦截（小米等机型），可在下方「安装路线」改用 Shizuku 或本机 ADB，无需重签。",
+  "updateInstallBlockedMessage": "请在系统弹窗中允许安装。若被系统直接拦截（小米等机型），可在下方「安装路线」改用 Shizuku 或 Root，无需重签。",
   "updateInstallIncomplete": "安装没有完成",
   "updateInstallIncompleteMessage": "可以重试，或去发布页手动下载。",
   "updateBrowserOpenFailed": "没能打开浏览器，请手动访问 {host}{path}",
@@ -130,7 +130,7 @@
   "updateSystemInstallerFailed": "没能打开系统安装器",
   "updateExportApk": "导出安装包",
   "updateExportApkTitle": "导出安装包？",
-  "updateExportApkMessage": "将已校验的安装包复制到「下载/DSH-Go」，供 MT 管理器等工具重签安装。\n\n注意：自签名与官方签名不同，之后 App 内更新都会提示「签名不一致」，每次需手动重签。\n\n若只是系统拦截（小米等机型），建议先试「安装路线」里的 Shizuku 或本机 ADB，无需重签。",
+  "updateExportApkMessage": "将已校验的安装包复制到「下载/DSH-Go」，供 MT 管理器等工具重签安装。\n\n注意：自签名与官方签名不同，之后 App 内更新都会提示「签名不一致」，每次需手动重签。\n\n若只是系统拦截（小米等机型），建议先试「安装路线」里的 Shizuku 或 Root，无需重签。",
   "updateExportApkDone": "已存到「下载/{path}」",
   "@updateExportApkDone": {
     "placeholders": {

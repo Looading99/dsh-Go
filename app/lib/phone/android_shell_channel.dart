@@ -9,14 +9,12 @@ int? _nonNegativeInt(Object? value) => value is int && value >= 0 ? value : null
 
 enum AndroidShellBackend {
   shizuku,
-  adb,
 
-  /// Only while a `host-root` plugin is enabled on the phone's engine.
+  /// Direct UID 0 through the phone's root manager (`su`).
   root;
 
   static AndroidShellBackend? parse(Object? value) => switch (value) {
     'shizuku' => shizuku,
-    'adb' => adb,
     'root' => root,
     _ => null,
   };
@@ -34,16 +32,6 @@ class AndroidShellShizukuStatus {
   final bool installed;
   final bool running;
   final bool granted;
-}
-
-class AndroidShellAdbStatus {
-  const AndroidShellAdbStatus({this.paired = false, this.connected = false});
-
-  factory AndroidShellAdbStatus.fromMap(Map<Object?, Object?> value) =>
-      AndroidShellAdbStatus(paired: value['paired'] == true, connected: value['connected'] == true);
-
-  final bool paired;
-  final bool connected;
 }
 
 /// Older native builds send no `root`: unavailable.
@@ -71,7 +59,6 @@ class AndroidShellStatus {
     this.uid,
     this.reasonCode,
     this.shizuku = const AndroidShellShizukuStatus(),
-    this.adb = const AndroidShellAdbStatus(),
     this.root = const AndroidShellRootStatus(),
     this.limits = const {},
   });
@@ -95,7 +82,6 @@ class AndroidShellStatus {
       uid: _nonNegativeInt(value['uid']),
       reasonCode: _code(value['reasonCode']),
       shizuku: AndroidShellShizukuStatus.fromMap(_map(value['shizuku'])),
-      adb: AndroidShellAdbStatus.fromMap(_map(value['adb'])),
       root: AndroidShellRootStatus.fromMap(_map(value['root'])),
       limits: Map.unmodifiable({
         for (final key in const ['defaultTimeoutMs', 'maxTimeoutMs', 'maxOutputBytes', 'maxCommandBytes'])
@@ -111,7 +97,6 @@ class AndroidShellStatus {
   final int? uid;
   final String? reasonCode;
   final AndroidShellShizukuStatus shizuku;
-  final AndroidShellAdbStatus adb;
   final AndroidShellRootStatus root;
   final Map<String, int> limits;
 }
@@ -153,23 +138,9 @@ class AndroidShellChannel {
 
   Future<bool> requestPermission() => _bool('androidShellRequestPermission');
 
-  Future<AndroidShellResult> startPairing() => _result('androidShellStartPairing');
-
-  Future<AndroidShellResult> pair(String code, {int? port}) {
-    if (code.length != 6 || !RegExp(r'^[0-9]{6}$').hasMatch(code) || !_validPort(port)) {
-      return Future.value(const AndroidShellResult(false, errorCode: 'invalidArguments'));
-    }
-    return _result('androidShellPair', {'code': code, 'port': ?port});
-  }
-
-  Future<AndroidShellResult> connect({int? port}) {
-    if (!_validPort(port)) return Future.value(const AndroidShellResult(false, errorCode: 'invalidArguments'));
-    return _result('androidShellConnect', {'port': ?port});
-  }
+  Future<AndroidShellResult> connect() => _result('androidShellConnect');
 
   Future<bool> stop() => _bool('androidShellStop');
-
-  bool _validPort(int? port) => port == null || (port >= 1 && port <= 65535);
 
   Future<AndroidShellResult> _result(String method, [Map<String, Object?>? arguments]) async {
     try {

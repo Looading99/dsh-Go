@@ -10,7 +10,6 @@ internal class PrivilegedKeepState(savedMode: String, phoneEnabled: Boolean, sup
     @Volatile private var selection = Selection(0, restored, restored, true)
     private var pending: Ticket? = null
     private var nextCheck = 0L
-    private var wirelessAttempted = false
     @Volatile private var phase = if (restored == "off") "disabled" else "idle"
     @Volatile private var reason: String? = null
 
@@ -37,7 +36,6 @@ internal class PrivilegedKeepState(savedMode: String, phoneEnabled: Boolean, sup
         phase = if (target == "off") "disabled" else "idle"
         reason = null
         nextCheck = 0
-        wirelessAttempted = false
         return Ticket(selection.generation, target)
     }
 
@@ -55,7 +53,7 @@ internal class PrivilegedKeepState(savedMode: String, phoneEnabled: Boolean, sup
         val old = selection
         if (old.mode == mode && mode != "off") return
         selection = Selection(old.generation + 1, mode, "off", true)
-        phase = "disabled"; reason = null; nextCheck = 0; wirelessAttempted = false
+        phase = "disabled"; reason = null; nextCheck = 0
     }
 
     @Synchronized fun begin(now: Long): Ticket? {
@@ -76,12 +74,6 @@ internal class PrivilegedKeepState(savedMode: String, phoneEnabled: Boolean, sup
 
     @Synchronized fun available(ticket: Ticket) { if (current(ticket)) nextCheck = 0 }
 
-    @Synchronized fun takeWirelessAttempt(ticket: Ticket): Boolean {
-        if (!current(ticket) || wirelessAttempted) return false
-        wirelessAttempted = true
-        return true
-    }
-
     /** Unknown/retrying is not failure; completed failure or loss needs a live replacement. */
     @Synchronized fun connectionUnavailable(alive: Boolean): Boolean =
         selection.active && !alive && (phase == "failed" || phase == "connected")
@@ -95,5 +87,5 @@ internal class PrivilegedKeepState(savedMode: String, phoneEnabled: Boolean, sup
             "reasonCode" to if (lost) "connectFailed" else reason)
     }
 
-    companion object { val MODES = setOf("root", "sui", "shizuku", "adb") }
+    companion object { val MODES = setOf("root", "sui", "shizuku") }
 }

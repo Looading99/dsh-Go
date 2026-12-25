@@ -3,14 +3,12 @@ import 'package:flutter/services.dart';
 enum UpdateInstallRoute {
   system,
   shizuku,
-  adb,
 
-  /// Only while a `host-root` plugin is enabled on the phone's engine.
+  /// Direct UID 0 through the phone's root manager (`su`).
   root;
 
   static UpdateInstallRoute? parse(Object? value) => switch (value) {
     'shizuku' => shizuku,
-    'adb' => adb,
     'root' => root,
     _ => null,
   };
@@ -61,8 +59,7 @@ class PrivilegedInstallStatus {
     this.shizukuRunning = false,
     this.shizukuGranted = false,
     this.shizukuUid,
-    this.adbPaired = false,
-    this.rootUnlocked = false,
+    this.rootAvailable = false,
     this.pending = const SelfUpdatePending(),
     this.errorCode,
   });
@@ -72,7 +69,6 @@ class PrivilegedInstallStatus {
       return const PrivilegedInstallStatus(errorCode: 'protocolMismatch');
     }
     final shizuku = _map(value['shizuku']);
-    final adb = _map(value['adb']);
     final root = _map(value['root']);
     return PrivilegedInstallStatus(
       supported: true,
@@ -80,8 +76,7 @@ class PrivilegedInstallStatus {
       shizukuRunning: shizuku['running'] == true,
       shizukuGranted: shizuku['granted'] == true,
       shizukuUid: shizuku['uid'] is int ? shizuku['uid'] as int : null,
-      adbPaired: adb['paired'] == true,
-      rootUnlocked: root['unlocked'] == true,
+      rootAvailable: root['available'] == true,
       pending: value['pending'] is Map ? SelfUpdatePending.fromMap(_map(value['pending'])) : const SelfUpdatePending(),
     );
   }
@@ -91,10 +86,8 @@ class PrivilegedInstallStatus {
   final bool shizukuRunning;
   final bool shizukuGranted;
   final int? shizukuUid;
-  final bool adbPaired;
-
-  /// The native gate's view when asked; older native builds send no `root`.
-  final bool rootUnlocked;
+  /// Whether a root manager `su` binary is present; never triggers authorization.
+  final bool rootAvailable;
   final SelfUpdatePending pending;
   final String? errorCode;
 }
@@ -139,7 +132,6 @@ abstract interface class PrivilegedInstaller {
     required String sha256,
     required int versionCode,
     required UpdateInstallRoute backend,
-    int? port,
   });
   Future<SelfUpdatePending> reconcile();
   Future<SelfUpdatePending> acknowledgeUnknown();
@@ -180,18 +172,16 @@ class ChannelPrivilegedInstaller implements PrivilegedInstaller {
     required String sha256,
     required int versionCode,
     required UpdateInstallRoute backend,
-    int? port,
   }) async {
     if (backend == UpdateInstallRoute.system || versionCode <= 0 ||
-        !RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(sha256) ||
-        (port != null && (port < 1 || port > 65535))) {
+        !RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(sha256)) {
       return const PrivilegedInstallResult(
         status: PrivilegedInstallOutcome.invalid, errorCode: 'invalidArguments', outcomeUnknown: false,
       );
     }
     try {
       return PrivilegedInstallResult.fromMap(_map(await _channel.invokeMethod<Object?>('installPrivileged', {
-        'path': path, 'sha256': sha256, 'versionCode': versionCode, 'backend': backend.name, 'port': ?port,
+        'path': path, 'sha256': sha256, 'versionCode': versionCode, 'backend': backend.name,
       })));
     } on MissingPluginException {
       return const PrivilegedInstallResult(

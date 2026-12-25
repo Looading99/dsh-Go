@@ -17,7 +17,7 @@ class PrivilegedKeepStateTest {
     @Test fun returningToTheSameModeDoesNotReviveAnOldTaskSelection() {
         val s = enabled("sui")
         val old = s.selectionTicket()
-        s.select("adb")
+        s.select("root")
         assertFalse(s.selectionCurrent(old))
         s.select("sui")
         assertFalse(s.selectionCurrent(old))
@@ -112,13 +112,6 @@ class PrivilegedKeepStateTest {
         val s = enabled()
         s.complete(s.begin(0)!!, false, "rootTimeout", false, 1)
         assertNull(s.begin(5000)); assertNotNull(s.begin(5001))
-    }
-    @Test fun wirelessSettingAttemptIsNotRenewedByTaskOrNetworkEvents() {
-        val s = enabled("adb")
-        val t = s.begin(0)!!
-        assertTrue(s.takeWirelessAttempt(t)); assertFalse(s.takeWirelessAttempt(t))
-        s.complete(t, false, "connectFailed", false, 0)
-        assertFalse(s.takeWirelessAttempt(s.begin(5000)!!))
     }
     @Test fun missingFactsDoNotThrottleTheNextRealAvailabilityEvent() {
         val s = enabled("shizuku")

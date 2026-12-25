@@ -16,9 +16,6 @@ object SecureSettingsGrant {
     /** Shizuku runs and has let us in: the tap grants. */
     const val SHIZUKU = "shizuku"
 
-    /** Self-ADB is paired, and wireless debugging isn't known to be off: the tap connects and grants. */
-    const val ADB = "adb"
-
     /** Shizuku runs but hasn't let us in: the tap asks it first, then grants. */
     const val SHIZUKU_PERMISSION = "shizukuPermission"
 
@@ -30,10 +27,9 @@ object SecureSettingsGrant {
     /** Neither is set up (不打扰模式's page sets up both). */
     const val SETUP = "setup"
 
-    fun path(granted: Boolean, shizuku: ShizukuStatus, adb: AdbStatus): String = when {
+    fun path(granted: Boolean, shizuku: ShizukuStatus): String = when {
         granted -> GRANTED
         shizuku.running && shizuku.granted -> SHIZUKU
-        adb.paired && adb.wirelessDebugging != false -> ADB
         shizuku.running -> SHIZUKU_PERMISSION
         else -> SETUP
     }
@@ -61,8 +57,8 @@ object SecureSettingsGrant {
     }
 
     /** `background.privileged.grantPath`: a chosen root never falls back to another provider. */
-    fun privilegedPath(granted: Boolean, shizuku: ShizukuStatus, adb: AdbStatus, rootSelected: Boolean, rootConnected: Boolean): String {
-        val legacy = path(granted, shizuku, adb)
+    fun privilegedPath(granted: Boolean, shizuku: ShizukuStatus, rootSelected: Boolean, rootConnected: Boolean): String {
+        val legacy = path(granted, shizuku)
         return when {
             granted -> GRANTED
             rootSelected -> if (rootConnected) ROOT else SETUP
