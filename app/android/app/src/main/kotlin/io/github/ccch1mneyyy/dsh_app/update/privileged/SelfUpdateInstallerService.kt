@@ -134,8 +134,8 @@ class SelfUpdateInstallerService(private val context: Context) : ISelfUpdateInst
         val version = request.getLong("versionCode", -1)
         val sha = SelfUpdatePolicy.digest(request.getString("sha256").orEmpty())
         val userId = request.getInt("userId", -1)
-        if (userId != appUid / 100000 || version <= 0) throw SelfUpdateException("invalidArguments")
-        SelfUpdatePolicy.installArgv(userId, size)
+        if (userId != appUid / 100000 || version <= 0 || size !in 1..SelfUpdatePolicy.MAX_APK_BYTES)
+            throw SelfUpdateException("invalidArguments")
         synchronized(guard) {
             if (requestId != null) throw SelfUpdateException("busy")
             requestId = id
@@ -204,7 +204,7 @@ class SelfUpdateInstallerService(private val context: Context) : ISelfUpdateInst
                 it.verifyHash(sha)
                 SelfUpdateApks(context).validate(file, version)
                 it.verifyPath()
-                val child = ProcessBuilder(SelfUpdatePolicy.installArgv(userId, size)).apply {
+                val child = ProcessBuilder(SelfUpdatePolicy.shizukuInstallArgv(userId, file.path)).apply {
                     environment().clear()
                     environment().putAll(mapOf("PATH" to "/system/bin:/system/xbin", "ANDROID_ROOT" to "/system", "ANDROID_DATA" to "/data"))
                     redirectErrorStream(true)
@@ -214,19 +214,34 @@ class SelfUpdateInstallerService(private val context: Context) : ISelfUpdateInst
                     dispatched.set(true)
                     child.start().also { process = it }
                 }
-                return SelfUpdateStreams.exchange(it.input(), size, sha, launched.inputStream, launched.outputStream,
-                    exitCode = { if (launched.waitFor(2, TimeUnit.SECONDS)) launched.exitValue() else null },
-                    close = {
-                        runCatching { launched.inputStream.close() }
-                        runCatching { launched.outputStream.close() }
-                        runCatching { launched.errorStream.close() }
-                        runCatching { launched.destroyForcibly() }
-                    })
+                try {
+                    val (text, complete) = readBounded(launched.inputStream, SelfUpdatePolicy.MAX_OUTPUT_BYTES)
+                    val exit = if (launched.waitFor(5, TimeUnit.SECONDS)) launched.exitValue() else null
+                    return SelfUpdatePolicy.interpretOutput(text, complete, exit)
+                } finally {
+                    runCatching { launched.inputStream.close() }
+                    runCatching { launched.errorStream.close() }
+                    runCatching { launched.destroyForcibly() }
+                }
             }
         } finally {
             file.delete()
             directory.delete()
         }
+    }
+
+    private fun readBounded(input: java.io.InputStream, limit: Int): Pair<String, Boolean> {
+        val bytes = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(4096)
+        var overflow = false
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            val room = limit - bytes.size()
+            if (n > room) overflow = true
+            if (room > 0) bytes.write(buffer, 0, minOf(n, room))
+        }
+        return bytes.toString("UTF-8") to !overflow
     }
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {

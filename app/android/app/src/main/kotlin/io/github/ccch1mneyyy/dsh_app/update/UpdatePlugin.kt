@@ -151,17 +151,9 @@ class UpdatePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
             var attempted = false
             val outcome = try {
                 updater.prepare(request.path, request.sha256, request.versionCode, request.backend).use { prepared ->
-                    val message = AppStrings.get(appContext, R.string.self_update_confirm,
-                        prepared.backend, prepared.uid, prepared.versionName,
-                        prepared.versionCode, prepared.sha256)
-                    if (!confirmation.ask(R.string.self_update_confirm_title, message,
-                            R.string.self_update_allow_once) { engineEpoch == epoch }) {
-                        mapOf("status" to "aborted", "errorCode" to "declined",
-                            "submitted" to false, "outcomeUnknown" to false)
-                    } else {
-                        attempted = true
-                        updater.install(prepared)
-                    }
+                    // The person already tapped 安装 in the update sheet; no second native dialog.
+                    attempted = true
+                    updater.install(prepared)
                 }
             } catch (error: SelfUpdateException) {
                 privilegedFailure(error.code, attempted)

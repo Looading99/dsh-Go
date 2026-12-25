@@ -66,9 +66,15 @@ internal object SelfUpdatePolicy {
         if (candidate.versionCode <= installed.versionCode) throw SelfUpdateException("notNewer")
     }
 
-    fun installArgv(userId: Int, size: Long): List<String> {
-        if (userId !in 0..21474 || size !in 1..MAX_APK_BYTES) throw SelfUpdateException("invalidArguments")
-        return listOf("/system/bin/cmd", "package", "install", "-r", "--user", userId.toString(), "-S", size.toString(), "-")
+    /**
+     * Shizuku (UID 2000) installs the verified, already-copied snapshot by path.
+     * Android 16's `cmd package install` rejects the stdin spelling `-` that older
+     * releases accepted, so never stream here.
+     */
+    fun shizukuInstallArgv(userId: Int, path: String): List<String> {
+        if (userId !in 0..21474) throw SelfUpdateException("invalidArguments")
+        requireInstallPath(path)
+        return listOf("/system/bin/cmd", "package", "install", "-r", "--user", userId.toString(), path)
     }
 
     /**
@@ -77,8 +83,13 @@ internal object SelfUpdatePolicy {
      */
     fun rootInstallCommand(userId: Int, path: String): List<String> {
         if (userId !in 0..21474) throw SelfUpdateException("invalidArguments")
-        if (!path.startsWith('/') || !path.matches(Regex("[A-Za-z0-9_./-]+"))) throw SelfUpdateException("invalidArguments")
+        requireInstallPath(path)
         return listOf("su", "-c", "exec /system/bin/cmd package install -r --user $userId '$path'")
+    }
+
+    private fun requireInstallPath(path: String) {
+        if (!path.startsWith('/') || !path.matches(Regex("[A-Za-z0-9_./-]+")))
+            throw SelfUpdateException("invalidArguments")
     }
 
     fun inputFile(path: String, updates: File): File {

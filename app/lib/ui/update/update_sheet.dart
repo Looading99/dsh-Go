@@ -33,7 +33,7 @@ Future<void> checkForUpdates(BuildContext context, WidgetRef ref) async {
   await controller.ready;
   if (!context.mounted) return;
   final update = ref.read(appUpdateProvider);
-  if (update.hasSelfUpdateResult || (update.busy && update.hasUpdate)) return showUpdateSheet(context);
+  if (update.busy && update.hasUpdate) return showUpdateSheet(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   final phase = await controller.check();
   if (!context.mounted) return;
@@ -101,6 +101,8 @@ class UpdateSheet extends ConsumerStatefulWidget {
 }
 
 class _UpdateSheetState extends ConsumerState<UpdateSheet> {
+  bool _notesOpen = false;
+
   UpdateInstallRoute _route(AppUpdateState update) => update.installRoute;
 
   Future<void> _submitInstall({bool retry = false}) async {
@@ -222,7 +224,26 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetTitleBar(update.checkFailure == null ? l10n.updateNewVersionFound : l10n.updateTileUnavailable),
+          SheetTitleBar(
+            update.checkFailure == null ? l10n.updateNewVersionFound : l10n.updateTileUnavailable,
+            actions: [
+              if (!update.noticeOnly && !update.busy && update.task == UpdateTaskPhase.idle && !update.isSkipped)
+                PopupMenuButton<VoidCallback>(
+                  icon: const Icon(AppIcons.more),
+                  tooltip: l10n.commonMore,
+                  onSelected: (run) => run(),
+                  itemBuilder: (_) => [
+                    PopupMenuItem<VoidCallback>(
+                      value: () {
+                        unawaited(ref.read(appUpdateProvider.notifier).skipLatest());
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(l10n.updateSkipVersion),
+                    ),
+                  ],
+                ),
+            ],
+          ),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 8),
@@ -286,26 +307,41 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                   ],
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-                    child: Text(l10n.updateReleaseNotes, style: SettingsSection.titleStyle(context)),
-                  ),
-                  SheetGroup(
-                    margin: EdgeInsets.zero,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                        // Full width, so the notes start at 16 however short they are.
-                        child: SizedBox(
-                          width: double.infinity,
-                          // In the app's language only (Chinese when the
-                          // release has none in it).
-                          child: switch (releaseNotesFor(latest, Localizations.localeOf(context).languageCode)) {
-                            '' => Text(l10n.updateNoReleaseNotes, style: theme.textTheme.bodyMedium),
-                            final notes => MarkdownBody(text: notes, selectable: false),
-                          },
-                        ),
+                    child: InkWell(
+                      onTap: () => setState(() => _notesOpen = !_notesOpen),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(l10n.updateReleaseNotes, style: SettingsSection.titleStyle(context)),
+                          ),
+                          AnimatedRotation(
+                            turns: _notesOpen ? 0.5 : 0,
+                            duration: const Duration(milliseconds: 150),
+                            child: Icon(AppIcons.expand, size: 18, color: colors.textTertiary),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
+                  if (_notesOpen)
+                    SheetGroup(
+                      margin: EdgeInsets.zero,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                          // Full width, so the notes start at 16 however short they are.
+                          child: SizedBox(
+                            width: double.infinity,
+                            // In the app's language only (Chinese when the
+                            // release has none in it).
+                            child: switch (releaseNotesFor(latest, Localizations.localeOf(context).languageCode)) {
+                              '' => Text(l10n.updateNoReleaseNotes, style: theme.textTheme.bodyMedium),
+                              final notes => MarkdownBody(text: notes, selectable: false),
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   if (!update.noticeOnly)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
@@ -334,6 +370,8 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     final route = _route(update);
     final small = Theme.of(context).textTheme.bodySmall;
     final uid = status.shizukuUid;
+    final shizukuReady = status.shizukuInstalled && status.shizukuRunning && status.shizukuGranted;
+    final shizukuUnsupported = uid != null && uid != 2000;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -352,32 +390,51 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
             controller.selectInstallRoute(value);
           },
         ),
-        const SizedBox(height: 8),
-        Text(l10n.selfUpdateSecurityNote, style: small),
-        if (route != UpdateInstallRoute.system) ...[
-          const SizedBox(height: 8),
-          Text(route == UpdateInstallRoute.root ? l10n.selfUpdateRootHint : l10n.selfUpdateNativeConfirm, style: small),
-          if (route == UpdateInstallRoute.shizuku) ...[
-            const SizedBox(height: 8),
-            Text(l10n.selfUpdateShizukuStatus(
-              uid != null && uid != 2000 ? l10n.selfUpdateUnsupportedIdentity :
-                status.shizukuInstalled && status.shizukuRunning && status.shizukuGranted
-                  ? l10n.selfUpdateReady : l10n.selfUpdatePermissionRequired,
-            )),
-            Text('${l10n.privilegeUidLabel}: ${uid ?? l10n.privilegeUidUnknown}', style: small),
-            TextButton(
-              key: const ValueKey('update-authorize-shizuku'),
-              onPressed: update.loadingInstallStatus ? null : () => unawaited(controller.requestUpdateShizukuPermission()),
-              child: Text(l10n.selfUpdateAuthorize),
-            ),
-          ],
-          if (update.privilegedErrorCode case final code?)
-            Text(l10n.selfUpdateErrorCode(code), style: small),
-          TextButton(
-            onPressed: update.loadingInstallStatus ? null : () => unawaited(controller.refreshInstallStatus()),
-            child: Text(l10n.selfUpdateRefresh),
+        if (route == UpdateInstallRoute.shizuku) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.selfUpdateShizukuStatus(
+                    shizukuUnsupported
+                        ? l10n.selfUpdateUnsupportedIdentity
+                        : shizukuReady
+                            ? l10n.selfUpdateReady
+                            : l10n.selfUpdatePermissionRequired,
+                  ),
+                  style: small,
+                ),
+              ),
+              if (!shizukuReady)
+                TextButton(
+                  key: const ValueKey('update-authorize-shizuku'),
+                  onPressed: update.loadingInstallStatus
+                      ? null
+                      : () => unawaited(controller.requestUpdateShizukuPermission()),
+                  child: Text(l10n.selfUpdateAuthorize),
+                ),
+            ],
           ),
+          if (!shizukuReady)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: update.loadingInstallStatus ? null : () => unawaited(controller.refreshInstallStatus()),
+                child: Text(l10n.selfUpdateRefresh),
+              ),
+            ),
         ],
+        if (route == UpdateInstallRoute.root)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(l10n.selfUpdateRootHint, style: small),
+          ),
+        if (update.privilegedErrorCode case final code?)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(l10n.selfUpdateErrorCode(code), style: small),
+          ),
       ],
     );
   }
@@ -419,7 +476,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
         text: update.noticePage == null ? l10n.harmonyUpdateNoticeNoPage : l10n.harmonyUpdateNoticeText,
       );
     }
-    if (_selfUpdateStatus(context, update) case final status?) return status;
+    if (_selfUpdateStatus(context, update) case final status? when !update.selfUpdate.verified) return status;
     if (update.asset == null) {
       final abi = update.flavor?.name;
       return _Notice(
@@ -624,21 +681,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     }
     switch (update.task) {
       case UpdateTaskPhase.idle:
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            pair(l10n.commonLater, close, l10n.updateUpdateNow, () => unawaited(controller.startDownload())),
-            if (!update.isSkipped)
-              TextButton(
-                onPressed: () {
-                  unawaited(controller.skipLatest());
-                  close();
-                },
-                child: Text(l10n.updateSkipVersion),
-              ),
-          ],
-        );
+        return pair(l10n.commonLater, close, l10n.updateUpdateNow, () => unawaited(controller.startDownload()));
       case UpdateTaskPhase.downloading:
         return pair(l10n.updateCancelDownload, controller.cancelDownload, l10n.updateDownloadInBackground, close);
       case UpdateTaskPhase.verifying:
@@ -656,7 +699,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
         );
         final buttons = route == UpdateInstallRoute.system && _installUnfinished.contains(update.problem)
             ? withSystemInstaller(install) : install;
-        return update.apkHere ? withExport(buttons) : buttons;
+        return buttons;
       case UpdateTaskPhase.needsPermission:
         if (_route(update) != UpdateInstallRoute.system) {
           return pair(l10n.commonLater, close, l10n.commonInstall,

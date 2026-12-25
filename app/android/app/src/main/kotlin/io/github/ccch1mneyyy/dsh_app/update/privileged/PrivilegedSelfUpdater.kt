@@ -72,7 +72,7 @@ class PrivilegedSelfUpdater(context: Context) {
         }
     }
 
-    /** The caller must show its native confirmation after prepare and before this one-shot call. */
+    /** One-shot install of a prepared update; the caller already confirmed in the app UI. */
     fun install(prepared: PreparedSelfUpdate): Map<String, Any?> {
         if (prepared.owner !== owner || prepared.closed.get() || !prepared.consumed.compareAndSet(false, true))
             return SelfUpdateReceipt("invalid", "confirmationExpired").toMap()
