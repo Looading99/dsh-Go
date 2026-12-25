@@ -8,8 +8,9 @@
 ///   board, plus historical rosters) and team messages in member inboxes.
 ///
 /// A subagent Session is owned by subagent routing: `session/follow`,
-/// `session/page`, `session/prompt` and `session/cancel` reject it under a
-/// plain `{kind: session}` address (`session/agent-busy`). [SubagentsApi]
+/// `session/events` (`session/page` on older Hosts), `session/prompt` and
+/// `session/cancel` reject it under a plain `{kind: session}` address
+/// (`session/agent-busy`). [SubagentsApi]
 /// keeps a per-client route table so [DshClient.watch], [DshClient.history],
 /// [DshClient.prompt] and [DshClient.cancel] address a routed child through
 /// its parent transparently.
@@ -231,7 +232,7 @@ extension SubagentsApi on DshClient {
   /// The parent route of [sessionId], when it is a routed subagent child.
   SubagentAddress? subagentRoute(String sessionId) => _table[sessionId];
 
-  /// The durable `address` for `session/follow` and `session/page`.
+  /// The durable `address` for `session/follow` and history reads.
   Map<String, Object?> sessionAddressOf(String sessionId) =>
       _table[sessionId]?.toJson() ?? {'kind': 'session', 'sessionId': sessionId};
 

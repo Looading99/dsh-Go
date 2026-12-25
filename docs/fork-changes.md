@@ -37,6 +37,7 @@
 - `services/share-worker` 的 `/api/usage/*` 接收端保留，只用于兼容仍在上报的上游客户端；本 fork 不上报。
 - 部分上游主题/插件字段与 `ui.json` 的旧条目仍可解析，但界面不再消费的部分不会再产生可见效果；它们只是兼容残留，不代表功能仍可用。插件的 `emptyState.starters` 协议字段仍在，客户端不再渲染建议卡。
 - 构建入口不再接受 `--no-companion` / `--no-star`；非 Android 或已删功能对应的 CI 与旧 runtime 测试已清理。
+- 会话历史兼容 Host 0.3.0-rc.3 起对 `session/page` 的移除：`dsh_client.history()` 优先读 `session/events`，接口不存在时回退旧 `session/page` 并记住结果；DSH Relay 的端点允许列表同时保留两者。修复在 0.4.0-alpha.1 Host 上「一轮完成」通知因历史读取 404 不出现的问题。
 
 ## 当前保留范围
 

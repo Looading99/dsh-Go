@@ -65,7 +65,7 @@ class PromptImage {
   };
 }
 
-/// History window minima used by `session/follow` and `session/page`.
+/// History window minima used by `session/follow` and session history reads.
 class TurnWindow {
   const TurnWindow(this.minMessages, this.minTurns);
   final int minMessages;
@@ -300,6 +300,10 @@ class DshClient {
   final DshCarrier carrier;
   final DshRpc rpc;
   final DshMux mux;
+
+  /// The history endpoint this Host answered. `session/events` replaced
+  /// `session/page` in Host 0.3.0-rc.3; older Hosts still export only the latter.
+  bool? _historyUsesEvents;
 
   /// The HTTP connection of the default carrier (cookie, health check).
   ///
@@ -692,10 +696,14 @@ class DshClient {
   // ---------------------------------------------------------------------------
   // History and live events
 
-  /// `session/page`: events strictly before [beforeSeq] (when given), or the
-  /// tail page ending exactly at [throughSeq]. [throughSeq] is the newest seq
-  /// you hold (the follow cursor); pass the oldest seq you hold as
-  /// [beforeSeq] to load older history.
+  /// Reads events strictly before [beforeSeq] (when given), or the tail page
+  /// ending exactly at [throughSeq]. [throughSeq] is the newest seq you hold
+  /// (the follow cursor); pass the oldest seq you hold as [beforeSeq] to load
+  /// older history.
+  ///
+  /// `session/events` is the current endpoint (Host 0.3.0-rc.3+); older Hosts
+  /// still export `session/page`, so an absent current endpoint falls back to
+  /// it. The endpoint that answered is remembered for subsequent reads.
   Future<HistoryPage> history(
     String sessionId, {
     required int throughSeq,
@@ -703,17 +711,26 @@ class DshClient {
     int? maxMessages,
     TurnWindow? turnWindow,
   }) async {
-    final value = asMapOrEmpty(
-      await rpc.call('session/page', {
-        'request': {
-          'address': sessionAddressOf(sessionId),
-          'throughSeq': throughSeq,
-          'beforeSeq': ?beforeSeq,
-          'maxMessages': ?maxMessages,
-          if (turnWindow != null) 'turnWindow': turnWindow.toJson(),
-        },
-      }),
-    );
+    final request = {
+      'address': sessionAddressOf(sessionId),
+      'throughSeq': throughSeq,
+      'beforeSeq': ?beforeSeq,
+      'maxMessages': ?maxMessages,
+      if (turnWindow != null) 'turnWindow': turnWindow.toJson(),
+    };
+    final useEvents = _historyUsesEvents ?? true;
+    final endpoint = useEvents ? 'session/events' : 'session/page';
+    Object? raw;
+    try {
+      raw = await rpc.call(endpoint, {'request': request});
+      _historyUsesEvents = useEvents;
+    } catch (error) {
+      if (!isRemoteEndpointAbsent(error, endpoint)) rethrow;
+      final fallback = useEvents ? 'session/page' : 'session/events';
+      raw = await rpc.call(fallback, {'request': request});
+      _historyUsesEvents = !useEvents;
+    }
+    final value = asMapOrEmpty(raw);
     return HistoryPage(
       asListOrEmpty(
         value['records'],
@@ -1094,7 +1111,7 @@ class _Resync implements Exception {
 /// Guarantees:
 /// 1. Every follow generation starts with a [SessionSnapshotEvent]. On a
 ///    resync its `events` cover everything after the last durable event this
-///    stream delivered (gaps are filled from `session/page`), so merging by
+///    stream delivered (gaps are filled by `history`), so merging by
 ///    `seq` never leaves holes.
 /// 2. Durable [SessionLogEvent]s after a snapshot are strictly contiguous
 ///    (`seq == previous + 1`); duplicates are dropped, holes are repaired
