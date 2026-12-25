@@ -118,8 +118,11 @@ class SettingsScreen extends ConsumerWidget {
     final permission = _permissionValue(ref);
     // 能力.
     final phone = android || ios ? ref.watch(phoneProvider) : null;
+    final phoneBlocked = (android || ios) && ref.watch(phoneBlockerProvider) == PhoneBlocker.remoteHost;
     final phoneValue = phone == null || !phone.loaded || !phone.status.ready
         ? null
+        : phoneBlocked
+        ? l10n.phoneDecisionUnavailable
         : !phone.status.enabled
         ? l10n.hubValueOff
         : (ios ? phone.status.bridgeListening : phone.status.a11y.ok)
@@ -375,10 +378,9 @@ class SettingsScreen extends ConsumerWidget {
     );
     final themedPage = desktop
         ? Theme(
-            data: Theme.of(context).copyWith(
-              hoverColor: desktopHoverFill(context),
-              highlightColor: desktopHoverFill(context, pressed: true),
-            ),
+            data: Theme.of(
+              context,
+            ).copyWith(hoverColor: desktopHoverFill(context), highlightColor: desktopHoverFill(context, pressed: true)),
             child: page,
           )
         : page;
@@ -515,10 +517,7 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
         onTap: () => _push(hostLink != null ? const RemoteScreen() : const AccountPage()),
         footer: isDesktop
             ? null
-            : OverviewFooter(
-                tone: linkView.tone,
-                text: [l10n.commonRemoteHost, linkView.label].join(' · '),
-              ),
+            : OverviewFooter(tone: linkView.tone, text: [l10n.commonRemoteHost, linkView.label].join(' · ')),
         onFooterTap: isDesktop ? null : () => _push(const RemoteScreen()),
       ),
     );

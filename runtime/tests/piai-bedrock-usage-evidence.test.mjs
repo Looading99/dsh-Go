@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createUsage } from '../bridge/dsh-go-bridge/lib/usage.js';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 const options = { skip: !prefix && 'prepared DSH prefix required' };
 
-test('Bedrock metadata cache counts reach reported usage and the bridge', options, async t => {
+test('Bedrock metadata cache counts reach reported usage', options, async t => {
   const bedrockPath = resolve(prefix,
     'node_modules/@earendil-works/pi-ai/dist/api/bedrock-converse-stream.js');
   const { BedrockRuntimeClient } = createRequire(pathToFileURL(bedrockPath))('@aws-sdk/client-bedrock-runtime');
@@ -68,13 +67,5 @@ test('Bedrock metadata cache counts reach reported usage and the bridge', option
     assert.deepEqual(assembler.blocks(), [{ type: 'text', text: 'Hello' }], name);
     assert.deepEqual(assembler.usage.reported, expected, name);
     assert.equal(assembler.usage.totalTokens, usage.totalTokens, name);
-    const ledger = createUsage(() => Date.parse('2026-11-21T12:00:00Z'));
-    ledger.pull(true);
-    ledger.observe({ type: 'assistant/message', data: { usage: assembler.usage } });
-    const day = ledger.pull(true).days['2026-11-21'];
-    const read = expected.cacheReadTokens ?? 0, write = expected.cacheWriteTokens ?? 0;
-    assert.deepEqual(day.values, [23 + read + write, 7, 23 + read + write, 7,
-      23, read, write, Object.hasOwn(expected, 'cacheReadTokens') ? 1 : 0, 0, 0], name);
-    assert.deepEqual(day.counts, [1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], name);
   }
 });

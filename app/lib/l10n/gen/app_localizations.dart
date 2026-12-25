@@ -6193,18 +6193,6 @@ abstract class L10n {
   /// **'展开思考后点「翻译」'**
   String get catalogCotTranslationSummary;
 
-  /// No description provided for @catalogVoiceInput.
-  ///
-  /// In zh, this message translates to:
-  /// **'语音输入'**
-  String get catalogVoiceInput;
-
-  /// No description provided for @catalogVoiceInputSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'输入框里的麦克风'**
-  String get catalogVoiceInputSummary;
-
   /// No description provided for @catalogSearch.
   ///
   /// In zh, this message translates to:
@@ -21139,12 +21127,6 @@ abstract class L10n {
   /// **'未开启'**
   String get phoneControlNotEnabled;
 
-  /// No description provided for @phoneControlLocalOnly.
-  ///
-  /// In zh, this message translates to:
-  /// **'只在本机引擎可用'**
-  String get phoneControlLocalOnly;
-
   /// No description provided for @phoneControlNeedsAccessibility.
   ///
   /// In zh, this message translates to:
@@ -21796,7 +21778,7 @@ abstract class L10n {
   /// No description provided for @phoneControlRemoteHint.
   ///
   /// In zh, this message translates to:
-  /// **'「{host}」上的 DSH 操作不了这台手机，切回「本机」后可用'**
+  /// **'「{host}」上的 DSH 无法操作这台手机；此版本仅连接远程主机，不包含本机引擎，手机操控不可用。'**
   String phoneControlRemoteHint(String host);
 
   /// No description provided for @phoneRestrictedSubtitle.
@@ -31591,12 +31573,6 @@ abstract class L10n {
   /// **'插件市场,安装插件,市场,获取插件'**
   String get searchKwPluginsMarket;
 
-  /// No description provided for @searchKwUsageStats.
-  ///
-  /// In zh, this message translates to:
-  /// **'统计,使用统计,匿名,隐私,数据,改进,遥测,分析'**
-  String get searchKwUsageStats;
-
   /// No description provided for @searchKwQuickPanel.
   ///
   /// In zh, this message translates to:
@@ -32172,114 +32148,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'获取 API Key'**
   String get shellGetApiKey;
-
-  /// No description provided for @shellWelcomeMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'把 DeepSeek 智能体\n装进口袋'**
-  String get shellWelcomeMessage;
-
-  /// No description provided for @shellGetStarted.
-  ///
-  /// In zh, this message translates to:
-  /// **'开始'**
-  String get shellGetStarted;
-
-  /// No description provided for @shellOfficialChannelsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'认准官方下载渠道'**
-  String get shellOfficialChannelsTitle;
-
-  /// No description provided for @shellOfficialChannelsMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'近期出现冒充 DSH Go 的盗版网站和改版安装包，存在投毒风险。请仅通过下方唯一官方渠道下载，切勿从第三方获取。'**
-  String get shellOfficialChannelsMessage;
-
-  /// No description provided for @shellOfficialDownloadSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'唯一官方下载渠道'**
-  String get shellOfficialDownloadSection;
-
-  /// No description provided for @shellOfficialGithubRepo.
-  ///
-  /// In zh, this message translates to:
-  /// **'GitHub 仓库'**
-  String get shellOfficialGithubRepo;
-
-  /// No description provided for @shellOfficialWebsite.
-  ///
-  /// In zh, this message translates to:
-  /// **'官方网站'**
-  String get shellOfficialWebsite;
-
-  /// No description provided for @shellOfficialAuthorSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'作者本人主页 · {author}'**
-  String shellOfficialAuthorSection(String author);
-
-  /// No description provided for @shellOfficialChannelsContinue.
-  ///
-  /// In zh, this message translates to:
-  /// **'我已了解，继续'**
-  String get shellOfficialChannelsContinue;
-
-  /// No description provided for @shellUsagePrivacyNotice.
-  ///
-  /// In zh, this message translates to:
-  /// **'使用与隐私说明'**
-  String get shellUsagePrivacyNotice;
-
-  /// No description provided for @shellUsageTermsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'开源许可与使用'**
-  String get shellUsageTermsTitle;
-
-  /// No description provided for @shellUsageTermsBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'DSH Go 是基于 DeepSeek Harness 的非官方开源应用（AGPL-3.0）。你所选的模型、远程主机和插件适用各自条款。'**
-  String get shellUsageTermsBody;
-
-  /// No description provided for @shellUsageDisclaimerTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'风险提示与免责声明'**
-  String get shellUsageDisclaimerTitle;
-
-  /// No description provided for @shellUsageDisclaimerBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'AI 也会出错。运行命令、改文件或操控手机前请核对关键操作，只给必要权限。在法律允许范围内，软件按现状提供，不影响你依法享有的权利。'**
-  String get shellUsageDisclaimerBody;
-
-  /// No description provided for @shellUsagePrivacyTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'隐私说明'**
-  String get shellUsagePrivacyTitle;
-
-  /// No description provided for @shellUsagePrivacyBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'引擎跑在本机不代表模型离线。云模型、远程主机和第三方插件可能由对应服务处理数据；开启读屏等功能后，相关内容也可能发给当前模型。'**
-  String get shellUsagePrivacyBody;
-
-  /// No description provided for @shellUsagePrivacyStats.
-  ///
-  /// In zh, this message translates to:
-  /// **'匿名统计默认开启，不含对话、文件和账号信息，可在「设置 › 隐私与分享」关闭。'**
-  String get shellUsagePrivacyStats;
-
-  /// No description provided for @shellUsagePrivacyAndroid.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭匿名统计后，Android 仍会上报基础日活。文字识别与扫码配对使用 Google ML Kit，其 SDK 可能独立向 Google 上报统计，不受本开关控制。'**
-  String get shellUsagePrivacyAndroid;
 
   /// No description provided for @shellSearchChats.
   ///
@@ -36600,66 +36468,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'手动打开安装程序'**
   String get updateDesktopOpenInstaller;
-
-  /// No description provided for @usageStatsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'发送匿名使用统计'**
-  String get usageStatsTitle;
-
-  /// No description provided for @usageStatsSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'改进 DSH Go'**
-  String get usageStatsSection;
-
-  /// No description provided for @usageStatsFooter.
-  ///
-  /// In zh, this message translates to:
-  /// **'仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。不影响 Google ML Kit SDK 的统计。'**
-  String get usageStatsFooter;
-
-  /// No description provided for @usageNoticeBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'不含对话和个人信息，可随时关闭'**
-  String get usageNoticeBody;
-
-  /// No description provided for @usageUpgradeNotice.
-  ///
-  /// In zh, this message translates to:
-  /// **'新增匿名使用统计，帮我们把 DSH Go 做得更好。\n不含对话和个人信息。'**
-  String get usageUpgradeNotice;
-
-  /// No description provided for @usageV4Welcome.
-  ///
-  /// In zh, this message translates to:
-  /// **'按日汇总功能与模型用量，不含对话，可随时关闭。'**
-  String get usageV4Welcome;
-
-  /// No description provided for @usageV4Notice.
-  ///
-  /// In zh, this message translates to:
-  /// **'按日汇总功能使用、模型用量和崩溃情况，不含对话。'**
-  String get usageV4Notice;
-
-  /// No description provided for @usageUpgradeLearn.
-  ///
-  /// In zh, this message translates to:
-  /// **'了解'**
-  String get usageUpgradeLearn;
-
-  /// No description provided for @usageUpgradeOff.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭'**
-  String get usageUpgradeOff;
-
-  /// No description provided for @usageStatsAndroidFooter.
-  ///
-  /// In zh, this message translates to:
-  /// **'上报匿名功能统计（不含对话、文件和账号）。关闭后 Android 仅统计基础日活。'**
-  String get usageStatsAndroidFooter;
 
   /// No description provided for @viewArtifactSaved.
   ///

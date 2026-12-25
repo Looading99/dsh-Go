@@ -20,21 +20,21 @@ void main() {
     addTearDown(() => dir.delete(recursive: true));
     SharedPreferences.setMockInitialValues({});
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    const usageChannel = MethodChannel('dsh/usage');
+    const appInfoChannel = MethodChannel('dsh/app_info');
     const installerChannel = MethodChannel('dsh/update');
-    final usageCalls = <String>[];
+    final appInfoCalls = <String>[];
     final installerCalls = <String>[];
-    messenger.setMockMethodCallHandler(usageChannel, (call) async {
-      usageCalls.add(call.method);
-      if (call.method != 'device') throw MissingPluginException('only bundle device facts are provided');
-      return <String, Object>{'versionName': '1.1.0', 'versionCode': 9, 'sdk': 26, 'abi': 'arm64-v8a'};
+    messenger.setMockMethodCallHandler(appInfoChannel, (call) async {
+      appInfoCalls.add(call.method);
+      if (call.method != 'version') throw MissingPluginException('only bundle version facts are provided');
+      return <String, Object>{'versionName': '1.1.0', 'versionCode': 9};
     });
     messenger.setMockMethodCallHandler(installerChannel, (call) async {
       installerCalls.add(call.method);
       throw MissingPluginException('OH has no APK installer');
     });
     addTearDown(() {
-      messenger.setMockMethodCallHandler(usageChannel, null);
+      messenger.setMockMethodCallHandler(appInfoChannel, null);
       messenger.setMockMethodCallHandler(installerChannel, null);
     });
 
@@ -44,18 +44,20 @@ void main() {
     // Preserve the original APK-only assets: they must not become OH downloads.
     manifest['page'] = page;
     final http = FakeHttp({feed: (_, _) => textResponse(jsonEncode(manifest))});
-    final container = ProviderContainer(overrides: [
-      operatingSystemProvider.overrideWithValue('ohos'),
-      updateHttpProvider.overrideWithValue(http),
-      updateInstallerProvider.overrideWithValue(const ChannelUpdateInstaller()),
-      updateSourcesProvider.overrideWithValue(
-        UpdateSources(feed: Uri.parse(feed), useGithubApi: false, mirrors: const []),
-      ),
-      updateClockProvider.overrideWithValue(() => DateTime(2026, 11, 5, 5)),
-      // An Android-named build flavor must not expose the APK on OH.
-      updateFlavorNameProvider.overrideWithValue('arm64'),
-      updateDirectoryProvider.overrideWithValue(() async => dir),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        operatingSystemProvider.overrideWithValue('ohos'),
+        updateHttpProvider.overrideWithValue(http),
+        updateInstallerProvider.overrideWithValue(const ChannelUpdateInstaller()),
+        updateSourcesProvider.overrideWithValue(
+          UpdateSources(feed: Uri.parse(feed), useGithubApi: false, mirrors: const []),
+        ),
+        updateClockProvider.overrideWithValue(() => DateTime(2026, 11, 5, 5)),
+        // An Android-named build flavor must not expose the APK on OH.
+        updateFlavorNameProvider.overrideWithValue('arm64'),
+        updateDirectoryProvider.overrideWithValue(() async => dir),
+      ],
+    );
     addTearDown(container.dispose);
     final controller = container.read(appUpdateProvider.notifier);
     await controller.ready;
@@ -72,7 +74,7 @@ void main() {
     expect(state.asset, isNull);
     expect(state.patch, isNull);
     expect(state.downloadSize, isNull);
-    expect(usageCalls, ['device']);
+    expect(appInfoCalls, ['version']);
     expect(installerCalls, isEmpty);
     expect(http.urls, [feed]);
 

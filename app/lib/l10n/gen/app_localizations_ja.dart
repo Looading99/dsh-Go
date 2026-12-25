@@ -3327,12 +3327,6 @@ class L10nJa extends L10n {
   String get catalogCotTranslationSummary => '思考を展開して「翻訳」をタップ';
 
   @override
-  String get catalogVoiceInput => '音声入力';
-
-  @override
-  String get catalogVoiceInputSummary => '入力欄のマイク';
-
-  @override
   String get catalogSearch => 'チャットを検索';
 
   @override
@@ -11411,9 +11405,6 @@ class L10nJa extends L10n {
   String get phoneControlNotEnabled => 'オフ';
 
   @override
-  String get phoneControlLocalOnly => 'ローカルエンジンでのみ利用可能';
-
-  @override
   String get phoneControlNeedsAccessibility => 'あと1歩：ユーザー補助をオンにしてください';
 
   @override
@@ -11781,7 +11772,7 @@ class L10nJa extends L10n {
 
   @override
   String phoneControlRemoteHint(String host) {
-    return '「$host」上の DSH はこのスマホを操作できません。「ローカル」へ切り替えると利用できます';
+    return '「$host」上の DSH はこのスマホを操作できません。このビルドはリモートホスト専用でローカルエンジンを含まないため、スマホ操作は利用できません。';
   }
 
   @override
@@ -17308,9 +17299,6 @@ class L10nJa extends L10n {
   String get searchKwPluginsMarket => 'プラグインマーケット,プラグイン導入,マーケット';
 
   @override
-  String get searchKwUsageStats => '統計,利用統計,匿名,プライバシー,データ,改善,テレメトリ,分析';
-
-  @override
   String get searchKwQuickPanel => '左スワイプ,クイックアクセス,ジェスチャー,スワイプ,ショートカット,よく使う入口';
 
   @override
@@ -17630,67 +17618,6 @@ class L10nJa extends L10n {
 
   @override
   String get shellGetApiKey => 'APIキーを取得';
-
-  @override
-  String get shellWelcomeMessage => 'DeepSeekエージェントを\nポケットに';
-
-  @override
-  String get shellGetStarted => 'はじめる';
-
-  @override
-  String get shellOfficialChannelsTitle => '公式ダウンロード経路をご確認ください';
-
-  @override
-  String get shellOfficialChannelsMessage =>
-      '最近DSH Goになりすました偽サイトや改ざんパッケージが出回っており、マルウェア混入の恐れがあります。必ず下記の公式経路のみからダウンロードし、第三者サイトからは入手しないでください。';
-
-  @override
-  String get shellOfficialDownloadSection => '唯一の公式ダウンロード経路';
-
-  @override
-  String get shellOfficialGithubRepo => 'GitHubリポジトリ';
-
-  @override
-  String get shellOfficialWebsite => '公式サイト';
-
-  @override
-  String shellOfficialAuthorSection(String author) {
-    return '作者プロフィール · $author';
-  }
-
-  @override
-  String get shellOfficialChannelsContinue => '理解して続行';
-
-  @override
-  String get shellUsagePrivacyNotice => '利用規約とプライバシー案内';
-
-  @override
-  String get shellUsageTermsTitle => 'オープンソースライセンスと利用';
-
-  @override
-  String get shellUsageTermsBody =>
-      'DSH GoはDeepSeek Harnessをベースにした非公式のオープンソースアプリ（AGPL-3.0）です。ご利用になるモデル、リモートホスト、プラグインにはそれぞれの規約が適用されます。';
-
-  @override
-  String get shellUsageDisclaimerTitle => 'リスク案内と免責事項';
-
-  @override
-  String get shellUsageDisclaimerBody =>
-      'AIも誤ることがあります。コマンド実行、ファイル編集、スマホ操作の前には重要な操作を確認し、必要最小限の権限のみ付与してください。法令で許される範囲で現状有姿にて提供され、法定の権利を制限するものではありません。';
-
-  @override
-  String get shellUsagePrivacyTitle => 'プライバシーについて';
-
-  @override
-  String get shellUsagePrivacyBody =>
-      'エンジンが端末上で動作してもモデル自体はオフラインとは限りません。クラウドモデル、リモートホスト、サードパーティ製プラグインはそれぞれのサービスへデータを送信する場合があり、画面読み取り等をオンにすると関連内容がモデルに送信されることがあります。';
-
-  @override
-  String get shellUsagePrivacyStats => '匿名の利用統計はデフォルトでオンです（チャット・ファイル・アカウント情報は含みません）。「設定 › プライバシーと共有」からオフにできます。';
-
-  @override
-  String get shellUsagePrivacyAndroid =>
-      '匿名統計をオフにしても、Androidでは基本的な日次アクティブ数を送信します。文字認識とQRペアリングにはGoogle ML Kitを使用しており、そのSDKが独自にGoogleへ統計を送信する場合があります（このスイッチでは制御できません）。';
 
   @override
   String get shellSearchChats => 'チャットを検索';
@@ -20065,37 +19992,6 @@ class L10nJa extends L10n {
 
   @override
   String get updateDesktopOpenInstaller => 'インストーラーを手動で開く';
-
-  @override
-  String get usageStatsTitle => '匿名の利用統計を送信';
-
-  @override
-  String get usageStatsSection => 'DSH Goの改善に協力';
-
-  @override
-  String get usageStatsFooter =>
-      'DSH Goの機能利用回数、トークン使用量、端末・バージョン情報のみを集計します。チャット内容、キャラクターカード、ファイル、アカウント情報は含まれません。Google ML Kit SDKの計測には影響しません。';
-
-  @override
-  String get usageNoticeBody => 'チャット内容や個人情報は含まれません。いつでもオフにできます。';
-
-  @override
-  String get usageUpgradeNotice => 'DSH Goの改善に役立てるため、匿名の利用統計機能を追加しました。\nチャット内容や個人情報は含まれません。';
-
-  @override
-  String get usageV4Welcome => '機能の利用状況とトークン使用量を日単位で集計します。チャット内容は含まれず、いつでもオフにできます。';
-
-  @override
-  String get usageV4Notice => '機能の利用状況、トークン使用量、クラッシュ情報を日単位で集計します。チャット内容は含まれません。';
-
-  @override
-  String get usageUpgradeLearn => '詳しく見る';
-
-  @override
-  String get usageUpgradeOff => 'オフにする';
-
-  @override
-  String get usageStatsAndroidFooter => '匿名の機能統計を送信します（チャット、ファイル、アカウント情報は含みません）。オフにするとAndroidでは基本的な日次アクティブ数のみを集計します。';
 
   @override
   String viewArtifactSaved(String value) {

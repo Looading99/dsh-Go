@@ -75,10 +75,10 @@
 
 ## App 会发送哪些数据
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`设置 › 隐私与分享 › 发送匿名使用统计` · [打开](dshgo://open/usage-stats)
+<!-- nav: commonSettings,hubPrivacy -->
+`设置 › 隐私与分享`
 
-鸿蒙版暂不发送使用统计，此开关保持关闭且不可打开，欢迎页和升级提示也不会出现它。
+本瘦身 fork 不收集或发送匿名使用统计，已移除该设置项，也不会向 `go.chimneys.ai` 上报使用数据。模型请求只发给你配置的提供方；远程主机、插件、分享目标等只按所使用功能接收必要的数据。
 
 ## 手册里的入口和屏幕上不一样
 

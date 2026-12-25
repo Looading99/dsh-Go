@@ -96,7 +96,6 @@
   "searchKwWebCollapse": "작업 단계,접기,축소,웹 버전,collapse",
   "searchKwWebBusySend": "전송,대기열,중간 입력,AI 작업 중,send,queue",
   "searchKwPluginsMarket": "플러그인 마켓,플러그인 설치,마켓,플러그인 찾기,marketplace",
-  "searchKwUsageStats": "통계,사용 통계,익명,개인 정보,데이터,개선,분석,usage stats",
   "searchKwQuickPanel": "왼쪽 스와이프,빠른 실행,제스처,스와이프,메뉴,사용자 지정 메뉴,단축키,quick panel",
   "searchKwAgents": "에이전트,Agent,Claude,Codex,Antigravity,agy,외부 에이전트,에이전트 로그인,권한 모드,권한 건너뛰기"
 }

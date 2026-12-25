@@ -35,8 +35,6 @@
   "catalogAgentTeamSummary": "멤버, 작업 보드 및 메시지",
   "catalogCotTranslation": "사고 과정 번역",
   "catalogCotTranslationSummary": "사고 과정을 펼친 뒤 '번역' 탭하기",
-  "catalogVoiceInput": "음성 입력",
-  "catalogVoiceInputSummary": "입력창의 마이크 버튼",
   "catalogSearch": "채팅 검색",
   "catalogSearchSummary": "제목과 본문으로 찾기",
   "catalogWorkspaces": "워크스페이스",

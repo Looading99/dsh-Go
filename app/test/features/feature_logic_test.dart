@@ -152,10 +152,13 @@ void main() {
           'cordis',
           'reference',
           'cot-translation',
-          'voice-input',
           'account',
         ]),
       );
+    });
+
+    test('removed voice input is not advertised', () {
+      expect(items.map((i) => i.id), isNot(contains('voice-input')));
     });
 
     test('only the web itself is web-only now', () {
@@ -284,7 +287,16 @@ void main() {
 
     test('skills come last and never shadow app or host commands', () {
       final all = mergeSlashCommands(host, skills: const [skill, clash]);
-      expect(all.map((c) => c.name), ['new', 'model', 'compact', 'export', 'terminal', 'features', 'deploy', 'code-review']);
+      expect(all.map((c) => c.name), [
+        'new',
+        'model',
+        'compact',
+        'export',
+        'terminal',
+        'features',
+        'deploy',
+        'code-review',
+      ]);
       expect(all.firstWhere((c) => c.name == 'compact').kind, SlashCommandKind.host);
       expect(all.firstWhere((c) => c.name == 'features').label, '全部功能');
     });

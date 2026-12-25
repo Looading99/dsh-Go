@@ -24,7 +24,6 @@ import { get as httpsGet } from "node:https";
 import { injectPromiseWithResolvers } from "./web-promise.js";
 import { injectArrayCopies } from "./web-array.js";
 import { requestAdmission } from "./request-admission.js";
-import { createUsage } from "./usage.js";
 import { NativeCore } from "./native/core.js";
 import { effectiveLimits } from "./native/limits.js";
 import { STREAM_PATH, createNativeRoutes } from "./native/routes.js";
@@ -323,9 +322,7 @@ export function apply(ctx, config) {
   ctx.effect(() => () => native.dispose(), "dsh-go-bridge: native core");
   ctx.provide("dshGo", native.service);
   const hostTerminals = mountHostTerminals(ctx);
-  const usage = createUsage();
   ctx.on('session/event', (session, event) => {
-    usage.observe(event);
     native.hooks.observeDshEvent(session, event);
   });
   ctx.on("internal/plugin", () => { native.markDirty(); native.scheduleStorageGc(); });
@@ -404,7 +401,7 @@ export function apply(ctx, config) {
       };
     };
 
-    const nativeRoutes = createNativeRoutes(native, { beginUsage: usage.beginPlugin });
+    const nativeRoutes = createNativeRoutes(native);
     const execHostRoutes = createExecHostRoutes(webCtx, { enabled: options.appExecHosts === true, send });
     let webDisposed = false;
     let pluginConfigPromise;
@@ -460,13 +457,6 @@ export function apply(ctx, config) {
       const url = new URL(req.url ?? "/", "http://dsh-go.invalid");
       const path = url.pathname;
       if (execHostRoutes.handle(req, res, path)) return;
-      if (path === `${PREFIX}/v1/usage/collect`) {
-        if (req.method !== "POST") return send(res, 405);
-        if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress)) return send(res, 403);
-        const body = await readBody(req, 16).catch(() => null);
-        if (body?.toString() !== "on" && body?.toString() !== "off") return send(res, 400);
-        return send(res, 200, usage.pull(body.toString() === "on"));
-      }
       if (path === `${SESSIONS_ROOT}/deletion` || path === `${SESSIONS_ROOT}/delete`) {
         if (await (await getSessionDeletion()).handle(req, res, path)) return;
       }

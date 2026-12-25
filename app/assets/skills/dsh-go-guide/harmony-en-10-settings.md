@@ -46,7 +46,6 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 - **Privacy and sharing** ([Open](dshgo://open/privacy)):
   - **My shared links** ([Open](dshgo://open/shared-links)): see [Sharing and replay](07-sharing.md).
   - **Share configuration**: select the current host's settings, plugins, Workshop items, skills and personal preferences to share as a link, QR code or file (installed Workshop items on this phone can also be shared as a setup even when no host is connected).
-  - **Send anonymous usage stats** ([Open](dshgo://open/usage-stats)): usage statistics aren't sent on HarmonyOS for now, so this switch stays off and locked.
   - **Upload chat logs to DeepSeek**: shown when the current host provides it.
 
 ## Simple mode

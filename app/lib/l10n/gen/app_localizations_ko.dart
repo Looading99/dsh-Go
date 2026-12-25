@@ -3330,12 +3330,6 @@ class L10nKo extends L10n {
   String get catalogCotTranslationSummary => '사고 과정을 펼친 뒤 \'번역\' 탭하기';
 
   @override
-  String get catalogVoiceInput => '음성 입력';
-
-  @override
-  String get catalogVoiceInputSummary => '입력창의 마이크 버튼';
-
-  @override
   String get catalogSearch => '채팅 검색';
 
   @override
@@ -11427,9 +11421,6 @@ class L10nKo extends L10n {
   String get phoneControlNotEnabled => '꺼짐';
 
   @override
-  String get phoneControlLocalOnly => '로컬 엔진에서만 사용할 수 있어요';
-
-  @override
   String get phoneControlNeedsAccessibility => '마지막 한 단계: 접근성 켜기';
 
   @override
@@ -11799,7 +11790,7 @@ class L10nKo extends L10n {
 
   @override
   String phoneControlRemoteHint(String host) {
-    return '\'$host\'의 DSH는 이 휴대폰을 제어할 수 없어요. \'이 휴대폰\'으로 전환하면 사용할 수 있어요.';
+    return '\'$host\'의 DSH는 이 휴대폰을 제어할 수 없어요. 이 빌드는 원격 호스트 전용으로 로컬 엔진이 없어 휴대폰 제어를 사용할 수 없어요.';
   }
 
   @override
@@ -17334,9 +17325,6 @@ class L10nKo extends L10n {
   String get searchKwPluginsMarket => '플러그인 마켓,플러그인 설치,마켓,플러그인 찾기,marketplace';
 
   @override
-  String get searchKwUsageStats => '통계,사용 통계,익명,개인 정보,데이터,개선,분석,usage stats';
-
-  @override
   String get searchKwQuickPanel => '왼쪽 스와이프,빠른 실행,제스처,스와이프,메뉴,사용자 지정 메뉴,단축키,quick panel';
 
   @override
@@ -17658,67 +17646,6 @@ class L10nKo extends L10n {
 
   @override
   String get shellGetApiKey => 'API 키 받기';
-
-  @override
-  String get shellWelcomeMessage => 'DeepSeek 에이전트를\n내 주머니 속에';
-
-  @override
-  String get shellGetStarted => '시작하기';
-
-  @override
-  String get shellOfficialChannelsTitle => '공식 다운로드 경로를 확인하세요';
-
-  @override
-  String get shellOfficialChannelsMessage =>
-      '최근 DSH Go를 사칭한 비공식 사이트와 변조된 설치 파일이 발견되었으며 악성코드 위험이 있어요. 반드시 아래 유일한 공식 경로에서만 다운로드하고 서드파티 출처는 이용하지 마세요.';
-
-  @override
-  String get shellOfficialDownloadSection => '유일한 공식 다운로드 경로';
-
-  @override
-  String get shellOfficialGithubRepo => 'GitHub 저장소';
-
-  @override
-  String get shellOfficialWebsite => '공식 웹사이트';
-
-  @override
-  String shellOfficialAuthorSection(String author) {
-    return '개발자 공식 프로필 · $author';
-  }
-
-  @override
-  String get shellOfficialChannelsContinue => '확인했어요, 계속';
-
-  @override
-  String get shellUsagePrivacyNotice => '이용 및 개인정보 안내';
-
-  @override
-  String get shellUsageTermsTitle => '오픈소스 라이선스 및 이용';
-
-  @override
-  String get shellUsageTermsBody =>
-      'DSH Go는 DeepSeek Harness 기반의 비공식 오픈소스 앱(AGPL-3.0)이에요. 선택한 모델, 원격 호스트, 플러그인에는 각각의 약관이 적용돼요.';
-
-  @override
-  String get shellUsageDisclaimerTitle => '위험 안내 및 면책 조항';
-
-  @override
-  String get shellUsageDisclaimerBody =>
-      'AI도 실수할 수 있어요. 명령 실행, 파일 수정, 휴대폰 제어 전에는 주요 작업을 직접 확인하고 필요한 권한만 허용해 주세요. 관련 법률이 허용하는 범위 내에서 소프트웨어는 있는 그대로 제공되며 법적 권리를 제한하지 않아요.';
-
-  @override
-  String get shellUsagePrivacyTitle => '개인정보 안내';
-
-  @override
-  String get shellUsagePrivacyBody =>
-      '엔진이 기기에서 실행된다고 해서 모델이 오프라인으로 동작하는 것은 아니에요. 클라우드 모델, 원격 호스트, 서드파티 플러그인은 해당 서비스로 데이터를 전송할 수 있으며, 화면 읽기 등의 기능을 켜면 화면 내용이 선택한 모델로 전달될 수 있어요.';
-
-  @override
-  String get shellUsagePrivacyStats => '익명 사용 통계는 기본적으로 켜져 있으며 대화, 파일, 계정 정보는 포함되지 않아요. \'설정 › 개인정보 및 공유\'에서 끌 수 있어요.';
-
-  @override
-  String get shellUsagePrivacyAndroid =>
-      '익명 통계를 꺼도 Android에서는 기본 일일 활성 수가 집계돼요. 텍스트 인식과 QR 페어링은 Google ML Kit를 사용하며, 이 스위치와 무관하게 SDK 자체 지표를 Google에 전송할 수 있어요.';
 
   @override
   String get shellSearchChats => '채팅 검색';
@@ -20094,37 +20021,6 @@ class L10nKo extends L10n {
 
   @override
   String get updateDesktopOpenInstaller => '설치 프로그램 직접 열기';
-
-  @override
-  String get usageStatsTitle => '익명 사용 통계 보내기';
-
-  @override
-  String get usageStatsSection => 'DSH Go 개선';
-
-  @override
-  String get usageStatsFooter =>
-      '기능 사용 횟수, 토큰 사용량, 기기/버전 정보만 집계하며 대화, 캐릭터 카드, 파일, 계정은 포함되지 않아요. Google ML Kit SDK 통계에는 영향을 주지 않아요.';
-
-  @override
-  String get usageNoticeBody => '대화나 개인 정보는 포함되지 않으며 언제든 끌 수 있어요';
-
-  @override
-  String get usageUpgradeNotice => 'DSH Go를 더 좋게 만들기 위해 익명 사용 통계 기능이 추가되었어요.\n대화나 개인 정보는 포함되지 않아요.';
-
-  @override
-  String get usageV4Welcome => '일별 기능 및 토큰 사용량만 집계하며 대화는 포함되지 않아요. 언제든 끌 수 있어요.';
-
-  @override
-  String get usageV4Notice => '일별 기능 사용량, 토큰 수, 오류 현황만 집계하며 대화는 포함되지 않아요.';
-
-  @override
-  String get usageUpgradeLearn => '자세히 보기';
-
-  @override
-  String get usageUpgradeOff => '끄기';
-
-  @override
-  String get usageStatsAndroidFooter => '익명 기능 통계를 전송해요(대화, 파일, 계정 제외). 끄면 Android에서는 기본 일일 활성 수만 집계해요.';
 
   @override
   String viewArtifactSaved(String value) {

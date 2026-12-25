@@ -11,7 +11,6 @@ import '../../desktop/ui/desktop_layout_state.dart';
 import '../../desktop/window.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
-import '../../state/onboarding_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/ui_mode_state.dart';
 import '../onboarding/onboarding_flow.dart';
@@ -19,18 +18,13 @@ import '../remote/remote_screen.dart';
 import '../theme/theme.dart';
 import '../web/mode_home.dart';
 import 'brand_mark.dart';
-import 'usage_upgrade_notice.dart';
 
-/// Where a launch should start, given what has been seen and whether a remote
-/// host is already chosen. There is no on-device runtime to install or start:
-/// the app only drives SSH / DSH Remote / paired computers, so a fresh install
-/// goes welcome → official-channels notice → pick a remote host.
-OnboardingStep? initialOnboardingStep({required OnboardingPrefs prefs, required bool hasRemoteHost}) {
-  if (!prefs.welcomeSeen) return OnboardingStep.welcome;
-  if (!prefs.officialChannelsSeen) return OnboardingStep.officialChannels;
-  if (!hasRemoteHost) return OnboardingStep.remoteHost;
-  return null;
-}
+/// Where a launch should start, given whether a remote host is already chosen.
+/// There is no on-device runtime to install or start: the app only drives SSH /
+/// DSH Remote / paired computers, so a fresh install goes straight to picking a
+/// remote host.
+OnboardingStep? initialOnboardingStep({required bool hasRemoteHost}) =>
+    hasRemoteHost ? null : OnboardingStep.remoteHost;
 
 /// App root: waits for settings and first-run flags, then shows onboarding or
 /// the home shell. When no remote host is selected yet (the default host is
@@ -75,31 +69,6 @@ class _RootGateState extends ConsumerState<RootGate> {
     setState(() => _step = step);
   }
 
-  /// After first run's questions: home when a remote host is chosen, else ask
-  /// for one.
-  void _afterChoice() {
-    if (ref.read(activeHostProvider).isLocal) {
-      _goTo(OnboardingStep.remoteHost);
-      return;
-    }
-    ref.read(launchNoticeShownProvider.notifier).set(true);
-    _goTo(null);
-  }
-
-  void _afterWelcome() {
-    unawaited(ref.read(onboardingPrefsProvider.notifier).markWelcomeSeen());
-    if (!ref.read(onboardingPrefsProvider).officialChannelsSeen) {
-      _goTo(OnboardingStep.officialChannels);
-      return;
-    }
-    _afterChoice();
-  }
-
-  void _afterOfficialChannels() {
-    unawaited(ref.read(onboardingPrefsProvider.notifier).markOfficialChannelsSeen());
-    _afterChoice();
-  }
-
   /// Opens the remote host list over the step. Picking a host there makes it
   /// active, which finishes first run; coming back without one leaves the
   /// step in place.
@@ -119,20 +88,17 @@ class _RootGateState extends ConsumerState<RootGate> {
   @override
   Widget build(BuildContext context) {
     final settingsLoaded = ref.watch(settingsProvider.select((s) => s.loaded));
-    final prefsLoaded = ref.watch(onboardingPrefsProvider.select((p) => p.loaded));
     final host = ref.watch(activeHostProvider);
     // Pre-warm the stored UI mode (native / web) alongside settings so ModeHome
     // does not flash an extra blank AppBackdrop after _Splash.
     final uiModeLoaded = widget.home != null || ref.watch(uiModeProvider.select((m) => m.loaded));
-    final loaded = settingsLoaded && prefsLoaded;
+    final loaded = settingsLoaded;
 
     OnboardingStep? step;
     if (loaded) {
       if (!_decided) {
         _decided = true;
-        _step = isDesktop
-            ? null
-            : initialOnboardingStep(prefs: ref.read(onboardingPrefsProvider), hasRemoteHost: !host.isLocal);
+        _step = isDesktop ? null : initialOnboardingStep(hasRemoteHost: !host.isLocal);
       }
       step = isDesktop ? null : _step;
       if (!isDesktop) {
@@ -149,19 +115,13 @@ class _RootGateState extends ConsumerState<RootGate> {
 
     final Widget child;
     if (!loaded || waitingUiMode) {
-      StartupTrace.mark('waiting: settings $settingsLoaded, setup $prefsLoaded, uiMode $uiModeLoaded');
+      StartupTrace.mark('waiting: settings $settingsLoaded, uiMode $uiModeLoaded');
       child = const _Splash();
     } else if (step != null) {
-      child = OnboardingFlow(
-        step: step,
-        onWelcomeDone: _afterWelcome,
-        onOfficialChannelsDone: _afterOfficialChannels,
-        onChooseHost: () => unawaited(_chooseRemote()),
-      );
+      child = OnboardingFlow(step: step, onChooseHost: () => unawaited(_chooseRemote()));
     } else {
-      // The native shell or the web page, by 界面 (ui_mode_state.dart); an
-      // install from before usage statistics is told about them there, once.
-      child = UsageUpgradeNotice(child: widget.home ?? const ModeHome());
+      // The native shell or the web page, by 界面 (ui_mode_state.dart).
+      child = widget.home ?? const ModeHome();
     }
     if (child is! _Splash && !_launchReady) {
       // 启动画面: the first page is up. The launch screen goes once its motion has played its round.

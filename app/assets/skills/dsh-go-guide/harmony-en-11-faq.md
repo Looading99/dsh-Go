@@ -74,10 +74,10 @@ Ensure the plugin is enabled and restart the engine if prompted. Native UI requi
 
 ## What the app sends
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`Settings › Privacy and sharing › Send anonymous usage stats` · [Open](dshgo://open/usage-stats)
+<!-- nav: commonSettings,hubPrivacy -->
+`Settings › Privacy and sharing`
 
-Usage statistics aren't sent on HarmonyOS for now. The switch stays off and locked, and neither the welcome screen nor upgrade notices offer it.
+This slim fork does not collect or send anonymous usage statistics. The setting has been removed, and no usage data is sent to `go.chimneys.ai`. Model requests go only to the provider you configure; remote hosts, plugins, and share destinations receive only the data needed for the feature you use.
 
 ## The guide doesn't match what I see
 

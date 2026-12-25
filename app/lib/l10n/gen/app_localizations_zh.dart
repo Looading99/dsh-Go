@@ -3319,12 +3319,6 @@ class L10nZh extends L10n {
   String get catalogCotTranslationSummary => '展开思考后点「翻译」';
 
   @override
-  String get catalogVoiceInput => '语音输入';
-
-  @override
-  String get catalogVoiceInputSummary => '输入框里的麦克风';
-
-  @override
   String get catalogSearch => '搜索对话';
 
   @override
@@ -11382,9 +11376,6 @@ class L10nZh extends L10n {
   String get phoneControlNotEnabled => '未开启';
 
   @override
-  String get phoneControlLocalOnly => '只在本机引擎可用';
-
-  @override
   String get phoneControlNeedsAccessibility => '还差一步：打开无障碍';
 
   @override
@@ -11750,7 +11741,7 @@ class L10nZh extends L10n {
 
   @override
   String phoneControlRemoteHint(String host) {
-    return '「$host」上的 DSH 操作不了这台手机，切回「本机」后可用';
+    return '「$host」上的 DSH 无法操作这台手机；此版本仅连接远程主机，不包含本机引擎，手机操控不可用。';
   }
 
   @override
@@ -17257,9 +17248,6 @@ class L10nZh extends L10n {
   String get searchKwPluginsMarket => '插件市场,安装插件,市场,获取插件';
 
   @override
-  String get searchKwUsageStats => '统计,使用统计,匿名,隐私,数据,改进,遥测,分析';
-
-  @override
   String get searchKwQuickPanel => '左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口';
 
   @override
@@ -17574,63 +17562,6 @@ class L10nZh extends L10n {
 
   @override
   String get shellGetApiKey => '获取 API Key';
-
-  @override
-  String get shellWelcomeMessage => '把 DeepSeek 智能体\n装进口袋';
-
-  @override
-  String get shellGetStarted => '开始';
-
-  @override
-  String get shellOfficialChannelsTitle => '认准官方下载渠道';
-
-  @override
-  String get shellOfficialChannelsMessage => '近期出现冒充 DSH Go 的盗版网站和改版安装包，存在投毒风险。请仅通过下方唯一官方渠道下载，切勿从第三方获取。';
-
-  @override
-  String get shellOfficialDownloadSection => '唯一官方下载渠道';
-
-  @override
-  String get shellOfficialGithubRepo => 'GitHub 仓库';
-
-  @override
-  String get shellOfficialWebsite => '官方网站';
-
-  @override
-  String shellOfficialAuthorSection(String author) {
-    return '作者本人主页 · $author';
-  }
-
-  @override
-  String get shellOfficialChannelsContinue => '我已了解，继续';
-
-  @override
-  String get shellUsagePrivacyNotice => '使用与隐私说明';
-
-  @override
-  String get shellUsageTermsTitle => '开源许可与使用';
-
-  @override
-  String get shellUsageTermsBody => 'DSH Go 是基于 DeepSeek Harness 的非官方开源应用（AGPL-3.0）。你所选的模型、远程主机和插件适用各自条款。';
-
-  @override
-  String get shellUsageDisclaimerTitle => '风险提示与免责声明';
-
-  @override
-  String get shellUsageDisclaimerBody => 'AI 也会出错。运行命令、改文件或操控手机前请核对关键操作，只给必要权限。在法律允许范围内，软件按现状提供，不影响你依法享有的权利。';
-
-  @override
-  String get shellUsagePrivacyTitle => '隐私说明';
-
-  @override
-  String get shellUsagePrivacyBody => '引擎跑在本机不代表模型离线。云模型、远程主机和第三方插件可能由对应服务处理数据；开启读屏等功能后，相关内容也可能发给当前模型。';
-
-  @override
-  String get shellUsagePrivacyStats => '匿名统计默认开启，不含对话、文件和账号信息，可在「设置 › 隐私与分享」关闭。';
-
-  @override
-  String get shellUsagePrivacyAndroid =>
-      '关闭匿名统计后，Android 仍会上报基础日活。文字识别与扫码配对使用 Google ML Kit，其 SDK 可能独立向 Google 上报统计，不受本开关控制。';
 
   @override
   String get shellSearchChats => '搜索对话';
@@ -20002,36 +19933,6 @@ class L10nZh extends L10n {
 
   @override
   String get updateDesktopOpenInstaller => '手动打开安装程序';
-
-  @override
-  String get usageStatsTitle => '发送匿名使用统计';
-
-  @override
-  String get usageStatsSection => '改进 DSH Go';
-
-  @override
-  String get usageStatsFooter => '仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。不影响 Google ML Kit SDK 的统计。';
-
-  @override
-  String get usageNoticeBody => '不含对话和个人信息，可随时关闭';
-
-  @override
-  String get usageUpgradeNotice => '新增匿名使用统计，帮我们把 DSH Go 做得更好。\n不含对话和个人信息。';
-
-  @override
-  String get usageV4Welcome => '按日汇总功能与模型用量，不含对话，可随时关闭。';
-
-  @override
-  String get usageV4Notice => '按日汇总功能使用、模型用量和崩溃情况，不含对话。';
-
-  @override
-  String get usageUpgradeLearn => '了解';
-
-  @override
-  String get usageUpgradeOff => '关闭';
-
-  @override
-  String get usageStatsAndroidFooter => '上报匿名功能统计（不含对话、文件和账号）。关闭后 Android 仅统计基础日活。';
 
   @override
   String viewArtifactSaved(String value) {

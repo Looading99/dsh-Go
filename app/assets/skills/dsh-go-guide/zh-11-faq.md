@@ -70,19 +70,15 @@
 
 ## App 会发送哪些数据
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`设置 › 隐私与分享 › 发送匿名使用统计` · [打开](dshgo://open/usage-stats)
+<!-- nav: commonSettings,hubPrivacy -->
+`设置 › 隐私与分享`
 
-匿名使用统计默认开启（可在首次欢迎页或此设置随时关闭），每天最多发送一次前几天的汇总，用每 90 天轮换的随机编号区分设备：
-
-- 包含：App 与系统版本、CPU 架构、手机品牌型号、厂商系统版本、界面语言、本机引擎启动方式；每日消息数、语音输入次数（不含语音通话）、手机操控/生成/分享次数、已装插件数、酒馆消息数、打开伙伴小屋次数、接通语音通话次数，以及模型回复里主动报告的输入/输出 token 总数（不估算）。开启期间，从插件市场或创意工坊安装作品后，也会由本机独立的匿名密钥上报一次去重安装计数，用于市场热度排序。Android 另按日汇总前台活跃、首次统计日期、功能结果及系统确认的崩溃与无响应（不能推算实时在线）。
-- 绝不含：账号、API Key、对话、角色卡、文件、提示词、主机地址、具体模型名，以及手机号、IMEI 等设备标识。
-- 关闭后：停止功能、安装与模型统计并删除本地未发送数据；Android 仍会发送一次不含内容的匿名日活计数；服务端已收到的历史日包无法撤回。
+本瘦身 fork 不收集或发送匿名使用统计，已移除该设置项，也不会向 `go.chimneys.ai` 上报使用数据。模型请求只发给你配置的提供方；远程主机、插件、分享目标等只按所使用功能接收必要的数据。
 
 ## 本机文字识别与 Google ML Kit
 
 
-- Android 手机操控默认使用内置 Google ML Kit 中文文字识别（`com.google.mlkit:text-recognition-chinese:16.0.1`），可在**更多设置**的**文字识别**中关闭。识别在本机完成，截图与文字不发给 Google（但可能发给你配置的模型）；Google SDK 会自行收集机型、版本、耗时等使用统计，不受上方匿名统计开关控制。
+- Android 手机操控默认使用内置 Google ML Kit 中文文字识别（`com.google.mlkit:text-recognition-chinese:16.0.1`），可在**更多设置**的**文字识别**中关闭。识别在本机完成，截图与文字不发给 Google（但可能发给你配置的模型）；Google SDK 会自行收集机型、版本、耗时等使用统计。
 - 关闭本机文字识别后不再触发新的识别或 SDK 初始化（进行中的可能收尾），但不会卸载 SDK 或清除历史统计。
 - DSH Remote「扫码配对电脑」也会在打开扫码页时按需初始化共用 ML Kit SDK，不受手机操控开关影响；不想使用扫码时可改用账号登录配对。
 - 详见 [Google ML Kit 条款](https://developers.google.com/ml-kit/terms) 与 [Android SDK 数据披露](https://developers.google.com/ml-kit/android-data-disclosure)。

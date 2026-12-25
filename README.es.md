@@ -157,7 +157,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 - **¿Es oficial de DeepSeek? ¿Es de pago?** No. Es un cliente comunitario gratuito y de código abierto basado en [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Las peticiones van directo al proveedor que configures y siguen sus tarifas.
 - **¿Hace falta instalar el motor local?** No. Puedes conectarte a un equipo por SSH, DSH Remote o la pasarela LAN de escritorio en Windows / macOS / Linux aunque no tenga DSH instalado.
 - **¿Puedo ocultar los módulos que no uso?** Sí. En **Ajustes › Interfaz › Modo simple** ocultas Sala del compañero, Taberna, Mascotas, Isla de la Ballena o Comunidad sin borrar tus datos.
-- **¿Cómo trata la privacidad y las estadísticas?** El tráfico de modelos solo va a tu proveedor configurado. Las estadísticas agregadas anónimas se desactivan en **Ajustes › Privacidad y compartir** (siempre desactivadas en HarmonyOS) y nunca incluyen prompts, chats, claves ni archivos. Más en las [FAQ](docs/guide/en/11-faq.md).
+- **¿Cómo trata la privacidad y las estadísticas?** Este fork ligero no recopila ni envía estadísticas anónimas de uso, y esa opción ya no existe en Ajustes. Las peticiones de modelos solo van al proveedor configurado; los hosts remotos, plugins y destinos de las comparticiones reciben únicamente los datos necesarios para la función que uses.
 
 </details>
 

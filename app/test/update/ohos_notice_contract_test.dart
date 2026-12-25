@@ -16,14 +16,14 @@ import 'support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const usage = MethodChannel('dsh/usage');
+  const appInfo = MethodChannel('dsh/app_info');
   const apk = MethodChannel('dsh/update');
   const feed = 'https://updates.example/ohos/update.json';
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Directory dir;
   late FakeHttp http;
   late DateTime now;
-  late List<String> usageCalls;
+  late List<String> appInfoCalls;
   late List<String> apkCalls;
   Map<String, Object>? device;
   Future<Map<String, Object>>? delayedDevice;
@@ -33,13 +33,13 @@ void main() {
     dir = await Directory.systemTemp.createTemp('dsh_440_oh_contract_');
     http = FakeHttp();
     now = DateTime(2026, 11, 5, 6);
-    usageCalls = [];
+    appInfoCalls = [];
     apkCalls = [];
     device = {'versionName': '1.1.0', 'versionCode': 9};
     delayedDevice = null;
-    messenger.setMockMethodCallHandler(usage, (call) async {
-      usageCalls.add(call.method);
-      if (call.method != 'device' || device == null) throw MissingPluginException();
+    messenger.setMockMethodCallHandler(appInfo, (call) async {
+      appInfoCalls.add(call.method);
+      if (call.method != 'version' || device == null) throw MissingPluginException();
       return delayedDevice ?? device;
     });
     messenger.setMockMethodCallHandler(apk, (call) async {
@@ -48,7 +48,7 @@ void main() {
     });
   });
   tearDown(() async {
-    messenger.setMockMethodCallHandler(usage, null);
+    messenger.setMockMethodCallHandler(appInfo, null);
     messenger.setMockMethodCallHandler(apk, null);
     await dir.delete(recursive: true);
   });
@@ -64,22 +64,30 @@ void main() {
   }
 
   ProviderContainer container({String os = 'ohos'}) {
-    final c = ProviderContainer(overrides: [
-      operatingSystemProvider.overrideWithValue(os),
-      updateHttpProvider.overrideWithValue(http),
-      updateInstallerProvider.overrideWithValue(const ChannelUpdateInstaller()),
-      updateSourcesProvider.overrideWithValue(
-        UpdateSources(feed: Uri.parse(feed), useGithubApi: false, mirrors: const []),
-      ),
-      updateClockProvider.overrideWithValue(() => now),
-      updateFlavorNameProvider.overrideWithValue('arm64'),
-      updateDirectoryProvider.overrideWithValue(() async => dir),
-    ]);
+    final c = ProviderContainer(
+      overrides: [
+        operatingSystemProvider.overrideWithValue(os),
+        updateHttpProvider.overrideWithValue(http),
+        updateInstallerProvider.overrideWithValue(const ChannelUpdateInstaller()),
+        updateSourcesProvider.overrideWithValue(
+          UpdateSources(feed: Uri.parse(feed), useGithubApi: false, mirrors: const []),
+        ),
+        updateClockProvider.overrideWithValue(() => now),
+        updateFlavorNameProvider.overrideWithValue('arm64'),
+        updateDirectoryProvider.overrideWithValue(() async => dir),
+      ],
+    );
     addTearDown(c.dispose);
     return c;
   }
 
-  for (final page in <String?>[null, 'file:///private/update.hap', 'dsh://open/update', '/releases/new', 'https://name:secret@updates.example/release']) {
+  for (final page in <String?>[
+    null,
+    'file:///private/update.hap',
+    'dsh://open/update',
+    '/releases/new',
+    'https://name:secret@updates.example/release',
+  ]) {
     test('OH detects version but never offers unsafe or missing page: $page', () async {
       http.routes[feed] = (_, _) => textResponse(jsonEncode(manifest(page: page)));
       final c = container();
@@ -159,7 +167,7 @@ void main() {
       await control.ready;
       expect(c.read(appUpdateProvider).current.toString(), AppInfo.version);
       expect(await control.check(), UpdateCheckPhase.available);
-      expect(usageCalls, ['device']);
+      expect(appInfoCalls, ['version']);
       expect(apkCalls, isEmpty);
     });
   }
@@ -205,7 +213,7 @@ void main() {
     expect(await control.autoCheckIfDue(), isFalse);
     expect(c.read(appUpdateProvider).checkable, isFalse);
     expect(c.read(appUpdateProvider).noticeOnly, isFalse);
-    expect(usageCalls, isEmpty);
+    expect(appInfoCalls, isEmpty);
     expect(apkCalls, ['info']);
     expect(http.urls, isEmpty);
   });

@@ -179,7 +179,6 @@
   "phoneControlReadingEllipsis": "正在读取…",
   "phoneControlNotReady": "未就绪",
   "phoneControlNotEnabled": "未开启",
-  "phoneControlLocalOnly": "只在本机引擎可用",
   "phoneControlNeedsAccessibility": "还差一步：打开无障碍",
   "phoneControlReady": "可以操作手机",
   "phoneControlSetup": "准备",
@@ -385,7 +384,7 @@
       }
     }
   },
-  "phoneControlRemoteHint": "「{host}」上的 DSH 操作不了这台手机，切回「本机」后可用",
+  "phoneControlRemoteHint": "「{host}」上的 DSH 无法操作这台手机；此版本仅连接远程主机，不包含本机引擎，手机操控不可用。",
   "@phoneControlRemoteHint": {
     "placeholders": {
       "host": {

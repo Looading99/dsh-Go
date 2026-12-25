@@ -295,10 +295,10 @@ Yes. During onboarding or anytime under **Settings › Interface › Simple mode
 </details>
 
 <details>
-<summary><b>What data does the app send? How do I turn off usage statistics?</b></summary>
+<summary><b>What data does the app send?</b></summary>
 <br>
 
-Model requests go only to the provider you configure. "Send anonymous usage stats" is on by default on Android and iOS and can be turned off during onboarding or under **Settings › Privacy and sharing** (on HarmonyOS it stays off and sends nothing). Telemetry contains only app/device metadata and aggregate feature counts—never accounts, API keys, chats, prompts, or files. See [What the app sends](docs/guide/en/11-faq.md#what-the-app-sends).
+This slim fork does not collect or send anonymous usage statistics, and the settings switch has been removed. Model requests go only to the provider you configure; remote hosts, plugins, and share destinations receive only the data needed for the feature you use. See [What the app sends](docs/guide/en/11-faq.md#what-the-app-sends).
 
 </details>
 
@@ -345,7 +345,7 @@ DSH Go is an unofficial community project and is not affiliated with or endorsed
 
 - **AI is fallible:** answers, code, and actions may be wrong or misled by untrusted web pages or files. Verify important results and do not rely solely on AI for medical, legal, or financial decisions.
 - **Tools have real effects:** local/remote commands, file changes, and phone control can cause data loss or account/financial harm. Keep default protections and avoid lifting limits on devices with payment or banking access (see the [phone-control guide](docs/guide/en/04-phone-control.md)).
-- **Data flow and sharing:** running locally does not mean the model is offline—model requests and relevant phone-control screen content go to your configured provider. Review previews before sharing; anyone with a shared link or file can save its contents. See [Troubleshooting](docs/guide/en/11-faq.md) for anonymous usage stats details.
+- **Data flow and sharing:** running locally does not mean the model is offline—model requests and relevant phone-control screen content go to your configured provider. Review previews before sharing; anyone with a shared link or file can save its contents.
 - **Third-party services and no warranty:** back up important data, connect only to trusted hosts, and monitor provider charges. Provided "as is" under sections 15–17 of [LICENSE](LICENSE) (without limiting your statutory rights).
 
 ## Contribute

@@ -96,7 +96,6 @@
   "searchKwWebCollapse": "作業手順,折りたたむ,Web版",
   "searchKwWebBusySend": "送信,キュー,割り込み,AI稼働中",
   "searchKwPluginsMarket": "プラグインマーケット,プラグイン導入,マーケット",
-  "searchKwUsageStats": "統計,利用統計,匿名,プライバシー,データ,改善,テレメトリ,分析",
   "searchKwQuickPanel": "左スワイプ,クイックアクセス,ジェスチャー,スワイプ,ショートカット,よく使う入口",
   "searchKwAgents": "エージェント,Claude,Codex,Antigravity,agy,外部エージェント,エージェントログイン,権限モード"
 }

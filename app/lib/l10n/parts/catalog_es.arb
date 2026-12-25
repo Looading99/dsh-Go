@@ -35,8 +35,6 @@
   "catalogAgentTeamSummary": "Miembros, tablero y mensajes",
   "catalogCotTranslation": "Traducir razonamiento",
   "catalogCotTranslationSummary": "Despliega el razonamiento y toca \"Traducir\"",
-  "catalogVoiceInput": "Entrada de voz",
-  "catalogVoiceInputSummary": "Micrófono en el cuadro de entrada",
   "catalogSearch": "Buscar chats",
   "catalogSearchSummary": "Buscar por título o contenido",
   "catalogWorkspaces": "Espacios de trabajo",

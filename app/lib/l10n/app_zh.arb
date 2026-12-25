@@ -2011,8 +2011,6 @@
   "catalogAgentTeamSummary": "成员、任务板与消息",
   "catalogCotTranslation": "思考过程翻译",
   "catalogCotTranslationSummary": "展开思考后点「翻译」",
-  "catalogVoiceInput": "语音输入",
-  "catalogVoiceInputSummary": "输入框里的麦克风",
   "catalogSearch": "搜索对话",
   "catalogSearchSummary": "按标题和正文查找",
   "catalogWorkspaces": "工作区",
@@ -6753,7 +6751,6 @@
   "phoneControlReadingEllipsis": "正在读取…",
   "phoneControlNotReady": "未就绪",
   "phoneControlNotEnabled": "未开启",
-  "phoneControlLocalOnly": "只在本机引擎可用",
   "phoneControlNeedsAccessibility": "还差一步：打开无障碍",
   "phoneControlReady": "可以操作手机",
   "phoneControlSetup": "准备",
@@ -6959,7 +6956,7 @@
       }
     }
   },
-  "phoneControlRemoteHint": "「{host}」上的 DSH 操作不了这台手机，切回「本机」后可用",
+  "phoneControlRemoteHint": "「{host}」上的 DSH 无法操作这台手机；此版本仅连接远程主机，不包含本机引擎，手机操控不可用。",
   "@phoneControlRemoteHint": {
     "placeholders": {
       "host": {
@@ -10512,7 +10509,6 @@
   "searchKwWebCollapse": "工作步骤,收起,折叠,网页版",
   "searchKwWebBusySend": "发送,排队,插话,AI 工作时",
   "searchKwPluginsMarket": "插件市场,安装插件,市场,获取插件",
-  "searchKwUsageStats": "统计,使用统计,匿名,隐私,数据,改进,遥测,分析",
   "searchKwQuickPanel": "左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口",
   "searchKwAgents": "Agent,Claude,Codex,Antigravity,agy,外部 Agent,登录 Agent,权限模式,跳过权限",
   "selfUpdateTransport": "安装路线",
@@ -10716,31 +10712,6 @@
   "shellShow": "显示",
   "shellApiKeyEncrypted": "加密保存在本机",
   "shellGetApiKey": "获取 API Key",
-  "shellWelcomeMessage": "把 DeepSeek 智能体\n装进口袋",
-  "shellGetStarted": "开始",
-  "shellOfficialChannelsTitle": "认准官方下载渠道",
-  "shellOfficialChannelsMessage": "近期出现冒充 DSH Go 的盗版网站和改版安装包，存在投毒风险。请仅通过下方唯一官方渠道下载，切勿从第三方获取。",
-  "shellOfficialDownloadSection": "唯一官方下载渠道",
-  "shellOfficialGithubRepo": "GitHub 仓库",
-  "shellOfficialWebsite": "官方网站",
-  "shellOfficialAuthorSection": "作者本人主页 · {author}",
-  "@shellOfficialAuthorSection": {
-    "placeholders": {
-      "author": {
-        "type": "String"
-      }
-    }
-  },
-  "shellOfficialChannelsContinue": "我已了解，继续",
-  "shellUsagePrivacyNotice": "使用与隐私说明",
-  "shellUsageTermsTitle": "开源许可与使用",
-  "shellUsageTermsBody": "DSH Go 是基于 DeepSeek Harness 的非官方开源应用（AGPL-3.0）。你所选的模型、远程主机和插件适用各自条款。",
-  "shellUsageDisclaimerTitle": "风险提示与免责声明",
-  "shellUsageDisclaimerBody": "AI 也会出错。运行命令、改文件或操控手机前请核对关键操作，只给必要权限。在法律允许范围内，软件按现状提供，不影响你依法享有的权利。",
-  "shellUsagePrivacyTitle": "隐私说明",
-  "shellUsagePrivacyBody": "引擎跑在本机不代表模型离线。云模型、远程主机和第三方插件可能由对应服务处理数据；开启读屏等功能后，相关内容也可能发给当前模型。",
-  "shellUsagePrivacyStats": "匿名统计默认开启，不含对话、文件和账号信息，可在「设置 › 隐私与分享」关闭。",
-  "shellUsagePrivacyAndroid": "关闭匿名统计后，Android 仍会上报基础日活。文字识别与扫码配对使用 Google ML Kit，其 SDK 可能独立向 Google 上报统计，不受本开关控制。",
   "shellSearchChats": "搜索对话",
   "shellCollapseChatList": "收起对话列表",
   "shellExpandChatList": "展开对话列表",
@@ -12262,16 +12233,6 @@
   "updateDesktopInstallRestart": "安装并重启",
   "updateDesktopInstallingNote": "正在启动安装程序，应用将自动关闭并在更新完成后重新打开。",
   "updateDesktopOpenInstaller": "手动打开安装程序",
-  "usageStatsTitle": "发送匿名使用统计",
-  "usageStatsSection": "改进 DSH Go",
-  "usageStatsFooter": "仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。不影响 Google ML Kit SDK 的统计。",
-  "usageNoticeBody": "不含对话和个人信息，可随时关闭",
-  "usageUpgradeNotice": "新增匿名使用统计，帮我们把 DSH Go 做得更好。\n不含对话和个人信息。",
-  "usageV4Welcome": "按日汇总功能与模型用量，不含对话，可随时关闭。",
-  "usageV4Notice": "按日汇总功能使用、模型用量和崩溃情况，不含对话。",
-  "usageUpgradeLearn": "了解",
-  "usageUpgradeOff": "关闭",
-  "usageStatsAndroidFooter": "上报匿名功能统计（不含对话、文件和账号）。关闭后 Android 仅统计基础日活。",
   "viewArtifactSaved": "已存到 {value}",
   "@viewArtifactSaved": {
     "placeholders": {

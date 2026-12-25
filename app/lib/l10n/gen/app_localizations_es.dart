@@ -3535,12 +3535,6 @@ class L10nEs extends L10n {
   String get catalogCotTranslationSummary => 'Despliega el razonamiento y toca \"Traducir\"';
 
   @override
-  String get catalogVoiceInput => 'Entrada de voz';
-
-  @override
-  String get catalogVoiceInputSummary => 'Micrófono en el cuadro de entrada';
-
-  @override
   String get catalogSearch => 'Buscar chats';
 
   @override
@@ -12099,9 +12093,6 @@ class L10nEs extends L10n {
   String get phoneControlNotEnabled => 'Desactivado';
 
   @override
-  String get phoneControlLocalOnly => 'Solo disponible con el motor de este teléfono';
-
-  @override
   String get phoneControlNeedsAccessibility => 'Falta un paso: activa la accesibilidad';
 
   @override
@@ -12508,7 +12499,7 @@ class L10nEs extends L10n {
 
   @override
   String phoneControlRemoteHint(String host) {
-    return 'DSH en \"$host\" no puede controlar este teléfono; cambia a \"Este teléfono\" para usarlo';
+    return 'DSH en \"$host\" no puede controlar este teléfono. Esta compilación solo se conecta a hosts remotos y no incluye un motor local, así que el control del teléfono no está disponible.';
   }
 
   @override
@@ -18374,9 +18365,6 @@ class L10nEs extends L10n {
   String get searchKwPluginsMarket => 'mercado de plugins,instalar plugins,tienda';
 
   @override
-  String get searchKwUsageStats => 'estadísticas,datos de uso,analítica,telemetría,anónimo,privacidad,datos';
-
-  @override
   String get searchKwQuickPanel => 'deslizar,deslizar a la izquierda,accesos directos,gesto,panel rápido,acceso rápido';
 
   @override
@@ -18732,68 +18720,6 @@ class L10nEs extends L10n {
 
   @override
   String get shellGetApiKey => 'Obtener clave API';
-
-  @override
-  String get shellWelcomeMessage => 'El agente DeepSeek,\nen tu bolsillo';
-
-  @override
-  String get shellGetStarted => 'Empezar';
-
-  @override
-  String get shellOfficialChannelsTitle => 'Descarga solo desde canales oficiales';
-
-  @override
-  String get shellOfficialChannelsMessage =>
-      'Han aparecido sitios no oficiales y compilaciones modificadas que imitan a DSH Go y pueden contener software malicioso. Descarga únicamente desde los canales oficiales de abajo, nunca de terceros.';
-
-  @override
-  String get shellOfficialDownloadSection => 'Únicos canales oficiales de descarga';
-
-  @override
-  String get shellOfficialGithubRepo => 'Repositorio de GitHub';
-
-  @override
-  String get shellOfficialWebsite => 'Sitio web oficial';
-
-  @override
-  String shellOfficialAuthorSection(String author) {
-    return 'Perfiles del autor · $author';
-  }
-
-  @override
-  String get shellOfficialChannelsContinue => 'Entendido, continuar';
-
-  @override
-  String get shellUsagePrivacyNotice => 'Aviso de uso y privacidad';
-
-  @override
-  String get shellUsageTermsTitle => 'Licencia libre y uso';
-
-  @override
-  String get shellUsageTermsBody =>
-      'DSH Go es una app no oficial de código abierto basada en DeepSeek Harness (AGPL-3.0). Los modelos, hosts remotos y plugins que elijas se rigen por sus propios términos.';
-
-  @override
-  String get shellUsageDisclaimerTitle => 'Riesgos y exención de responsabilidad';
-
-  @override
-  String get shellUsageDisclaimerBody =>
-      'La IA puede equivocarse. Revisa las acciones clave antes de ejecutar comandos, editar archivos o controlar tu teléfono y concede solo los permisos necesarios. El software se ofrece tal cual, en la medida permitida por la ley, sin limitar tus derechos legales.';
-
-  @override
-  String get shellUsagePrivacyTitle => 'Aviso de privacidad';
-
-  @override
-  String get shellUsagePrivacyBody =>
-      'Ejecutar el motor localmente no significa que el modelo trabaje sin conexión. Los modelos en la nube, hosts remotos y plugins de terceros pueden enviar datos a sus servicios; funciones como la lectura de pantalla también pueden enviar contenido al modelo actual.';
-
-  @override
-  String get shellUsagePrivacyStats =>
-      'Las estadísticas anónimas están activadas por defecto y nunca incluyen chats, archivos ni datos de cuenta. Puedes desactivarlas en Ajustes › Privacidad y compartir.';
-
-  @override
-  String get shellUsagePrivacyAndroid =>
-      'Aunque desactives las estadísticas anónimas, Android sigue informando actividad diaria básica. El reconocimiento de texto y el emparejamiento por QR usan Google ML Kit, cuyo SDK puede enviar sus propias métricas a Google con independencia de este ajuste.';
 
   @override
   String get shellSearchChats => 'Buscar chats';
@@ -21334,40 +21260,6 @@ class L10nEs extends L10n {
 
   @override
   String get updateDesktopOpenInstaller => 'Abrir instalador manualmente';
-
-  @override
-  String get usageStatsTitle => 'Enviar estadísticas anónimas de uso';
-
-  @override
-  String get usageStatsSection => 'Mejorar DSH Go';
-
-  @override
-  String get usageStatsFooter =>
-      'Solo registra recuentos de funciones, consumo de tokens e información de dispositivo/versión; sin chats, tarjetas, archivos ni cuentas. No controla las estadísticas de Google ML Kit SDK.';
-
-  @override
-  String get usageNoticeBody => 'Sin chats ni datos personales.\nDesactívalo cuando quieras.';
-
-  @override
-  String get usageUpgradeNotice =>
-      'Novedad: estadísticas anónimas de uso para mejorar DSH Go.\nSin chats ni datos personales.';
-
-  @override
-  String get usageV4Welcome =>
-      'Resúmenes diarios de funciones y consumo de tokens. Sin chats. Desactívalo cuando quieras.';
-
-  @override
-  String get usageV4Notice => 'Resúmenes diarios de uso de funciones, tokens y fallos. Sin chats.';
-
-  @override
-  String get usageUpgradeLearn => 'Más información';
-
-  @override
-  String get usageUpgradeOff => 'Desactivar';
-
-  @override
-  String get usageStatsAndroidFooter =>
-      'Envía estadísticas anónimas de funciones (sin chats, archivos ni cuentas). Si se desactiva, Android solo registra actividad diaria básica.';
 
   @override
   String viewArtifactSaved(String value) {

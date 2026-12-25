@@ -4,6 +4,7 @@
 > Phase A/B 裁剪后：无本机 PRoot 引擎，只走远程主机（SSH / DSH Relay / paired computer）；
 > 酒馆、伙伴小屋/社交、宠物、创意工坊、鲸屿/Star、外部 Agent/Hive、语音通话/朗读、生图生视频、社区/论坛已删除。
 > 源码与测试是唯一事实源；本文若与源码冲突，以源码为准。
+> Welcome / Official channels 首启页已移除，新装直接进入远程主机选择；匿名使用统计（Dart 采集/账本、Android 原生上报、桥接端计数）也已完整移除。
 
 ## 0. 一页全景
 
@@ -33,15 +34,16 @@
 app/lib/main.dart
   → app.dart（唯一 MaterialApp；主题/语言/刷新率）
   → app/lib/ui/shell/root_gate.dart (initialOnboardingStep)
-      welcome → officialChannels → remoteHost（打开 `app/lib/ui/remote/remote_screen.dart`）→ ModeHome
+      initialOnboardingStep → remoteHost（打开 `app/lib/ui/remote/remote_screen.dart`）→ ModeHome
   → app/lib/ui/web/mode_home.dart：原生 HomeShell（`app/lib/ui/shell/home_shell.dart`）或 DSH Web（`app/lib/ui/web/web_home.dart`）
       └─ ChatScreen：`app/lib/ui/chat/chat_screen.dart`
 ```
 
 - 没有本机引擎：`runtime_state.dart`/`runtime_bridge.dart`/engine 控制/安全模式/root 终端都已在 Phase B 删除；`HostKind.local` 只是「尚未选择远程主机」的占位。
-- 首启、onboarding 与首启 prefs：`app/lib/ui/onboarding/onboarding_flow.dart`、`app/lib/state/onboarding_state.dart`。
+- 首启与 onboarding：`app/lib/ui/onboarding/onboarding_flow.dart`、`app/lib/ui/shell/root_gate.dart`；只保留 remoteHost 一步，不再保存欢迎页/官方渠道已读标记。
 - 远程连接：`app/lib/state/connection_state.dart`、`app/lib/remote/ssh/`、`app/lib/remote/relay/`、`app/lib/remote/computer/`。
 - 后台保活：`app/lib/runtime/background_keepalive.dart`。
+- 匿名使用统计：客户端采集/账本、隐私页开关/升级提示与 Android 原生 UsagePlugin 已删除；桥接端不再收集 token/功能计数，也不再暴露 usage 路由。`services/share-worker` 的接收路由保留为上游兼容，本 fork 客户端不上报。
 
 ## 3. 按功能找文件（速查）
 
@@ -67,16 +69,19 @@ app/lib/main.dart
 ## 4. 架构护栏与验证
 
 - `flutter analyze`、`flutter test`（需 `NO_PROXY=localhost,127.0.0.1` 与 `DSH_TEST_FONT_DIR` 指向 Noto CJK 字体）。
-- `node --test runtime/tests/*.test.mjs`（Node 22）。
+- `node --test runtime/tests/bridge-*.test.mjs runtime/tests/session-deletion-route.test.mjs`（Node 22；保留的 bridge/会话删除测试）。
 - `python3 app/tool/l10n_merge.py --check`、`python3 app/tool/guide_sync.py --check`、`python3 tooling/check_docs_hygiene.py`。
-- 构建：`bash tooling/build-apk.sh --debug -f arm64 --no-companion`。
+- 构建：`bash tooling/build-apk.sh --debug -f arm64`（已无 `--no-companion` / `--no-star` 参数）。
 - 禁手改生成物：`app/lib/l10n/gen/`、`app/assets/skills/*`、`sdk/plugin-kit/types/`。
 
-## 5. Phase B 后已知遗留
+## 5. Phase B 后已知遗留（可选，非阻塞）
 
-- `runtime/bridge` 的 companion/speech/agents 路由还在（Dart 侧已不用）。
-- Android 原生 `runtime/`、`root/`、`phone/skydive` 共享类尚在。
-- `gateway_p2p_test` 5 项失败未查；文档/第三方声明还有旧内容。
+- 成果已提交并推送到 `fork/slim/android-only`（`cc0f724`）；最终验证与详细交接见工作区 `C:\App\dsh-go-slim\HANDOFF.md`。
+- `packages/dsh_client` 仍有 `companion_*` / `agent_backends_*` API；`runtime/ohos`、`runtime/ios` 及部分旧 runtime 测试仍在仓库。
+- `services/share-worker` 仍有 workshop 引用；README/docs 正文仍有部分上游功能描述（顶部已加 fork 声明；文档门禁通过）。
+- Skydive native 与手机操控耦合，暂保留；是否整体删除待用户确认。
+- `gateway_p2p_test` 的 5 项失败在干净上游 HEAD 同样存在，属于既有环境问题；真机/模拟器验证按用户口径留待以后。
+
 ## 6. 设计稿登记（docs/design/）
 
 - `docs/design/agent-hive.md`

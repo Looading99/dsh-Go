@@ -335,6 +335,8 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
     final blocker = ref.watch(phoneBlockerProvider);
     final status = state.status;
     final ready = state.loaded && status.ready;
+    final available = blocker != PhoneBlocker.remoteHost;
+    final switchValue = available && status.enabled;
     final toggle = _switchHandler(state, blocker);
     final targetSpot = SpotFocus.maybeOf(context)?.target;
     final task = status.task;
@@ -372,13 +374,13 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
                 Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
             child: Text(_statusLine(state, blocker), key: ValueKey(_statusLine(state, blocker))),
           ),
-          onTap: toggle == null ? null : () => _onToggle(!status.enabled),
+          onTap: toggle == null ? null : () => _onToggle(!switchValue),
           trailing: state.toggling
               ? const SizedBox.square(
                   dimension: 22,
                   child: CircularProgressIndicator(strokeWidth: 2, strokeCap: StrokeCap.round),
                 )
-              : Switch(value: status.enabled, onChanged: feelToggle(toggle)),
+              : Switch(value: switchValue, onChanged: feelToggle(toggle)),
         ),
         if (state.policies?.unlocks.isNotEmpty ?? false)
           Padding(
@@ -505,11 +507,11 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
         if (!state.loaded)
           const QuietSpinner(padding: EdgeInsets.symmetric(vertical: 32))
         else if (ready) ...[
-          if (status.enabled) ..._setup(status) else const _WhatItDoes(),
+          if (switchValue) ..._setup(status) else const _WhatItDoes(),
           gap,
           ..._rules(state),
           gap,
-          if (status.enabled) ...[
+          if (switchValue) ...[
             ListPageCard(
               children: [
                 ListPageRow(
@@ -535,7 +537,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
               Spots.phoneBackgroundGuide,
             ].any((spot) => spot.id == targetSpot),
             children: [
-              if (status.enabled) ...[
+              if (switchValue) ...[
                 _floatingBar(),
                 gap,
                 ListPageCard(
@@ -587,7 +589,9 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
                             : Switch(
                                 key: const ValueKey('phone-auto-dismiss-switch'),
                                 value: dismiss,
-                                onChanged: feelToggle(_dismissSaving ? null : (value) => unawaited(_setAutoDismiss(value))),
+                                onChanged: feelToggle(
+                                  _dismissSaving ? null : (value) => unawaited(_setAutoDismiss(value)),
+                                ),
                               ),
                         chevron: false,
                       ),
@@ -709,10 +713,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
   }
 
   ValueChanged<bool>? _switchHandler(PhoneState state, PhoneBlocker? blocker) {
-    if (state.toggling || !state.loaded) return null;
-    if (blocker == PhoneBlocker.notReady) return null;
-    // Without the on-device engine the switch can only be turned off.
-    if (blocker != null && !state.status.enabled) return null;
+    if (state.toggling || !state.loaded || blocker != null) return null;
     return (v) => unawaited(_onToggle(v));
   }
 
@@ -721,8 +722,8 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
     final s = state.status;
     if (!state.loaded) return context.l10n.phoneControlReadingEllipsis;
     if (blocker == PhoneBlocker.notReady) return context.l10n.phoneControlNotReady;
+    if (blocker == PhoneBlocker.remoteHost) return context.l10n.phoneDecisionUnavailable;
     if (!s.enabled) return context.l10n.phoneControlNotEnabled;
-    if (blocker == PhoneBlocker.remoteHost) return context.l10n.phoneControlLocalOnly;
     if (!s.a11y.enabled) return context.l10n.phoneControlNeedsAccessibility;
     return context.l10n.phoneControlReady;
   }

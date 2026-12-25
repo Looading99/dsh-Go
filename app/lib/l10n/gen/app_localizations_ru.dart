@@ -3688,12 +3688,6 @@ class L10nRu extends L10n {
   String get catalogCotTranslationSummary => 'Раскройте размышления и нажмите «Перевести»';
 
   @override
-  String get catalogVoiceInput => 'Голосовой ввод';
-
-  @override
-  String get catalogVoiceInputSummary => 'Микрофон в поле ввода';
-
-  @override
   String get catalogSearch => 'Поиск по чатам';
 
   @override
@@ -12626,9 +12620,6 @@ class L10nRu extends L10n {
   String get phoneControlNotEnabled => 'Выключено';
 
   @override
-  String get phoneControlLocalOnly => 'Доступно только для локального движка';
-
-  @override
   String get phoneControlNeedsAccessibility => 'Остался один шаг: включите спецвозможности';
 
   @override
@@ -13045,7 +13036,7 @@ class L10nRu extends L10n {
 
   @override
   String phoneControlRemoteHint(String host) {
-    return 'DSH на «$host» не может управлять этим телефоном — переключитесь на «Этот телефон»';
+    return 'DSH на «$host» не может управлять этим телефоном. Эта сборка работает только с удалёнными хостами и не содержит локального движка, поэтому управление телефоном недоступно.';
   }
 
   @override
@@ -19117,9 +19108,6 @@ class L10nRu extends L10n {
   String get searchKwPluginsMarket => 'каталог плагинов,установка плагинов,магазин';
 
   @override
-  String get searchKwUsageStats => 'статистика,данные использования,аналитика,телеметрия,анонимно,приватность';
-
-  @override
   String get searchKwQuickPanel => 'свайп,свайп влево,быстрые действия,жест,быстрая панель,быстрый доступ';
 
   @override
@@ -19488,68 +19476,6 @@ class L10nRu extends L10n {
 
   @override
   String get shellGetApiKey => 'Получить API-ключ';
-
-  @override
-  String get shellWelcomeMessage => 'Агент DeepSeek —\nу вас в кармане';
-
-  @override
-  String get shellGetStarted => 'Начать';
-
-  @override
-  String get shellOfficialChannelsTitle => 'Скачивайте только из официальных источников';
-
-  @override
-  String get shellOfficialChannelsMessage =>
-      'Появились поддельные сайты и модифицированные сборки, выдающие себя за DSH Go — они могут содержать вредоносный код. Скачивайте приложение только по официальным ссылкам ниже и никогда из сторонних источников.';
-
-  @override
-  String get shellOfficialDownloadSection => 'Единственные официальные каналы загрузки';
-
-  @override
-  String get shellOfficialGithubRepo => 'Репозиторий GitHub';
-
-  @override
-  String get shellOfficialWebsite => 'Официальный сайт';
-
-  @override
-  String shellOfficialAuthorSection(String author) {
-    return 'Страницы автора · $author';
-  }
-
-  @override
-  String get shellOfficialChannelsContinue => 'Понятно, продолжить';
-
-  @override
-  String get shellUsagePrivacyNotice => 'Использование и конфиденциальность';
-
-  @override
-  String get shellUsageTermsTitle => 'Открытая лицензия и использование';
-
-  @override
-  String get shellUsageTermsBody =>
-      'DSH Go — неофициальное приложение с открытым исходным кодом на базе DeepSeek Harness (AGPL-3.0). Для выбранных моделей, удалённых хостов и плагинов действуют их собственные условия.';
-
-  @override
-  String get shellUsageDisclaimerTitle => 'Риски и отказ от ответственности';
-
-  @override
-  String get shellUsageDisclaimerBody =>
-      'ИИ может ошибаться. Проверяйте важные действия перед запуском команд, изменением файлов или управлением телефоном и выдавайте только нужные разрешения. ПО предоставляется «как есть» в пределах, допускаемых законом, без ограничения ваших законных прав.';
-
-  @override
-  String get shellUsagePrivacyTitle => 'Конфиденциальность';
-
-  @override
-  String get shellUsagePrivacyBody =>
-      'Локальный запуск движка не означает, что модель работает офлайн. Облачные модели, удалённые хосты и сторонние плагины могут обрабатывать данные на своих серверах; функции вроде чтения экрана также могут отправлять содержимое экрана выбранной модели.';
-
-  @override
-  String get shellUsagePrivacyStats =>
-      'Анонимная статистика включена по умолчанию и никогда не содержит чатов, файлов или данных аккаунта. Её можно отключить в разделе «Настройки › Конфиденциальность и обмен».';
-
-  @override
-  String get shellUsagePrivacyAndroid =>
-      'Даже при отключённой статистике Android продолжает учитывать базовую дневную активность. Распознавание текста и сканирование QR-кодов используют Google ML Kit, SDK которого может самостоятельно отправлять телеметрию в Google независимо от этого переключателя.';
 
   @override
   String get shellSearchChats => 'Поиск чатов';
@@ -22158,39 +22084,6 @@ class L10nRu extends L10n {
 
   @override
   String get updateDesktopOpenInstaller => 'Открыть установщик вручную';
-
-  @override
-  String get usageStatsTitle => 'Отправлять анонимную статистику';
-
-  @override
-  String get usageStatsSection => 'Улучшение DSH Go';
-
-  @override
-  String get usageStatsFooter =>
-      'Учитываются только счётчики функций, расход токенов и данные устройства/версии — без чатов, карточек, файлов и аккаунтов. Не влияет на сбор данных Google ML Kit SDK.';
-
-  @override
-  String get usageNoticeBody => 'Без чатов и личных данных.\nМожно отключить в любой момент.';
-
-  @override
-  String get usageUpgradeNotice =>
-      'Новое: анонимная статистика использования, чтобы сделать DSH Go лучше.\nБез чатов и личных данных.';
-
-  @override
-  String get usageV4Welcome => 'Ежедневные сводки по функциям и токенам. Без чатов. Можно отключить в любой момент.';
-
-  @override
-  String get usageV4Notice => 'Ежедневные сводки по использованию функций, расходу токенов и сбоям. Без чатов.';
-
-  @override
-  String get usageUpgradeLearn => 'Подробнее';
-
-  @override
-  String get usageUpgradeOff => 'Отключить';
-
-  @override
-  String get usageStatsAndroidFooter =>
-      'Отправляет анонимную статистику функций (без чатов, файлов и аккаунтов). При отключении на Android учитывается только базовая дневная активность.';
 
   @override
   String viewArtifactSaved(String value) {
