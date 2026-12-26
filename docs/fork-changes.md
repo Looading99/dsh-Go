@@ -54,4 +54,5 @@
 
 - 架构和代码位置见 [architecture.md](architecture.md)，使用指南入口见 [guide/README.md](guide/README.md)。
 - 使用指南和 `docs/design/` 中仍有上游原文；它们描述到本文已移除的功能时只作历史参考，当前行为以本文和源码为准。
+- 已删除没有当前功能对应的上游文档：`docs/release.md`、`docs/testing/device-probes.md`、`docs/pets/`、`docs/live2d/`、`docs/forum/`、`docs/ops/`。
 - 工作区交接只记录进度、验证与待办，不再复制本清单。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare GitHub release assets for an in-app update (see docs/release.md).
+"""Prepare GitHub release assets for an in-app update.
 
 Takes the version name from app/pubspec.yaml and the build number from the
 APKs themselves (aapt2), copies them to dist/ under their release names, and

@@ -1,6 +1,6 @@
 // dshgo-share (docs/design/sharing.md). No secrets here: ADMIN_KEY,
 // BETA_SECRET and USAGE_SECRET are Worker secrets (provision.sh, beta-keys.sh
-// init, docs/release.md「统计」), and so is the optional GITHUB_TOKEN (the home
+// init), and so is the optional GITHUB_TOKEN (the home
 // page's star count, src/github.ts); the API token is passed in by the scripts.
 // The account id and the KV namespace id below are placeholders in the public
 // tree: the scripts take the real ones from the environment or ~/keys and run
@@ -104,7 +104,7 @@
     "UPLOADS_PER_HOUR": "20",
     "MAX_BYTES": "20971520",
     // "key": /beta asks for an access key (the private beta). "public": anyone
-    // downloads at /download, and /beta redirects there (docs/release.md「公测」).
+    // downloads at /download, and /beta redirects there.
     "DOWNLOAD_ACCESS": "public",
     // The public download bucket dshgo-dl (releases only), files at
     // <base>download/<version>/<file>, the latest manifest at <base>update.json.

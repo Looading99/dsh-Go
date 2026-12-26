@@ -2,7 +2,6 @@
 ##
 ## 用法：放到 /var/discourse/containers/app.yml，然后
 ##   cd /var/discourse && ./launcher rebuild app
-## 部署步骤见 docs/forum/deploy.md。
 ##
 ## 基于官方 discourse_docker samples/standalone.yml（2026-10 版）改写，
 ## 默认值面向 2 GB 内存的 VPS；4 GB 的推荐值写在对应行的注释里。

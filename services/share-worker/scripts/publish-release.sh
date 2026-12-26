@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes a build (docs/release.md「发版到三条线路」). From <dist> (tooling/release_assets.py),
+# Publishes a build. From <dist> (tooling/release_assets.py),
 # every file SHA256SUMS lists (the APKs, the delta patches) and SHA256SUMS itself
 # go to every route:
 #

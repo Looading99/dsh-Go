@@ -22,7 +22,7 @@ import 'artifacts.dart';
 
 /// In-app updates: daily check of our release copy and GitHub Releases (with
 /// mirror fallback), a delta patch or the whole APK with resume, SHA-256
-/// check, PackageInstaller install. Conventions in `docs/release.md`.
+/// check, PackageInstaller install.
 
 // ── Seams (tests override these) ─────────────────────────────────────────────
 

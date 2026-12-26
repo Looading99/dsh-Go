@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 
 /// Builds a release's APK from the installed one and a `DSHDLT01` patch
-/// (docs/release.md). Big-endian throughout:
+/// Big-endian throughout:
 ///
 /// ```text
 /// header  "DSHDLT01" · SHA-256 of the base APK (32 bytes) · SHA-256 of the target (32) · target length (u64)

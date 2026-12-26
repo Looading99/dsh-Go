@@ -18,8 +18,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 #
 # dsh-go: only the version name is kept here. `+1` is a placeholder: the
-# versionCode is the build minute, stamped by tooling/build-apk.sh (see
-# docs/release.md「构建号」). Don't bump it by hand.
+# versionCode is the build minute, stamped by tooling/build-apk.sh.
+# Don't bump it by hand.
 version: 2.3.3+1
 
 environment:

@@ -7,7 +7,6 @@
 ## 用法：复制成 /var/discourse/containers/app.yml（文件名决定容器名，
 ## infra/forum/scripts/ 下的脚本默认找名为 app 的容器），然后
 ##   cd /var/discourse && ./launcher rebuild app
-## 现有代理的配置示例见 docs/forum/deploy.md「3B 反向代理模式」。
 ##
 ## 所有需要你填的值都标成 <<FILL: 说明>>。YAML 对缩进很敏感：只改引号里的值。
 

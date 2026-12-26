@@ -43,7 +43,7 @@
 | Worker & 域名 | `dshgo-share` → `go.chimneys.ai`（公开下载桶域名 `dl.chimneys.ai`） |
 | R2 桶 | `dshgo-share`（私有：托管密文、工坊状态）；`dshgo-dl`（公开读：发版产物、工坊公开包、`market/` 索引） |
 | KV / Durable Object | `dshgo-share-quota`（限额）；`BetaGuard`（内测通道）；`StatsSalt`（日轮换匿名盐） |
-| Analytics Engine | `dshgo_downloads`、`dshgo_checks`、`dshgo_usage`（不存 IP，统计维度见 [usage-metrics.md](usage-metrics.md) 与 [../release.md](../release.md)） |
+| Analytics Engine | `dshgo_downloads`、`dshgo_checks`、`dshgo_usage`（不存 IP，统计维度见 [usage-metrics.md](usage-metrics.md)） |
 | Secrets（仅仓库外） | `ADMIN_KEY`、`BETA_SECRET`、`USAGE_SECRET` |
 
 ## 最小验证命令

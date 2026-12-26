@@ -1,5 +1,5 @@
 /// Where in-app updates come from. Everything network-facing about updates is
-/// configured here; the conventions and trade-offs are in `docs/release.md`.
+/// configured here.
 ///
 /// Checks compare our own release feed and GitHub's manifest. Beta builds
 /// also compare their channel ([UpdateChannel], `go.chimneys.ai/beta/update.json`).
@@ -327,6 +327,6 @@ class DownloadUrl {
   String toString() => url.toString();
 }
 
-/// Release asset names (docs/release.md).
+/// Release asset names.
 const updateManifestName = 'update.json';
 const checksumsName = 'SHA256SUMS';
