@@ -12,12 +12,6 @@ import '../../engine_settings/web_search_page.dart';
 import '../../features/agent_presets_page.dart';
 import '../../features/all_features_page.dart';
 import '../../features/permission_page.dart';
-import '../../phone/always_allow_page.dart';
-import '../../phone/app_rules_page.dart';
-import '../../phone/dnd_mode_page.dart';
-import '../../phone/phone_control_screen.dart';
-import '../../phone/phone_skills_page.dart';
-import '../../phone/phone_unlock_page.dart';
 import '../../plugins/plugin_inventory_page.dart';
 import '../../plugins/plugins_screen.dart';
 import '../../providers/providers_page.dart';
@@ -48,13 +42,7 @@ Widget settingsPage(SettingsPageId id, {String? sessionId}) => switch (id) {
   SettingsPageId.performance => const PerformancePage(),
   SettingsPageId.notifications => const NotificationSettingsPage(),
   SettingsPageId.sharedLinks => const HostedLinksPage(),
-  SettingsPageId.phone => const PhoneControlScreen(),
-  SettingsPageId.phoneAppRules => const PhoneAppRulesPage(),
-  SettingsPageId.phoneAlwaysAllow => const PhoneAlwaysAllowPage(),
   SettingsPageId.privilegeAccess => const PrivilegePage(),
-  SettingsPageId.phoneDnd => const PhoneDndPage(),
-  SettingsPageId.phoneSkills => const PhoneSkillsPage(),
-  SettingsPageId.phoneUnlocks => const PhoneUnlockPage(),
   SettingsPageId.background => const BackgroundGuidePage(),
   SettingsPageId.systemAccess => const SystemAccessPage(),
   SettingsPageId.diagnostics => const DiagnosticsPage(),

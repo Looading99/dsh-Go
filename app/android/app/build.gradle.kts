@@ -196,8 +196,7 @@ android {
         release {
             // Use the release key when configured; local builds without key.properties fall back to debug.
             signingConfig = signingConfigs.getByName(if (keyProps.isEmpty) "debug" else "release")
-            // Ours on top of Flutter's: phone control's privileged process and
-            // its TLS libraries are reached by class name (see the file).
+            // Ours on top of Flutter's: libraries reached by class name (see the file).
             proguardFiles("proguard-rules.pro")
         }
     }
@@ -229,8 +228,6 @@ dependencies {
     // 1.23.2 crashed on Snapdragon 8 Elite with Android 16 (SME, onnxruntime#27884).
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.27.0")
-    // Bundled Chinese OCR. SDK statistics disclosed separately; initialization is opt-in per use.
-    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     testImplementation("junit:junit:4.13.2")
     // Android stubs do not implement JSONObject in local JVM upgrade tests.
     testImplementation("org.json:json:20240303")
@@ -238,14 +235,15 @@ dependencies {
     // .tar.xz support for the rootfs bundle.
     implementation("org.tukaani:xz:1.10")
 
-    // 不打扰模式 (phone/background): a shell-uid privileged display via Shizuku.
+    // ML Kit common backs the pairing scanner; text recognition also remains linked here.
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    // Shizuku API for the self-update installation route.
     implementation("dev.rikka.shizuku:api:13.1.5")       // MIT
     implementation("dev.rikka.shizuku:provider:13.1.5")  // MIT
     implementation("androidx.webkit:webkit:1.15.0") // Apache-2.0: web islands' force dark (webview_flutter's own version)
     // Apache-2.0: the app's clips (launch/LaunchClipPlugin.kt). Its one-item repeat buffers the
     // next round before the seam, so a video wallpaper loops without a pause; MediaPlayer's didn't.
     implementation("androidx.media3:media3-exoplayer:1.8.0")
-    implementation("io.github.webrtc-sdk:android:150.7871.04")
 }
 
 if (variantSuffix.isNotEmpty()) {

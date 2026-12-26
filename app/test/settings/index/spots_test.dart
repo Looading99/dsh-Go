@@ -89,7 +89,7 @@ void main() {
   test('全部功能\'s 设置 cards are settings pages, by the same names', () {
     final section = featureSections.singleWhere((s) => s.id == settingsFeatureSection);
     expect(featureSections.last, section, reason: 'the last group');
-    expect([for (final i in section.items) i.id], ['models', 'permission', 'phone', 'remote']);
+    expect([for (final i in section.items) i.id], ['models', 'permission', 'remote']);
     for (final item in section.items) {
       final page = SettingsIndex.pageForLink(item.id);
       expect(page, isNotNull, reason: item.id);
@@ -101,14 +101,8 @@ void main() {
   });
 
   test('the way there reads like the guide; a result path names the hub group', () {
-    expect(SettingsIndex.trail(Spots.phoneConfirm, zh), ['设置', '手机操控', '确认方式']);
-    expect(SettingsIndex.trail(SettingsIndex.entry(SettingsPageId.phone), zh), ['设置', '手机操控']);
-    expect(SettingsIndex.trail(Spots.phoneConfirm, en), ['Settings', 'Phone control', 'Confirmation']);
     // A page shows the pages down to itself; a row the page it is on.
-    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.phone), zh), ['设置', '能力', '手机操控']);
-    expect(SettingsIndex.path(Spots.phoneConfirm, zh), ['设置', '能力', '手机操控']);
     expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.permission), zh), ['设置', 'AI', '权限']);
-    expect(SettingsIndex.path(Spots.phoneFiles, en), ['Settings', 'AI', 'Permissions']);
     expect(SettingsIndex.path(Spots.chatTextSize, zh), ['设置', zh.hubSettingsAppearance]);
   });
 }

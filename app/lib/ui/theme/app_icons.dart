@@ -466,7 +466,7 @@ abstract final class AppIcons {
   /// 设置 › 隐私与分享.
   static const privacy = DshGlyphs.lockKey;
 
-  // ── 手机操控 ────────────────────────────────────────────────
+  // ── 能力 ────────────────────────────────────────────────
   static const phoneControl = DshGlyphs.handTap;
   static const readScreen = DshGlyphs.scan;
   static const askFirst = DshGlyphs.handPalm;

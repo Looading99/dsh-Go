@@ -6,7 +6,7 @@
 
 ## 0. 一页全景
 
-- App：Flutter（`app/lib`）— DSH 自带聊天、子代理/Agent 团队、Agent 预设、插件市场、主题包、分享、手机操控、通知。
+- App：Flutter（`app/lib`）— DSH 自带聊天、子代理/Agent 团队、Agent 预设、插件市场、主题包、分享、通知。
 - 远程主机：`app/lib/remote/`（SSH / Relay / Computer link）、`app/lib/state/connection_state.dart`、`hosts_state.dart`。
 - 桥：`runtime/bridge/`（`dsh-go-bridge`，挂到 DSH 引擎的 `/dsh-go/v1/*` 路由）。
 - 引擎补丁：`runtime/patches/`、`runtime/locks/`、`runtime/session-deletion/`。
@@ -57,7 +57,6 @@ app/lib/main.dart
 | 插件市场 | `app/lib/ui/plugins/`、`app/lib/state/plugins_state.dart` |
 | 主题包 | `app/lib/themes/`、`app/lib/state/appearance_state.dart` |
 | 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share_code/` |
-| 手机操控 | `app/lib/ui/phone/`、`app/lib/state/phone_state.dart`、`app/lib/phone/` |
 | Root / Shizuku 授权页 | `app/lib/ui/settings/privilege_page.dart`、`app/lib/update/privileged_installer.dart`、`app/lib/state/update_state.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt`、`update/privileged/PrivilegedSelfUpdater.kt` |
 | 特权通道 / 自更新安装（Shizuku / Root） | `app/lib/update/privileged_installer.dart`、`app/lib/ui/update/update_sheet.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/privileged/`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt` |
 | 通知 | `app/lib/notify/`、`app/lib/state/notify_state.dart` |
@@ -94,8 +93,6 @@ app/lib/main.dart
 - `docs/design/native-plugins-protocol.md`
 - `docs/design/native-plugins-views.md`
 - `docs/design/pets.md`
-- `docs/design/phone-control.md`
-- `docs/design/phone-runtime.md`
 - `docs/design/plugin-config.md`
 - `docs/design/plugin-seams.md`
 - `docs/design/polish-guide.md`

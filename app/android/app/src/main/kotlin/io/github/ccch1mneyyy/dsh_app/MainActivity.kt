@@ -26,7 +26,6 @@ import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
 import io.github.ccch1mneyyy.dsh_app.launch.LaunchScreen
 import io.github.ccch1mneyyy.dsh_app.launch.LaunchThemeSync
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.remote.RemoteBackgroundService
 import io.github.ccch1mneyyy.dsh_app.text.CachedTextActions
 import java.lang.ref.WeakReference
@@ -100,15 +99,10 @@ class MainActivity : FlutterActivity() {
         startedCount = (startedCount - 1).coerceAtLeast(0)
         RemoteBackgroundService.onHostStopped()
         super.onStop()
-        PhoneControl.peek()?.onAppVisibilityChanged(resumed = false)
     }
 
     override fun onResume() {
         super.onResume()
-        io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.peek()?.let { bg ->
-            (PhoneControl.peek()?.background ?: bg).restoreKeptChannel()
-        }
-        PhoneControl.peek()?.onAppVisibilityChanged(resumed = true)
         inForeground = true
         // Another app may have been changed meanwhile.
         textActions?.forget()
@@ -195,7 +189,6 @@ class MainActivity : FlutterActivity() {
         inForeground = false
         applyRefreshRate()
         super.onPause()
-        PhoneControl.peek()?.onAppVisibilityChanged(resumed = false)
     }
 
     /** Per activity: the handler acts on this activity, so it goes with it (see [cleanUpFlutterEngine]). */

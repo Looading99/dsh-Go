@@ -1,16 +1,15 @@
 package io.github.ccch1mneyyy.dsh_app.notify
 
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.Json
 
 /**
  * What the live activity says: one ongoing notification Android 16 promotes to a Live Update (the
  * status bar chip, the top of the shade, the lock screen), and that HyperOS, ColorOS, MagicOS and
  * One UI draw in their islands / chips. Pure, so the JVM tests cover it.
  *
- * Two sources: phone control (native, [LiveActivity] builds it) and the agent's runs (reduced in
- * Dart, `lib/notify/live_activity.dart`, from the same signals as the pet). Phone control wins:
- * DSH driving the phone is what the person must be able to see and stop.
+ * The agent's runs are reduced in Dart (`lib/notify/live_activity.dart`, from the same signals as
+ * the pet).
  */
 data class LiveContent(
     val kind: Kind,
@@ -30,12 +29,6 @@ data class LiveContent(
     val sessionId: String? = null,
     val host: String? = null,
     val eventId: String? = null,
-    /** Phone control: the task its 停止操作 stops (never whichever is selected at tap time). */
-    val phoneTaskId: Long? = null,
-    /** Phone control: paused, so its key says 继续. */
-    val phonePaused: Boolean = false,
-    /** Phone control: the app whose icon goes with it (the island shows it), once there is one; null: the pet or DSH's own. */
-    val iconApp: String? = null,
     /** Concise 2-6 char label for Xiaomi HyperOS bigIslandArea; avoids mid-word clipping. */
     val focusChip: String? = null,
     /** Pending approval request ID when [kind] is [Kind.WAITING] and inline approve/deny applies. */
@@ -44,7 +37,7 @@ data class LiveContent(
     val approveLabel: String? = null,
     val declineLabel: String? = null,
     /** True while any session is still running across connected hosts. */
-    val hasActiveRuns: Boolean = (kind == Kind.PHONE || kind == Kind.RUNNING),
+    val hasActiveRuns: Boolean = (kind == Kind.RUNNING),
     /** Theme accent ARGB int; part of equality so palette changes trigger immediate repost. */
     val accentArgb: Int? = null,
     /** Extra concurrent runs or pending items (0 = single). */
@@ -55,7 +48,6 @@ data class LiveContent(
     val stopAllowed: Boolean = true,
 ) {
     enum class Kind(val wire: String) {
-        PHONE("phone"),
         WAITING("waiting"),
         RUNNING("running"),
         DONE("done"),
@@ -67,7 +59,7 @@ data class LiveContent(
     }
 
     /** Still going: an indeterminate bar, refreshed while it lasts. */
-    val busy: Boolean get() = kind == Kind.PHONE || kind == Kind.RUNNING
+    val busy: Boolean get() = kind == Kind.RUNNING
 
     /** A finish, shown for a moment: posted with a short timeout in case no update follows. */
     val ending: Boolean get() = kind == Kind.DONE || kind == Kind.FAILED
@@ -100,7 +92,7 @@ data class LiveContent(
         /** The agent's live activity as Dart sends it; null for a missing or malformed one. */
         fun fromMap(m: Map<*, *>?, extras: Map<*, *>? = null): LiveContent? {
             m ?: return null
-            val kind = Kind.parse(m["kind"])?.takeIf { it != Kind.PHONE } ?: return null
+            val kind = Kind.parse(m["kind"]) ?: return null
             val title = (m["title"] as? String)?.takeIf { it.isNotBlank() } ?: return null
             fun raw(key: String): Any? = m[key] ?: extras?.get(key)
             fun str(key: String, max: Int) = (raw(key) as? String)?.takeIf { it.isNotEmpty() }?.take(max)
@@ -128,9 +120,6 @@ data class LiveContent(
                 stopAllowed = (raw("canStop") as? Boolean) ?: true,
             )
         }
-
-        /** Phone control first, then the agent. */
-        fun pick(phone: LiveContent?, agent: LiveContent?): LiveContent? = phone ?: agent
 
         /** Derives `<hostKind>:<hostId>|<sessionId>` from an encoded HostRef JSON string. */
         fun groupFor(hostEncoded: String, sessionId: String): String {

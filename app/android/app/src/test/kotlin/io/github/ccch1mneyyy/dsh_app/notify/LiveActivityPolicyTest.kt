@@ -39,7 +39,7 @@ class LiveActivityPolicyTest {
             decideNullTransition(permitted = true, explicitClear = true, currentShown = running, holdExpired = false),
         )
         // Non-running states and null never hold.
-        for (kind in listOf(LiveContent.Kind.DONE, LiveContent.Kind.FAILED, LiveContent.Kind.WAITING, LiveContent.Kind.PHONE)) {
+        for (kind in listOf(LiveContent.Kind.DONE, LiveContent.Kind.FAILED, LiveContent.Kind.WAITING)) {
             assertEquals(
                 LiveNullAction.CANCEL_NOW,
                 decideNullTransition(permitted = true, explicitClear = false, currentShown = content(kind), holdExpired = false),
@@ -146,22 +146,6 @@ class LiveActivityPolicyTest {
         assertFalse(old.settings)
         assertFalse(old.focusNeedsEnable)
         assertEquals("none", old.backend)
-    }
-
-    @Test fun islandSupportAllowsPixelSamsungAndGlobalVivoWhenPromotable() {
-        // Pixel (vendor == null) with Android 16 promotion active.
-        assertEquals(true to true, computeIslandSupport(null, canPromote = true, focusAllowed = false, enabled = true, posts = true))
-        // Samsung One UI 8+ with Android 16 promotion active.
-        assertEquals(true to true, computeIslandSupport(VendorSettings.SAMSUNG, canPromote = true, focusAllowed = false, enabled = true, posts = true))
-        // Global vivo OriginOS 6 QPR1+ with Android 16 promotion active.
-        assertEquals(true to true, computeIslandSupport(VendorSettings.VIVO, canPromote = true, focusAllowed = false, enabled = true, posts = true))
-        // CN vivo OriginOS 6 QPR0 (no promotion, no Focus).
-        assertEquals(false to false, computeIslandSupport(VendorSettings.VIVO, canPromote = false, focusAllowed = false, enabled = true, posts = true))
-        // ColorOS / MagicOS still report vendor support before promotion is toggled on.
-        assertEquals(true to false, computeIslandSupport(VendorSettings.OPPO, canPromote = false, focusAllowed = false, enabled = true, posts = true))
-        assertEquals(true to false, computeIslandSupport(VendorSettings.HONOR, canPromote = false, focusAllowed = false, enabled = true, posts = true))
-        // Blocked channel prevents showing even when promotion is granted.
-        assertEquals(true to false, computeIslandSupport(null, canPromote = true, focusAllowed = false, enabled = true, posts = false))
     }
 
     @Test fun approvalActionPayloadMatchesWireContractAndLegacyKeys() {

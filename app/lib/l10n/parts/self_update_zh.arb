@@ -2,7 +2,7 @@
   "selfUpdateTransport": "安装路线",
   "selfUpdateSystem": "正常安装（默认）",
   "selfUpdateShizuku": "Shizuku",
-  "selfUpdateNativeConfirm": "仅安装校验通过的本应用更新，仍需系统弹窗确认。授权 Shizuku 不等于直接安装，也无需开手机操控。",
+  "selfUpdateNativeConfirm": "仅安装校验通过的本应用更新，仍需系统弹窗确认。授权 Shizuku 不等于直接安装。",
   "selfUpdateAuthorize": "申请更新用 Shizuku 授权",
   "selfUpdateRefresh": "刷新通道状态",
   "selfUpdateShizukuStatus": "Shizuku：{status}",

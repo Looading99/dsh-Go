@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.update.privileged
 
-import io.github.ccch1mneyyy.dsh_app.phone.background.RootProcess
+import io.github.ccch1mneyyy.dsh_app.root.RootProcess
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit

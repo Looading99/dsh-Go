@@ -23,7 +23,6 @@
   "stateOpenPage": "打开网页",
   "stateWebSearch": "联网搜索",
   "stateAlertQuestion": "问你一个问题",
-  "statePhoneNotReady": "手机操控模块未就绪",
   "stateDeepSeekAccount": "DeepSeek 账号",
   "stateAccountUnreachable": "连不上 DeepSeek",
   "stateAccountUnavailable": "DeepSeek 暂时无法登录",

@@ -19,7 +19,6 @@ import '../common/feature_tile.dart';
 import '../agents/team_page.dart';
 import '../cordis/cordis_page.dart';
 import '../files/files_page.dart';
-import '../phone/phone_control_screen.dart';
 import '../plugins/native/native_taps.dart' show openNativeCanvas;
 import '../plugins/plugin_detail_sheet.dart';
 import '../plugins/plugins_screen.dart';
@@ -375,14 +374,6 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.permissions,
       requiresDsh: true,
       native: (id) => PermissionPage(sessionId: id),
-    ),
-    FeatureItem.localized(
-      id: 'phone',
-      title: (l10n) => l10n.catalogPhoneControl,
-      summary: (l10n) => l10n.catalogPhoneControlSummary,
-      icon: AppIcons.phoneControl,
-      tile: FeatureKind.phone,
-      native: (_) => const PhoneControlScreen(),
     ),
     FeatureItem.localized(
       id: 'remote',

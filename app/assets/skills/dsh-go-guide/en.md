@@ -1,6 +1,6 @@
 # dsh-go guide (Android remote client)
 
-This guide covers the current Android dsh-go only. This build connects to remote hosts (SSH, DSH Remote, paired computers) and does not run DSH on this phone. Chats, workspaces, terminals, plugins and automations live on the selected host; the phone provides the interface and the connection. The Phone control entry always says unavailable, and Root & Shizuku only shows authorization status and requests access. Do not promise features this guide does not cover.
+This guide covers the current Android dsh-go only. This build connects to remote hosts (SSH, DSH Remote, paired computers) and does not run DSH on this phone. Chats, workspaces, terminals, plugins and automations live on the selected host; the phone provides the interface and the connection. This build has no phone control; Root & Shizuku only shows authorization status and requests access. Do not promise features this guide does not cover.
 
 ## Connecting a remote host
 
@@ -53,6 +53,6 @@ This guide covers the current Android dsh-go only. This build connects to remote
 ## Updates and diagnostics
 
 - Settings → About DSH Go → Check for updates: read the update notes, download the update, then tap Install after verification. There is no extra native confirmation dialog. The update sheet offers the available install routes, such as normal, Shizuku or Root. If installation fails, follow the prompt to export the APK. Shizuku accepts only the shell identity (UID 2000); an unauthorized channel shows its own message.
-- Settings → Root & Shizuku shows authorization status and requests access. Root and Shizuku are only permission channels for self-update and Phone control; this page gives no command console.
+- Settings → Root & Shizuku shows authorization status and requests access. Root and Shizuku are only permission channels for self-update; this page gives no command console.
 - Settings → Diagnostics can show this phone's diagnostics, let AI read them (only after you confirm), or export a diagnostics bundle.
 - Credentials such as API keys, passwords and private keys stay on this phone. Clearing app data or uninstalling loses them; enter them again.

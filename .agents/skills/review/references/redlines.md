@@ -26,7 +26,7 @@ Riverpod provider 的 autoDispose 生命周期、mux generation、连接对象�
 只暂存明确路径，不用 `git add .`/`-A`；不 stash 藏他人改动；不 force push main 或重写共享历史，除非用户明确要求；重写后必须重建受影响的分支与 PR；未经要求不 commit/push/tag/release。
 
 ## 9. 构建与真机契约｜⚠️/❌
-APK 构建走 `tooling/build-apk.sh`；Flutter widget 测试需要对应架构引擎；手机操控/PRoot/直接启动/更新安装改动须真机验证，桌面结果不能替代。声称跑过不存在的命令即阻断。
+APK 构建走 `tooling/build-apk.sh`；Flutter widget 测试需要对应架构引擎；Android 进程/更新安装改动须真机验证，桌面结果不能替代。声称跑过不存在的命令即阻断。
 
 ## 10. 范围与文档纪律｜⚠️/❌
 一 PR 一主题；不夹带无关格式化、依赖升级、上游同步树、本地配置；严禁提交无主过程 `.md`（单补丁 `docs/maintenance/` 合同、进度日记、波次笔记、`docs/_wip/`）或破坏 `tooling/check_docs_hygiene.py` 门禁。越界到不可可靠审查/回滚或触犯 CI 文档门禁按 ❌，少量可独立剔除 churn 按 ⚠️。

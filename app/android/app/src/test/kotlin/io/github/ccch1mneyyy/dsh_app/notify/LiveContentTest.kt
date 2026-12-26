@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.notify
 
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -163,14 +163,6 @@ class LiveContentTest {
         assertEquals("完成", done.chipWords)
         assertTrue(done.ending)
         assertFalse(done.busy)
-    }
-
-    @Test fun phoneControlOutranksTheAgent() {
-        val agent = LiveContent.fromMap(running)!!
-        val phone = LiveContent(LiveContent.Kind.PHONE, "DSH 正在操作手机", "点击「发送」", "操作中", "DSH 正在操作手机")
-        assertSame(phone, LiveContent.pick(phone, agent))
-        assertSame(agent, LiveContent.pick(null, agent))
-        assertNull(LiveContent.pick(null, null))
     }
 
     @Test fun xiaomiFocusTemplate() {

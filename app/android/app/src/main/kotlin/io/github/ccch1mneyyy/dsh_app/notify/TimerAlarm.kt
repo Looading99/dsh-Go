@@ -14,7 +14,6 @@ import io.flutter.plugin.common.MethodCall
 import io.github.ccch1mneyyy.dsh_app.MainActivity
 import io.github.ccch1mneyyy.dsh_app.R
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneNotificationMarker
 import io.github.ccch1mneyyy.dsh_app.theme.ThemeAccent
 
 /**
@@ -79,13 +78,13 @@ internal object TimerAlarm {
             val public = Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_dsh)
                 .setColor(ThemeAccent.notificationColor(context))
-                .setContentTitle(PhoneNotificationMarker.label(AppStrings.APP_NAME))
+                .setContentTitle(AppStrings.APP_NAME)
                 .setContentText(intent.getStringExtra("publicText"))
                 .build()
             val notification = Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_dsh)
                 .setColor(ThemeAccent.notificationColor(context))
-                .setContentTitle(PhoneNotificationMarker.label(intent.getStringExtra("title") ?: AppStrings.APP_NAME))
+                .setContentTitle(intent.getStringExtra("title") ?: AppStrings.APP_NAME)
                 .setContentText(intent.getStringExtra("text"))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)

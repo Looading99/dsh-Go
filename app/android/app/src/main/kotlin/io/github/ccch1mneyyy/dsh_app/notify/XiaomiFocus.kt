@@ -10,7 +10,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.Json
 import io.github.ccch1mneyyy.dsh_app.runtime.VendorSettings
 import java.util.Locale
 
@@ -78,7 +78,6 @@ object XiaomiFocus {
     )
 
     private fun kindFallback(kind: LiveContent.Kind): String = when (kind) {
-        LiveContent.Kind.PHONE -> "Phone"
         LiveContent.Kind.WAITING -> "Wait"
         LiveContent.Kind.RUNNING -> "Run"
         LiveContent.Kind.DONE -> "Done"

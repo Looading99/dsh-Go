@@ -8,7 +8,6 @@ import '../../state/android_features.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
 import '../common/list_page_row.dart';
-import '../phone/phone_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -192,8 +191,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
       text = appL10n.pluginsBackgroundNoDoneAlerts;
       channel = 'done';
     }
-    return PhoneNote(
-      tone: NoteTone.warn,
+    return _NotifyNote(
       icon: AppIcons.notificationsOff,
       title: title,
       text: text,
@@ -301,6 +299,60 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
           ],
         ),
       ],
+    );
+  }
+}
+
+/// A tinted warning callout above the notification switches.
+class _NotifyNote extends StatelessWidget {
+  const _NotifyNote({required this.title, required this.text, required this.icon, required this.action, required this.margin});
+
+  final String title;
+  final String text;
+  final IconData icon;
+  final Widget? action;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = DshColors.of(context);
+    final fg = colors.onWarningContainer;
+    return Padding(
+      padding: margin,
+      child: Semantics(
+        container: true,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colors.warningContainer,
+            shape: const RoundedSuperellipseBorder(borderRadius: AppShape.radiusMd),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(icon, size: 20, color: fg),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: theme.textTheme.titleSmall?.copyWith(color: fg)),
+                      const SizedBox(height: 2),
+                      Text(text, style: theme.textTheme.bodySmall?.copyWith(color: fg, height: 1.5)),
+                      if (action case final action?) ...[const SizedBox(height: 6), action],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

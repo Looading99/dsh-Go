@@ -23,7 +23,6 @@
   "stateOpenPage": "Open web page",
   "stateWebSearch": "Web search",
   "stateAlertQuestion": "A question for you",
-  "statePhoneNotReady": "Phone control isn’t ready",
   "stateDeepSeekAccount": "DeepSeek account",
   "stateAccountUnreachable": "Can’t reach DeepSeek",
   "stateAccountUnavailable": "DeepSeek sign-in is unavailable",

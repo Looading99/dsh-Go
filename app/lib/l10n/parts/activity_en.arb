@@ -429,9 +429,7 @@
   "activityTipRemoteHosts": "Connect PCs via Remote or SSH",
   "activityTipAllFeatures": "Use the hub button for all tools",
   "activityTipSchedules": "Use Schedules for recurring runs",
-  "activityTipAndroidPhoneControl": "Phone Control lets AI tap for you",
   "activityTipIosLinux": "Add Alpine Linux in Local Engine",
-  "activityTipIosPhoneControl": "Phone Control uses local dev link",
   "activityTipOhosSystemActions": "System Actions opens apps for you",
   "activityTipOhosLinux": "Enable Linux in Settings for CLI"
 }

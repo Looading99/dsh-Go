@@ -5,7 +5,6 @@
 //   dsh-go-diagnostics-20261024-153012.zip
 //   ├── summary.json       app and DSH versions, device, connection kind
 //   ├── settings.json      app settings, secrets reduced to "set or not"
-//   ├── system-ime.json    input-method evidence, only when the person agreed
 //   ├── app-evidence.json  bounded failure evidence the native side kept
 //   └── app-errors.json    the app's own error log (when there are errors)
 //
@@ -18,17 +17,13 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../phone/phone_channel.dart';
 import '../performance/performance_state.dart';
 import '../state/app_info.dart';
 import '../state/connection_state.dart';
 import '../state/settings_state.dart';
-import '../state/phone_state.dart' show phoneChannelProvider;
 import 'diagnostics_channel.dart';
 import 'app_error_log.dart';
 import 'redact.dart';
-import 'system_ime_diagnostics.dart';
-import 'system_ime_evidence.dart';
 import 'zip_writer.dart';
 
 /// Everything a bundle is made of, read from the app and Android.
@@ -37,19 +32,14 @@ class DiagnosticsSnapshot {
     required this.at,
     required this.settings,
     this.native = const NativeDiagnostics(),
-    this.phone = const PhoneStatus.notReady(),
     this.connection = const {},
     this.performance = const {},
     this.appErrors = const [],
-    this.systemIme,
   });
 
   final DateTime at;
   final AppSettings settings;
   final NativeDiagnostics native;
-
-  /// A current local status sample; notReady means no observation, not disabled.
-  final PhoneStatus phone;
 
   /// Last observed connection state and remote link stage; may be stale.
   /// `not_observed` means no active observation is currently retained.
@@ -57,8 +47,6 @@ class DiagnosticsSnapshot {
   final Map<String, Object?> performance;
   final List<AppErrorRecord> appErrors;
 
-  /// Only a deliberate manual publication/export includes retained opt-in evidence.
-  final SystemImeEvidence? systemIme;
 }
 
 abstract final class DiagnosticsBundle {
@@ -79,14 +67,6 @@ abstract final class DiagnosticsBundle {
       'app': {'version': AppInfo.version, ...s.native.app},
       'device': s.native.device,
       'manifest': s.native.manifest,
-      'phone': {
-        'available': s.phone.ready,
-        if (s.phone.ready) ...{
-          'enabled': s.phone.enabled,
-          'bridgeListening': s.phone.bridgeListening,
-          'a11y': {'enabled': s.phone.a11y.enabled, 'serviceConnected': s.phone.a11y.serviceConnected},
-        },
-      },
       'connection': s.connection,
       'performance': s.performance,
       'voice': voiceDiagnosticsFacts(s.native.voice),
@@ -114,7 +94,6 @@ abstract final class DiagnosticsBundle {
     return [
       jsonFile('summary.json', summary(s)),
       jsonFile('settings.json', settingsSummary(s.settings)),
-      if (s.systemIme case final evidence?) jsonFile('system-ime.json', evidence.toJson()),
       if (s.native.evidence.isNotEmpty) jsonFile('app-evidence.json', diagnosticEvidenceFacts(s.native.evidence)),
       if (s.appErrors.isNotEmpty) jsonFile('app-errors.json', s.appErrors.map((error) => error.toJson()).toList()),
     ];
@@ -125,10 +104,9 @@ abstract final class DiagnosticsBundle {
 
 /// Reads a [DiagnosticsSnapshot] from the app's state and Android. Every
 /// source is optional: a part that can't be read is left out.
-Future<DiagnosticsSnapshot> collectDiagnostics(Ref ref, DateTime at, {bool includeSystemIme = false}) async {
+Future<DiagnosticsSnapshot> collectDiagnostics(Ref ref, DateTime at) async {
   final settings = ref.read(settingsProvider);
   final channel = ref.read(diagnosticsChannelProvider);
-  final systemIme = includeSystemIme ? ref.read(systemImeDiagnosticsProvider) : null;
   const wait = Duration(seconds: 5);
 
   Future<T> attempt<T>(Future<T> Function() read, T fallback) async {
@@ -140,15 +118,12 @@ Future<DiagnosticsSnapshot> collectDiagnostics(Ref ref, DateTime at, {bool inclu
   }
 
   final native = await attempt(channel.info, const NativeDiagnostics());
-  final phone = await attempt(() => ref.read(phoneChannelProvider).status(), const PhoneStatus.notReady());
   return DiagnosticsSnapshot(
     at: at,
     settings: settings,
     native: native,
-    phone: phone,
     connection: ref.read(connectionDiagnosticsProvider).snapshot,
     performance: performanceDiagnostics(ref),
     appErrors: appErrorLog.snapshot(),
-    systemIme: systemIme?.evidence,
   );
 }

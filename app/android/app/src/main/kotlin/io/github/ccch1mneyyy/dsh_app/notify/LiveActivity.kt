@@ -24,10 +24,6 @@ import android.util.Log
 import io.github.ccch1mneyyy.dsh_app.MainActivity
 import io.github.ccch1mneyyy.dsh_app.R
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneNotificationMarker
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.IconPainter
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.StatusLines
 import io.github.ccch1mneyyy.dsh_app.runtime.VendorSettings
 import io.github.ccch1mneyyy.dsh_app.theme.ThemeAccent
 
@@ -125,22 +121,6 @@ internal fun computeLiveStatus(
     )
 }
 
-/**
- * Pure island-support calculation for phone control's 「用系统灵动岛显示」 switch.
- * Never hardcode-excludes Pixel, Samsung One UI 8+, or Global vivo OriginOS 6 when [canPromote] is true.
- */
-internal fun computeIslandSupport(
-    vendor: String?,
-    canPromote: Boolean,
-    focusAllowed: Boolean,
-    enabled: Boolean,
-    posts: Boolean,
-): Pair<Boolean, Boolean> {
-    val hasIsland = vendor in LiveActivity.ISLAND_VENDORS || focusAllowed || canPromote
-    val shows = enabled && posts && (focusAllowed || canPromote)
-    return hasIsland to shows
-}
-
 /** Builds the unified Wire Contract B + legacy approval action event payload. */
 internal fun buildApprovalActionPayload(
     host: String,
@@ -219,11 +199,6 @@ object LiveActivity {
     private const val ENDING_TIMEOUT_MS = 15_000L
     private const val APPROVAL_TIMEOUT_MS = 20_000L
     private const val PORTRAIT_DP = 64
-    private const val ISLAND_TTL_MS = 60_000L
-
-    /** Vendors whose SystemUI draws promoted notifications in a hardware island even before promotion is toggled on. */
-    internal val ISLAND_VENDORS = setOf(VendorSettings.XIAOMI, VendorSettings.OPPO, VendorSettings.HONOR)
-
     private data class RenderKey(
         val content: LiveContent,
         val locked: Boolean,
@@ -246,8 +221,6 @@ object LiveActivity {
     private var posted = true
     private var postedAt = 0L
     private var holdScheduled = false
-    private var phoneTask = 0L
-    private var phoneSince = 0L
     private var portraitKey: String? = null
     private var portrait: Bitmap? = null
 
@@ -258,17 +231,6 @@ object LiveActivity {
 
     private val unlockLock = Any()
     private var unlockReceiver: BroadcastReceiver? = null
-
-    /** The app DSH works in and its icon as the island shows it (the floating bar found it; [setPhoneIcon]). */
-    @Volatile private var phoneIcon: Pair<String, Bitmap>? = null
-
-    /** Whether the phone's own island shows the live activity; null until checked ([islandShows]). */
-    @Volatile private var island: Boolean? = null
-    @Volatile private var islandAt = 0L
-    @Volatile private var islandChecking = false
-
-    /** Told (on the live thread) when [islandShows] changes. */
-    @Volatile var islandListener: (() -> Unit)? = null
 
     private val applyNow = Runnable { apply() }
     private val holdCancel = Runnable {
@@ -299,7 +261,6 @@ object LiveActivity {
         this.agent = agent
         if (forceRefresh) {
             XiaomiFocus.invalidate()
-            islandAt = 0L
             forceNext = true
         }
         refresh(ctx, immediate = forceRefresh)
@@ -345,10 +306,7 @@ object LiveActivity {
      */
     fun status(context: Context, fresh: Boolean = false): Map<String, Any?> {
         val ctx = attach(context)
-        if (fresh) {
-            XiaomiFocus.invalidate()
-            islandAt = 0L
-        }
+        if (fresh) XiaomiFocus.invalidate()
         val canPost = canPromote(ctx)
         val page = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
             settingsIntent(ctx).resolveActivity(ctx.packageManager) != null
@@ -366,76 +324,6 @@ object LiveActivity {
             sdk = Build.VERSION.SDK_INT,
             vendor = vendor,
         ).toMap()
-    }
-
-    /**
-     * The phone's own island / promoted chip shows the live activity now. Read from a cache any
-     * thread may use; checked again on the live thread when stale, [islandListener] hearing a change.
-     */
-    fun islandShows(context: Context): Boolean {
-        val ctx = attach(context)
-        if ((island == null || SystemClock.elapsedRealtime() - islandAt > ISLAND_TTL_MS) && !islandChecking) {
-            islandChecking = true
-            handler.post { checkIsland(ctx) }
-        }
-        return island == true
-    }
-
-    /**
-     * For the phone-control settings page: `vendor` (this phone has an island or promoted chip the
-     * live activity can use) and `shows` (it does now). Call off the main thread.
-     */
-    fun islandSupport(context: Context): Map<String, Any?> {
-        val ctx = attach(context)
-        val canPost = canPromote(ctx)
-        val focusAllowed = XiaomiFocus.allowed(ctx)
-        val (hasIsland, shows) = computeIslandSupport(
-            vendor = VendorSettings.vendorOf(Build.MANUFACTURER, Build.BRAND),
-            canPromote = canPost,
-            focusAllowed = focusAllowed,
-            enabled = enabled(ctx),
-            posts = posts(ctx),
-        )
-        updateIslandCache(shows)
-        return mapOf("vendor" to hasIsland, "shows" to shows)
-    }
-
-    private fun checkIsland(ctx: Context, fresh: Boolean = false): Boolean {
-        val (_, shows) = computeIslandSupport(
-            vendor = VendorSettings.vendorOf(Build.MANUFACTURER, Build.BRAND),
-            canPromote = canPromote(ctx),
-            focusAllowed = XiaomiFocus.allowed(ctx, fresh = fresh),
-            enabled = enabled(ctx),
-            posts = posts(ctx),
-        )
-        updateIslandCache(shows)
-        return shows
-    }
-
-    private fun updateIslandCache(shows: Boolean) {
-        islandAt = SystemClock.elapsedRealtime()
-        islandChecking = false
-        if (island != shows) {
-            island = shows
-            islandListener?.invoke()
-        }
-    }
-
-    /**
-     * The icon of the app DSH works in ([label]), as the floating bar draws it: a rounded square,
-     * for the island. Any thread; drawn once per app.
-     */
-    fun setPhoneIcon(context: Context, label: String, icon: Drawable) {
-        if (phoneIcon?.first == label) return
-        val ctx = attach(context)
-        val px = (PORTRAIT_DP * ctx.resources.displayMetrics.density).toInt().coerceIn(96, 256)
-        val bitmap = runCatching {
-            Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888).also { b ->
-                IconPainter().draw(Canvas(b), icon.constantState?.newDrawable(ctx.resources)?.mutate() ?: icon, px / 2f, px / 2f, px.toFloat(), 1f)
-            }
-        }.getOrNull() ?: return
-        phoneIcon = label to bitmap
-        refresh(ctx)
     }
 
     /** The system page with this app's 「实时活动」 switch (Android 16 QPR1+); check it resolves. */
@@ -604,9 +492,8 @@ object LiveActivity {
             forceNext = false
             shownKey = null
         }
-        checkIsland(ctx, fresh = forced)
         val permitted = enabled(ctx) && (canPromote(ctx) || XiaomiFocus.allowed(ctx))
-        val content = if (permitted) LiveContent.pick(phoneContent(ctx), agent) else null
+        val content = if (permitted) agent else null
         if (content == null) {
             when (decideNullTransition(permitted, explicitClear, shown, fromHoldTimeout)) {
                 LiveNullAction.HOLD -> {
@@ -659,34 +546,6 @@ object LiveActivity {
         if (!content.ending) handler.postDelayed(repost, REFRESH_MS)
     }
 
-    private fun phoneContent(ctx: Context): LiveContent? {
-        val task = PhoneControl.peek()?.liveTask() ?: return null
-        if (task.id != phoneTask) {
-            phoneTask = task.id
-            phoneSince = System.currentTimeMillis()
-        }
-        val title = AppStrings.get(ctx, R.string.phone_running)
-        // 「微信 · 点「发送」」: the line without its 「DSH 正在操作 · 」, after the app.
-        val line = task.line?.let {
-            StatusLines(AppStrings.get(ctx, R.string.phone_waived_status), AppStrings.get(ctx, R.string.phone_acting)).parse(it).text
-        }
-        val chip = AppStrings.get(ctx, if (task.paused) R.string.live_chip_paused else R.string.live_chip_phone)
-        return LiveContent(
-            kind = LiveContent.Kind.PHONE,
-            title = title,
-            text = listOfNotNull(task.app, line).joinToString(" · "),
-            chip = chip,
-            publicText = title,
-            sinceMs = phoneSince,
-            packId = packId,
-            mood = "working",
-            phoneTaskId = task.id,
-            phonePaused = task.paused,
-            iconApp = task.app?.takeIf { it == phoneIcon?.first },
-            focusChip = chip,
-        )
-    }
-
     private fun post(
         ctx: Context,
         c: LiveContent,
@@ -696,9 +555,7 @@ object LiveActivity {
     ) {
         val nm = nm(ctx)
         ensureChannel(ctx, nm, localeOverride = c.locale)
-        // Phone control shows the app DSH works in; otherwise the pet doing what the activity says.
-        val picture = c.iconApp?.let { app -> phoneIcon?.takeIf { it.first == app }?.second }
-            ?: c.packId?.let { portraitOf(ctx, it, c.mood) }
+        val picture = c.packId?.let { portraitOf(ctx, it, c.mood) }
         val bodyText = if (processingApproval) {
             AppStrings.getForLocale(ctx, c.locale, R.string.notify_action_processing)
         } else {
@@ -709,7 +566,7 @@ object LiveActivity {
         val builder = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(color)
-            .setContentTitle(PhoneNotificationMarker.label(c.title))
+            .setContentTitle(c.title)
             .setContentText(bodyText.ifEmpty { null })
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -751,7 +608,7 @@ object LiveActivity {
             c.canStop && !c.host.isNullOrBlank() && !c.sessionId.isNullOrBlank() -> {
                 val stopLabel = AppStrings.getForLocale(ctx, c.locale, R.string.overlay_stop)
                 val stopPi = liveStopIntent(ctx, c.host, c.sessionId)
-                registerAction(stopLabel, Notification.Action.Builder(null, PhoneNotificationMarker.label(stopLabel), stopPi).build())
+                registerAction(stopLabel, Notification.Action.Builder(null, stopLabel, stopPi).build())
             }
             c.canApprove && !locked && !processingApproval -> {
                 val declineLabel = c.declineLabel ?: AppStrings.getForLocale(ctx, c.locale, R.string.notify_decline)
@@ -760,7 +617,7 @@ object LiveActivity {
                     val (label, decision) = pair
                     val actionBuilder = Notification.Action.Builder(
                         null,
-                        PhoneNotificationMarker.label(label),
+                        label,
                         liveApprovalIntent(ctx, c, decision, ID + 4 + idx),
                     )
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) actionBuilder.setAuthenticationRequired(true)
@@ -785,7 +642,7 @@ object LiveActivity {
         val builder = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(color)
-            .setContentTitle(PhoneNotificationMarker.label(AppStrings.APP_NAME))
+            .setContentTitle(AppStrings.APP_NAME)
             .setContentText(c.publicText)
             .setOngoing(true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) c.chipWords?.let(builder::setShortCriticalText)

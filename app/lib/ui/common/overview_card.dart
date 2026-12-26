@@ -30,7 +30,7 @@ import 'status_chip.dart';
 /// ```dart
 /// OverviewCard(
 ///   leading: OverviewGlyph(AppIcons.phoneControl, tint: 6),
-///   title: const Text('手机操控'),
+///   title: const Text('示例'),
 ///   subtitle: const Text('可以操作手机'),
 ///   trailing: Switch.adaptive(value: on, onChanged: ...),   // 不传且有 onTap 时画箭头
 ///   onTap: ...,

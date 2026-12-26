@@ -2,7 +2,7 @@
   "selfUpdateTransport": "Installation route",
   "selfUpdateSystem": "Normal installation (default)",
   "selfUpdateShizuku": "Shizuku",
-  "selfUpdateNativeConfirm": "Installs only verified updates for this app, with system confirmation still required. Authorizing Shizuku doesn’t approve installation, and Phone control can stay off.",
+  "selfUpdateNativeConfirm": "Installs only verified updates for this app, with system confirmation still required. Authorizing Shizuku doesn’t approve installation.",
   "selfUpdateAuthorize": "Request Shizuku authorization for updates",
   "selfUpdateRefresh": "Refresh transport status",
   "selfUpdateShizukuStatus": "Shizuku: {status}",

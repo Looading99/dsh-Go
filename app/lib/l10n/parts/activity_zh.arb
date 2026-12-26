@@ -824,9 +824,7 @@
   "activityTipRemoteHosts": "能连电脑 DSH Remote 或 SSH",
   "activityTipAllFeatures": "对话列表底部圆键直达全部功能",
   "activityTipSchedules": "定时任务能让 AI 按时自动干活",
-  "activityTipAndroidPhoneControl": "开手机操控，AI 能帮你点屏干活",
   "activityTipIosLinux": "本机引擎可装 Alpine Linux 环境",
-  "activityTipIosPhoneControl": "手机操控支持本机开发者连接",
   "activityTipOhosSystemActions": "开启系统操作，可帮开应用设日程",
   "activityTipOhosLinux": "设置可开 Linux 环境，跑命令行"
 }

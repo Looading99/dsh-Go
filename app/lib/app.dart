@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'state/phone_operator_state.dart' show phoneOperatorBridgeProvider;
 import 'l10n/l10n.dart';
 import 'performance/performance_state.dart';
 import 'performance/refresh_rate.dart';
@@ -231,8 +230,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (widget.home == null) ref.watch(remoteBackgroundProvider);
-    // Android's native phone control knows her sessions.
-    ref.watch(phoneOperatorBridgeProvider);
     // Each day the app is opened counts for 来过的日子, from the first launch on;
     // and the turns of 过去一年的对话 count from launch, before anything is sent.
     if (widget.home == null) {

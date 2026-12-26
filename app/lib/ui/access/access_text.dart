@@ -12,20 +12,17 @@ import '../theme/app_icons.dart';
 
 extension AccessFeatureText on AccessFeature {
   IconData get icon => switch (this) {
-    AccessFeature.phone => AppIcons.phoneControl,
     AccessFeature.background => AppIcons.keepAlive,
     AccessFeature.alerts => AppIcons.notifications,
   };
 
   String title(L10n l10n) => switch (this) {
-    AccessFeature.phone => l10n.accessFeaturePhone,
     AccessFeature.background => l10n.accessFeatureBackground,
     AccessFeature.alerts => l10n.accessFeatureAlerts,
   };
 
   /// What it needs, in one line.
   String needs(L10n l10n) => switch (this) {
-    AccessFeature.phone => l10n.accessFeaturePhoneNeeds,
     AccessFeature.background => l10n.accessFeatureBackgroundNeeds,
     AccessFeature.alerts => l10n.accessFeatureAlertsNeeds,
   };
@@ -37,8 +34,6 @@ extension AccessItemText on AccessItem {
     AccessItem.battery => AppIcons.keepAlive,
     AccessItem.vendorBackground => AppIcons.highPower,
     AccessItem.autostart => AppIcons.autostart,
-    AccessItem.accessibility => AppIcons.accessibility,
-    AccessItem.popup => AppIcons.backgroundPopUp,
   };
 
   /// The switch as the system (or [vendor]'s ROM) names it.
@@ -52,8 +47,6 @@ extension AccessItemText on AccessItem {
       _ => l10n.pluginsHuaweiBatterySetting,
     },
     AccessItem.autostart => l10n.accessAutostartTitle,
-    AccessItem.accessibility => l10n.accessA11yTitle,
-    AccessItem.popup => l10n.accessPopupTitle,
   };
 
   /// Why, in one line. On HarmonyOS and iOS an alert can only go out while the
@@ -63,8 +56,6 @@ extension AccessItemText on AccessItem {
     AccessItem.battery => l10n.accessBatteryWhy,
     AccessItem.vendorBackground => l10n.accessVendorBackgroundWhy,
     AccessItem.autostart => l10n.accessAutostartWhy,
-    AccessItem.accessibility => l10n.accessA11yWhy,
-    AccessItem.popup => l10n.accessPopupWhy,
   };
 
   /// Where a maker's switch lives, for when its own page doesn't open and
@@ -78,8 +69,6 @@ extension AccessItemText on AccessItem {
       (AccessItem.vendorBackground, 'oppo') => l10n.pluginsOppoBatteryPath(name),
       (AccessItem.autostart, 'vivo') => l10n.accessVivoAutostartPath(name),
       (AccessItem.autostart, 'xiaomi') => l10n.accessXiaomiAutostartPath(name),
-      (AccessItem.popup, 'vivo') => l10n.accessVivoPopupPath(name),
-      (AccessItem.popup, 'xiaomi') => l10n.accessXiaomiPopupPath(name),
       _ => null,
     };
   }

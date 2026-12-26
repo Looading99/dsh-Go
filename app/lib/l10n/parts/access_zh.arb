@@ -1,11 +1,6 @@
 {
   "@@locale": "zh",
-  "accessPickTitle": "想让 DSH Go 帮你做哪些事",
-  "accessPickMessage": "选好后逐项开启",
-  "accessPickConfirm": "开启所选",
   "accessSkip": "跳过",
-  "accessFeaturePhone": "手机操控",
-  "accessFeaturePhoneNeeds": "需要无障碍和通知权限",
   "accessFeatureBackground": "后台持续运行",
   "accessFeatureBackgroundNeeds": "任务跑完通知你，需要通知和后台权限",
   "accessFeatureAlerts": "回复提醒",
@@ -61,48 +56,10 @@
       }
     }
   },
-  "accessA11yTitle": "打开无障碍",
-  "accessA11yWhy": "手机操控靠它看屏幕、点按",
-  "accessPopupTitle": "允许后台弹出界面",
-  "accessPopupWhy": "手机操控做完能回到 DSH Go",
-  "accessVivoPopupPath": "权限管理 › {app} › 后台弹出界面",
-  "@accessVivoPopupPath": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "accessXiaomiPopupPath": "应用管理 › {app} › 其他权限 › 后台弹出界面",
-  "@accessXiaomiPopupPath": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "accessRestrictedTitle": "先允许受限制的设置",
-  "accessRestrictedTap": "在无障碍里点一下「DSH 手机操控」，出现「受限制的设置」时点确定",
-  "accessRestrictedMenu": "在应用信息里点右上角的三个点，选「允许受限制的设置」",
-  "accessRestrictedAdvanced": "在应用信息的「高级设置」里打开「允许受限制的设置」",
-  "accessRestrictedBack": "回到无障碍，打开「DSH 手机操控」",
-  "accessRestrictedHelp": "看图示",
-  "accessOpenA11y": "去无障碍",
-  "accessOpenAppInfo": "去应用信息",
   "accessStateOn": "已开启",
   "accessStateOff": "未开启",
   "accessStateVisited": "已去设置",
   "accessStateUnknown": "去设置",
-  "accessSummaryAllSet": "都开好了",
-  "accessSummaryLeft": "还有 {count} 项没开",
-  "@accessSummaryLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "accessSummaryMessage": "随时可在「设置 › 通用 › 系统权限」补开",
   "accessPageTitle": "系统权限",
   "accessPageSubtitle": "各项功能用到的系统权限"
 }

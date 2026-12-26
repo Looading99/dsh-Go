@@ -238,13 +238,11 @@ List<String> get universalTipPhrases => [
 
 /// Android 专属技巧(仅在 `operatingSystem == 'android'` 混入)。
 List<String> get androidTipPhrases => [
-  appL10n.activityTipAndroidPhoneControl,
 ];
 
 /// iOS 专属技巧(仅在 `operatingSystem == 'ios'` 混入)。
 List<String> get iosTipPhrases => [
   appL10n.activityTipIosLinux,
-  appL10n.activityTipIosPhoneControl,
 ];
 
 /// 鸿蒙专属技巧(仅在 `operatingSystem == 'ohos'` 混入)。

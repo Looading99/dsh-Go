@@ -11,17 +11,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../state/android_features.dart';
 import '../../state/connection_state.dart';
 import '../../state/engine_settings_state.dart' show describeSettingsError;
 import '../../state/features_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/phone_state.dart';
 import '../common/ask_ai.dart';
 import '../common/list_page_row.dart';
 import '../common/risk_notice.dart';
-import '../phone/phone_control_screen.dart' show PhoneConfirmModeText;
-import '../settings/index/settings_pages.dart' show openSpot;
 import '../settings/index/spots.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
@@ -142,20 +138,6 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
         ),
     ];
 
-    final android = ref.watch(androidSystemFeaturesProvider);
-    final confirm = android ? ref.watch(phoneProvider.select((s) => s.policies?.confirmMode)) : null;
-    final phone = ListPageCard(
-      title: l10n.hubPermissionPhone,
-      children: [
-        // The control itself stays on 手机操控: this opens it at that row.
-        ListPageRow(
-          spot: Spots.permissionPhoneConfirm,
-          value: confirm?.label,
-          onTap: () => unawaited(openSpot(context, Spots.phoneConfirm)),
-        ),
-      ],
-    );
-
     return AppPage.list(
       title: l10n.featuresPermissions,
       subtitle: Text(l10n.featuresPermissionsSubtitle),
@@ -200,10 +182,6 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
                 value.defaultRevision == null ? null : (v) => unawaited(_setDefault(v, value.defaultRevision)),
               ),
             ),
-        ],
-        if (android) ...[
-          const SizedBox(height: 24),
-          phone,
         ],
       ],
     );

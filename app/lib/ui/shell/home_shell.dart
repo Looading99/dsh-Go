@@ -22,7 +22,6 @@ import '../chat/composer_toast.dart' show composerToastGap;
 import '../features/all_features_page.dart';
 import '../notify/chat_alert_host.dart';
 import '../plugins/plugins_screen.dart';
-import '../phone/phone_stop_watcher.dart';
 import '../remote/host_switcher.dart' show showHostSheet;
 import '../remote/remote_screen.dart';
 import '../session/session_detail_page.dart';
@@ -314,8 +313,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
         if (mounted) _quickPanel.value = 0;
       });
     }
-    return PhoneStopWatcher(
-      child: ListenableBuilder(
+    return ListenableBuilder(
           listenable: _openSignals,
           builder: (context, child) => PopScope(
             canPop: !_drawerOpen.value && !_quickPanelOpen.value && !(selecting && sidebar),
@@ -439,7 +437,6 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
               ),
             ),
           ),
-        ),
     );
   }
 }

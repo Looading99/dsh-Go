@@ -19,7 +19,6 @@ import android.os.Looper
 import android.provider.Settings
 import io.github.ccch1mneyyy.dsh_app.MainActivity
 import io.github.ccch1mneyyy.dsh_app.R
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneNotificationMarker
 import io.github.ccch1mneyyy.dsh_app.theme.ThemeAccent
 import java.security.SecureRandom
 
@@ -189,7 +188,7 @@ class ChatNotifier(private val app: Context) {
         val public = Notification.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(plan.colorArgb)
-            .setContentTitle(PhoneNotificationMarker.label(AppStrings.APP_NAME))
+            .setContentTitle(AppStrings.APP_NAME)
             .setContentText(post.publicText)
             .build()
         val (title, text) = when {
@@ -200,7 +199,7 @@ class ChatNotifier(private val app: Context) {
         val builder = Notification.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(plan.colorArgb)
-            .setContentTitle(PhoneNotificationMarker.label(title))
+            .setContentTitle(title)
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(if (locked || processing) text else post.fullText ?: text))
             .setWhen(postedAt)
@@ -219,7 +218,7 @@ class ChatNotifier(private val app: Context) {
         }
         if (post.canApprove && !locked && !processing) {
             for ((label, decision) in listOf(AppStrings.get(app, R.string.notify_decline) to "rejected", AppStrings.get(app, R.string.notify_allow_once) to "allowed-once")) {
-                val action = Notification.Action.Builder(null, PhoneNotificationMarker.label(label), actionIntent(post, decision))
+                val action = Notification.Action.Builder(null, label, actionIntent(post, decision))
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) action.setAuthenticationRequired(true)
                 builder.addAction(action.build())
             }
@@ -431,13 +430,13 @@ class ChatNotifier(private val app: Context) {
         val public = Notification.Builder(app, entry.channel)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(entry.colorArgb)
-            .setContentTitle(PhoneNotificationMarker.label(AppStrings.APP_NAME))
+            .setContentTitle(AppStrings.APP_NAME)
             .setContentText(AppStrings.plural(app, R.plurals.notify_reminders, count, count))
             .build()
         val builder = Notification.Builder(app, entry.channel)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(entry.colorArgb)
-            .setContentTitle(PhoneNotificationMarker.label(if (locked) AppStrings.APP_NAME else entry.title))
+            .setContentTitle(if (locked) AppStrings.APP_NAME else entry.title)
             .setContentText(countText)
             .setGroup(tag)
             .setGroupSummary(true)
@@ -465,7 +464,7 @@ class ChatNotifier(private val app: Context) {
             val lines = selectSummaryInboxLines(entry.lines, activeIds, justPostedId, MAX_SUMMARY_LINES)
             if (lines.isNotEmpty()) {
                 val inbox = Notification.InboxStyle()
-                    .setBigContentTitle(PhoneNotificationMarker.label(entry.title))
+                    .setBigContentTitle(entry.title)
                     .setSummaryText(countText)
                 for (line in lines) inbox.addLine(line)
                 builder.setStyle(inbox)
@@ -588,7 +587,7 @@ class ChatNotifier(private val app: Context) {
         val builder = Notification.Builder(app, CHANNEL_ATTENTION)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(ThemeAccent.notificationColor(app))
-            .setContentTitle(PhoneNotificationMarker.label(if (keyguard.isKeyguardLocked) AppStrings.APP_NAME else post?.title ?: AppStrings.APP_NAME))
+            .setContentTitle(if (keyguard.isKeyguardLocked) AppStrings.APP_NAME else post?.title ?: AppStrings.APP_NAME)
             .setContentText(text)
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)

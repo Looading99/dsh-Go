@@ -63,7 +63,7 @@ jobs:
             ci: &ci .github/workflows/ci.yml
             app: [*ci, 'app/**', 'packages/**', 'sdk/plugin-kit/**', 'site/share/**', 'docs/guide/**', 'THIRD_PARTY_NOTICES.md', 'tooling/fixtures/diagnostic-redaction.json']
             # The JVM tests read only the Android project; the plugins come from the pubspec.
-            android: [*ci, 'app/android/**', 'app/pubspec.*', 'tooling/phone_compare.py']
+            android: [*ci, 'app/android/**', 'app/pubspec.*']
             packages: [*ci, 'packages/**', 'services/share-worker/scripts/fish-mail-e2e.dart', 'services/share-worker/test/fish-mail-e2e.mjs', 'services/share-worker/test/fish-mail-cleanup.test.ts', 'services/share-worker/package.json', 'services/share-worker/package-lock.json']
             # dsh_remote depends on dsh_client and dartssh2; nothing else depends on another.
             pkg_client: [*ci, 'packages/dsh_client/**']
@@ -108,7 +108,6 @@ jobs:
           if [ "${{ needs.changes.outputs.app }}" != "true" ]; then
             python3 app/tool/l10n_merge.py --check
           fi
-          python3 app/tool/guide_sync.py --check
           node sdk/plugin-kit/scripts/sync-skill.mjs --check
           # Not --check: this also writes site/build/share, which the share worker builds from.
           python3 app/tool/make_replay_viewer.py
@@ -133,7 +132,7 @@ jobs:
             python3 -m venv "$venv"
             "$venv/bin/pip" install -q Pillow==13.0.0 numpy==2.4.0
           fi
-          for dir in tooling tooling/phone_task_benchmark app/tool; do
+          for dir in tooling app/tool; do
             "$venv/bin/python" -m unittest discover -s "$dir" -p 'test_*.py'
           done
       - name: Plugin SDK
@@ -461,34 +460,6 @@ jobs:
       # minute, and the JVM tests read none of it.
       - working-directory: app/android
         run: gradle --stacktrace :app:testArm64DebugUnitTest -x :app:compileFlutterBuildArm64Debug
-      - name: Compare simulated phone wait policies
-        run: |
-          python3 tooling/phone_compare.py app/build/reports/phone-benchmark/core-baseline.tsv app/build/reports/phone-benchmark/core-runtime.tsv --format tsv --output app/build/reports/phone-benchmark/core-wait-comparison.tsv
-          python3 tooling/phone_compare.py app/build/reports/phone-benchmark/core-baseline-events.tsv app/build/reports/phone-benchmark/core-runtime-events.tsv --format tsv --output app/build/reports/phone-benchmark/core-wait-event-comparison.tsv
-      - name: Compare simulated phone request strategies
-        run: |
-          python3 tooling/phone_compare.py app/build/reports/phone-benchmark/core-runtime.tsv app/build/reports/phone-benchmark/plan-runtime.tsv --format tsv --output app/build/reports/phone-benchmark/plan-comparison.tsv
-          python3 tooling/phone_compare.py app/build/reports/phone-benchmark/core-runtime-events.tsv app/build/reports/phone-benchmark/plan-runtime-events.tsv --format tsv --output app/build/reports/phone-benchmark/plan-event-comparison.tsv
-          python3 tooling/phone_compare.py app/build/reports/phone-benchmark/plan-refusal-single.tsv app/build/reports/phone-benchmark/plan-refusal-run.tsv --format tsv --output app/build/reports/phone-benchmark/plan-refusal-comparison.tsv
-      - name: Collection public-result report
-        if: always()
-        run: |
-          if test -f app/build/reports/phone-benchmark/collect-until-attempt.json; then
-            cat app/build/reports/phone-benchmark/collect-until-attempt.json
-          else
-            printf 'Collection benchmark NOT_RUN: no report was produced.\n'
-          fi
-      - name: Simulated phone counters
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: phone-device-benchmark
-          path: |
-            app/build/reports/phone-benchmark/*.tsv
-            app/build/reports/phone-benchmark/collect-until-attempt.json
-          if-no-files-found: ignore
-          retention-days: 7
-
   ci-ok:
     name: CI OK
     # Skipped together with the rest on a draft; otherwise it fails on the
