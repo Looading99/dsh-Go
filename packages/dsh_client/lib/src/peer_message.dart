@@ -4,9 +4,10 @@
 /// together).
 library;
 
-import 'hive/room.dart' show roomYou;
 import 'json.dart';
 import 'transcript.dart';
+
+const _roomYou = 'you';
 
 enum PeerMessageKind {
   /// It wants an answer.
@@ -512,7 +513,7 @@ List<PeerRoomNewsItem> _parseNewsLines(Iterable<String> rawLines) {
             ];
       out.add(
         PeerRoomNewsItem(
-          speaker: who == 'the person' ? roomYou : who,
+          speaker: who == 'the person' ? _roomYou : who,
           targets: targets,
           text: item.namedGroup('body')!.trim(),
           files: files,
@@ -697,7 +698,7 @@ PeerEntry? _parseRoomWake(String raw, PeerRoomSnapshot? snapshot) {
     final (:body, :files) = _extractRoomFiles(rest);
     return PeerEntry(
       kind: PeerEntryKind.roomSayToYou,
-      address: roomYou,
+      address: _roomYou,
       text: body,
       roomId: m.namedGroup('roomId'),
       files: files,
@@ -723,7 +724,7 @@ PeerEntry? _parseRoomWake(String raw, PeerRoomSnapshot? snapshot) {
     final (:body, :files) = _extractRoomFiles(rest);
     return PeerEntry(
       kind: PeerEntryKind.roomSayToAll,
-      address: roomYou,
+      address: _roomYou,
       text: body,
       roomId: m.namedGroup('roomId'),
       files: files,
@@ -732,14 +733,14 @@ PeerEntry? _parseRoomWake(String raw, PeerRoomSnapshot? snapshot) {
 
   if (_roomOpenHeadRe.firstMatch(text) case final m?) {
     final body = text.substring(m.end).replaceFirst(_roomOpenTailRe, '').trimRight();
-    return PeerEntry(kind: PeerEntryKind.roomOpen, address: roomYou, text: body, roomId: snapshot?.roomId);
+    return PeerEntry(kind: PeerEntryKind.roomOpen, address: _roomYou, text: body, roomId: snapshot?.roomId);
   }
 
   if (_roomEachRe.firstMatch(text) case final m?) {
     final ownTask = snapshot?.tasks.where((t) => t.state == PeerTaskState.yours).firstOrNull;
     return PeerEntry(
       kind: PeerEntryKind.roomEach,
-      address: roomYou,
+      address: _roomYou,
       text: ownTask?.details ?? snapshot?.title ?? '',
       roomId: m.namedGroup('roomId'),
     );
@@ -749,7 +750,7 @@ PeerEntry? _parseRoomWake(String raw, PeerRoomSnapshot? snapshot) {
     final taskId = m.namedGroup('taskId')!;
     return PeerEntry(
       kind: PeerEntryKind.roomAssign,
-      address: roomYou,
+      address: _roomYou,
       text: taskDetails(taskId) ?? '',
       roomId: m.namedGroup('roomId'),
       taskId: taskId,
@@ -760,7 +761,7 @@ PeerEntry? _parseRoomWake(String raw, PeerRoomSnapshot? snapshot) {
   if (_roomAnswerRe.firstMatch(text) case final m?) {
     return PeerEntry(
       kind: PeerEntryKind.roomAnswerQuestion,
-      address: roomYou,
+      address: _roomYou,
       text: m.namedGroup('answer')!.trim(),
       roomId: snapshot?.roomId,
       taskId: m.namedGroup('taskId'),

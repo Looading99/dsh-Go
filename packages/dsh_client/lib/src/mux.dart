@@ -33,10 +33,12 @@ import 'dart:math';
 
 import 'carrier.dart';
 import 'connection.dart';
-import 'companion_signals.dart';
 import 'errors.dart';
 import 'json.dart';
 import 'models.dart';
+
+final _monotonic = Stopwatch()..start();
+int _monotonicMs() => _monotonic.elapsedMilliseconds;
 
 const String remoteMuxPath = '/api/remote.mux';
 const String hostEventsEndpoint = r'$events';
@@ -71,12 +73,12 @@ class MuxReadyWait {
 final class MuxEventProvenance {
   MuxEventProvenance._(this.mux, this.generation)
     : observedAt = DateTime.now().toUtc(),
-      receivedMonotonicMs = companionMonotonicMs();
+      receivedMonotonicMs = _monotonicMs();
   final DshMux mux;
   final MuxGeneration generation;
   final DateTime observedAt;
   final int receivedMonotonicMs;
-  int get ageMs => companionMonotonicMs() - receivedMonotonicMs;
+  int get ageMs => _monotonicMs() - receivedMonotonicMs;
   bool get current => identical(mux.generation, generation);
 }
 
