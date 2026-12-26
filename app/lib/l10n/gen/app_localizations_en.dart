@@ -8764,7 +8764,7 @@ class L10nEn extends L10n {
 
   @override
   String get launchFooter =>
-      'Pictures and animations up to 8 MB, videos up to 30 MB. Plays through once on a cold start; tap to skip.';
+      'Pictures and animations up to 8 MB, videos up to 30 MB. With Launch animation on, plays through once on a cold start; tap to skip.';
 
   @override
   String get launchChanged => 'Launch screen changed';

@@ -46,6 +46,7 @@ This guide covers the current Android dsh-go only. This build connects to remote
 ## Appearance, notifications and background
 
 - Settings → Theme changes colors, theme packs or a custom theme. Settings → Interface changes the interface mode, language (System, 简体中文, English), chat text size and more.
+- Settings → Theme → Launch screen chooses the default screen or your own picture or video, and has a Launch animation switch: off holds the first frame and dismisses the screen as soon as the app is ready.
 - Settings → Notifications controls alerts. If one does not arrive, follow the page's prompt to allow notifications in the system's app settings.
 - Settings → General → Background running shows phone-brand battery steps and how to lock the app in Recents. Remote connection protection has optional silent-audio and background-location switches. Keep the system notification "Remote connection" enabled, and keep long work in the foreground when possible.
 - Settings → Performance has a Light preset that turns off blur and animations if the interface feels slow.

@@ -5315,7 +5315,7 @@
   "launchSoundHint": "视频自带的声音，手机静音或振动时不响",
   "launchReplace": "更换图片或视频",
   "launchPreview": "预览",
-  "launchFooter": "图片、动图 8 MB 以内，视频 30 MB 以内。冷启动时完整播放一遍，轻点可跳过",
+  "launchFooter": "图片、动图 8 MB 以内，视频 30 MB 以内。开启开屏动画时冷启动完整播放一遍，轻点可跳过",
   "launchChanged": "启动画面已更换",
   "launchChangedSize": "启动画面已更换 · {size}",
   "@launchChangedSize": {

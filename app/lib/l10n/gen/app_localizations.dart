@@ -15209,7 +15209,7 @@ abstract class L10n {
   /// No description provided for @launchFooter.
   ///
   /// In zh, this message translates to:
-  /// **'图片、动图 8 MB 以内，视频 30 MB 以内。冷启动时完整播放一遍，轻点可跳过'**
+  /// **'图片、动图 8 MB 以内，视频 30 MB 以内。开启开屏动画时冷启动完整播放一遍，轻点可跳过'**
   String get launchFooter;
 
   /// No description provided for @launchChanged.
