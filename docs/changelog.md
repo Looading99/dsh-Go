@@ -1,5 +1,7 @@
 # 更新日志 · Changelog
 
+> 本文件是上游 dsh-go 的更新日志，包含本 fork 已删除的本机引擎、手机操控、语音、工坊等功能；当前范围以 [fork-changes.md](fork-changes.md) 为准。
+
 ## 2.3.3 · 2026-12-23
 
 ### 中文

@@ -1,5 +1,7 @@
 # Writing native plugins for dsh-go
 
+> This directory is upstream plugin documentation. Features such as the on-device engine, HarmonyOS, voice input and phone control have been removed from this Android-only, remote-only fork; see [fork-changes.md](../../fork-changes.md) for the current scope.
+
 Create, validate, install and publish a plugin from an empty directory: [From zero to the market](from-zero.md).
 
 **Not sure where to start?** Read [Choose a path](choose-path.md): an existing plugin, an existing web interface, or writing for dsh-go from scratch. For what you can rely on, read the [stability promises](stability.md).
