@@ -29,6 +29,9 @@ class _TunnelHostPeer {
   final Set<String> knownDevices;
   final List<String> caps;
   final Map<int, Socket> _sockets = {};
+
+  /// Stream frames that arrive before the loopback socket finishes connecting.
+  final Map<int, List<(int, Uint8List)>> _queued = {};
   NoiseIkSession? _noise;
   GatewayByteChannel? _channel;
   int openedStreams = 0;
@@ -116,12 +119,24 @@ class _TunnelHostPeer {
         _send(6, 0);
       case 0: // open
         openedStreams++;
+        _queued[id] = [];
         unawaited(_openSocket(id));
       case 1: // data
-        _sockets[id]?.add(content);
+        final socket = _sockets[id];
+        if (socket != null) {
+          socket.add(content);
+        } else {
+          _queued[id]?.add((1, Uint8List.fromList(content)));
+        }
       case 2: // end
-        unawaited(_sockets[id]?.close());
+        final socket = _sockets[id];
+        if (socket != null) {
+          unawaited(socket.close());
+        } else {
+          _queued[id]?.add((2, Uint8List(0)));
+        }
       case 3: // reset
+        _queued.remove(id);
         _sockets.remove(id)?.destroy();
     }
   }
@@ -129,7 +144,16 @@ class _TunnelHostPeer {
   Future<void> _openSocket(int id) async {
     try {
       final socket = await Socket.connect(InternetAddress.loopbackIPv4, _httpPort);
+      final queued = _queued.remove(id);
+      if (queued == null) {
+        socket.destroy();
+        return;
+      }
       _sockets[id] = socket;
+      for (final (type, content) in queued) {
+        if (type == 1) socket.add(content);
+        if (type == 2) unawaited(socket.close());
+      }
       socket.listen(
         (data) => _send(1, id, data),
         onDone: () {
@@ -142,6 +166,7 @@ class _TunnelHostPeer {
         },
       );
     } on Object {
+      _queued.remove(id);
       _send(3, id);
     }
   }
@@ -163,6 +188,7 @@ class _TunnelHostPeer {
   }
 
   void _closeAllSockets() {
+    _queued.clear();
     final sockets = _sockets.values.toList();
     _sockets.clear();
     for (final socket in sockets) {
