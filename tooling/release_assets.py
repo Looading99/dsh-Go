@@ -41,9 +41,9 @@ from build_number import MAX_VERSION_CODE, decode
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FLAVORS = ("arm64", "x64")
 FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
-CHANNEL_PACKAGES = {"release": "io.github.ccch1mneyyy.dsh_app", "run": "io.github.ccch1mneyyy.dsh_app.run"}
+CHANNEL_PACKAGES = {"release": "io.github.ccch1mneyyy.dsh_app.slim", "run": "io.github.ccch1mneyyy.dsh_app.slim.run"}
 CHANNEL_PREFIX = {"release": "dsh-go", "run": "dsh-run"}
-CHANNEL_TITLE = {"release": "DSH Go", "run": "DSH Run"}
+CHANNEL_TITLE = {"release": "DSH Go Slim", "run": "DSH Run"}
 REPO = "ccch1mneyyy/dsh-go"
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")
 BADGING_RE = re.compile(r"^package: .*?\bversionCode='(\d*)' versionName='([^']*)'", re.MULTILINE)

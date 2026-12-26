@@ -11,6 +11,7 @@
 ## 平台与入口
 
 - 只构建和维护 Android。iOS、鸿蒙、桌面端和 Web 的平台工程、runtime 实现、平台专属 Dart 模块、桌面窗口 / 托盘依赖以及对应指南与设计稿已删除。共享 UI 中仍保留少量按 OS 名称取文案或降级的旧判断，但它们不再形成可构建或发布的平台。
+- Android applicationId 改为分支自己的 `io.github.ccch1mneyyy.dsh_app.slim`，桌面名称「DSH Go Slim」，可与上游 DSH Go（`io.github.ccch1mneyyy.dsh_app`）并装；Kotlin namespace 仍是上游的 `io.github.ccch1mneyyy.dsh_app`。`--side` 测试包为 `.slim.test`（「DSH Go Slim 测试」），`--run` 为 `.slim.run`（「DSH Run」）。
 - 首启不再显示 Welcome 或 Official channels 页面，新装直接进入「远程主机」；相关已读状态不再保存。
 - SSH 主机新增 App 内生成 Ed25519 密钥（「生成密钥」登录方式）：私钥只进手机安全存储，不显示、不导出，页面只给可复制 / 分享的公钥；密码和导入私钥保留，App 不改主机文件。
 

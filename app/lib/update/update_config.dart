@@ -45,7 +45,7 @@ const updateMirrorOrigin = 'https://go.chimneys.ai';
 /// `/download/<version>/<file>` for every file of every release.
 const updateDownloadOrigin = 'https://dl.chimneys.ai';
 
-/// Standalone preview track (`DSH Run`, package `...dsh_app.run`): serves its
+/// Standalone preview track (`DSH Run`, package `...dsh_app.slim.run`): serves its
 /// own manifest at `/run/update.json` and files under `/run/<version>/`.
 const runUpdateChannel = 'run';
 const runUpdateFeedPath = '/run/$updateManifestName';

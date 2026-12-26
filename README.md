@@ -28,7 +28,7 @@ source tooling/env.sh
 bash tooling/build-apk.sh -f arm64
 ```
 
-如需与正式包并存，使用 `bash tooling/build-apk.sh --side -f arm64` 构建「DSH Go 测试」包。
+默认构建使用分支自己的 Android 包名 `io.github.ccch1mneyyy.dsh_app.slim`（桌面名称「DSH Go Slim」），可与原版 DSH Go 并装。本机开发测试可用 `bash tooling/build-apk.sh --side -f arm64` 构建「DSH Go Slim 测试」旁路包（`.slim.test`）。
 
 ## 许可
 
