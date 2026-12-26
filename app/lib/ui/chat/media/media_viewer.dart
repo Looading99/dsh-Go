@@ -76,7 +76,7 @@ void openGalleryPictures(BuildContext context, List<ViewerPicture> pictures, int
   unawaited(openPictureViewer(context, pictures: pictures, index: index, source: source));
 }
 
-/// Opens [meta]'s pictures at [index]; the chat's [MediaCardActions] add 编辑.
+/// Opens [meta]'s pictures at [index].
 Future<void> openMediaViewer(
   BuildContext context, {
   required String sessionId,
@@ -85,14 +85,13 @@ Future<void> openMediaViewer(
   CachedImageReader? reader,
 }) {
   reader ??= ProviderScope.containerOf(context, listen: false).read(workspaceImageReaderProvider);
-  final actions = MediaCardActions.maybeOf(context);
   return Navigator.of(context).push(
     PageRouteBuilder<void>(
       transitionDuration: AppMotion.of(context, AppMotion.standard),
       reverseTransitionDuration: AppMotion.of(context, AppMotion.quick),
       pageBuilder: (context, animation, _) => FadeTransition(
         opacity: animation,
-        child: MediaViewerPage(sessionId: sessionId, meta: meta, initial: index, onEdit: actions?.edit, reader: reader),
+        child: MediaViewerPage(sessionId: sessionId, meta: meta, initial: index, reader: reader),
       ),
     ),
   );
@@ -104,7 +103,6 @@ class MediaViewerPage extends ConsumerStatefulWidget {
     required this.sessionId,
     required MediaMeta this.meta,
     this.initial = 0,
-    this.onEdit,
     this.reader,
   }) : pictures = null,
        source = null;
@@ -113,8 +111,7 @@ class MediaViewerPage extends ConsumerStatefulWidget {
   const MediaViewerPage.pictures({super.key, required List<ViewerPicture> this.pictures, this.initial = 0, this.source})
     : sessionId = '',
       meta = null,
-      reader = null,
-      onEdit = null;
+      reader = null;
 
   final String sessionId;
   final CachedImageReader? reader;
@@ -124,7 +121,6 @@ class MediaViewerPage extends ConsumerStatefulWidget {
   /// Where [pictures] come from (a plugin's name), in place of 「AI 生成」.
   final String? source;
   final int initial;
-  final void Function(MediaMeta meta, MediaItem item)? onEdit;
 
   @override
   ConsumerState<MediaViewerPage> createState() => _MediaViewerPageState();
@@ -152,17 +148,7 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage> {
     final duration = AppMotion.of(context, AppMotion.quick);
     final surfaces = DshSurfaces.of(context);
     final prompt = meta.promptToCopy;
-    final onEdit = widget.onEdit;
     final actions = <(IconData, String, VoidCallback)>[
-      if (onEdit != null && !item.isVideo)
-        (
-          AppIcons.mediaEdit,
-          l10n.mediaEdit,
-          () {
-            Navigator.of(context).maybePop();
-            onEdit(meta, item);
-          },
-        ),
       if (prompt != null && prompt.isNotEmpty)
         (AppIcons.copy, l10n.mediaCopyPrompt, () => unawaited(copyMessage(context, prompt))),
       (

@@ -1,6 +1,0 @@
-{
-  "@@locale": "zh",
-  "phonePrivilegedRootPrepare": "申请 root 授权",
-  "phonePrivilegedRootRiskTitle": "给 DSH Go root 权限？",
-  "phonePrivilegedRootRiskBody": "Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。"
-}

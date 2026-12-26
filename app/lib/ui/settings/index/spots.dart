@@ -27,9 +27,6 @@ enum Freq {
 /// When a page or row is there. Search still lists it otherwise, with the
 /// reason in place of its path, and opens the page it would be on.
 enum SpotCondition {
-  /// Only with this phone's engine in use.
-  localHost,
-
   /// Not in 网页模式 (the native chat takes the question).
   nativeUi,
 
@@ -43,7 +40,6 @@ enum SpotCondition {
   animationsOn;
 
   String label(L10n l10n) => switch (this) {
-    localHost => l10n.searchNeedsLocal,
     nativeUi => l10n.searchNeedsNativeUi,
     engineField => l10n.searchNeedsEngineField,
     openChat => l10n.searchNeedsChat,
@@ -577,16 +573,6 @@ abstract final class Spots {
     keywords: (l) => l.searchKwHelp,
     condition: SpotCondition.nativeUi,
   );
-  // The agents the Host can run (AgentsPage); a row of the hub, not an
-  // indexed page: its rows are whatever the Host has.
-  static final agents = SettingSpot(
-    'agents',
-    page: SettingsPageId.hub,
-    group: _ai,
-    title: (l) => l.agentsTitle,
-    keywords: (l) => l.searchKwAgents,
-  );
-
   // 模型.
   static final addProvider = SettingSpot(
     'add-provider',
@@ -974,12 +960,6 @@ abstract final class Spots {
     page: SettingsPageId.about,
     title: (l) => l.updateAutoCheck,
     keywords: (l) => l.searchKwUpdateAuto,
-  );
-  static final star = SettingSpot(
-    'star',
-    page: SettingsPageId.about,
-    title: (l) => l.starSettingsTitle,
-    keywords: (l) => l.searchKwStar,
   );
   static final licenses = SettingSpot(
     'licenses',

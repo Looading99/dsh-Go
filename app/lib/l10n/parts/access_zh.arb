@@ -5,7 +5,6 @@
   "accessFeatureBackgroundNeeds": "任务跑完通知你，需要通知和后台权限",
   "accessFeatureAlerts": "回复提醒",
   "accessFeatureAlertsNeeds": "需要通知权限",
-  "accessFilesRiskBody": "AI 能读取和修改相册、下载、文档等手机文件。",
   "accessStepCount": "{index} / {total}",
   "@accessStepCount": {
     "placeholders": {

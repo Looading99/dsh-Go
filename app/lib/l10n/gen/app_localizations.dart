@@ -122,12 +122,6 @@ abstract class L10n {
   /// **'需要通知权限'**
   String get accessFeatureAlertsNeeds;
 
-  /// No description provided for @accessFilesRiskBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'AI 能读取和修改相册、下载、文档等手机文件。'**
-  String get accessFilesRiskBody;
-
   /// No description provided for @accessStepCount.
   ///
   /// In zh, this message translates to:
@@ -2971,12 +2965,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'看看群里的任务'**
   String get peersWorkLook;
-
-  /// No description provided for @agentsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'Agent'**
-  String get agentsTitle;
 
   /// No description provided for @terminalOpenFailed.
   ///
@@ -14102,24 +14090,6 @@ abstract class L10n {
   /// **'全部放行'**
   String get hiveModeBypass;
 
-  /// No description provided for @hiveAcross.
-  ///
-  /// In zh, this message translates to:
-  /// **'和其他设备互通'**
-  String get hiveAcross;
-
-  /// No description provided for @hiveLook.
-  ///
-  /// In zh, this message translates to:
-  /// **'叫别的 Agent 看看'**
-  String get hiveLook;
-
-  /// No description provided for @hiveLookHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'请它独立看一遍，意见带回这里'**
-  String get hiveLookHint;
-
   /// No description provided for @roomMemberCwdFollowRoom.
   ///
   /// In zh, this message translates to:
@@ -14377,18 +14347,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'AI 执行命令、改动文件前不再问你。'**
   String get hubSettingsFullAccessBody;
-
-  /// No description provided for @hubSettingsStorageTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'让 AI 访问手机文件？'**
-  String get hubSettingsStorageTitle;
-
-  /// No description provided for @hubSettingsStorageAllow.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许读写'**
-  String get hubSettingsStorageAllow;
 
   /// No description provided for @hubSettingsInterface.
   ///
@@ -14719,12 +14677,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'{content},{status}'**
   String hubSessionTodoSemantics(String content, String status);
-
-  /// No description provided for @hubSettingsStorageBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'AI 能读取和修改相册、下载、文档等手机文件，引擎会重启一次。'**
-  String get hubSettingsStorageBody;
 
   /// No description provided for @hubSettingsBalance.
   ///
@@ -15385,18 +15337,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'English'**
   String get localeEn;
-
-  /// No description provided for @localEnvSignInNeedsRuntime.
-  ///
-  /// In zh, this message translates to:
-  /// **'需要本机运行环境'**
-  String get localEnvSignInNeedsRuntime;
-
-  /// No description provided for @localEnvSignInInstallFirst.
-  ///
-  /// In zh, this message translates to:
-  /// **'安装后即可登录'**
-  String get localEnvSignInInstallFirst;
 
   /// No description provided for @marketInstallRefused.
   ///
@@ -16694,12 +16634,6 @@ abstract class L10n {
   /// **'第一次等待不能比最长等待还长'**
   String get mcpReconnectOrder;
 
-  /// No description provided for @mediaGenerateTile.
-  ///
-  /// In zh, this message translates to:
-  /// **'生成'**
-  String get mediaGenerateTile;
-
   /// No description provided for @mediaAiGenerated.
   ///
   /// In zh, this message translates to:
@@ -16717,12 +16651,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'已保存 {count} 张到相册'**
   String mediaSavedCount(int count);
-
-  /// No description provided for @mediaRegenerate.
-  ///
-  /// In zh, this message translates to:
-  /// **'重新生成'**
-  String get mediaRegenerate;
 
   /// No description provided for @mediaCopyPrompt.
   ///
@@ -16856,36 +16784,6 @@ abstract class L10n {
   /// **'没能生成'**
   String get mediaErrorGeneric;
 
-  /// No description provided for @mediaVary.
-  ///
-  /// In zh, this message translates to:
-  /// **'变体'**
-  String get mediaVary;
-
-  /// No description provided for @mediaEdit.
-  ///
-  /// In zh, this message translates to:
-  /// **'编辑'**
-  String get mediaEdit;
-
-  /// No description provided for @mediaRevise.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改'**
-  String get mediaRevise;
-
-  /// No description provided for @mediaUpscale.
-  ///
-  /// In zh, this message translates to:
-  /// **'放大'**
-  String get mediaUpscale;
-
-  /// No description provided for @mediaMakeVideo.
-  ///
-  /// In zh, this message translates to:
-  /// **'做成视频'**
-  String get mediaMakeVideo;
-
   /// No description provided for @mediaDetailModel.
   ///
   /// In zh, this message translates to:
@@ -17011,12 +16909,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'已保存 {count} 个文件到相册'**
   String mediaSavedFilesCount(int count);
-
-  /// No description provided for @modeWork.
-  ///
-  /// In zh, this message translates to:
-  /// **'工作'**
-  String get modeWork;
 
   /// No description provided for @plugslotsSurfaceSettingsItems.
   ///
@@ -17714,12 +17606,6 @@ abstract class L10n {
   /// **'导出诊断包'**
   String get phoneDiagnosticsExport;
 
-  /// No description provided for @phoneEngineTidyingFilesEllipsis.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在整理插件文件…'**
-  String get phoneEngineTidyingFilesEllipsis;
-
   /// No description provided for @phoneEngineTitle.
   ///
   /// In zh, this message translates to:
@@ -17774,30 +17660,6 @@ abstract class L10n {
   /// **'超时'**
   String get phoneDecisionTimeout;
 
-  /// No description provided for @phoneAppRulesAcceptRisk.
-  ///
-  /// In zh, this message translates to:
-  /// **'我知道风险，仍然修改'**
-  String get phoneAppRulesAcceptRisk;
-
-  /// No description provided for @phoneConfirmAlways.
-  ///
-  /// In zh, this message translates to:
-  /// **'始终免确认'**
-  String get phoneConfirmAlways;
-
-  /// No description provided for @phoneConfirmAlwaysTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'始终免确认？'**
-  String get phoneConfirmAlwaysTitle;
-
-  /// No description provided for @phoneConfirmAlwaysBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开 App、点按、发送、删除都直接做，不再问你。'**
-  String get phoneConfirmAlwaysBody;
-
   /// No description provided for @phoneAccentMist.
   ///
   /// In zh, this message translates to:
@@ -17851,48 +17713,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'已复制 {count} 行'**
   String phoneLogCopiedLines(int count);
-
-  /// No description provided for @phoneAppRulesLoosenTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'让 DSH 操作「{app}」？'**
-  String phoneAppRulesLoosenTitle(String app);
-
-  /// No description provided for @phoneAppRulesSkipStepsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'「{app}」不再逐步确认？'**
-  String phoneAppRulesSkipStepsTitle(String app);
-
-  /// No description provided for @phoneAppRulesLoosenBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。'**
-  String get phoneAppRulesLoosenBody;
-
-  /// No description provided for @phoneAppRulesSkipStepsBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'微信等 App 存在风控，自动操作可能触发强制下线。\n\n改为「照常」后，仅发消息等敏感操作会先问你。'**
-  String get phoneAppRulesSkipStepsBody;
-
-  /// No description provided for @phonePrivilegedRootPrepare.
-  ///
-  /// In zh, this message translates to:
-  /// **'申请 root 授权'**
-  String get phonePrivilegedRootPrepare;
-
-  /// No description provided for @phonePrivilegedRootRiskTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'给 DSH Go root 权限？'**
-  String get phonePrivilegedRootRiskTitle;
-
-  /// No description provided for @phonePrivilegedRootRiskBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。'**
-  String get phonePrivilegedRootRiskBody;
 
   /// No description provided for @pluginConfigUnsaved.
   ///
@@ -24860,12 +24680,6 @@ abstract class L10n {
   /// **'不确定？问 AI'**
   String get riskAskAi;
 
-  /// No description provided for @riskConfirmAlwaysAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'始终免确认'**
-  String get riskConfirmAlwaysAction;
-
   /// No description provided for @riskFullAccessAction.
   ///
   /// In zh, this message translates to:
@@ -24895,42 +24709,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'全部允许'**
   String get riskAllowForChatAction;
-
-  /// No description provided for @riskAllowForRoomTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'本房间放行 {name}？'**
-  String riskAllowForRoomTitle(String name);
-
-  /// No description provided for @riskAllowForRoomBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个房间里 {name} 之后的操作将直接放行，可在成员权限里随时改回。'**
-  String riskAllowForRoomBody(String name);
-
-  /// No description provided for @riskAllowForRoomAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'放行 {name}'**
-  String riskAllowForRoomAction(String name);
-
-  /// No description provided for @riskPetOverlayTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'显示在其他应用上层？'**
-  String get riskPetOverlayTitle;
-
-  /// No description provided for @riskPetOverlayBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'在系统设置给 DSH Go 开「显示在其他应用上层」，宠物就能跨 App 出现。'**
-  String get riskPetOverlayBody;
-
-  /// No description provided for @riskPetOverlayAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'去设置'**
-  String get riskPetOverlayAction;
 
   /// No description provided for @askAiTooltip.
   ///
@@ -24968,35 +24746,11 @@ abstract class L10n {
   /// **'DSH Go 能做什么？我该从哪里开始？'**
   String get askAiQuestionOverview;
 
-  /// No description provided for @askAiQuestionPhoneControl.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机操控是怎么工作的？有什么风险？'**
-  String get askAiQuestionPhoneControl;
-
-  /// No description provided for @askAiQuestionPhoneAlways.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机操控选「始终免确认」会怎样？和「每次都询问」比风险在哪？'**
-  String get askAiQuestionPhoneAlways;
-
-  /// No description provided for @askAiQuestionAppRules.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机操控的应用名单有什么用？放开银行、支付类 App 有什么风险？'**
-  String get askAiQuestionAppRules;
-
   /// No description provided for @askAiQuestionFullAccess.
   ///
   /// In zh, this message translates to:
   /// **'「完全权限」打开后会怎样？有什么风险？'**
   String get askAiQuestionFullAccess;
-
-  /// No description provided for @askAiQuestionPhoneFiles.
-  ///
-  /// In zh, this message translates to:
-  /// **'「访问手机文件」打开后，AI 能读写哪些文件？怎么关掉？'**
-  String get askAiQuestionPhoneFiles;
 
   /// No description provided for @askAiQuestionAllowForChat.
   ///
@@ -25033,60 +24787,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'Root 管理器拒绝了授权'**
   String get rootTerminalDenied;
-
-  /// No description provided for @rootAuthorizeRiskTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'把 Root 权限交给 DSH Go？'**
-  String get rootAuthorizeRiskTitle;
-
-  /// No description provided for @rootAuthorizeRiskBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'Root 管理器会接着请求授权。授权后，已启用的 Root 插件能以 UID 0 读写系统文件、执行命令，每次仍按你设的方式确认。'**
-  String get rootAuthorizeRiskBody;
-
-  /// No description provided for @rootAuthorizeRiskAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许 Root'**
-  String get rootAuthorizeRiskAction;
-
-  /// No description provided for @rootPolicyRiskTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'放宽 Root 请求的确认？'**
-  String get rootPolicyRiskTitle;
-
-  /// No description provided for @rootPolicyRiskBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'插件的部分 Root 操作将不再逐条询问你，误操作可能改坏系统或泄露数据。随时可以改回每次都确认。'**
-  String get rootPolicyRiskBody;
-
-  /// No description provided for @rootPolicyRiskAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'放宽确认'**
-  String get rootPolicyRiskAction;
-
-  /// No description provided for @rootTerminalRiskTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开 Root 终端？'**
-  String get rootTerminalRiskTitle;
-
-  /// No description provided for @rootTerminalRiskBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'这是本机的 UID 0 终端，不在沙箱里。输入的每条命令都直接作用于系统，可能让手机无法启动。'**
-  String get rootTerminalRiskBody;
-
-  /// No description provided for @rootTerminalRiskAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开 Root 终端'**
-  String get rootTerminalRiskAction;
 
   /// No description provided for @selfUpdateRootRiskTitle.
   ///
@@ -25153,12 +24853,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'API Key'**
   String get searchApiKey;
-
-  /// No description provided for @searchNeedsLocal.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接本机时可用'**
-  String get searchNeedsLocal;
 
   /// No description provided for @searchNeedsNativeUi.
   ///
@@ -25381,12 +25075,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'帮助,教程,问 AI,怎么用,说明'**
   String get searchKwHelp;
-
-  /// No description provided for @searchKwStar.
-  ///
-  /// In zh, this message translates to:
-  /// **'GitHub,星标,点赞'**
-  String get searchKwStar;
 
   /// No description provided for @searchKwLicenses.
   ///
@@ -25663,12 +25351,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口'**
   String get searchKwQuickPanel;
-
-  /// No description provided for @searchKwAgents.
-  ///
-  /// In zh, this message translates to:
-  /// **'Agent,Claude,Codex,Antigravity,agy,外部 Agent,登录 Agent,权限模式,跳过权限'**
-  String get searchKwAgents;
 
   /// No description provided for @selfUpdateTransport.
   ///
@@ -27709,18 +27391,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'未命名会话'**
   String get autoResumeUntitled;
-
-  /// No description provided for @speechCallTile.
-  ///
-  /// In zh, this message translates to:
-  /// **'语音通话'**
-  String get speechCallTile;
-
-  /// No description provided for @starSettingsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'给 DSH Go 点个 star'**
-  String get starSettingsTitle;
 
   /// No description provided for @stateDiagnosticsSubject.
   ///
@@ -29888,12 +29558,6 @@ abstract class L10n {
   /// **'没有执行。'**
   String get systemActionsResultNotRun;
 
-  /// No description provided for @tavernTemperature.
-  ///
-  /// In zh, this message translates to:
-  /// **'温度'**
-  String get tavernTemperature;
-
   /// No description provided for @tavernNumberRange.
   ///
   /// In zh, this message translates to:
@@ -31345,12 +31009,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'今天想做点什么？'**
   String get viewEmptySubtitle;
-
-  /// No description provided for @viewEmptyStarting.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在启动引擎…'**
-  String get viewEmptyStarting;
 
   /// No description provided for @viewEmptyConnecting.
   ///

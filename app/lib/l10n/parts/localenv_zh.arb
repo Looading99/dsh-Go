@@ -1,5 +1,3 @@
 {
-  "localEnvSignInNeedsRuntime": "需要本机运行环境",
-  "localEnvSignInInstallFirst": "安装后即可登录",
   "marketInstallRefused": "这个引擎不能安装市场插件"
 }

@@ -9,7 +9,6 @@
   "phoneDiagnosticsSaveHint": "Save in Downloads/DSH-Go",
   "phoneDiagnosticsNote": "Includes versions, device info, logs and the latest crash. No API keys or tokens.",
   "phoneDiagnosticsExport": "Export diagnostics bundle",
-  "phoneEngineTidyingFilesEllipsis": "Tidying plugin files…",
   "phoneEngineTitle": "Local engine",
   "phoneEngineKeepAlive": "Background running",
   "phoneEngineDiagnostics": "Diagnostics",
@@ -19,10 +18,6 @@
   "phoneDecisionContinued": "You continued",
   "phoneDecisionDone": "Executed",
   "phoneDecisionTimeout": "Timed out",
-  "phoneAppRulesAcceptRisk": "Change anyway",
-  "phoneConfirmAlways": "Always skip",
-  "phoneConfirmAlwaysTitle": "Always skip confirmation?",
-  "phoneConfirmAlwaysBody": "Opening apps, tapping, sending and deleting will happen without asking you.",
   "phoneAccentMist": "Mist",
   "phoneAccentDaiqing": "Teal",
   "phoneAccentDusk": "Dusk",
@@ -31,9 +26,5 @@
   "phoneAccentGraphite": "Slate",
   "phoneAccentCustom": "Custom",
   "phoneLogLineCount": "{count, plural, =1{1 line} other{{count} lines}}",
-  "phoneLogCopiedLines": "{count, plural, =1{Copied 1 line} other{Copied {count} lines}}",
-  "phoneAppRulesLoosenTitle": "Let DSH operate “{app}”?",
-  "phoneAppRulesSkipStepsTitle": "Stop confirming each step in “{app}”?",
-  "phoneAppRulesLoosenBody": "Banking and payment apps may detect automation and restrict or freeze accounts. By default, DSH never enters passwords or pays.",
-  "phoneAppRulesSkipStepsBody": "Apps like WeChat monitor for automation and may force-log out accounts.\n\nUnder “As usual”, only sensitive actions like sending messages still ask first."
+  "phoneLogCopiedLines": "{count, plural, =1{Copied 1 line} other{Copied {count} lines}}"
 }

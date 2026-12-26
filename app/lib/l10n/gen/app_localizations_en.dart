@@ -25,9 +25,6 @@ class L10nEn extends L10n {
   String get accessFeatureAlertsNeeds => 'Needs notifications';
 
   @override
-  String get accessFilesRiskBody => 'AI can read and change your photos, downloads and documents.';
-
-  @override
   String accessStepCount(int index, int total) {
     return '$index / $total';
   }
@@ -1633,9 +1630,6 @@ class L10nEn extends L10n {
 
   @override
   String get peersWorkLook => 'Looked at the room';
-
-  @override
-  String get agentsTitle => 'Agents';
 
   @override
   String get terminalOpenFailed => 'The terminal can\'t be opened right now';
@@ -8126,15 +8120,6 @@ class L10nEn extends L10n {
   String get hiveModeBypass => 'Bypass';
 
   @override
-  String get hiveAcross => 'Talk across devices';
-
-  @override
-  String get hiveLook => 'Have another agent look';
-
-  @override
-  String get hiveLookHint => 'It looks on its own; what it finds comes back here';
-
-  @override
   String get roomMemberCwdFollowRoom => 'Follow room folder';
 
   @override
@@ -8263,12 +8248,6 @@ class L10nEn extends L10n {
 
   @override
   String get hubSettingsFullAccessBody => 'AI won’t ask before running commands or changing files.';
-
-  @override
-  String get hubSettingsStorageTitle => 'Let AI access phone files?';
-
-  @override
-  String get hubSettingsStorageAllow => 'Allow access';
 
   @override
   String get hubSettingsInterface => 'Interface';
@@ -8471,10 +8450,6 @@ class L10nEn extends L10n {
   String hubSessionTodoSemantics(String content, String status) {
     return '$content, $status';
   }
-
-  @override
-  String get hubSettingsStorageBody =>
-      'AI can read and change your photos, downloads and documents. The engine restarts once.';
 
   @override
   String hubSettingsBalance(String amount) {
@@ -8855,12 +8830,6 @@ class L10nEn extends L10n {
 
   @override
   String get localeEn => 'English';
-
-  @override
-  String get localEnvSignInNeedsRuntime => 'Needs DSH on this phone';
-
-  @override
-  String get localEnvSignInInstallFirst => 'Install it to sign in';
 
   @override
   String get marketInstallRefused => 'This engine can\'t install market plugins';
@@ -9582,9 +9551,6 @@ class L10nEn extends L10n {
   String get mcpReconnectOrder => 'The first wait can\'t be longer than the longest wait';
 
   @override
-  String get mediaGenerateTile => 'Create';
-
-  @override
   String get mediaAiGenerated => 'AI-generated';
 
   @override
@@ -9596,9 +9562,6 @@ class L10nEn extends L10n {
   String mediaSavedCount(int count) {
     return 'Saved $count to Photos';
   }
-
-  @override
-  String get mediaRegenerate => 'Regenerate';
 
   @override
   String get mediaCopyPrompt => 'Copy prompt';
@@ -9678,21 +9641,6 @@ class L10nEn extends L10n {
   String get mediaErrorGeneric => 'Couldn\'t create it';
 
   @override
-  String get mediaVary => 'Vary';
-
-  @override
-  String get mediaEdit => 'Edit';
-
-  @override
-  String get mediaRevise => 'Revise';
-
-  @override
-  String get mediaUpscale => 'Upscale';
-
-  @override
-  String get mediaMakeVideo => 'Make a video';
-
-  @override
   String get mediaDetailModel => 'Model';
 
   @override
@@ -9759,9 +9707,6 @@ class L10nEn extends L10n {
   String mediaSavedFilesCount(int count) {
     return 'Saved $count files to gallery';
   }
-
-  @override
-  String get modeWork => 'Work';
 
   @override
   String get plugslotsSurfaceSettingsItems => 'Settings items';
@@ -10144,9 +10089,6 @@ class L10nEn extends L10n {
   String get phoneDiagnosticsExport => 'Export diagnostics bundle';
 
   @override
-  String get phoneEngineTidyingFilesEllipsis => 'Tidying plugin files…';
-
-  @override
   String get phoneEngineTitle => 'Local engine';
 
   @override
@@ -10172,18 +10114,6 @@ class L10nEn extends L10n {
 
   @override
   String get phoneDecisionTimeout => 'Timed out';
-
-  @override
-  String get phoneAppRulesAcceptRisk => 'Change anyway';
-
-  @override
-  String get phoneConfirmAlways => 'Always skip';
-
-  @override
-  String get phoneConfirmAlwaysTitle => 'Always skip confirmation?';
-
-  @override
-  String get phoneConfirmAlwaysBody => 'Opening apps, tapping, sending and deleting will happen without asking you.';
 
   @override
   String get phoneAccentMist => 'Mist';
@@ -10222,34 +10152,6 @@ class L10nEn extends L10n {
     );
     return '$_temp0';
   }
-
-  @override
-  String phoneAppRulesLoosenTitle(String app) {
-    return 'Let DSH operate “$app”?';
-  }
-
-  @override
-  String phoneAppRulesSkipStepsTitle(String app) {
-    return 'Stop confirming each step in “$app”?';
-  }
-
-  @override
-  String get phoneAppRulesLoosenBody =>
-      'Banking and payment apps may detect automation and restrict or freeze accounts. By default, DSH never enters passwords or pays.';
-
-  @override
-  String get phoneAppRulesSkipStepsBody =>
-      'Apps like WeChat monitor for automation and may force-log out accounts.\n\nUnder “As usual”, only sensitive actions like sending messages still ask first.';
-
-  @override
-  String get phonePrivilegedRootPrepare => 'Authorize root';
-
-  @override
-  String get phonePrivilegedRootRiskTitle => 'Give DSH Go root access?';
-
-  @override
-  String get phonePrivilegedRootRiskBody =>
-      'Magisk, KernelSU, or APatch will prompt you. Once allowed, DSH Go runs its background service as root.\n\nIt auto-renews after a disconnect or restart only if “Keep root channel” is on.';
 
   @override
   String get pluginConfigUnsaved => 'Unsaved';
@@ -14318,9 +14220,6 @@ class L10nEn extends L10n {
   String get riskAskAi => 'Not sure? Ask AI';
 
   @override
-  String get riskConfirmAlwaysAction => 'Skip confirmation';
-
-  @override
   String get riskFullAccessAction => 'Turn on Full access';
 
   @override
@@ -14335,31 +14234,6 @@ class L10nEn extends L10n {
 
   @override
   String get riskAllowForChatAction => 'Allow all';
-
-  @override
-  String riskAllowForRoomTitle(String name) {
-    return 'Allow $name in this room?';
-  }
-
-  @override
-  String riskAllowForRoomBody(String name) {
-    return '$name will run commands and edits in this room without asking. You can change it back anytime in member permissions.';
-  }
-
-  @override
-  String riskAllowForRoomAction(String name) {
-    return 'Allow $name';
-  }
-
-  @override
-  String get riskPetOverlayTitle => 'Show over other apps?';
-
-  @override
-  String get riskPetOverlayBody =>
-      'Allow “Display over other apps” for DSH Go in settings so your pet can appear over other apps.';
-
-  @override
-  String get riskPetOverlayAction => 'Open settings';
 
   @override
   String get askAiTooltip => 'Ask AI';
@@ -14384,22 +14258,7 @@ class L10nEn extends L10n {
   String get askAiQuestionOverview => 'What can DSH Go do, and where should I start?';
 
   @override
-  String get askAiQuestionPhoneControl => 'How does phone control work, and what are the risks?';
-
-  @override
-  String get askAiQuestionPhoneAlways =>
-      'What changes with “Always skip confirmation” in phone control, and how is it riskier than asking each time?';
-
-  @override
-  String get askAiQuestionAppRules =>
-      'What is the app list in phone control for, and what are the risks of allowing banking and payment apps?';
-
-  @override
   String get askAiQuestionFullAccess => 'What happens with full access on, and what are the risks?';
-
-  @override
-  String get askAiQuestionPhoneFiles =>
-      'With “Access phone files” on, which files can AI read and change, and how do I turn it off?';
 
   @override
   String get askAiQuestionAllowForChat => 'What does “Allow for chat” let through, and how do I turn it off?';
@@ -14418,36 +14277,6 @@ class L10nEn extends L10n {
 
   @override
   String get rootTerminalDenied => 'The root manager denied access';
-
-  @override
-  String get rootAuthorizeRiskTitle => 'Give DSH Go Root access?';
-
-  @override
-  String get rootAuthorizeRiskBody =>
-      'Your root manager will ask next. Once granted, enabled Root plugins can read and write system files and run commands as UID 0, still confirmed the way you set.';
-
-  @override
-  String get rootAuthorizeRiskAction => 'Allow Root';
-
-  @override
-  String get rootPolicyRiskTitle => 'Loosen confirmation for Root requests?';
-
-  @override
-  String get rootPolicyRiskBody =>
-      'Some Root actions from plugins will no longer ask you one by one. A mistake could break the system or leak data. You can switch back to asking every time whenever you like.';
-
-  @override
-  String get rootPolicyRiskAction => 'Loosen confirmation';
-
-  @override
-  String get rootTerminalRiskTitle => 'Open the Root terminal?';
-
-  @override
-  String get rootTerminalRiskBody =>
-      'This is this phone\'s UID 0 terminal, outside any sandbox. Every command acts on the system directly and could stop the phone from booting.';
-
-  @override
-  String get rootTerminalRiskAction => 'Open Root terminal';
 
   @override
   String get selfUpdateRootRiskTitle => 'Install the update silently with Root?';
@@ -14487,9 +14316,6 @@ class L10nEn extends L10n {
 
   @override
   String get searchApiKey => 'API Key';
-
-  @override
-  String get searchNeedsLocal => 'Available on this phone\'s engine';
 
   @override
   String get searchNeedsNativeUi => 'Available in the native interface';
@@ -14602,9 +14428,6 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwHelp => 'help,guide,ask ai,how to';
-
-  @override
-  String get searchKwStar => 'github,star';
 
   @override
   String get searchKwLicenses => 'license,open source';
@@ -14747,9 +14570,6 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwQuickPanel => 'swipe,left swipe,shortcuts,gesture,quick panel,quick access';
-
-  @override
-  String get searchKwAgents => 'agents,Claude,Codex,Antigravity,agy,external agent,agent sign-in,permission mode';
 
   @override
   String get selfUpdateTransport => 'Installation route';
@@ -16022,12 +15842,6 @@ class L10nEn extends L10n {
   String get autoResumeUntitled => 'Untitled session';
 
   @override
-  String get speechCallTile => 'Voice call';
-
-  @override
-  String get starSettingsTitle => 'Star DSH Go on GitHub';
-
-  @override
   String get stateDiagnosticsSubject => 'DSH Go diagnostics bundle';
 
   @override
@@ -17238,9 +17052,6 @@ class L10nEn extends L10n {
   String get systemActionsResultNotRun => 'Nothing ran.';
 
   @override
-  String get tavernTemperature => 'Temperature';
-
-  @override
   String tavernNumberRange(String min, String max) {
     return 'Enter a number from $min to $max';
   }
@@ -18183,9 +17994,6 @@ class L10nEn extends L10n {
 
   @override
   String get viewEmptySubtitle => 'What would you like to do today?';
-
-  @override
-  String get viewEmptyStarting => 'Starting engine…';
 
   @override
   String get viewEmptyConnecting => 'Connecting to engine…';

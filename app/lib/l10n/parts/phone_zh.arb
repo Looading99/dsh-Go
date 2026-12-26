@@ -9,7 +9,6 @@
   "phoneDiagnosticsSaveHint": "存进 下载/DSH-Go",
   "phoneDiagnosticsNote": "含版本、设备、日志和最近一次崩溃，不含 Key 和令牌",
   "phoneDiagnosticsExport": "导出诊断包",
-  "phoneEngineTidyingFilesEllipsis": "正在整理插件文件…",
   "phoneEngineTitle": "本机引擎",
   "phoneEngineKeepAlive": "后台运行",
   "phoneEngineDiagnostics": "诊断",
@@ -19,10 +18,6 @@
   "phoneDecisionContinued": "你点了继续",
   "phoneDecisionDone": "已执行",
   "phoneDecisionTimeout": "超时",
-  "phoneAppRulesAcceptRisk": "我知道风险，仍然修改",
-  "phoneConfirmAlways": "始终免确认",
-  "phoneConfirmAlwaysTitle": "始终免确认？",
-  "phoneConfirmAlwaysBody": "打开 App、点按、发送、删除都直接做，不再问你。",
   "phoneAccentMist": "雾蓝",
   "phoneAccentDaiqing": "黛青",
   "phoneAccentDusk": "暮紫",
@@ -45,23 +40,5 @@
         "type": "int"
       }
     }
-  },
-  "phoneAppRulesLoosenTitle": "让 DSH 操作「{app}」？",
-  "@phoneAppRulesLoosenTitle": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "phoneAppRulesSkipStepsTitle": "「{app}」不再逐步确认？",
-  "@phoneAppRulesSkipStepsTitle": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "phoneAppRulesLoosenBody": "银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。",
-  "phoneAppRulesSkipStepsBody": "微信等 App 存在风控，自动操作可能触发强制下线。\n\n改为「照常」后，仅发消息等敏感操作会先问你。"
+  }
 }

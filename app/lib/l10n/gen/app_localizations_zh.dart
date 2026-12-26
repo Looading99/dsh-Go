@@ -25,9 +25,6 @@ class L10nZh extends L10n {
   String get accessFeatureAlertsNeeds => '需要通知权限';
 
   @override
-  String get accessFilesRiskBody => 'AI 能读取和修改相册、下载、文档等手机文件。';
-
-  @override
   String accessStepCount(int index, int total) {
     return '$index / $total';
   }
@@ -1560,9 +1557,6 @@ class L10nZh extends L10n {
 
   @override
   String get peersWorkLook => '看看群里的任务';
-
-  @override
-  String get agentsTitle => 'Agent';
 
   @override
   String get terminalOpenFailed => '现在打不开终端';
@@ -7700,15 +7694,6 @@ class L10nZh extends L10n {
   String get hiveModeBypass => '全部放行';
 
   @override
-  String get hiveAcross => '和其他设备互通';
-
-  @override
-  String get hiveLook => '叫别的 Agent 看看';
-
-  @override
-  String get hiveLookHint => '请它独立看一遍，意见带回这里';
-
-  @override
   String get roomMemberCwdFollowRoom => '跟随群目录';
 
   @override
@@ -7836,12 +7821,6 @@ class L10nZh extends L10n {
 
   @override
   String get hubSettingsFullAccessBody => 'AI 执行命令、改动文件前不再问你。';
-
-  @override
-  String get hubSettingsStorageTitle => '让 AI 访问手机文件？';
-
-  @override
-  String get hubSettingsStorageAllow => '允许读写';
 
   @override
   String get hubSettingsInterface => '界面';
@@ -8029,9 +8008,6 @@ class L10nZh extends L10n {
   String hubSessionTodoSemantics(String content, String status) {
     return '$content,$status';
   }
-
-  @override
-  String get hubSettingsStorageBody => 'AI 能读取和修改相册、下载、文档等手机文件，引擎会重启一次。';
 
   @override
   String hubSettingsBalance(String amount) {
@@ -8386,12 +8362,6 @@ class L10nZh extends L10n {
 
   @override
   String get localeEn => 'English';
-
-  @override
-  String get localEnvSignInNeedsRuntime => '需要本机运行环境';
-
-  @override
-  String get localEnvSignInInstallFirst => '安装后即可登录';
 
   @override
   String get marketInstallRefused => '这个引擎不能安装市场插件';
@@ -9085,9 +9055,6 @@ class L10nZh extends L10n {
   String get mcpReconnectOrder => '第一次等待不能比最长等待还长';
 
   @override
-  String get mediaGenerateTile => '生成';
-
-  @override
   String get mediaAiGenerated => 'AI 生成';
 
   @override
@@ -9099,9 +9066,6 @@ class L10nZh extends L10n {
   String mediaSavedCount(int count) {
     return '已保存 $count 张到相册';
   }
-
-  @override
-  String get mediaRegenerate => '重新生成';
 
   @override
   String get mediaCopyPrompt => '复制提示词';
@@ -9180,21 +9144,6 @@ class L10nZh extends L10n {
   String get mediaErrorGeneric => '没能生成';
 
   @override
-  String get mediaVary => '变体';
-
-  @override
-  String get mediaEdit => '编辑';
-
-  @override
-  String get mediaRevise => '修改';
-
-  @override
-  String get mediaUpscale => '放大';
-
-  @override
-  String get mediaMakeVideo => '做成视频';
-
-  @override
   String get mediaDetailModel => '模型';
 
   @override
@@ -9260,9 +9209,6 @@ class L10nZh extends L10n {
   String mediaSavedFilesCount(int count) {
     return '已保存 $count 个文件到相册';
   }
-
-  @override
-  String get modeWork => '工作';
 
   @override
   String get plugslotsSurfaceSettingsItems => '设置项';
@@ -9639,9 +9585,6 @@ class L10nZh extends L10n {
   String get phoneDiagnosticsExport => '导出诊断包';
 
   @override
-  String get phoneEngineTidyingFilesEllipsis => '正在整理插件文件…';
-
-  @override
   String get phoneEngineTitle => '本机引擎';
 
   @override
@@ -9667,18 +9610,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneDecisionTimeout => '超时';
-
-  @override
-  String get phoneAppRulesAcceptRisk => '我知道风险，仍然修改';
-
-  @override
-  String get phoneConfirmAlways => '始终免确认';
-
-  @override
-  String get phoneConfirmAlwaysTitle => '始终免确认？';
-
-  @override
-  String get phoneConfirmAlwaysBody => '打开 App、点按、发送、删除都直接做，不再问你。';
 
   @override
   String get phoneAccentMist => '雾蓝';
@@ -9710,32 +9641,6 @@ class L10nZh extends L10n {
   String phoneLogCopiedLines(int count) {
     return '已复制 $count 行';
   }
-
-  @override
-  String phoneAppRulesLoosenTitle(String app) {
-    return '让 DSH 操作「$app」？';
-  }
-
-  @override
-  String phoneAppRulesSkipStepsTitle(String app) {
-    return '「$app」不再逐步确认？';
-  }
-
-  @override
-  String get phoneAppRulesLoosenBody => '银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。';
-
-  @override
-  String get phoneAppRulesSkipStepsBody => '微信等 App 存在风控，自动操作可能触发强制下线。\n\n改为「照常」后，仅发消息等敏感操作会先问你。';
-
-  @override
-  String get phonePrivilegedRootPrepare => '申请 root 授权';
-
-  @override
-  String get phonePrivilegedRootRiskTitle => '给 DSH Go root 权限？';
-
-  @override
-  String get phonePrivilegedRootRiskBody =>
-      'Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。';
 
   @override
   String get pluginConfigUnsaved => '未保存';
@@ -13604,9 +13509,6 @@ class L10nZh extends L10n {
   String get riskAskAi => '不确定？问 AI';
 
   @override
-  String get riskConfirmAlwaysAction => '始终免确认';
-
-  @override
   String get riskFullAccessAction => '开启完全权限';
 
   @override
@@ -13620,30 +13522,6 @@ class L10nZh extends L10n {
 
   @override
   String get riskAllowForChatAction => '全部允许';
-
-  @override
-  String riskAllowForRoomTitle(String name) {
-    return '本房间放行 $name？';
-  }
-
-  @override
-  String riskAllowForRoomBody(String name) {
-    return '这个房间里 $name 之后的操作将直接放行，可在成员权限里随时改回。';
-  }
-
-  @override
-  String riskAllowForRoomAction(String name) {
-    return '放行 $name';
-  }
-
-  @override
-  String get riskPetOverlayTitle => '显示在其他应用上层？';
-
-  @override
-  String get riskPetOverlayBody => '在系统设置给 DSH Go 开「显示在其他应用上层」，宠物就能跨 App 出现。';
-
-  @override
-  String get riskPetOverlayAction => '去设置';
 
   @override
   String get askAiTooltip => '问 AI';
@@ -13668,19 +13546,7 @@ class L10nZh extends L10n {
   String get askAiQuestionOverview => 'DSH Go 能做什么？我该从哪里开始？';
 
   @override
-  String get askAiQuestionPhoneControl => '手机操控是怎么工作的？有什么风险？';
-
-  @override
-  String get askAiQuestionPhoneAlways => '手机操控选「始终免确认」会怎样？和「每次都询问」比风险在哪？';
-
-  @override
-  String get askAiQuestionAppRules => '手机操控的应用名单有什么用？放开银行、支付类 App 有什么风险？';
-
-  @override
   String get askAiQuestionFullAccess => '「完全权限」打开后会怎样？有什么风险？';
-
-  @override
-  String get askAiQuestionPhoneFiles => '「访问手机文件」打开后，AI 能读写哪些文件？怎么关掉？';
 
   @override
   String get askAiQuestionAllowForChat => '「本对话都允许」会放行哪些操作？怎么关掉？';
@@ -13699,33 +13565,6 @@ class L10nZh extends L10n {
 
   @override
   String get rootTerminalDenied => 'Root 管理器拒绝了授权';
-
-  @override
-  String get rootAuthorizeRiskTitle => '把 Root 权限交给 DSH Go？';
-
-  @override
-  String get rootAuthorizeRiskBody => 'Root 管理器会接着请求授权。授权后，已启用的 Root 插件能以 UID 0 读写系统文件、执行命令，每次仍按你设的方式确认。';
-
-  @override
-  String get rootAuthorizeRiskAction => '允许 Root';
-
-  @override
-  String get rootPolicyRiskTitle => '放宽 Root 请求的确认？';
-
-  @override
-  String get rootPolicyRiskBody => '插件的部分 Root 操作将不再逐条询问你，误操作可能改坏系统或泄露数据。随时可以改回每次都确认。';
-
-  @override
-  String get rootPolicyRiskAction => '放宽确认';
-
-  @override
-  String get rootTerminalRiskTitle => '打开 Root 终端？';
-
-  @override
-  String get rootTerminalRiskBody => '这是本机的 UID 0 终端，不在沙箱里。输入的每条命令都直接作用于系统，可能让手机无法启动。';
-
-  @override
-  String get rootTerminalRiskAction => '打开 Root 终端';
 
   @override
   String get selfUpdateRootRiskTitle => '用 Root 静默安装更新？';
@@ -13763,9 +13602,6 @@ class L10nZh extends L10n {
 
   @override
   String get searchApiKey => 'API Key';
-
-  @override
-  String get searchNeedsLocal => '连接本机时可用';
 
   @override
   String get searchNeedsNativeUi => '原生界面可用';
@@ -13877,9 +13713,6 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwHelp => '帮助,教程,问 AI,怎么用,说明';
-
-  @override
-  String get searchKwStar => 'GitHub,星标,点赞';
 
   @override
   String get searchKwLicenses => '许可证,开源,License';
@@ -14020,9 +13853,6 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwQuickPanel => '左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口';
-
-  @override
-  String get searchKwAgents => 'Agent,Claude,Codex,Antigravity,agy,外部 Agent,登录 Agent,权限模式,跳过权限';
 
   @override
   String get selfUpdateTransport => '安装路线';
@@ -15169,12 +14999,6 @@ class L10nZh extends L10n {
 
   @override
   String get autoResumeUntitled => '未命名会话';
-
-  @override
-  String get speechCallTile => '语音通话';
-
-  @override
-  String get starSettingsTitle => '给 DSH Go 点个 star';
 
   @override
   String get stateDiagnosticsSubject => 'DSH Go 诊断包';
@@ -16348,9 +16172,6 @@ class L10nZh extends L10n {
   String get systemActionsResultNotRun => '没有执行。';
 
   @override
-  String get tavernTemperature => '温度';
-
-  @override
   String tavernNumberRange(String min, String max) {
     return '填 $min 到 $max 之间的数';
   }
@@ -17234,9 +17055,6 @@ class L10nZh extends L10n {
 
   @override
   String get viewEmptySubtitle => '今天想做点什么？';
-
-  @override
-  String get viewEmptyStarting => '正在启动引擎…';
 
   @override
   String get viewEmptyConnecting => '正在连接引擎…';

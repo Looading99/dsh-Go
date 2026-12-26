@@ -81,26 +81,6 @@ class RiskNotice {
 /// Every notice in one place, so the ids stay stable and the copy is read
 /// together.
 abstract final class RiskNotices {
-  /// 手机操控 › 确认方式 › 始终免确认.
-  static RiskNotice get phoneConfirmAlways => RiskNotice(
-    id: 'phone.confirm-always',
-    level: RiskLevel.high,
-    title: appL10n.phoneConfirmAlwaysTitle,
-    body: appL10n.phoneConfirmAlwaysBody,
-    action: appL10n.riskConfirmAlwaysAction,
-    ask: AskAiTopic.phoneAlways,
-  );
-
-  /// 应用名单: 不碰 → 照常 ([fromDeny]) or 每一步都确认 → 照常.
-  static RiskNotice appRule(String app, {required bool fromDeny}) => RiskNotice(
-    id: fromDeny ? 'phone.app-rule.allow' : 'phone.app-rule.skip-steps',
-    level: RiskLevel.high,
-    title: fromDeny ? appL10n.phoneAppRulesLoosenTitle(app) : appL10n.phoneAppRulesSkipStepsTitle(app),
-    body: fromDeny ? appL10n.phoneAppRulesLoosenBody : appL10n.phoneAppRulesSkipStepsBody,
-    action: appL10n.phoneAppRulesAcceptRisk,
-    ask: AskAiTopic.appRules,
-  );
-
   /// 设置 › 自动执行命令, and the 完全权限 preset.
   static RiskNotice get fullAccess => RiskNotice(
     id: 'permission.full-access',
@@ -120,26 +100,6 @@ abstract final class RiskNotices {
     action: appL10n.riskAutoReviewAction,
   );
 
-  /// 设置 › 访问手机文件.
-  static RiskNotice get phoneFiles => RiskNotice(
-    id: 'settings.phone-files',
-    level: RiskLevel.high,
-    title: appL10n.hubSettingsStorageTitle,
-    body: appL10n.hubSettingsStorageBody,
-    action: appL10n.hubSettingsStorageAllow,
-    ask: AskAiTopic.phoneFiles,
-  );
-
-  /// The same, picked on first run: no engine runs yet, nothing restarts.
-  static RiskNotice get phoneFilesFirstRun => RiskNotice(
-    id: 'settings.phone-files',
-    level: RiskLevel.high,
-    title: appL10n.hubSettingsStorageTitle,
-    body: appL10n.accessFilesRiskBody,
-    action: appL10n.hubSettingsStorageAllow,
-    ask: AskAiTopic.phoneFiles,
-  );
-
   /// The approval card's 本对话都允许: this conversation only, until restart.
   static RiskNotice get allowForChat => RiskNotice(
     id: 'chat.allow-for-chat',
@@ -148,64 +108,6 @@ abstract final class RiskNotices {
     body: appL10n.riskAllowForChatBody,
     action: appL10n.riskAllowForChatAction,
     ask: AskAiTopic.allowForChat,
-  );
-
-  /// Hive ask's 本房间放行 `[name]`: this room member only, reversible from member permissions.
-  static RiskNotice allowForRoom(String name) => RiskNotice(
-    id: 'hive.allow-for-room',
-    level: RiskLevel.medium,
-    title: appL10n.riskAllowForRoomTitle(name),
-    body: appL10n.riskAllowForRoomBody(name),
-    action: appL10n.riskAllowForRoomAction(name),
-  );
-
-  /// 不打扰模式 › Root and 自动恢复无障碍's 申请 root 授权: the root manager's
-  /// own prompt comes next.
-  static RiskNotice get rootChannel => RiskNotice(
-    id: 'phone.root',
-    level: RiskLevel.medium,
-    title: appL10n.phonePrivilegedRootRiskTitle,
-    body: appL10n.phonePrivilegedRootRiskBody,
-    action: appL10n.phonePrivilegedRootPrepare,
-  );
-
-  /// 宠物 › App 外显示, before the trip to 「显示在其他应用上层」.
-  static RiskNotice get petOverlay => RiskNotice(
-    id: 'pets.overlay-permission',
-    level: RiskLevel.medium,
-    title: appL10n.riskPetOverlayTitle,
-    body: appL10n.riskPetOverlayBody,
-    action: appL10n.riskPetOverlayAction,
-  );
-
-  // Plugin-gated Root: the copy is the app's own; a plugin can ask for these
-  // sheets (`hostRoot` effects) but never word them.
-
-  /// Root 权限 › 申请授权 / 允许插件请求, and a plugin's `authorize`.
-  static RiskNotice get rootAuthorize => RiskNotice(
-    id: 'root.authorize',
-    level: RiskLevel.high,
-    title: appL10n.rootAuthorizeRiskTitle,
-    body: appL10n.rootAuthorizeRiskBody,
-    action: appL10n.rootAuthorizeRiskAction,
-  );
-
-  /// Root 权限 › 确认方式, away from 每次都确认.
-  static RiskNotice get rootPolicyLoosen => RiskNotice(
-    id: 'root.policy-loosen',
-    level: RiskLevel.high,
-    title: appL10n.rootPolicyRiskTitle,
-    body: appL10n.rootPolicyRiskBody,
-    action: appL10n.rootPolicyRiskAction,
-  );
-
-  /// Before the Root terminal opens.
-  static RiskNotice get rootTerminal => RiskNotice(
-    id: 'root.terminal',
-    level: RiskLevel.high,
-    title: appL10n.rootTerminalRiskTitle,
-    body: appL10n.rootTerminalRiskBody,
-    action: appL10n.rootTerminalRiskAction,
   );
 
   /// 更新 › 安装路线 › Root, before installing.

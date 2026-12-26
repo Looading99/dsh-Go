@@ -4,8 +4,5 @@
   "hiveModePlan": "计划",
   "hiveModeReadOnly": "只读",
   "hiveModeBypass": "全部放行",
-  "hiveAcross": "和其他设备互通",
-  "hiveLook": "叫别的 Agent 看看",
-  "hiveLookHint": "请它独立看一遍，意见带回这里",
   "roomMemberCwdFollowRoom": "跟随群目录"
 }

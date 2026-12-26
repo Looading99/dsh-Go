@@ -5,7 +5,6 @@
   "accessFeatureBackgroundNeeds": "Tells you when tasks finish; needs notifications and background access",
   "accessFeatureAlerts": "Reply alerts",
   "accessFeatureAlertsNeeds": "Needs notifications",
-  "accessFilesRiskBody": "AI can read and change your photos, downloads and documents.",
   "accessStepCount": "{index} / {total}",
   "@accessStepCount": {
     "placeholders": {

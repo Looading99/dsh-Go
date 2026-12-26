@@ -1,5 +1,4 @@
 {
-  "agentsTitle": "Agents",
   "terminalOpenFailed": "The terminal can't be opened right now",
   "terminalCommandHint": "Open the terminal in this chat's folder"
 }

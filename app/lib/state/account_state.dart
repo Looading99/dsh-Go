@@ -130,8 +130,6 @@ enum SignInFailureKind {
   /// This engine has no account service.
   unsupported,
 
-  /// No runtime on this phone: the sign-in runs through the local engine.
-  noRuntime,
 }
 
 class SignInFailure {
@@ -148,7 +146,6 @@ class SignInFailure {
     SignInFailureKind.engine => appL10n.stateEngineNotReady,
     SignInFailureKind.interrupted => appL10n.stateSignInInterrupted,
     SignInFailureKind.unsupported => appL10n.stateAccountUnsupported,
-    SignInFailureKind.noRuntime => appL10n.localEnvSignInNeedsRuntime,
   };
 
   String get message => switch (kind) {
@@ -160,7 +157,6 @@ class SignInFailure {
     SignInFailureKind.engine => appL10n.stateEngineStartingRetry,
     SignInFailureKind.interrupted => appL10n.stateEngineDisconnectedSignIn,
     SignInFailureKind.unsupported => appL10n.stateUpdateRuntimeOrKey,
-    SignInFailureKind.noRuntime => appL10n.localEnvSignInInstallFirst,
   };
 
   static SignInFailure fromCode(SignInErrorCode? code) => SignInFailure(switch (code) {

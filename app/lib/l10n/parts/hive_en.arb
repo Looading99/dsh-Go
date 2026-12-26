@@ -4,8 +4,5 @@
   "hiveModePlan": "Plan",
   "hiveModeReadOnly": "Read-only",
   "hiveModeBypass": "Bypass",
-  "hiveAcross": "Talk across devices",
-  "hiveLook": "Have another agent look",
-  "hiveLookHint": "It looks on its own; what it finds comes back here",
   "roomMemberCwdFollowRoom": "Follow room folder"
 }

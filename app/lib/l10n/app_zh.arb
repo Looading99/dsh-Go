@@ -5,7 +5,6 @@
   "accessFeatureBackgroundNeeds": "任务跑完通知你，需要通知和后台权限",
   "accessFeatureAlerts": "回复提醒",
   "accessFeatureAlertsNeeds": "需要通知权限",
-  "accessFilesRiskBody": "AI 能读取和修改相册、下载、文档等手机文件。",
   "accessStepCount": "{index} / {total}",
   "@accessStepCount": {
     "placeholders": {
@@ -920,7 +919,6 @@
   "peersWorkAdd": "列出要做的事",
   "peersWorkStep": "报了进度",
   "peersWorkLook": "看看群里的任务",
-  "agentsTitle": "Agent",
   "terminalOpenFailed": "现在打不开终端",
   "terminalCommandHint": "在这个对话的文件夹里打开终端",
   "backgroundProtectionAudio": "静音音频保护",
@@ -4962,9 +4960,6 @@
   "hiveModePlan": "计划",
   "hiveModeReadOnly": "只读",
   "hiveModeBypass": "全部放行",
-  "hiveAcross": "和其他设备互通",
-  "hiveLook": "叫别的 Agent 看看",
-  "hiveLookHint": "请它独立看一遍，意见带回这里",
   "roomMemberCwdFollowRoom": "跟随群目录",
   "hostDetailsConnectionType": "连接方式",
   "hostDetailsSshNetworkHint": "通过 SSH 隧道连接。此连接不提供 LAN / P2P 路径检测或延迟测量。",
@@ -5008,8 +5003,6 @@
   "hubPlugins": "插件",
   "hubSettingsFullAccessTitle": "开启完全权限？",
   "hubSettingsFullAccessBody": "AI 执行命令、改动文件前不再问你。",
-  "hubSettingsStorageTitle": "让 AI 访问手机文件？",
-  "hubSettingsStorageAllow": "允许读写",
   "hubSettingsInterface": "界面",
   "hubSettingsChat": "对话",
   "hubSettingsAppearance": "外观",
@@ -5148,7 +5141,6 @@
       }
     }
   },
-  "hubSettingsStorageBody": "AI 能读取和修改相册、下载、文档等手机文件，引擎会重启一次。",
   "hubSettingsBalance": "余额 {amount}",
   "@hubSettingsBalance": {
     "placeholders": {
@@ -5352,8 +5344,6 @@
   "localeSystem": "跟随系统",
   "localeZh": "简体中文",
   "localeEn": "English",
-  "localEnvSignInNeedsRuntime": "需要本机运行环境",
-  "localEnvSignInInstallFirst": "安装后即可登录",
   "marketInstallRefused": "这个引擎不能安装市场插件",
   "marketDisclaimerTitle": "插件市场风险提示与免责声明",
   "marketDisclaimerBody": "第三方插件由各自的开发者提交和维护。收录、上架或通过自动检查不代表 DSH Go 官方推荐，也不保证插件的安全性、隐私保护或兼容性。插件内的外部链接、推广及付费服务不是 DSH Go 官方服务。\n\n插件可能联网、加载远程内容，或在其运行权限范围内读取、修改或传输数据。安装或更新前，请核对开发者、插件来源、所需权限和隐私说明。不要向不可信的插件提供密码、API 密钥或其他敏感信息，也不要通过不明链接登录或付款。\n\n第三方开发者依法对其插件及服务承担相应责任。本声明不限制用户依法享有的权利，也不免除 DSH Go 依法应承担的责任。发现异常时，请停用插件并通过项目反馈渠道提交插件名称、版本和问题描述。请勿附带密钥或未脱敏的日志。",
@@ -5717,7 +5707,6 @@
   "mcpAdvancedUnavailable": "现在改不了这些：服务器没有在运行，或者这台主机还不支持。",
   "mcpAdvancedReadOnly": "这台主机上，这些设置只能看，不能在 App 里改。",
   "mcpReconnectOrder": "第一次等待不能比最长等待还长",
-  "mediaGenerateTile": "生成",
   "mediaAiGenerated": "AI 生成",
   "mediaCostEstimate": "约 {amount}",
   "@mediaCostEstimate": {
@@ -5735,7 +5724,6 @@
       }
     }
   },
-  "mediaRegenerate": "重新生成",
   "mediaCopyPrompt": "复制提示词",
   "mediaFileGone": "文件已不在",
   "mediaKindImage": "图像",
@@ -5802,11 +5790,6 @@
   "mediaErrorUnavailable": "服务暂时不可用",
   "mediaErrorExpired": "结果已过期",
   "mediaErrorGeneric": "没能生成",
-  "mediaVary": "变体",
-  "mediaEdit": "编辑",
-  "mediaRevise": "修改",
-  "mediaUpscale": "放大",
-  "mediaMakeVideo": "做成视频",
   "mediaDetailModel": "模型",
   "mediaDetailSize": "尺寸",
   "mediaDetailCost": "费用",
@@ -5842,7 +5825,6 @@
       }
     }
   },
-  "modeWork": "工作",
   "plugslotsSurfaceSettingsItems": "设置项",
   "plugslotsSurfaceChatHeaderActions": "对话顶栏按钮",
   "plugslotsSurfaceEmptyStateStarters": "新对话推荐",
@@ -6059,7 +6041,6 @@
   "phoneDiagnosticsSaveHint": "存进 下载/DSH-Go",
   "phoneDiagnosticsNote": "含版本、设备、日志和最近一次崩溃，不含 Key 和令牌",
   "phoneDiagnosticsExport": "导出诊断包",
-  "phoneEngineTidyingFilesEllipsis": "正在整理插件文件…",
   "phoneEngineTitle": "本机引擎",
   "phoneEngineKeepAlive": "后台运行",
   "phoneEngineDiagnostics": "诊断",
@@ -6069,10 +6050,6 @@
   "phoneDecisionContinued": "你点了继续",
   "phoneDecisionDone": "已执行",
   "phoneDecisionTimeout": "超时",
-  "phoneAppRulesAcceptRisk": "我知道风险，仍然修改",
-  "phoneConfirmAlways": "始终免确认",
-  "phoneConfirmAlwaysTitle": "始终免确认？",
-  "phoneConfirmAlwaysBody": "打开 App、点按、发送、删除都直接做，不再问你。",
   "phoneAccentMist": "雾蓝",
   "phoneAccentDaiqing": "黛青",
   "phoneAccentDusk": "暮紫",
@@ -6096,27 +6073,6 @@
       }
     }
   },
-  "phoneAppRulesLoosenTitle": "让 DSH 操作「{app}」？",
-  "@phoneAppRulesLoosenTitle": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "phoneAppRulesSkipStepsTitle": "「{app}」不再逐步确认？",
-  "@phoneAppRulesSkipStepsTitle": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "phoneAppRulesLoosenBody": "银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。",
-  "phoneAppRulesSkipStepsBody": "微信等 App 存在风控，自动操作可能触发强制下线。\n\n改为「照常」后，仅发消息等敏感操作会先问你。",
-  "phonePrivilegedRootPrepare": "申请 root 授权",
-  "phonePrivilegedRootRiskTitle": "给 DSH Go root 权限？",
-  "phonePrivilegedRootRiskBody": "Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。",
   "pluginConfigUnsaved": "未保存",
   "pluginConfigSecretSet": "已设置",
   "pluginConfigAdvanced": "高级",
@@ -8717,39 +8673,11 @@
   "remoteWebUnavailable": "暂时无法打开，请稍后重试",
   "riskDontShowAgain": "不再提示",
   "riskAskAi": "不确定？问 AI",
-  "riskConfirmAlwaysAction": "始终免确认",
   "riskFullAccessAction": "开启完全权限",
   "riskAutoReviewAction": "开启自动审查",
   "riskAllowForChatTitle": "本对话都允许？",
   "riskAllowForChatBody": "这个对话之后的命令和改动都直接放行，可在输入框上方随时关闭。",
   "riskAllowForChatAction": "全部允许",
-  "riskAllowForRoomTitle": "本房间放行 {name}？",
-  "@riskAllowForRoomTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "riskAllowForRoomBody": "这个房间里 {name} 之后的操作将直接放行，可在成员权限里随时改回。",
-  "@riskAllowForRoomBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "riskAllowForRoomAction": "放行 {name}",
-  "@riskAllowForRoomAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "riskPetOverlayTitle": "显示在其他应用上层？",
-  "riskPetOverlayBody": "在系统设置给 DSH Go 开「显示在其他应用上层」，宠物就能跨 App 出现。",
-  "riskPetOverlayAction": "去设置",
   "askAiTooltip": "问 AI",
   "askAiHelpTitle": "使用帮助",
   "askAiAboutApp": "关于 DSH Go App：{question}",
@@ -8770,26 +8698,13 @@
   },
   "askAiNoGuide": "这台主机没有 DSH Go 使用说明，回答可能不准确",
   "askAiQuestionOverview": "DSH Go 能做什么？我该从哪里开始？",
-  "askAiQuestionPhoneControl": "手机操控是怎么工作的？有什么风险？",
-  "askAiQuestionPhoneAlways": "手机操控选「始终免确认」会怎样？和「每次都询问」比风险在哪？",
-  "askAiQuestionAppRules": "手机操控的应用名单有什么用？放开银行、支付类 App 有什么风险？",
   "askAiQuestionFullAccess": "「完全权限」打开后会怎样？有什么风险？",
-  "askAiQuestionPhoneFiles": "「访问手机文件」打开后，AI 能读写哪些文件？怎么关掉？",
   "askAiQuestionAllowForChat": "「本对话都允许」会放行哪些操作？怎么关掉？",
   "askAiQuestionPlugins": "插件能做什么？装第三方插件要注意什么？",
   "askAiQuestionRemote": "怎么连接自己的电脑或服务器？连接前要准备什么？",
   "rootTerminalTitle": "Root 终端",
   "rootTerminalRevokedTitle": "Root 权限已收回",
   "rootTerminalDenied": "Root 管理器拒绝了授权",
-  "rootAuthorizeRiskTitle": "把 Root 权限交给 DSH Go？",
-  "rootAuthorizeRiskBody": "Root 管理器会接着请求授权。授权后，已启用的 Root 插件能以 UID 0 读写系统文件、执行命令，每次仍按你设的方式确认。",
-  "rootAuthorizeRiskAction": "允许 Root",
-  "rootPolicyRiskTitle": "放宽 Root 请求的确认？",
-  "rootPolicyRiskBody": "插件的部分 Root 操作将不再逐条询问你，误操作可能改坏系统或泄露数据。随时可以改回每次都确认。",
-  "rootPolicyRiskAction": "放宽确认",
-  "rootTerminalRiskTitle": "打开 Root 终端？",
-  "rootTerminalRiskBody": "这是本机的 UID 0 终端，不在沙箱里。输入的每条命令都直接作用于系统，可能让手机无法启动。",
-  "rootTerminalRiskAction": "打开 Root 终端",
   "selfUpdateRootRiskTitle": "用 Root 静默安装更新？",
   "selfUpdateRootRiskBody": "将以 UID 0 直接安装这个已校验签名的更新，不再弹出系统安装确认。Root 管理器可能会先请求授权。",
   "selfUpdateRootRiskAction": "用 Root 安装",
@@ -8815,7 +8730,6 @@
     }
   },
   "searchApiKey": "API Key",
-  "searchNeedsLocal": "连接本机时可用",
   "searchNeedsNativeUi": "原生界面可用",
   "searchNeedsEngineField": "当前主机提供时可用",
   "searchNeedsAnimations": "开启动画时可用",
@@ -8853,7 +8767,6 @@
   "searchKwUpdate": "更新,升级,新版本",
   "searchKwUpdateAuto": "自动更新,检查更新",
   "searchKwHelp": "帮助,教程,问 AI,怎么用,说明",
-  "searchKwStar": "GitHub,星标,点赞",
   "searchKwLicenses": "许可证,开源,License",
   "searchKwDarkMode": "深色,浅色,暗色,夜间,深色模式,跟随系统,外观",
   "searchKwAccent": "颜色,主题色,强调色,壁纸,取色",
@@ -8907,7 +8820,6 @@
   "searchKwWebBusySend": "发送,排队,插话,AI 工作时",
   "searchKwPluginsMarket": "插件市场,安装插件,市场,获取插件",
   "searchKwQuickPanel": "左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口",
-  "searchKwAgents": "Agent,Claude,Codex,Antigravity,agy,外部 Agent,登录 Agent,权限模式,跳过权限",
   "selfUpdateTransport": "安装路线",
   "selfUpdateSystem": "正常安装（默认）",
   "selfUpdateShizuku": "Shizuku",
@@ -9725,8 +9637,6 @@
   "autoResumeUnflushed": "已恢复，最后一点输出可能没保存下来",
   "autoResumeFailedItem": "没能恢复",
   "autoResumeUntitled": "未命名会话",
-  "speechCallTile": "语音通话",
-  "starSettingsTitle": "给 DSH Go 点个 star",
   "stateDiagnosticsSubject": "DSH Go 诊断包",
   "stateStoragePermission": "没有存储权限，存不进「下载」",
   "stateDiagnosticsStorageFull": "存储空间不足，没能生成诊断包",
@@ -10429,7 +10339,6 @@
   "systemActionsResultStopped": "已停止。",
   "systemActionsResultTimeout": "等待超时，没有结果。",
   "systemActionsResultNotRun": "没有执行。",
-  "tavernTemperature": "温度",
   "tavernNumberRange": "填 {min} 到 {max} 之间的数",
   "@tavernNumberRange": {
     "placeholders": {
@@ -11282,7 +11191,6 @@
   "viewGreetingEvening": "晚上好",
   "viewGreetingNight": "夜深了",
   "viewEmptySubtitle": "今天想做点什么？",
-  "viewEmptyStarting": "正在启动引擎…",
   "viewEmptyConnecting": "正在连接引擎…",
   "viewEmptyDisconnected": "引擎未连接",
   "viewEmptyReconnect": "重新连接",

@@ -49,35 +49,6 @@ import 'media_image_feedback.dart';
 import 'media_viewer.dart';
 import 'media_video_viewer.dart';
 
-/// What the chat lends a card: generate again, or take a picture back into
-/// generation mode. Null fields leave their actions out.
-class MediaCardActions extends InheritedWidget {
-  const MediaCardActions({super.key, this.regenerate, this.revise, this.edit, this.makeVideo, required super.child});
-
-  /// ↻: the same request again.
-  final void Function(MediaMeta meta)? regenerate;
-
-  /// 修改 on a refused description: it goes back into the composer, in
-  /// generation mode.
-  final void Function(MediaMeta meta)? revise;
-
-  /// ⋯ › 编辑: into generation mode with [MediaItem] in the tray.
-  final void Function(MediaMeta meta, MediaItem item)? edit;
-
-  /// ⋯ › 做成视频: video mode, the picture as its first frame.
-  final void Function(MediaMeta meta, MediaItem item)? makeVideo;
-
-  static MediaCardActions? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<MediaCardActions>();
-
-  @override
-  bool updateShouldNotify(MediaCardActions oldWidget) =>
-      regenerate != oldWidget.regenerate ||
-      revise != oldWidget.revise ||
-      edit != oldWidget.edit ||
-      makeVideo != oldWidget.makeVideo;
-}
-
 /// The card's measured spacing; `test/media/media_card_test.dart` checks it.
 abstract final class MediaCardMetrics {
   /// Grid → metadata line.
@@ -589,7 +560,6 @@ class _StateBox extends StatelessWidget {
                   const SizedBox(height: 8),
                 ],
                 label,
-                if (failed && !cancelled) ?_failureAction(context),
               ],
             ),
           ),
@@ -598,32 +568,6 @@ class _StateBox extends StatelessWidget {
     );
   }
 
-  /// The way on from a failure (§5.3): 修改 for a refused description,
-  /// 去设置 for a key or a limit. Elsewhere ↻ below the card is the way.
-  Widget? _failureAction(BuildContext context) {
-    final l10n = context.l10n;
-    final (String label, VoidCallback onPressed) action;
-    switch (meta.error?.code) {
-      case 'policy' || 'policy-input' || 'policy-output':
-        final revise = MediaCardActions.maybeOf(context)?.revise;
-        if (revise == null || (meta.prompt?.trim() ?? '').isEmpty) return null;
-        action = (l10n.mediaRevise, () => revise(meta));
-      default:
-        return null;
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: TextButton(
-        onPressed: action.$2,
-        style: TextButton.styleFrom(
-          minimumSize: const Size(0, 32),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          visualDensity: VisualDensity.compact,
-        ),
-        child: Text(action.$1),
-      ),
-    );
-  }
 }
 
 /// 「AI 生成 · Seedream 5.0 · 1:1 · 约 ¥0.30」: one line; the model's name gives
@@ -741,7 +685,6 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final muted = DshColors.of(context).textTertiary;
-    final actions = MediaCardActions.maybeOf(context);
     final style = IconButton.styleFrom(
       minimumSize: const Size.square(MediaCardMetrics.button),
       maximumSize: const Size.square(MediaCardMetrics.button),
@@ -763,7 +706,6 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
           ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: muted))
           : Icon(icon),
     );
-    final regenerate = actions?.regenerate;
     final failed = _meta.status == MediaStatus.failed;
     return Bleed(
       horizontal: 8,
@@ -778,26 +720,20 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
               () => unawaited(shareMediaItems(context, ref, widget.sessionId, _meta.items)),
             ),
           ],
-          if (regenerate != null) key(AppIcons.regenerate, l10n.mediaRegenerate, () => regenerate(_meta)),
-          key(AppIcons.more, l10n.commonMore, () => unawaited(_more(actions))),
+          key(AppIcons.more, l10n.commonMore, () => unawaited(_more())),
         ],
       ),
     );
   }
 
-  Future<void> _more(MediaCardActions? actions) async {
+  Future<void> _more() async {
     final l10n = context.l10n;
     final meta = _meta;
-    final first = meta.items.where((i) => !i.isVideo).firstOrNull;
     final prompt = meta.promptToCopy;
-    final edit = actions?.edit;
-    final makeVideo = actions?.makeVideo;
     final picked = await showAppSheetMenu(
       context,
       preview: MenuTextPreview(meta.prompt ?? l10n.mediaAiGenerated),
       items: [
-        if (first != null && edit != null) (AppIcons.mediaEdit, l10n.mediaEdit, 'edit'),
-        if (first != null && makeVideo != null) (AppIcons.generateVideo, l10n.mediaMakeVideo, 'video'),
         if (prompt != null && prompt.isNotEmpty) (AppIcons.copy, l10n.mediaCopyPrompt, 'copy'),
         if (meta.items.isNotEmpty) (AppIcons.folderOpen, l10n.mediaShowInFiles, 'files'),
         if (meta.items.any((i) => i.isVideo)) (AppIcons.openWith, l10n.mediaOpenElsewhere, 'open'),
@@ -806,10 +742,6 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
     );
     if (picked == null || !mounted) return;
     switch (picked) {
-      case 'edit':
-        edit!(meta, first!);
-      case 'video':
-        makeVideo!(meta, first!);
       case 'copy':
         await copyMessage(context, prompt!);
       case 'files':

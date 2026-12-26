@@ -1,5 +1,4 @@
 {
-  "agentsTitle": "Agent",
   "terminalOpenFailed": "现在打不开终端",
   "terminalCommandHint": "在这个对话的文件夹里打开终端"
 }

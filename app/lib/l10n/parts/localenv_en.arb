@@ -1,5 +1,3 @@
 {
-  "localEnvSignInNeedsRuntime": "Needs DSH on this phone",
-  "localEnvSignInInstallFirst": "Install it to sign in",
   "marketInstallRefused": "This engine can't install market plugins"
 }

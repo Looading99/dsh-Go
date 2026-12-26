@@ -34,7 +34,7 @@
 - Android Shell 整体移除：页面、开关、风险提示、Shizuku / Root 命令执行链路和 `android_shell` 工具都已删除。Root / Shizuku 只保留为自更新的权限通道，归入 设置 › 通用 › 系统权限 的「自更新」分组（不再有独立页面）。
 - ADB 自连整体删除：Android Shell 的 ADB 后端与配对 UI、自更新的本机 ADB 路线与端口输入、不打扰模式的后台 ADB starter / 配对通知 / 密钥存储都已移除；同时移除 libadb-android、Conscrypt、BouncyCastle 依赖和对应清单项。
 - 新增直接 Root 支持（需手机已 root，`su` 由 KernelSU / Magisk / APatch 提供）：自更新安装可用 Root 通道（实际 UID 0，安装校验通过、位于 App 私有目录的本应用 APK 快照）；Root 自更新按快照路径调用 `cmd package install`，因为 Android 16 的该命令不再接受旧代码使用的 `-S <大小> -` 标准输入写法。原依赖本机引擎 `host-root` 插件的 `RootAccessGate` 门禁已删除。
-- 本机运行环境相关的死路径/死文案已清理：Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest 的 provider、FileProvider 的 rootfs 映射）删除；「增强保活」设置段、`BackgroundProtection` 模型和 `dsh/runtime` 的 backgroundProtection / setBackgroundProtection / openBackgroundProtectionSettings 通道删除，`AndroidBackgroundProtection` 只保留远程后台定位的权限查询。Android 中英字符串资源首轮删除 158 个无引用 name，本轮手机操控 / Skydive 移除后再删 166 个；Flutter l10n 首轮删除 265 个无引用 key，本轮再删 645 个，现为 82 parts / 5668 keys；另有只属于已删平台或旧运行时的内容一并清掉。
+- 本机运行环境相关的死路径/死文案已清理：Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest 的 provider、FileProvider 的 rootfs 映射）删除；「增强保活」设置段、`BackgroundProtection` 模型和 `dsh/runtime` 的 backgroundProtection / setBackgroundProtection / openBackgroundProtectionSettings 通道删除，`AndroidBackgroundProtection` 只保留远程后台定位的权限查询。Android 中英字符串资源首轮删除 158 个无引用 name，本轮手机操控 / Skydive 移除后再删 166 个；Flutter l10n 首轮删除 265 个无引用 key，本轮再删 645 个，收尾清理后再删 57 个不可达 key，现为 71 parts / 5611 keys；另有只属于已删平台或旧运行时的内容一并清掉。
 
 ## 行为变化与兼容残留
 

@@ -53,16 +53,6 @@ final class AttachChoice extends PlusChoice {
   final AttachSource source;
 }
 
-/// 「生成」: into generation mode.
-final class GenerateChoice extends PlusChoice {
-  const GenerateChoice();
-}
-
-/// 「语音通话」: a call with this conversation (speech/call/).
-final class CallChoice extends PlusChoice {
-  const CallChoice();
-}
-
 /// 「上下文」: what fills this conversation's context.
 final class ContextChoice extends PlusChoice {
   const ContextChoice();
@@ -90,16 +80,14 @@ abstract final class PlusPanelMetrics {
 typedef ContextUse = ({double? fraction, int? used, int? window});
 
 /// The ＋ panel. [files] false (DSH Remote stages no files) leaves 文件 out;
-/// [generate] adds 生成; [call] adds 语音通话; [sessionId] adds 本对话 (a new
-/// chat has no conversation to set yet), and [contextUse] how full its context
+/// [sessionId] adds 本对话 (a new chat has no conversation to set yet), and
+/// [contextUse] how full its context
 /// is. [dsh] false (an external agent's chat) leaves out DSH-only phone control
 /// and system actions while still surfacing plugin `composer.tools` matching
 /// [backend] when a host bridge is available.
 Future<PlusChoice?> showPlusPanel(
   BuildContext context, {
   bool files = true,
-  bool generate = false,
-  bool call = false,
   String? sessionId,
   ContextUse contextUse = (fraction: null, used: null, window: null),
   bool dsh = true,
@@ -114,8 +102,6 @@ Future<PlusChoice?> showPlusPanel(
         child: SheetNavigator(
           root: (_) => _PlusRoot(
             files: files,
-            generate: generate,
-            call: call,
             sessionId: sessionId,
             contextUse: contextUse,
             dsh: dsh,
@@ -144,8 +130,6 @@ Future<void> showPermissionSheet(BuildContext context, String sessionId) {
 class _PlusRoot extends ConsumerWidget {
   const _PlusRoot({
     required this.files,
-    required this.generate,
-    required this.call,
     required this.sessionId,
     required this.contextUse,
     this.dsh = true,
@@ -153,8 +137,6 @@ class _PlusRoot extends ConsumerWidget {
   });
 
   final bool files;
-  final bool generate;
-  final bool call;
   final String? sessionId;
   final ContextUse contextUse;
   final bool dsh;
@@ -168,8 +150,6 @@ class _PlusRoot extends ConsumerWidget {
       (AttachChoice(AttachSource.gallery), AppIcons.gallery, l10n.chatGallery, 0),
       (AttachChoice(AttachSource.camera), AppIcons.camera, l10n.chatTakePhoto, 2),
       if (files) (AttachChoice(AttachSource.files), AppIcons.files, l10n.chatFile, 4),
-      if (generate) (const GenerateChoice(), AppIcons.generateMedia, l10n.mediaGenerateTile, 6),
-      if (call) (const CallChoice(), AppIcons.call, l10n.speechCallTile, 1),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -39,8 +39,6 @@
   "hubPlugins": "插件",
   "hubSettingsFullAccessTitle": "开启完全权限？",
   "hubSettingsFullAccessBody": "AI 执行命令、改动文件前不再问你。",
-  "hubSettingsStorageTitle": "让 AI 访问手机文件？",
-  "hubSettingsStorageAllow": "允许读写",
   "hubSettingsInterface": "界面",
   "hubSettingsChat": "对话",
   "hubSettingsAppearance": "外观",
@@ -179,7 +177,6 @@
       }
     }
   },
-  "hubSettingsStorageBody": "AI 能读取和修改相册、下载、文档等手机文件，引擎会重启一次。",
   "hubSettingsBalance": "余额 {amount}",
   "@hubSettingsBalance": {
     "placeholders": {

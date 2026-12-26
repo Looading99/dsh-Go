@@ -1,5 +1,4 @@
 {
-  "mediaGenerateTile": "Create",
   "mediaAiGenerated": "AI-generated",
   "mediaCostEstimate": "About {amount}",
   "@mediaCostEstimate": {
@@ -17,7 +16,6 @@
       }
     }
   },
-  "mediaRegenerate": "Regenerate",
   "mediaCopyPrompt": "Copy prompt",
   "mediaFileGone": "File is gone",
   "mediaKindImage": "Image",
@@ -84,11 +82,6 @@
   "mediaErrorUnavailable": "Service unavailable for now",
   "mediaErrorExpired": "The result expired",
   "mediaErrorGeneric": "Couldn't create it",
-  "mediaVary": "Vary",
-  "mediaEdit": "Edit",
-  "mediaRevise": "Revise",
-  "mediaUpscale": "Upscale",
-  "mediaMakeVideo": "Make a video",
   "mediaDetailModel": "Model",
   "mediaDetailSize": "Size",
   "mediaDetailCost": "Cost",

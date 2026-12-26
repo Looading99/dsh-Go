@@ -1,5 +1,4 @@
 {
-  "tavernTemperature": "温度",
   "tavernNumberRange": "填 {min} 到 {max} 之间的数",
   "@tavernNumberRange": {
     "placeholders": {

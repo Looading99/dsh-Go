@@ -1,5 +1,4 @@
 {
-  "tavernTemperature": "Temperature",
   "tavernNumberRange": "Enter a number from {min} to {max}",
   "@tavernNumberRange": {
     "placeholders": {

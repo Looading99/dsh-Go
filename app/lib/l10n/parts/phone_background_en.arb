@@ -1,6 +1,0 @@
-{
-  "@@locale": "en",
-  "phonePrivilegedRootPrepare": "Authorize root",
-  "phonePrivilegedRootRiskTitle": "Give DSH Go root access?",
-  "phonePrivilegedRootRiskBody": "Magisk, KernelSU, or APatch will prompt you. Once allowed, DSH Go runs its background service as root.\n\nIt auto-renews after a disconnect or restart only if “Keep root channel” is on."
-}

@@ -1,6 +1,5 @@
 {
   "searchApiKey": "API Key",
-  "searchNeedsLocal": "Available on this phone's engine",
   "searchNeedsNativeUi": "Available in the native interface",
   "searchNeedsEngineField": "Available when the host has it",
   "searchNeedsAnimations": "Available with animations on",
@@ -38,7 +37,6 @@
   "searchKwUpdate": "update,upgrade,new version",
   "searchKwUpdateAuto": "auto update,updates",
   "searchKwHelp": "help,guide,ask ai,how to",
-  "searchKwStar": "github,star",
   "searchKwLicenses": "license,open source",
   "searchKwDarkMode": "dark,light,dark mode,night,theme,system,appearance",
   "searchKwAccent": "color,colour,accent,palette,wallpaper",
@@ -91,6 +89,5 @@
   "searchKwWebCollapse": "work steps,collapse,web",
   "searchKwWebBusySend": "send,queue,while AI works",
   "searchKwPluginsMarket": "plugin market,install plugins,marketplace",
-  "searchKwQuickPanel": "swipe,left swipe,shortcuts,gesture,quick panel,quick access",
-  "searchKwAgents": "agents,Claude,Codex,Antigravity,agy,external agent,agent sign-in,permission mode"
+  "searchKwQuickPanel": "swipe,left swipe,shortcuts,gesture,quick panel,quick access"
 }

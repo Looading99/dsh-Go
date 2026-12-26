@@ -107,7 +107,6 @@ class UserBubble extends StatelessWidget {
         // The message's own words: an earlier quote it opened with stays out.
         onQuote?.call(splitQuote(_shown).body);
       case MessageAction.share ||
-          MessageAction.secondLook ||
           MessageAction.regenerate ||
           MessageAction.branch:
         break;

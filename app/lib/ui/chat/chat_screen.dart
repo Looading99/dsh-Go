@@ -89,7 +89,6 @@ import 'dock/dock_stack.dart';
 import 'dock/timeline_bar.dart';
 import 'empty_state.dart';
 import 'new_chat_options.dart';
-import 'media/media_card.dart' show MediaCardActions;
 import 'media/media_format.dart' show chatTitleShown;
 import 'mention/mention_controller.dart';
 import 'mention/mention_picker.dart';
@@ -1089,8 +1088,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
         files: canStageFiles(ref.read(activeConnectionProvider).value, ref.read(activeHostProvider)),
         sessionId: sessionId,
         contextUse: (fraction: usage?.contextFraction, used: usage?.contextTokens, window: usage?.contextWindow),
-        generate: false,
-        call: false,
       );
       if (choice is ContextChoice) {
         if (sessionId != null && ownsDraft()) _openUsage(sessionId, ref.read(chatProvider(sessionId)).model);
@@ -1428,8 +1425,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final connected = conn != null && conn.hasDsh;
     // The on-device engine (with its safe mode, failure card, maintenance mode
     // and local idle actions) is gone: every connection is to a remote host.
-    const starting = false;
-    const tidying = false;
     const idleBlank = false;
 
     // 只盯顶栏 / 输入条需要的几个字段:流式增量不重建整页。
@@ -1657,8 +1652,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                 ChatEmptyState(
                                   connected: connected,
                                   connecting: connAsync.isLoading,
-                                  starting: starting,
-                                  tidying: tidying,
                                   idle: conn != null && !conn.hasDsh ? _noDshAction(host) : null,
                                   onReconnect: connAsync.hasError && !connAsync.isLoading ? _reconnect : null,
                                   options: NewChatOptions(
@@ -1687,9 +1680,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                         ),
                       )
                     : ChatTextScale(
-                        child: MediaCardActions(
+                        child: FluidFadeIn(
                           // Keyed by conversation: opening another one fades it in.
-                          child: FluidFadeIn(
                             key: ValueKey(sessionId),
                             child: NotificationListener<ScrollMetricsNotification>(
                               onNotification: (n) {
@@ -1719,7 +1711,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               ),
                             ),
                           ),
-                        ),
                       ),
                 pluginOverlay: _ZeroInsetPluginOverlay(sessionId: sessionId),
                 header: ChatHeader(
@@ -1738,7 +1729,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           Feel.tick();
                           ref.read(currentSessionProvider.notifier).select(null);
                         },
-                  onCall: null,
                   // The title pill opens the whole session's details (on a
                   // wide window it folds and unfolds the panel beside us).
                   onTitleTap: sessionId == null ? null : () => SessionDetailPage.open(context, sessionId, toggle: true),
