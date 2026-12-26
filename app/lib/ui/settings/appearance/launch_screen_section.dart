@@ -81,10 +81,21 @@ class _LaunchScreenSectionState extends ConsumerState<LaunchScreenSection> {
     final custom = ref.watch(customLaunchProvider).value;
     final on = custom != null && custom.on;
     final notifier = ref.read(customLaunchProvider.notifier);
+    final launchAnimation = ref.watch(launchAnimationProvider);
+    final animate = launchAnimation.value ?? true;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SettingsSwitchTile(
+          key: const ValueKey('launch-animation'),
+          title: l10n.launchAnimation,
+          subtitle: l10n.launchAnimationHint,
+          value: animate,
+          onChanged: launchAnimation.hasValue
+              ? (v) => unawaited(ref.read(launchAnimationProvider.notifier).set(v))
+              : null,
+        ),
         LaunchScreenPicker(
           custom: custom,
           busy: _busy,
@@ -137,7 +148,7 @@ class _LaunchScreenSectionState extends ConsumerState<LaunchScreenSection> {
         ),
         SettingsTile(
           title: l10n.launchPreview,
-          onTap: () => unawaited(showLaunchPreview(context, custom: on ? custom : null)),
+          onTap: () => unawaited(showLaunchPreview(context, custom: on ? custom : null, animate: animate)),
         ),
       ],
     );

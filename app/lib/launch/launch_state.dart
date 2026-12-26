@@ -28,6 +28,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'custom_launch.dart';
+import 'launch_animation.dart';
 import 'launch_media.dart';
 
 /// What the launch window shows, as `begin` reports it.
@@ -205,6 +206,7 @@ class LaunchController extends ChangeNotifier {
   LaunchController({
     required this.snapshot,
     this.custom,
+    this.animate = true,
     this.channel = const LaunchChannel(),
     this.handOverWait = const Duration(milliseconds: 700),
     this.native = true,
@@ -217,6 +219,10 @@ class LaunchController extends ChangeNotifier {
 
   /// The user's own launch screen, if any (its media opens while the system picture shows).
   final CustomLaunch? custom;
+
+  /// 开屏动画 (设置 › 主题 › 启动画面): whether the launch screen plays its motion.
+  /// Off: a still first frame, gone as soon as the app is ready.
+  final bool animate;
 
   final LaunchChannel channel;
 
@@ -286,15 +292,18 @@ class LaunchController extends ChangeNotifier {
     try {
       final customFuture = CustomLaunch.load().catchError((Object _) => null);
       unawaited(customFuture);
+      final animationFuture = LaunchAnimation.load();
+      unawaited(animationFuture);
       final snapshot = await LaunchSnapshot.fromMap(await channel.begin());
       if (snapshot == null) return null;
       final stored = await customFuture;
+      final animate = await animationFuture;
       final custom = stored != null && stored.on ? stored : null;
       if (_gaveUp) {
         snapshot.icon?.dispose();
         return null;
       }
-      final controller = LaunchController(snapshot: snapshot, custom: custom, channel: channel);
+      final controller = LaunchController(snapshot: snapshot, custom: custom, channel: channel, animate: animate);
       channel.listen(controller.handOver);
       if (custom != null) unawaited(controller.openMedia(screen ?? _screen()));
       active.value = controller;
@@ -400,7 +409,7 @@ class LaunchController extends ChangeNotifier {
   /// What the launch screen still covers (before the hand-over too), with motion allowed: its
   /// whole round on every cold start of the app, whatever the engine is doing (the user's own
   /// picture opening, then however long it is; the default whale, 4.3 s).
-  bool get _coldHold => !_skipped && !_reduced;
+  bool get _coldHold => animate && !_skipped && !_reduced;
 
   /// Whether the launch screen stays although the app is ready: until its motion has played its
   /// round (the engine running, starting or off). A tap ends it.

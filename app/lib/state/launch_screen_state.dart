@@ -1,9 +1,12 @@
 // 设置 › 主题 › 启动画面: the user's own launch screen (lib/launch/custom_launch.dart), and
 // whether it is the one in use.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../launch/custom_launch.dart';
+import '../launch/launch_animation.dart';
 import '../launch/launch_import.dart';
 
 final launchImportProvider = Provider<LaunchImport>((ref) => LaunchImport());
@@ -106,5 +109,21 @@ class CustomLaunchController extends AsyncNotifier<CustomLaunch?> {
     _pendingSave = save.then<void>((_) {}, onError: (Object _) {});
     state = AsyncData(custom);
     return save;
+  }
+}
+
+/// 开屏动画 (设置 › 主题 › 启动画面): on by default, read at the cold start by
+/// [LaunchController.begin] and toggled here.
+final launchAnimationProvider = AsyncNotifierProvider<LaunchAnimationController, bool>(LaunchAnimationController.new);
+
+class LaunchAnimationController extends AsyncNotifier<bool> {
+  @override
+  Future<bool> build() => LaunchAnimation.load();
+
+  Future<void> set(bool value) async {
+    await future;
+    if (!ref.mounted) return;
+    state = AsyncData(value);
+    await LaunchAnimation.save(value);
   }
 }

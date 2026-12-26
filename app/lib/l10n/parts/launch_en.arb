@@ -1,5 +1,7 @@
 {
   "launchScreenTitle": "Launch screen",
+  "launchAnimation": "Launch animation",
+  "launchAnimationHint": "Off: hold the first frame and enter the app as soon as it is ready",
   "launchDefault": "Default",
   "launchCustom": "Custom",
   "launchFit": "Fit",

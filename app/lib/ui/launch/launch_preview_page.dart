@@ -13,7 +13,7 @@ import '../theme/theme.dart';
 import 'launch_overlay.dart';
 
 /// Shows the launch screen once; [custom] null previews the default.
-Future<void> showLaunchPreview(BuildContext context, {CustomLaunch? custom, LaunchChannel? channel}) async {
+Future<void> showLaunchPreview(BuildContext context, {CustomLaunch? custom, LaunchChannel? channel, bool animate = true}) async {
   final navigator = Navigator.of(context);
   final fadeIn = AppMotion.of(context, AppMotion.quick);
   final size = MediaQuery.sizeOf(context);
@@ -42,6 +42,7 @@ Future<void> showLaunchPreview(BuildContext context, {CustomLaunch? custom, Laun
     ),
     custom: custom,
     native: false,
+    animate: animate,
   );
   if (custom != null) unawaited(controller.openMedia(size * dpr));
   await navigator.push(

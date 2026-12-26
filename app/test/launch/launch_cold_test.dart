@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:dsh_app/launch/custom_launch.dart';
+import 'package:dsh_app/launch/launch_animation.dart';
 import 'package:dsh_app/launch/launch_media.dart';
 import 'package:dsh_app/launch/launch_motion.dart';
 import 'package:dsh_app/launch/launch_state.dart';
@@ -51,6 +52,7 @@ void main() {
     bool reduceMotion = false,
     CustomLaunch? custom,
     bool systemSplash = false,
+    bool animate = true,
   }) async {
     usePhone(tester);
     final ui.Image icon = (await tester.runAsync(() => flatImage(320, 320, const Color(0xFF4F68B7))))!;
@@ -58,6 +60,7 @@ void main() {
       snapshot: snapshotFor(icon: icon, sdk: systemSplash ? 35 : 30, systemSplash: systemSplash, coldEngine: cold),
       custom: custom,
       channel: channel,
+      animate: animate,
     );
     await tester.pumpWidget(launchApp(c, reduceMotion: reduceMotion));
     await tester.pump();
@@ -375,4 +378,39 @@ void main() {
       expect(c.phase, isIn([LaunchPhase.leaving, LaunchPhase.gone]));
     });
   });
+  group('开屏动画 off', () {
+    testWidgets('default: a still icon, no whale, gone as soon as the app is ready', (tester) async {
+      final c = await start(tester, cold: true, animate: false);
+      await wait(tester, 200);
+      expect(c.reduced, isTrue);
+      expect(whaleCanvas, findsNothing);
+      c.ready();
+      await tester.pump();
+      expect(c.phase, LaunchPhase.gone);
+    });
+
+    testWidgets('a custom picture: its first frame, not played, not waited for', (tester) async {
+      final c = await start(tester, cold: true, animate: false, custom: _custom);
+      final clip = _Clip();
+      c.useMedia(clip);
+      await tester.pump();
+      expect(clip.started, isFalse);
+      c.ready();
+      await tester.pump();
+      expect(c.phase, LaunchPhase.gone);
+    });
+
+    test('begin reads the stored switch', () async {
+      SharedPreferences.setMockInitialValues({LaunchAnimation.prefsKey: false});
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      final channel = FakeLaunchChannel(
+        answer: {'active': true, 'sdk': 35, 'iconPx': 420, 'background': 0xFFEBF1FE},
+      );
+      final c = await LaunchController.begin(channel: channel);
+      expect(c, isNotNull);
+      expect(c!.animate, isFalse);
+      c.gone();
+    });
+  });
+
 }

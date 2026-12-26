@@ -56,6 +56,7 @@ app/lib/main.dart
 | 引擎参数 | `app/lib/ui/engine_settings/`、`app/lib/state/engine_settings_state.dart` |
 | 插件市场 | `app/lib/ui/plugins/`、`app/lib/state/plugins_state.dart` |
 | 主题包 | `app/lib/themes/`、`app/lib/state/appearance_state.dart` |
+| 启动画面 / 开屏动画 | `app/lib/launch/`（`launch_state.dart`、`launch_animation.dart`、`custom_launch.dart`）、`app/lib/ui/launch/`、`app/lib/ui/settings/appearance/launch_screen_section.dart`、`app/lib/state/launch_screen_state.dart` |
 | 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share_code/` |
 | Root / Shizuku 授权（设置 › 通用 › 系统权限 › 自更新） | `app/lib/ui/settings/privilege_section.dart`、`app/lib/update/privileged_installer.dart`、`app/lib/state/update_state.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt`、`update/privileged/PrivilegedSelfUpdater.kt` |
 | 特权通道 / 自更新安装（Shizuku / Root） | `app/lib/update/privileged_installer.dart`、`app/lib/ui/update/update_sheet.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/privileged/`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt` |

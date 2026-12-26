@@ -8245,6 +8245,12 @@ class L10nZh extends L10n {
   String get launchScreenTitle => '启动画面';
 
   @override
+  String get launchAnimation => '开屏动画';
+
+  @override
+  String get launchAnimationHint => '关闭后不播放动画，停在第一帧，App 就绪即收起';
+
+  @override
   String get launchDefault => '默认';
 
   @override
@@ -8361,7 +8367,7 @@ class L10nZh extends L10n {
   String get iconShortcutFailed => '没能添加，稍后再试';
 
   @override
-  String get searchKwLaunchScreen => '开屏,启动动画,闪屏,开机画面,欢迎画面,启动声音,开屏视频';
+  String get searchKwLaunchScreen => '开屏,开屏动画,启动动画,闪屏,开机画面,欢迎画面,启动声音,开屏视频';
 
   @override
   String get searchKwIconShortcut => '快捷方式,自定义图标,桌面图片,换图标';

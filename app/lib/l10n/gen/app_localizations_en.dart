@@ -8712,6 +8712,12 @@ class L10nEn extends L10n {
   String get launchScreenTitle => 'Launch screen';
 
   @override
+  String get launchAnimation => 'Launch animation';
+
+  @override
+  String get launchAnimationHint => 'Off: hold the first frame and enter the app as soon as it is ready';
+
+  @override
   String get launchDefault => 'Default';
 
   @override

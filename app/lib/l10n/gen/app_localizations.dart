@@ -15104,6 +15104,18 @@ abstract class L10n {
   /// **'启动画面'**
   String get launchScreenTitle;
 
+  /// No description provided for @launchAnimation.
+  ///
+  /// In zh, this message translates to:
+  /// **'开屏动画'**
+  String get launchAnimation;
+
+  /// No description provided for @launchAnimationHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后不播放动画，停在第一帧，App 就绪即收起'**
+  String get launchAnimationHint;
+
   /// No description provided for @launchDefault.
   ///
   /// In zh, this message translates to:
@@ -15335,7 +15347,7 @@ abstract class L10n {
   /// No description provided for @searchKwLaunchScreen.
   ///
   /// In zh, this message translates to:
-  /// **'开屏,启动动画,闪屏,开机画面,欢迎画面,启动声音,开屏视频'**
+  /// **'开屏,开屏动画,启动动画,闪屏,开机画面,欢迎画面,启动声音,开屏视频'**
   String get searchKwLaunchScreen;
 
   /// No description provided for @searchKwIconShortcut.

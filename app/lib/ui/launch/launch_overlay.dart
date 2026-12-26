@@ -180,6 +180,9 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
   bool get _systemReduced =>
       widget.reduceMotion ?? WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 
+  /// 开屏动画 off (设置 › 主题 › 启动画面): a still frame, no motion of either kind.
+  bool get _animationOff => !_c.animate;
+
   void _sync() {
     if (!mounted) return;
     switch (_c.phase) {
@@ -191,7 +194,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
       case LaunchPhase.playing:
         if (_c.showsCustom) {
           _startCustom();
-        } else if (!_reduced && !_play.isAnimating && _play.value == 0) {
+        } else if (!_animationOff && !_reduced && !_play.isAnimating && _play.value == 0) {
           unawaited(_play.forward().then((_) => _c.motionDone()));
           // Felt and heard on the whale's timeline (whale_motion.dart), once: a layer remounted
           // mid-motion plays the picture again, not the haptic and sound.
@@ -204,7 +207,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
         if (_leave.isAnimating || _leave.isCompleted) break;
         _play.stop();
         _hush();
-        if (_reduced) {
+        if (_reduced || _c.reduced) {
           _c.gone();
         } else {
           unawaited(_leave.forward().then((_) => _c.gone()));
@@ -226,7 +229,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
     final media = _c.media;
     if (media == null || _mediaPlaying) return;
     _mediaPlaying = true;
-    if (_systemReduced) {
+    if (_systemReduced || _animationOff) {
       // 减少动画: its first frame, still.
       _custom.value = 1;
       _c.mediaFinished();
@@ -249,7 +252,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
     // 减少动画 (the system's, or the app's own on a light phone, which can arrive a moment
     // late): the controller then waits for nothing. The user's own picture still plays on a light
     // phone.
-    final reduced = _c.showsCustom ? _systemReduced : _reduced;
+    final reduced = _animationOff || (_c.showsCustom ? _systemReduced : _reduced);
     if (_c.reduced != reduced) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;

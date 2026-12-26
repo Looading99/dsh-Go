@@ -34,7 +34,7 @@
 - Android Shell 整体移除：页面、开关、风险提示、Shizuku / Root 命令执行链路和 `android_shell` 工具都已删除。Root / Shizuku 只保留为自更新的权限通道，归入 设置 › 通用 › 系统权限 的「自更新」分组（不再有独立页面）。
 - ADB 自连整体删除：Android Shell 的 ADB 后端与配对 UI、自更新的本机 ADB 路线与端口输入、不打扰模式的后台 ADB starter / 配对通知 / 密钥存储都已移除；同时移除 libadb-android、Conscrypt、BouncyCastle 依赖和对应清单项。
 - 新增直接 Root 支持（需手机已 root，`su` 由 KernelSU / Magisk / APatch 提供）：自更新安装可用 Root 通道（实际 UID 0，安装校验通过、位于 App 私有目录的本应用 APK 快照）；Root 自更新按快照路径调用 `cmd package install`，因为 Android 16 的该命令不再接受旧代码使用的 `-S <大小> -` 标准输入写法。原依赖本机引擎 `host-root` 插件的 `RootAccessGate` 门禁已删除。
-- 本机运行环境相关的死路径/死文案已清理：Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest 的 provider、FileProvider 的 rootfs 映射）删除；「增强保活」设置段、`BackgroundProtection` 模型和 `dsh/runtime` 的 backgroundProtection / setBackgroundProtection / openBackgroundProtectionSettings 通道删除，`AndroidBackgroundProtection` 只保留远程后台定位的权限查询。Android 中英字符串资源首轮删除 158 个无引用 name，本轮手机操控 / Skydive 移除后再删 166 个；Flutter l10n 首轮删除 265 个无引用 key，本轮再删 645 个，现为 82 parts / 5666 keys；另有只属于已删平台或旧运行时的内容一并清掉。
+- 本机运行环境相关的死路径/死文案已清理：Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest 的 provider、FileProvider 的 rootfs 映射）删除；「增强保活」设置段、`BackgroundProtection` 模型和 `dsh/runtime` 的 backgroundProtection / setBackgroundProtection / openBackgroundProtectionSettings 通道删除，`AndroidBackgroundProtection` 只保留远程后台定位的权限查询。Android 中英字符串资源首轮删除 158 个无引用 name，本轮手机操控 / Skydive 移除后再删 166 个；Flutter l10n 首轮删除 265 个无引用 key，本轮再删 645 个，现为 82 parts / 5668 keys；另有只属于已删平台或旧运行时的内容一并清掉。
 
 ## 行为变化与兼容残留
 
@@ -47,6 +47,7 @@
 - 部分上游主题 / 插件字段与 `ui.json` 的旧条目仍可解析，但界面不再消费的部分不会再产生可见效果；它们只是兼容残留，不代表功能仍可用。插件的 `emptyState.starters` 协议字段仍在，客户端不再渲染建议卡。
 - 构建入口不再接受 `--no-companion` / `--no-star`；非 Android 或已删功能对应的 CI 与旧 runtime 测试已清理。
 - 通知标题与按钮不再带原手机操控用于无障碍归属判定的 `[DSH] ` 前缀。
+- 启动画面新增「开屏动画」开关（默认开）。关掉后冷启动不播动画：默认画面停在图标，自定义画面停在第一帧，App 就绪即收起。
 - 自更新：Shizuku 与 Root 路线都按已校验的 APK 快照路径调用 `cmd package install`（Android 16 不再接受旧的 `-S <大小> -` 标准输入写法）；更新面板已精简——更新内容可折叠、Shizuku 状态只留一行、授权/刷新/错误码只在需要时出现、「导出安装包」只在失败后出现、「跳过这个版本」收进「更多」；在更新面板点「安装」后不再弹原生确认弹窗（Shizuku / Root 直接准备并安装）。
 - 内置指南不再同步上游：`dsh-go-guide` 换成 App 内手写的精简指南（`SKILL.md` + `zh.md` / `en.md`，只覆盖当前 Android 远程客户端），「问 AI」改为附对应语言的这一份指南。`dsh-go-support` 已删除；`dsh-go-plugin` / `dsh-go-ui` 中旧运行时和建议卡的说明已清理；`guide_sync.py` 及其门禁随旧的 `docs/guide` 同步流程移除（`docs/guide` 仅作上游历史参考）。后台运行页的步骤文案由「引擎运行中」通知改为「远程连接」通知。
 
