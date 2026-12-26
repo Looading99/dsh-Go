@@ -466,7 +466,7 @@
   "pluginsTurnedOff": "已关闭",
   "pluginsNotTurnedOff": "未关闭",
   "pluginsStayOnline": "保持在线",
-  "pluginsKeepEngineNotification": "保留「引擎运行中」通知",
+  "pluginsKeepEngineNotification": "保留「远程连接」通知",
   "pluginsLockInRecents": "在最近任务里锁定 {app}",
   "@pluginsLockInRecents": {
     "placeholders": {

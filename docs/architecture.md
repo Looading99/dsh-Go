@@ -12,7 +12,7 @@
 - 引擎补丁：`runtime/patches/`、`runtime/locks/`、`runtime/session-deletion/`。
 - Dart 包：`packages/dsh_client`、`packages/dsh_remote`、`packages/dartssh2`。
 - 插件 SDK：`sdk/plugin-kit`；市场：`market/`；工具链：`tooling/`。
-- 文档：`docs/architecture.md`（本文）、`docs/guide/`（使用指南，`zh/` `en/`）、`docs/design/`（设计稿）。
+- 文档：`docs/architecture.md`（本文）、`docs/guide/`（上游指南历史参考）、`docs/design/`（设计稿）；App 内置指南在 `app/assets/skills/dsh-go-guide/`。
 
 ## 1. 仓库顶层地图
 
@@ -71,9 +71,9 @@ app/lib/main.dart
 
 - `flutter analyze`、`flutter test`（需 `NO_PROXY=localhost,127.0.0.1` 与 `DSH_TEST_FONT_DIR` 指向 Noto CJK 字体）。
 - `node --test runtime/tests/bridge-*.test.mjs runtime/tests/session-deletion-route.test.mjs`（Node 22；保留的 bridge/会话删除测试）。
-- `python3 app/tool/l10n_merge.py --check`、`python3 app/tool/guide_sync.py --check`、`python3 tooling/check_docs_hygiene.py`。
+- `python3 app/tool/l10n_merge.py --check`、`python3 tooling/check_docs_hygiene.py`。
 - 构建：`bash tooling/build-apk.sh --debug -f arm64`。
-- 禁手改生成物：`app/lib/l10n/gen/`、`app/assets/skills/*`、`sdk/plugin-kit/types/`。
+- 禁手改生成物：`app/lib/l10n/gen/`、`app/assets/skills/dsh-go-ui/` 等生成型技能、`sdk/plugin-kit/types/`；`app/assets/skills/dsh-go-guide/` 是手写精简指南。
 
 ## 5. 设计稿登记（docs/design/）
 

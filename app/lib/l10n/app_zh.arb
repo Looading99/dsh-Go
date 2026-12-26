@@ -8215,7 +8215,7 @@
   "pluginsTurnedOff": "已关闭",
   "pluginsNotTurnedOff": "未关闭",
   "pluginsStayOnline": "保持在线",
-  "pluginsKeepEngineNotification": "保留「引擎运行中」通知",
+  "pluginsKeepEngineNotification": "保留「远程连接」通知",
   "pluginsLockInRecents": "在最近任务里锁定 {app}",
   "@pluginsLockInRecents": {
     "placeholders": {
@@ -10268,7 +10268,7 @@
   "askAiQuestionPhoneFiles": "「访问手机文件」打开后，AI 能读写哪些文件？怎么关掉？",
   "askAiQuestionAllowForChat": "「本对话都允许」会放行哪些操作？怎么关掉？",
   "askAiQuestionPlugins": "插件能做什么？装第三方插件要注意什么？",
-  "askAiQuestionRemote": "怎么连接自己的电脑或服务器？和用本机有什么不同？",
+  "askAiQuestionRemote": "怎么连接自己的电脑或服务器？连接前要准备什么？",
   "rootTerminalTitle": "Root 终端",
   "rootTerminalRevokedTitle": "Root 权限已收回",
   "rootTerminalDenied": "Root 管理器拒绝了授权",

@@ -195,7 +195,7 @@
   "pluginsTurnedOff": "Off",
   "pluginsNotTurnedOff": "On",
   "pluginsStayOnline": "Stay online",
-  "pluginsKeepEngineNotification": "Keep the “Engine running” notification",
+  "pluginsKeepEngineNotification": "Keep the “Remote connection” notification",
   "pluginsLockInRecents": "Lock {app} in recent apps",
   "pluginsPhoneBrands": "Phone brands",
   "pluginsOtherBrands": "Other brands",

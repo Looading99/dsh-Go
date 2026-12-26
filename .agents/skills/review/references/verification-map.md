@@ -17,7 +17,7 @@
 | runtime/bridge 路由与删除逻辑 | `node --test runtime/tests/*.test.mjs` |
 | runtime/patches | pins（含 `targetSets`）同步检查、`python3 -I runtime/tests/test_patch_dsh.py`、对应 node 测试 |
 | sdk/plugin-kit | `(cd sdk/plugin-kit && npm test)` + `node sdk/plugin-kit/scripts/sync-skill.mjs --check` |
-| docs/guide 用户指南 | `python3 app/tool/guide_sync.py --check` |
+| App 内置指南 app/assets/skills/dsh-go-guide | `flutter test test/state/ask_ai_test.dart` |
 | 文档入口、设计稿登记与注释链接 | `python3 tooling/check_docs_hygiene.py` |
 | tooling/ 构建脚本 | `tooling/build-apk.sh`（环境允许时）或静态复核 |
 | .github/workflows、pr-intake | permissions、fork 信任、fail-open、路径过滤、动作版本 |

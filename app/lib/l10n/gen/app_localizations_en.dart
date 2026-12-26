@@ -14269,7 +14269,7 @@ class L10nEn extends L10n {
   String get pluginsStayOnline => 'Stay online';
 
   @override
-  String get pluginsKeepEngineNotification => 'Keep the “Engine running” notification';
+  String get pluginsKeepEngineNotification => 'Keep the “Remote connection” notification';
 
   @override
   String pluginsLockInRecents(String app) {
@@ -17505,8 +17505,7 @@ class L10nEn extends L10n {
   String get askAiQuestionPlugins => 'What can plugins do, and what should I watch for with third-party ones?';
 
   @override
-  String get askAiQuestionRemote =>
-      'How do I connect my own computer or server, and how is that different from this phone?';
+  String get askAiQuestionRemote => 'How do I connect my own computer or server, and what do I need first?';
 
   @override
   String get rootTerminalTitle => 'Root terminal';

@@ -11,7 +11,6 @@ DSH Go 的 Flutter 应用：共享 Dart 界面与 Riverpod 状态（`lib/`），
 ```sh
 (cd app && flutter pub get && flutter analyze && flutter test)
 python3 app/tool/l10n_merge.py --check
-python3 app/tool/guide_sync.py --check
 ```
 
 ## 手工串门文字评测（`tool/social_visit_eval.dart`）

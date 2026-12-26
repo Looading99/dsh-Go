@@ -24863,7 +24863,7 @@ abstract class L10n {
   /// No description provided for @pluginsKeepEngineNotification.
   ///
   /// In zh, this message translates to:
-  /// **'保留「引擎运行中」通知'**
+  /// **'保留「远程连接」通知'**
   String get pluginsKeepEngineNotification;
 
   /// No description provided for @pluginsLockInRecents.
@@ -30347,7 +30347,7 @@ abstract class L10n {
   /// No description provided for @askAiQuestionRemote.
   ///
   /// In zh, this message translates to:
-  /// **'怎么连接自己的电脑或服务器？和用本机有什么不同？'**
+  /// **'怎么连接自己的电脑或服务器？连接前要准备什么？'**
   String get askAiQuestionRemote;
 
   /// No description provided for @rootTerminalTitle.

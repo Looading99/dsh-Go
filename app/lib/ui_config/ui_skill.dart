@@ -21,7 +21,6 @@ import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
-import '../state/android_features.dart' show operatingSystemProvider;
 import '../state/hosts_state.dart';
 
 const uiSkillName = 'dsh-go-ui';
@@ -33,24 +32,10 @@ const uiSkillAssetDir = 'assets/skills/dsh-go-ui/';
 /// Installed and kept current exactly like [uiSkillName], in its own folder.
 const pluginSkillName = 'dsh-go-plugin';
 
-/// The third: the app's own user guide (docs/guide, built into
-/// assets/skills/dsh-go-guide/ by tool/guide_sync.py), so the agent can answer
-/// how to use the app. Read-only; installed and kept current the same way.
+/// The app's own short user guide (assets/skills/dsh-go-guide: SKILL.md plus
+/// zh.md / en.md), so the agent can answer how to use the app. Hand-maintained
+/// for this Android remote client; Ask AI attaches the matching language file.
 const guideSkillName = 'dsh-go-guide';
-
-/// The fourth: troubleshooting and bug-report playbook. Reads the diagnostics
-/// snapshot the app writes into the engine (`$DSH_HOME/dsh-app/diagnostics.md`)
-/// and turns a symptom into a redacted environment summary / issue draft.
-const supportSkillName = 'dsh-go-support';
-
-/// Uses the same report, prompt and checked adapter as companion light mode.
-const companionAdaptSkillName = 'companion-adapt';
-
-/// The fifth: turns a clawd-on-desk theme into an importable pet pack. The converter
-/// and its friends ship as text next to SKILL.md (app/tool/pet_theme_convert.py is
-/// the source of truth) and are written to the skill folder's scripts/ so the agent
-/// can run them on the host.
-const petThemeSkillName = 'pet-theme';
 
 /// The full manual for visual replies (```dsh-ui cards, ```dsh-app mini apps).
 /// Installed whatever the 可视化回复 setting: a folder the app wrote is never
@@ -176,21 +161,6 @@ Future<UiSkillInstallResult> installUiSkill(Directory rootfs, UiSkillBundle bund
 typedef UiSkillBundleLoader = Future<UiSkillBundle> Function();
 
 final uiSkillBundleLoaderProvider = Provider<UiSkillBundleLoader>((ref) => loadUiSkillBundle);
-
-/// The other skills installed next to [uiSkillName] on each engine start.
-final extraSkillLoadersProvider = Provider<List<UiSkillBundleLoader>>((ref) {
-  final os = ref.watch(operatingSystemProvider);
-  return [
-    () => loadUiSkillBundle(null, pluginSkillName),
-    () => loadUiSkillBundle(null, guideSkillName, os),
-    () => loadUiSkillBundle(null, supportSkillName),
-    // Before the companion skills: iOS and HarmonyOS do not take those, and a
-    // refused one can end the batch.
-    () => loadUiSkillBundle(null, visualSkillName),
-    () => loadUiSkillBundle(null, companionAdaptSkillName),
-    () => loadUiSkillBundle(null, petThemeSkillName),
-  ];
-});
 
 // ── Remote hosts ────────────────────────────────────────────────────────────
 

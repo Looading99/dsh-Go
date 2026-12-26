@@ -13580,7 +13580,7 @@ class L10nZh extends L10n {
   String get pluginsStayOnline => '保持在线';
 
   @override
-  String get pluginsKeepEngineNotification => '保留「引擎运行中」通知';
+  String get pluginsKeepEngineNotification => '保留「远程连接」通知';
 
   @override
   String pluginsLockInRecents(String app) {
@@ -16627,7 +16627,7 @@ class L10nZh extends L10n {
   String get askAiQuestionPlugins => '插件能做什么？装第三方插件要注意什么？';
 
   @override
-  String get askAiQuestionRemote => '怎么连接自己的电脑或服务器？和用本机有什么不同？';
+  String get askAiQuestionRemote => '怎么连接自己的电脑或服务器？连接前要准备什么？';
 
   @override
   String get rootTerminalTitle => 'Root 终端';

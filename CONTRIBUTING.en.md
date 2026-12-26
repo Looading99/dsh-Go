@@ -82,12 +82,7 @@ python3 app/tool/l10n_merge.py
 python3 app/tool/l10n_merge.py --check
 ```
 
-**User guide:** edit `docs/guide/`, then synchronize the app's bundled guide skill:
-
-```bash
-python3 app/tool/guide_sync.py
-python3 app/tool/guide_sync.py --check
-```
+**User guide:** the app's short bundled guide is maintained directly in `app/assets/skills/dsh-go-guide/` (`SKILL.md`, `zh.md` and `en.md`). `docs/guide/` is upstream historical reference and is no longer synced into the app.
 
 **Plugin authoring skill:** edit `sdk/plugin-kit/skill/` or the relevant SDK inputs, then synchronize:
 

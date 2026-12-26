@@ -46,6 +46,7 @@
 - 原生 Skydive 仍因与保留的手机操控代码耦合而暂留，不代表语音入口还在。
 - 构建入口不再接受 `--no-companion` / `--no-star`；非 Android 或已删功能对应的 CI 与旧 runtime 测试已清理。
 - 自更新：Shizuku 与 Root 路线都按已校验的 APK 快照路径调用 `cmd package install`（Android 16 不再接受旧的 `-S <大小> -` 标准输入写法）；更新面板已精简——更新内容可折叠、Shizuku 状态只留一行、授权/刷新/错误码只在需要时出现、「导出安装包」只在失败后出现、「跳过这个版本」收进「更多」；在更新面板点「安装」后不再弹原生确认弹窗（Shizuku / Root 直接准备并安装）。
+- 内置指南不再同步上游：`dsh-go-guide` 换成 App 内手写的精简指南（`SKILL.md` + `zh.md` / `en.md`，只覆盖当前 Android 远程客户端），「问 AI」改为附对应语言的这一份指南。`dsh-go-support` 已删除；`dsh-go-plugin` / `dsh-go-ui` 中旧运行时和建议卡的说明已清理；`guide_sync.py` 及其门禁随旧的 `docs/guide` 同步流程移除（`docs/guide` 仅作上游历史参考）。后台运行页的步骤文案由「引擎运行中」通知改为「远程连接」通知。
 
 ## 文档边界
 

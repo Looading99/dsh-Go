@@ -38,7 +38,7 @@ whenToUse: The user wants to add something of their own to the dsh-go phone app 
 | 某个工具的结果画成卡片 | 本技能：工具 `output.presentationMeta` 返回 `{ "dsh-go/view": 视图 }`，不需要清单 |
 | 把回复读出来、开口就停、跟读字幕 | 本技能：`capabilities` + `media` / `micro` / `overlays`（见下文「声音与字幕」） |
 
-胶囊、菜单、状态条、面板需要主机安装兼容的 dsh-go 桥接，且 App 能访问桥的 HTTP 路由；实时流另需 WebSocket 路由可达。手机本机引擎随运行时提供桥（`/etc/dsh-app/runtime.json` 存在就是）；SSH 需远端已有兼容桥。未装桥或没有桥通道的主机只有工具卡；Relay 当前只有随对话记录显示的工具卡。
+胶囊、菜单、状态条、面板需要主机安装兼容的 dsh-go 桥接，且 App 能访问桥的 HTTP 路由；实时流另需 WebSocket 路由可达。SSH 需主机已有兼容桥；其他远程主机通常没有桥。未装桥或没有桥通道的主机只有工具卡；Relay 当前只有随对话记录显示的工具卡。
 
 ## 宿主版本
 
@@ -64,7 +64,7 @@ whenToUse: The user wants to add something of their own to the dsh-go phone app 
    ```sh
    dsh plugin --profile web add "$P"
    ```
-   手机本机引擎用的 profile 是 `web`。装的是指向这个目录的链接：目录不能删。
+   命令里的 profile 用主机实际运行 DSH 时所用的那个（一般是 `web`）。装的是指向这个目录的链接：目录不能删。
 7. **改代码之后**：清单（`package.json`）改了会自动重读；`lib/` 里的代码改了，要用户在 App 的「引擎」页重启引擎才生效。
 8. **告诉用户**改了什么、在哪看：胶囊在输入框上方；菜单项在长按助手消息的菜单里，按插件分组；状态条在输入框上方；面板在对话详情页「插件」页签或「全部功能」。第一次点按要读剪贴板 / 输入框 / 消息的按钮时，App 会问用户一次。
 

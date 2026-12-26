@@ -1,7 +1,7 @@
 ---
 # dsh-go:managed — the dsh-go app keeps this skill up to date; delete this line to keep your own edits.
 name: dsh-go-ui
-description: dsh-go 手机 App 原生界面的配置（$DSH_HOME/dsh-go/ui.json）：顶栏按钮、输入框上方的快捷胶囊、新对话建议卡、抽屉分组与排序、密度、隐藏元素、主题和强调色、平板快捷键、插件座位。只改 **dsh-go 手机原生界面**；用户要改 Harness 网页版 / 桌面端、做 Cordis 插件或网页插件时，用官方技能，不要用本技能。用户要改 App 本身的样子时先加载它，比如「把顶栏的 XX 换成 YY」「输入框上面加个总结按钮」「新对话页放几个常用问题」「抽屉按创建时间排」「把回合脚注藏掉」「换成暗色 / 黛青」「加个 ctrl+k 打开搜索」。Change how the dsh-go phone app's native screens look and behave by editing ui.json; the Harness Web UI / Cordis plugins are the official skills' business.
+description: dsh-go 手机 App 原生界面的配置（$DSH_HOME/dsh-go/ui.json）：顶栏按钮、输入框上方的快捷胶囊、抽屉分组与排序、密度、隐藏元素、主题和强调色、平板快捷键、插件座位。只改 **dsh-go 手机原生界面**；用户要改 Harness 网页版 / 桌面端、做 Cordis 插件或网页插件时，用官方技能，不要用本技能。用户要改 App 本身的样子时先加载它，比如「把顶栏的 XX 换成 YY」「输入框上面加个总结按钮」「抽屉按创建时间排」「把回合脚注藏掉」「换成暗色 / 黛青」「加个 ctrl+k 打开搜索」。Change how the dsh-go phone app's native screens look and behave by editing ui.json; the Harness Web UI / Cordis plugins are the official skills' business.
 whenToUse: The user asks to change the dsh-go app (手机 App / 原生界面) itself. Not for the Harness Web UI, Cordis plugins or DSH settings; anything that needs logic or data is a plugin (dsh-go-plugin).
 ---
 
@@ -81,7 +81,6 @@ dsh-go App 会读 `$DSH_HOME/dsh-go/ui.json`（`DSH_HOME` 默认 `~/.dsh`），�
 | `version` | 必填，`1` |
 | `header.actions` | 聊天顶栏右侧按钮，按顺序显示。内置：`newChat`（新对话）、`detail`（对话详情）、`schedule`（定时任务时钟）、`agents`（子代理胶囊）、`model`（模型胶囊）。没列出的内置按钮会隐藏，`[]` 全部隐藏。自定义按钮最多 3 个：`id`（小写字母开头，字母数字和 -）、`icon`（见下）、`label`（≤ 8 字）、`action` |
 | `composer.quickActions` | 输入框上方的胶囊，≤ 8 个；`label` ≤ 10 字 + `action`。生成回复时自动收起 |
-| `emptyState.suggestions` | 新对话页的建议卡，≤ 6 张；`title` ≤ 20 字，`subtitle`（可选）≤ 40 字，`action` |
 | `drawer.groups` | 对话列表分组的顺序和可见性：`pinned` 置顶、`folders` 文件夹、`today`、`yesterday`、`thisWeek`、`earlier`；没列出的分组隐藏 |
 | `drawer.sort` | `activity`（最近活动）或 `created`（创建时间） |
 | `drawer.filter` | 打开抽屉时的筛选：`all`、`running`、`pending`、`unread` |

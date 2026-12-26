@@ -23,26 +23,17 @@ export '../../state/ask_ai.dart' show AskAiTopic;
 /// Back to the chat — pages and sheets above it closed, unsaved edits only
 /// with the person's say-so — with [topic]'s question in a new conversation's
 /// composer, focused and not sent.
-Future<void> askAi(BuildContext context, AskAiTopic topic) =>
-    askAiQuestion(context, topic.question, guidePage: topic.guidePage);
+Future<void> askAi(BuildContext context, AskAiTopic topic) => askAiQuestion(context, topic.question);
 
 /// [askAi] with a question of the person's own (settings search with no
-/// result): [guidePage] rides along where the host takes files.
-Future<void> askAiQuestion(BuildContext context, String question, {String guidePage = freeQuestionGuidePage}) async {
+/// result): the bundled guide rides along where the host takes files.
+Future<void> askAiQuestion(BuildContext context, String question) async {
   final container = ProviderScope.containerOf(context, listen: false);
   if (!await DiscardGuard.confirmLeave(context) || !context.mounted) return;
   Feel.tick();
   final host = container.read(activeHostProvider);
-  final route = guideRouteFor(
-    local: host.isLocal,
-    filesAllowed: canStageFiles(container.read(activeConnectionProvider).value, host),
-  );
-  final request = await askAiQuestionRequest(
-    question,
-    guidePage,
-    route: route,
-    read: container.read(guidePageReaderProvider),
-  );
+  final route = guideRouteFor(filesAllowed: canStageFiles(container.read(activeConnectionProvider).value, host));
+  final request = await askAiQuestionRequest(question, route: route, read: container.read(guidePageReaderProvider));
   if (!context.mounted) return;
   // The chat first, then the fill: the composer takes focus on the route
   // that is on top by then.

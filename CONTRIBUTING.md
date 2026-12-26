@@ -80,12 +80,7 @@ python3 app/tool/l10n_merge.py
 python3 app/tool/l10n_merge.py --check
 ```
 
-**用户指南：** 修改 `docs/guide/`，同步 App 内置的教学技能：
-
-```bash
-python3 app/tool/guide_sync.py
-python3 app/tool/guide_sync.py --check
-```
+**用户指南：** App 内置的精简指南直接维护 `app/assets/skills/dsh-go-guide/`（`SKILL.md` 与 `zh.md` / `en.md`）；`docs/guide/` 是上游历史参考，不再同步进 App。
 
 **插件教学技能：** 修改 `sdk/plugin-kit/skill/` 或 SDK 对应输入，再同步：
 
