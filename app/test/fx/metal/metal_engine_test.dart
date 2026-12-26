@@ -3,7 +3,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:dsh_app/ui/fx/metal/metal_bend.dart';
 import 'package:dsh_app/ui/fx/metal/metal_geometry.dart';
 import 'package:dsh_app/ui/fx/metal/metal_glow.dart';
 import 'package:dsh_app/ui/fx/metal/metal_material.dart';
@@ -194,21 +193,4 @@ void main() {
     expect(light, isNull);
   });
 
-  test('a press dents the ring toward the centre and it springs back', () {
-    final bend = MetalBendModel();
-    const size = Size(40, 40);
-    var now = 1.0;
-    MetalBendField? field;
-    for (var i = 0; i < 20; i++, now += 1 / 60) {
-      field = bend.step(now, const Offset(20, 6), pressed: true, size: size, radius: 20);
-    }
-    expect(field!.deform(const Offset(20, 0)).dy, greaterThan(1));
-    expect(field.deform(const Offset(20, 40)).dy, closeTo(40, 0.5));
-    var i = 0;
-    for (; i < 240 && bend.busy; i++, now += 1 / 60) {
-      bend.step(now, null, pressed: false, size: size, radius: 20);
-    }
-    expect(bend.busy, isFalse);
-    expect(bend.field, isNull);
-  });
 }

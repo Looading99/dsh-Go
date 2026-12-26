@@ -36,11 +36,6 @@ const _allowed = {
   'ui_config/widgets/from_ui_json_badge.dart -> ui/common/app_sheet.dart',
   'ui_config/widgets/from_ui_json_badge.dart -> ui/engine_settings/field_row.dart',
   'ui_config/widgets/from_ui_json_badge.dart -> ui/settings/settings_widgets.dart',
-  'ui_config/widgets/ui_config_status.dart -> ui/common/app_sheet.dart',
-  'ui_config/widgets/ui_config_status.dart -> ui/common/brief_notice.dart',
-  'ui_config/widgets/ui_config_status.dart -> ui/settings/settings_widgets.dart',
-  'ui_config/widgets/ui_config_status.dart -> ui/theme/app_icons.dart',
-  'ui_config/widgets/ui_config_status.dart -> ui/theme/theme.dart',
 };
 
 void main() {
