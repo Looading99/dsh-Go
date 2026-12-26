@@ -30,6 +30,10 @@ bash tooling/build-apk.sh -f arm64
 
 默认构建使用分支自己的 Android 包名 `io.github.ccch1mneyyy.dsh_app.slim`（桌面名称「DSH Go Slim」），可与原版 DSH Go 并装。本机开发测试可用 `bash tooling/build-apk.sh --side -f arm64` 构建「DSH Go Slim 测试」旁路包（`.slim.test`）。
 
+## 发布与更新
+
+应用内更新读取本 fork 的 GitHub Releases：<https://github.com/Looading99/dsh-Go/releases>。发版时先改 `app/pubspec.yaml` 的版本名，运行 `bash tooling/build-apk.sh -f arm64` 和 `python3 tooling/release_assets.py --version <版本> --notes <notes.md> --delta-from 0`，再推送 tag `v<版本>` 并用 `gh release create` 上传 `dist/` 中的 `update.json`、`SHA256SUMS`、`dsh-go-<版本>-arm64.apk`。Release 必须是正式发布（不能 draft 或 pre-release）。
+
 ## 许可
 
 许可证与上游一致，详见 [LICENSE](LICENSE)。
