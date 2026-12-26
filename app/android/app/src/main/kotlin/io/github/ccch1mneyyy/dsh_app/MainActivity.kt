@@ -28,7 +28,6 @@ import io.github.ccch1mneyyy.dsh_app.launch.LaunchScreen
 import io.github.ccch1mneyyy.dsh_app.launch.LaunchThemeSync
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.remote.RemoteBackgroundService
-import io.github.ccch1mneyyy.dsh_app.runtime.AndroidBackgroundProtection
 import io.github.ccch1mneyyy.dsh_app.text.CachedTextActions
 import java.lang.ref.WeakReference
 import java.util.TimeZone
@@ -95,13 +94,11 @@ class MainActivity : FlutterActivity() {
         startedCount++
         super.onStart()
         RemoteBackgroundService.onHostStarted(applicationContext)
-        AndroidBackgroundProtection.get(this).setAppVisible(true)
     }
 
     override fun onStop() {
         startedCount = (startedCount - 1).coerceAtLeast(0)
         RemoteBackgroundService.onHostStopped()
-        AndroidBackgroundProtection.get(this).setAppVisible(false)
         super.onStop()
         PhoneControl.peek()?.onAppVisibilityChanged(resumed = false)
     }

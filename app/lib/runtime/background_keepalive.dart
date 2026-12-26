@@ -7,7 +7,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'background_protection.dart';
 
 /// See [BackgroundKeepAliveBridge.backgroundSettings].
 class BackgroundSettingsInfo {
@@ -24,38 +23,6 @@ class BackgroundKeepAliveBridge {
     : _methods = methods ?? const MethodChannel('dsh/runtime');
 
   final MethodChannel _methods;
-
-  /// Optional native background protection; old hosts expose no switches.
-  Future<BackgroundProtection?> backgroundProtection() async {
-    try {
-      return BackgroundProtection.fromMap(await _methods.invokeMapMethod<Object?, Object?>('backgroundProtection'));
-    } on MissingPluginException {
-      return null;
-    }
-  }
-
-  Future<BackgroundProtection?> setBackgroundProtection({
-    bool? audioEnabled,
-    bool? locationEnabled,
-    bool? taskEnabled,
-  }) async => BackgroundProtection.fromMap(
-    await _methods.invokeMapMethod<Object?, Object?>('setBackgroundProtection', {
-      'audioEnabled': ?audioEnabled,
-      'locationEnabled': ?locationEnabled,
-      'taskEnabled': ?taskEnabled,
-    }),
-  );
-
-  /// Opens the relevant system settings, without assuming permission was granted.
-  Future<bool> openBackgroundProtectionSettings() async {
-    try {
-      return await _methods.invokeMethod<bool>('openBackgroundProtectionSettings') ?? false;
-    } on MissingPluginException {
-      return false;
-    } on PlatformException {
-      return false;
-    }
-  }
 
   /// Whether Android leaves DSH out of battery optimization; null without the native side.
   Future<bool?> batteryExempt() async {
@@ -128,13 +95,6 @@ final backgroundKeepAliveProvider = Provider<BackgroundKeepAliveBridge>((ref) =>
 /// [BackgroundKeepAliveBridge.batteryExempt]; invalidate to read it again.
 final batteryExemptProvider = FutureProvider<bool?>((ref) => ref.watch(backgroundKeepAliveProvider).batteryExempt());
 
-/// Re-read after returning from system settings.
-/// Native failures must settle the pending update, not wait for automatic retries.
-final backgroundProtectionProvider = FutureProvider.autoDispose<BackgroundProtection?>((ref) {
-  return ref.watch(backgroundKeepAliveProvider).backgroundProtection();
-}, retry: (_, _) => null);
-
-/// The phone maker and the app's name in system settings; null without the native side.
 final backgroundSettingsProvider = FutureProvider<BackgroundSettingsInfo?>(
   (ref) => ref.watch(backgroundKeepAliveProvider).backgroundSettings(),
 );

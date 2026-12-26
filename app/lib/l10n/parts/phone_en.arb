@@ -11,7 +11,6 @@
   "phoneDiagnosticsExport": "Export diagnostics bundle",
   "phoneEngineTidyingFilesEllipsis": "Tidying plugin files…",
   "phoneEngineTitle": "Local engine",
-  "phoneEngineLocal": "This phone’s engine",
   "phoneEngineKeepAlive": "Background running",
   "phoneEngineDiagnostics": "Diagnostics",
   "phoneLogEmpty": "No logs yet",
@@ -496,10 +495,5 @@
   "phoneSkillReplayQueue": "Send route (queue)",
   "phoneSkillReplayQueued": "Route message accepted or queued—not yet a sign of successful execution.",
   "phoneSkillReplaySendUncertain": "Route delivery unconfirmed; not auto-replayed. Check the original chat.",
-  "phoneIosServiceTitle": "iOS automation service",
-  "phoneIosServiceHint": "Starts on demand after approval and stops when done, clearing the system “Automation Running” banner.",
-  "phoneIosSetupHint": "Keep LocalDevVPN connected. On first use, allow control for 30 minutes.",
-  "phoneIosReturnHint": "Return to this conversation when the task finishes, then stop the phone-control service.",
-  "phoneIosNeedsSetup": "Runner not ready. Verify the local engine and developer setup.",
   "phoneDndConnected": "Connected"
 }

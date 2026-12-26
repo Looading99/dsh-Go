@@ -2,7 +2,6 @@
   "selfUpdateTransport": "Installation route",
   "selfUpdateSystem": "Normal installation (default)",
   "selfUpdateShizuku": "Shizuku",
-  "selfUpdateSecurityNote": "All routes follow APK signature and system security rules; scans may still run. Failed routes won’t switch automatically.",
   "selfUpdateNativeConfirm": "Installs only verified updates for this app, with system confirmation still required. Authorizing Shizuku doesn’t approve installation, and Phone control can stay off.",
   "selfUpdateAuthorize": "Request Shizuku authorization for updates",
   "selfUpdateRefresh": "Refresh transport status",

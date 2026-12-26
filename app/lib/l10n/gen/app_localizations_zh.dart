@@ -1694,79 +1694,10 @@ class L10nZh extends L10n {
   String get terminalCommandHint => '在这个对话的文件夹里打开终端';
 
   @override
-  String get androidBackgroundProtectionTitle => '增强保活';
-
-  @override
-  String get androidBackgroundProtectionAudioHint => '本机任务退到后台时播放静音音频保活，略增耗电。';
-
-  @override
-  String get androidBackgroundProtectionLocationHint => '借粗略定位保活，略增耗电，不存也不发坐标。关闭只停定位，不撤回系统权限。';
-
-  @override
-  String get androidBackgroundProtectionNeedsLocation => '还没给位置权限。点此去系统设置 ›「权限」里打开。';
-
-  @override
-  String get androidBackgroundProtectionNeedsAlways => '后台定位还没生效。点此去系统设置 ›「权限」将位置改为「始终允许」。';
-
-  @override
-  String get backgroundProtectionDescription => '默认关闭。仅在本机跑任务且切到后台时生效，但系统仍可能强行暂停。';
-
-  @override
   String get backgroundProtectionAudio => '静音音频保护';
 
   @override
-  String get backgroundProtectionAudioHint => '任务期间后台播静音保活，会增加耗电；不影响录音、通话和朗读。';
-
-  @override
   String get backgroundProtectionLocation => '后台定位保护';
-
-  @override
-  String get backgroundProtectionLocationHint => '需「始终允许」位置权限，会增加耗电并涉及位置隐私，但绝不保存坐标。';
-
-  @override
-  String get backgroundProtectionTask => '连续任务保护';
-
-  @override
-  String get backgroundProtectionTaskHint => '仅在本机任务期间申请系统长时任务，能否生效视版本和系统许可而定。';
-
-  @override
-  String get backgroundProtectionStatus => '当前状态';
-
-  @override
-  String get backgroundProtectionOff => '未开启增强保护';
-
-  @override
-  String get backgroundProtectionReady => '已开启，待命中（有本机任务切后台时自动启动）。';
-
-  @override
-  String get backgroundProtectionAudioActive => '静音音频保护正在运行';
-
-  @override
-  String get backgroundProtectionLocationActive => '后台定位保护正在运行';
-
-  @override
-  String get backgroundProtectionBothActive => '静音音频与后台定位保护正在运行';
-
-  @override
-  String get backgroundProtectionTaskActive => '系统连续任务保护正在运行';
-
-  @override
-  String get backgroundProtectionLocationRestricted => '系统限制了定位权限，无法开启。长任务建议留前台或用远程主机。';
-
-  @override
-  String get backgroundProtectionNeedsAlways => '定位保护还没生效。点此去系统设置将位置改为「始终允许」。';
-
-  @override
-  String get backgroundProtectionLocationServicesOff => '系统定位开关没开，点此去检查。';
-
-  @override
-  String get backgroundProtectionTaskUnavailable => '当前版本不支持系统连续任务。长任务建议留前台或用远程主机。';
-
-  @override
-  String get backgroundProtectionUnavailable => '保活暂不可用，回 App 再试；长任务建议留前台或用远程主机。';
-
-  @override
-  String get backgroundProtectionCleanup => '上次后台保护正在收尾，稍等片刻。';
 
   @override
   String get backgroundProtectionUpdateFailed => '后台保护更新失败，请查看状态后重试。';
@@ -5110,172 +5041,10 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get desktopChats => '对话';
-
-  @override
-  String get desktopDevices => '设备';
-
-  @override
-  String get desktopAgents => 'Agent';
-
-  @override
-  String get desktopFoldSidebar => '收起侧栏';
-
-  @override
-  String get desktopUnfoldSidebar => '展开侧栏';
-
-  @override
-  String get desktopResizeSidebar => '拖动调整侧栏宽度';
-
-  @override
-  String get desktopMinimize => '最小化';
-
-  @override
-  String get desktopMaximize => '最大化';
-
-  @override
-  String get desktopRestore => '还原';
-
-  @override
-  String get desktopClose => '关闭';
-
-  @override
-  String get desktopRecent => '最近';
-
-  @override
   String get desktopThisComputer => '这台电脑';
 
   @override
-  String get desktopStarting => '正在启动';
-
-  @override
-  String get desktopFailed => '没有启动';
-
-  @override
-  String get desktopFailedText => '这台电脑的主机没能启动';
-
-  @override
-  String desktopDevicesOnline(int count) {
-    return '$count 台设备在线';
-  }
-
-  @override
-  String get desktopNoDeviceOnline => '没有设备在线';
-
-  @override
-  String get desktopShortcuts => '快捷键';
-
-  @override
-  String get desktopKeySearch => '搜索对话';
-
-  @override
-  String get desktopKeyNewChat => '新对话';
-
-  @override
-  String get desktopKeySections => '切换对话、蜂巢、设备、Agent';
-
-  @override
-  String get desktopKeySidebar => '收起或展开侧栏';
-
-  @override
-  String get desktopKeySettings => '设置';
-
-  @override
-  String get desktopKeyBack => '返回';
-
-  @override
-  String get desktopKeySend => '发送';
-
-  @override
-  String get desktopKeyNewLine => '换行';
-
-  @override
-  String get desktopKeyHelp => '快捷键';
-
-  @override
-  String get desktopRenameComputer => '给这台电脑改名';
-
-  @override
-  String get desktopComputerName => '电脑名';
-
-  @override
-  String get desktopPairTitle => '连接手机';
-
-  @override
-  String get desktopPairHint => '用手机版 DSH Go 扫一扫';
-
-  @override
-  String desktopPairExpires(String time) {
-    return '$time 后失效';
-  }
-
-  @override
-  String get desktopPairExpired => '已失效';
-
-  @override
-  String get desktopPairRenew => '换一个';
-
-  @override
-  String get desktopPairCopy => '复制链接';
-
-  @override
-  String get desktopPaired => '已连上';
-
-  @override
-  String get desktopPairAnother => '再连一台';
-
-  @override
-  String get desktopDevicesKnown => '已连接的设备';
-
-  @override
-  String get desktopDevicesKnownHint => '它们能看到这台电脑上的 Agent';
-
-  @override
-  String get desktopDevicesNone => '还没有设备';
-
-  @override
-  String get desktopDevicesNoneHint => '扫左边的码，手机就连上了';
-
-  @override
-  String get desktopOnline => '在线';
-
-  @override
-  String get desktopAway => '离线';
-
-  @override
-  String get desktopPathLan => '局域网';
-
-  @override
-  String get desktopPathP2p => '直连';
-
-  @override
-  String get desktopPathRelay => '中转';
-
-  @override
   String get desktopRemove => '移除';
-
-  @override
-  String desktopRemoveAsk(String name) {
-    return '移除「$name」？';
-  }
-
-  @override
-  String get desktopRemoveText => '会马上断开，再连要重新扫码';
-
-  @override
-  String get desktopJoin => '加入另一台电脑';
-
-  @override
-  String get desktopJoinHint => '粘贴那台电脑的配对链接';
-
-  @override
-  String get desktopJoinAction => '加入';
-
-  @override
-  String get desktopJoinFailed => '没有加入，链接可能已失效';
-
-  @override
-  String get desktopSignIn => '登录';
 
   @override
   String get desktopActivityTipSpeed => '右键胶囊，可看实时出字速度';
@@ -5300,127 +5069,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get desktopFirewallMissingTitle => '允许局域网访问';
-
-  @override
-  String get desktopFirewallMissingBody => '要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 DSH Go 主机接入专用网络，要你确认一次。';
-
-  @override
-  String get desktopFirewallMissingAction => '允许通过防火墙';
-
-  @override
-  String get desktopFirewallBlockedTitle => 'Windows 防火墙正在阻止连接';
-
-  @override
-  String get desktopFirewallBlockedBody => 'Windows 里有一条阻止规则，同一个 Wi-Fi 里的手机暂时找不到这台电脑。确认后会自动换成专用网络放行规则。';
-
-  @override
-  String get desktopFirewallBlockedAction => '修复防火墙规则';
-
-  @override
-  String get desktopFirewallAllowing => '等待确认…';
-
-  @override
-  String get desktopFirewallCancelled => '已取消确认。这台电脑照常用，只是手机暂时连不上，随时可再点一次。';
-
-  @override
-  String get desktopFirewallFailed => '没能添加防火墙规则，请稍后再试。';
-
-  @override
-  String get desktopCloseToTray => '关闭窗口时收进托盘';
-
-  @override
-  String get desktopCloseToTrayHint => '主机继续在后台运行，从托盘可随时重新打开；关闭后点窗口关闭键会直接退出';
-
-  @override
-  String get desktopFeelSoundsHint => '发送、回复完成或停下、等你确认、提问、出错和切换模式时的提示音';
-
-  @override
-  String get desktopEnterSends => '按 Enter 发送';
-
-  @override
-  String get desktopEnterSendsHint => '开启后，Enter 发送、Shift+Enter 换行；关闭后，Ctrl/⌘+Enter 发送。';
-
-  @override
-  String get desktopSoundsSection => '声音';
-
-  @override
-  String get desktopKeyPasteAttachment => '粘贴图片或文件';
-
-  @override
-  String get desktopDropTitle => '松手添加附件';
-
-  @override
-  String desktopDropTitleCount(int count) {
-    return '松手添加 $count 个附件';
-  }
-
-  @override
-  String get desktopDropHint => '支持图片和常见文件';
-
-  @override
-  String get desktopDropImagesOnlyHint => '当前仅支持图片';
-
-  @override
   String get desktopFoldersNotSupported => '暂不支持直接附加文件夹';
-
-  @override
-  String get desktopAutoStart => '开机自动启动';
-
-  @override
-  String get desktopAutoStartHint => '登录系统时自动启动并最小化到系统托盘，保持本机主机随时在线';
-
-  @override
-  String get desktopReopenWizard => '重新打开安装向导';
-
-  @override
-  String get desktopReopenWizardHint => '再次检查本机 Agent、桌面偏好与手机配对';
-
-  @override
-  String desktopUpdateAvailablePill(String version) {
-    return '发现新版本 $version';
-  }
-
-  @override
-  String desktopUpdateReadyPill(String version) {
-    return '新版本 $version 已就绪';
-  }
-
-  @override
-  String get desktopCrossNetworkSection => '跨网连接';
-
-  @override
-  String get desktopRelayTitle => '自建中继';
-
-  @override
-  String get desktopRelayNoLoginBadge => '免登录';
-
-  @override
-  String get desktopRelayHint => '无需账号，填自己的中继地址即可跨网加密直连';
-
-  @override
-  String get desktopRelayDeployNote => '支持 Docker 或 Cloudflare Worker 独立部署，不依赖 DSH Remote';
-
-  @override
-  String get desktopRelayStatusOff => '已关闭';
-
-  @override
-  String get desktopRelayStatusStandby => '待机';
-
-  @override
-  String get desktopRelayStatusConnecting => '正在连接…';
-
-  @override
-  String get desktopRelayStatusConnected => '已连接';
-
-  @override
-  String get desktopRelayStatusError => '连接出错';
-
-  @override
-  String get desktopRelayConfigure => '配置';
-
-  @override
-  String get desktopRelayUrlLabel => '中继地址';
 
   @override
   String get desktopRelayUrlHint => 'https://relay.example.com';
@@ -5429,231 +5078,16 @@ class L10nZh extends L10n {
   String get desktopRelayInvalidUrl => '请输入有效的 https:// 中继地址（仅本机或局域网允许 http://）';
 
   @override
-  String get desktopRelayTokenLabel => '访问令牌（可选）';
-
-  @override
   String get desktopRelayTokenHint => '仅中继启用 RELAY_TOKEN 时填写';
 
   @override
   String get desktopRelayTokenKeepHint => '已配置，留空保持不变';
 
   @override
-  String get desktopRelayTokenConfigured => '已配置令牌';
-
-  @override
   String get desktopRelayTokenClear => '清除令牌';
 
   @override
   String get desktopRelayTokenWillClear => '保存后将清除已配置令牌';
-
-  @override
-  String get desktopRelaySaveFailed => '没能保存中继配置，请稍后再试';
-
-  @override
-  String get desktopJoinRelayTokenBody => '该链接指向的中继需要访问令牌，请输入后继续加入。';
-
-  @override
-  String get desktopJoinRelayAuthFailed => '中继访问令牌无效，没能加入';
-
-  @override
-  String get desktopRemoteAccountTitle => 'DSH Remote';
-
-  @override
-  String get desktopRemoteOptionalBadge => '可选';
-
-  @override
-  String get desktopRemoteAccountHint => '用同一账号跨网连多台电脑，也支持自建服务端';
-
-  @override
-  String get desktopRemoteHostOnline => '主机已上线';
-
-  @override
-  String get desktopRemoteHostOnlyBadge => '配对主机模式';
-
-  @override
-  String get desktopRemoteHostOnlyHint => '当前通过手机扫码配对上线，手机可远程连接此电脑；完整账号登录后可加入其他主机的蜂巢';
-
-  @override
-  String get desktopRemoteServerLabel => '服务器地址';
-
-  @override
-  String get desktopRemoteServerApply => '应用';
-
-  @override
-  String get desktopRemoteInvalidServer => '请输入有效的 https:// 服务器地址（仅本机或局域网允许 http://）';
-
-  @override
-  String get desktopRemoteOAuthWaiting => '请在浏览器中完成授权登录…';
-
-  @override
-  String get desktopRemotePairStart => '手机扫码配对';
-
-  @override
-  String get desktopRemotePairQrHint => '用手机版 DSH Go 扫一扫，输入手机上显示的 8 位验证码完成绑定';
-
-  @override
-  String desktopRemotePairClaimedBy(String name) {
-    return '已由「$name」扫码';
-  }
-
-  @override
-  String get desktopRemotePairCodeHint => '输入 8 位验证码';
-
-  @override
-  String get desktopRemotePairConfirm => '确认绑定';
-
-  @override
-  String get desktopRemotePasswordLogin => '邮箱密码登录';
-
-  @override
-  String get desktopRemote2faHint => '请输入两步验证码';
-
-  @override
-  String get desktopRemote2faSubmit => '验证并登录';
-
-  @override
-  String get desktopRemoteSiblingHosts => '同账号的其他主机';
-
-  @override
-  String get desktopRemoteNoSiblingHosts => '暂无其他主机，点刷新获取最新列表';
-
-  @override
-  String get desktopRemoteJoinHive => '加入蜂巢';
-
-  @override
-  String get desktopRemoteDisconnectHive => '断开';
-
-  @override
-  String get desktopRemoteInHive => '已加入蜂巢';
-
-  @override
-  String get desktopRemoteActionFailed => '操作没能完成，请稍后重试';
-
-  @override
-  String get desktopRemoteCollapse => '收起';
-
-  @override
-  String get desktopSshTitle => 'SSH 主机';
-
-  @override
-  String get desktopSshHint => '直连自有服务器，无需中继，也可免装 DSH';
-
-  @override
-  String get desktopSshLeaveHive => '移出蜂巢';
-
-  @override
-  String get desktopSshHiveEnabled => '已启用蜂巢';
-
-  @override
-  String get desktopSshHiveUnverified => '待验证指纹';
-
-  @override
-  String get desktopPairScopeLanOnly => '当前二维码仅限局域网 · 开启右侧「自建中继」或「DSH Remote」即可跨网';
-
-  @override
-  String get desktopPairScopeRelay => '已附带自建中继 · 支持跨网连接';
-
-  @override
-  String get desktopPairScopeLanWithRemote => '二维码仅局域网 · 已通过 DSH Remote 支持跨网';
-
-  @override
-  String get macAutoStartHint => '登录时自动启动，不弹出窗口，保持本机主机随时在线';
-
-  @override
-  String get macCloseToMenuBar => '关闭窗口后继续运行';
-
-  @override
-  String get macCloseToMenuBarHint => '主机留在后台，点程序坞或菜单栏图标重新打开；关闭此项后，关窗会直接退出';
-
-  @override
-  String get macMenuAbout => '关于 DSH Go';
-
-  @override
-  String get macMenuBringAllToFront => '前置全部窗口';
-
-  @override
-  String get macMenuCloseWindow => '关闭窗口';
-
-  @override
-  String get macMenuCopy => '拷贝';
-
-  @override
-  String get macMenuCut => '剪切';
-
-  @override
-  String get macMenuEdit => '编辑';
-
-  @override
-  String get macMenuFile => '文件';
-
-  @override
-  String get macMenuFullScreen => '进入全屏幕';
-
-  @override
-  String get macMenuHelp => '帮助';
-
-  @override
-  String get macMenuHide => '隐藏 DSH Go';
-
-  @override
-  String get macMenuHideOthers => '隐藏其他';
-
-  @override
-  String get macMenuMinimize => '最小化';
-
-  @override
-  String get macMenuPaste => '粘贴';
-
-  @override
-  String get macMenuQuit => '退出 DSH Go';
-
-  @override
-  String get macMenuRedo => '重做';
-
-  @override
-  String get macMenuSelectAll => '全选';
-
-  @override
-  String get macMenuServices => '服务';
-
-  @override
-  String get macMenuSettings => '设置…';
-
-  @override
-  String get macMenuShowAll => '全部显示';
-
-  @override
-  String get macMenuUndo => '撤销';
-
-  @override
-  String get macMenuView => '显示';
-
-  @override
-  String get macMenuWindow => '窗口';
-
-  @override
-  String get macMenuZoom => '缩放';
-
-  @override
-  String get desktopWindowTrayHardwareRender => '恢复硬件渲染并重启';
-
-  @override
-  String get desktopWindowTrayOpen => '打开';
-
-  @override
-  String get desktopWindowTrayPair => '配对手机';
-
-  @override
-  String get desktopWindowTrayQuit => '退出';
-
-  @override
-  String get desktopWindowTraySoftwareRender => '使用软件渲染重启';
-
-  @override
-  String get desktopWindowTrayTip => 'DSH Go';
-
-  @override
-  String get desktopWindowTrayCheckUpdate => '检查更新';
 
   @override
   String get systemImeTitle => '系统输入法诊断';
@@ -8256,9 +7690,6 @@ class L10nZh extends L10n {
   String get feelSoundsHint => '发送、回复完成或停下、等你确认、提问、出错、拨开关、长按、语音开关和切换模式时的提示音；跟随媒体音量，在 App 里按音量键就能调，手机静音或振动时不响';
 
   @override
-  String get feelSoundsHintIos => '发送、回复完成或停下、等你确认、提问、出错、拨开关、长按、语音开关和切换模式时的提示音；跟随铃声音量，静音模式下不响';
-
-  @override
   String get feelLaunchSound => '启动音';
 
   @override
@@ -8335,30 +7766,6 @@ class L10nZh extends L10n {
 
   @override
   String get harmonyKwSystemAccess => '权限一览,授权,麦克风,通知权限,回复提醒,语音输入,补开权限';
-
-  @override
-  String get harmonyBackgroundSubtitle => '应用离开屏幕后，本机的对话很快会暂停';
-
-  @override
-  String get harmonyBackgroundAway => '离开屏幕后';
-
-  @override
-  String get harmonyBackgroundLocal => '进行中的对话短暂运行后会随应用暂停（时长由系统决定），切回 App 后会尽量续跑';
-
-  @override
-  String get harmonyBackgroundRemoteTitle => '已连接的远程主机';
-
-  @override
-  String get harmonyBackgroundRemote => '上面的回复继续跑，不受影响';
-
-  @override
-  String get harmonyBackgroundLong => '长任务';
-
-  @override
-  String get harmonyBackgroundStay => '把应用留在屏幕上';
-
-  @override
-  String get harmonyBackgroundUseRemote => '或者放到已连接的远程主机上跑';
 
   @override
   String get harmonyKwBackground => '后台,保活,挂起,暂停,被杀,杀后台';
@@ -8450,9 +7857,6 @@ class L10nZh extends L10n {
 
   @override
   String get harmonyKeyStorageHelp => '只保存在这台手机上，由系统密钥库加密。支持 Ed25519、RSA、ECDSA';
-
-  @override
-  String get harmonyUsageNotSent => '鸿蒙版暂不发送使用统计';
 
   @override
   String get harmonyNetworkRelayOnly => '当前版本走 Relay 中继，全程端到端加密。';
@@ -9058,195 +8462,6 @@ class L10nZh extends L10n {
 
   @override
   String get iosAccessSubtitle => '各项功能用到的系统权限';
-
-  @override
-  String get iosPhoneLinkTitle => '本机连接';
-
-  @override
-  String get iosPhoneLinkIntro =>
-      '通过本机开发者服务读屏、点按与输入，无需一直连电脑。请先开启开发者模式，并接通 LocalDevVPN。\n\n每个任务首次授权一次，单次最长 30 分钟，可随时暂停。';
-
-  @override
-  String get iosPhoneLinkUnavailable => '需要 iOS 17 或更高版本。';
-
-  @override
-  String get iosPhoneLinkStepPairing => '导入配对凭据';
-
-  @override
-  String get iosPhoneLinkPairingHint => '用 Mac 或 Windows 电脑生成的远程配对文件（.plist）';
-
-  @override
-  String get iosPhoneLinkPairingDevice => '已记住在这台手机上';
-
-  @override
-  String get iosPhoneLinkPairingSession => '只用这一次，退出 App 后清除';
-
-  @override
-  String get iosPhoneLinkPairingLocked => '手机解锁后才能读取保存的凭据';
-
-  @override
-  String get iosPhoneLinkPairingUnreadable => '保存的凭据读不出来，重新导入一次';
-
-  @override
-  String get iosPhoneLinkImport => '导入';
-
-  @override
-  String get iosPhoneLinkReplace => '更换';
-
-  @override
-  String get iosPhoneLinkLegacy => '发现旧版本留下的配对文件';
-
-  @override
-  String get iosPhoneLinkLegacyHint => '迁移时按你选的方式保存，然后删掉旧文件。迁移前不会用它。';
-
-  @override
-  String get iosPhoneLinkMigrate => '迁移';
-
-  @override
-  String get iosPhoneLinkStepEnable => '打开开发者连接';
-
-  @override
-  String get iosPhoneLinkEnableHint => '默认关闭。关掉会立刻停下正在进行的手机任务。';
-
-  @override
-  String get iosPhoneLinkStepCheck => '检查连接';
-
-  @override
-  String get iosPhoneLinkCheckHint => '确认 VPN、配对和开发者服务都通';
-
-  @override
-  String get iosPhoneLinkCheck => '检查';
-
-  @override
-  String get iosPhoneLinkChecked => '连接正常';
-
-  @override
-  String get iosPhoneLinkReadOnly => '连接正常，可读屏和打开应用；点按、滚动和输入需使用 XCTest 增强';
-
-  @override
-  String get iosPhoneLinkErrorServices => '当前开发者服务不支持此 CoreDevice 连接（已有镜像时重下未必有效）。\n\n请改用 XCTest 增强或手动操作。';
-
-  @override
-  String get iosPhoneLinkDdi => '开发者镜像';
-
-  @override
-  String get iosPhoneLinkDdiHint =>
-      '部分功能需要，约 17 MB。下载自第三方 DeveloperDiskImage 镜像仓库（非 Apple 官网），经固定哈希校验后再由 Apple 为本机个性化。';
-
-  @override
-  String get iosPhoneLinkDdiPrepare => '准备';
-
-  @override
-  String get iosPhoneLinkDdiMount => '挂载';
-
-  @override
-  String get iosPhoneLinkDdiMounted => '已挂载';
-
-  @override
-  String get iosPhoneLinkDdiMountedHint => '已检测到本机开发者镜像，无需重复下载。';
-
-  @override
-  String get iosPhoneLinkDdiCachedHint => '镜像已缓存在本机。接通 LocalDevVPN 后点「挂载」，由 Apple 个性化并挂载。';
-
-  @override
-  String get iosPhoneLinkDdiDownloadOnly => '先下载镜像缓存';
-
-  @override
-  String get iosPhoneLinkDdiDownloadOnlyHint => '无需 LocalDevVPN；可先在能访问 GitHub 的网络下下载，再切回 LocalDevVPN 挂载';
-
-  @override
-  String get iosPhoneLinkDdiDownload => '下载';
-
-  @override
-  String get iosPhoneLinkWorking => '正在处理…';
-
-  @override
-  String iosPhoneLinkDownloading(String done, String total) {
-    return '正在下载 $done / $total';
-  }
-
-  @override
-  String get iosPhoneLinkClear => '清除配对凭据';
-
-  @override
-  String get iosPhoneLinkClearHint => '同时关掉开发者连接。电脑和「文件」里的原文件需要你自己删。';
-
-  @override
-  String get iosPhoneLinkClearConfirm => '清除配对凭据？';
-
-  @override
-  String get iosPhoneLinkEnhanceTitle => '可选增强';
-
-  @override
-  String get iosPhoneLinkXctest => 'XCTest 增强';
-
-  @override
-  String get iosPhoneLinkXctestHint => '需另装并签名 PhoneRunner 以读取界面元素，关闭时用本机连接。\n\n部分 App 可能要求重登或拒用。';
-
-  @override
-  String get iosPhoneLinkClipboardTitle => '回到 App 恢复原剪贴板';
-
-  @override
-  String get iosPhoneLinkClipboardHint => '输入时临时借用了剪贴板，请确认目标 App 已粘贴完毕或取消后再恢复。';
-
-  @override
-  String get iosPhoneLinkClipboardRestore => '恢复';
-
-  @override
-  String get iosPhoneLinkClipboardOverwrite => '仍要恢复，覆盖现在的剪贴板';
-
-  @override
-  String get iosPhoneLinkClipboardDiscard => '丢弃保存的旧剪贴板';
-
-  @override
-  String get iosPhoneLinkErrorBusy => '另一项连接准备仍在进行。请回「本机连接」点取消，确认 LocalDevVPN 接通后再检查。';
-
-  @override
-  String get iosPhoneLinkErrorForeground => '要在 App 打开、手机解锁时操作。';
-
-  @override
-  String get iosPhoneLinkErrorPairingInvalid => '这个文件不是可用的远程配对凭据。';
-
-  @override
-  String get iosPhoneLinkErrorStorage => '保存失败：「记住在这台手机上」需设手机锁屏密码。';
-
-  @override
-  String get iosPhoneLinkErrorPairingRequired => '先导入配对凭据。';
-
-  @override
-  String get iosPhoneLinkErrorTunnel => '连不上本机服务。请确认 LocalDevVPN 已接通且开发者模式已开启，再重新检查。';
-
-  @override
-  String get iosPhoneLinkErrorPairingRejected => '手机不认这份配对凭据。重新生成一份再导入。';
-
-  @override
-  String get iosPhoneLinkErrorDdiNeeded => '需要先准备开发者镜像。';
-
-  @override
-  String get iosPhoneLinkErrorDdiDownload => '镜像下载没成功。检查网络后再试。';
-
-  @override
-  String get iosPhoneLinkErrorDdiIntegrity => '下载的镜像没通过校验，已经丢掉了。';
-
-  @override
-  String get iosPhoneLinkErrorDdiUnsupported => '没有适合这台手机型号或系统版本的镜像。';
-
-  @override
-  String get iosPhoneLinkErrorDdiMount => '挂载没成功。已经在用的其他镜像不会被替换。';
-
-  @override
-  String get iosPhoneLinkErrorClipboardChanged => '之后又复制过别的内容，所以没有恢复。';
-
-  @override
-  String get iosPhoneLinkFaulted => '上一次连接没能确认已经关掉';
-
-  @override
-  String get iosPhoneLinkFaultedHint => '为避免两条连接同时控机，已暂停新连接。\n\n若旧连接稍后确认关闭会自动恢复；若一直未恢复，请从后台划掉 App 并重新打开。';
-
-  @override
-  String iosPhoneLinkErrorOther(String code) {
-    return '没有完成（$code）。';
-  }
 
   @override
   String get launchScreenTitle => '启动画面';
@@ -10646,9 +9861,6 @@ class L10nZh extends L10n {
   String get phoneEngineTitle => '本机引擎';
 
   @override
-  String get phoneEngineLocal => '本机引擎';
-
-  @override
   String get phoneEngineKeepAlive => '后台运行';
 
   @override
@@ -11878,21 +11090,6 @@ class L10nZh extends L10n {
 
   @override
   String get phoneSkillReplaySendUncertain => '路线消息发送结果未确认，未自动重放。请回原对话核对。';
-
-  @override
-  String get phoneIosServiceTitle => 'iOS 自动化服务';
-
-  @override
-  String get phoneIosServiceHint => '授权后按需启动；任务结束自动停服，系统的「Automation Running」提示随之消失。';
-
-  @override
-  String get phoneIosSetupHint => '保持 LocalDevVPN 已连接，首次使用时允许 30 分钟操控。';
-
-  @override
-  String get phoneIosReturnHint => '任务完成后回到当前对话，并停止手机操控服务。';
-
-  @override
-  String get phoneIosNeedsSetup => '运行器未就绪，请检查本机引擎和开发者环境配置。';
 
   @override
   String get phoneDndConnected => '已连接';
@@ -14633,12 +13830,6 @@ class L10nZh extends L10n {
   String get privilegeStatusUnavailable => '暂时无法读取授权状态';
 
   @override
-  String get privilegeUidLabel => '当前 UID';
-
-  @override
-  String get privilegeUidUnknown => '未知';
-
-  @override
   String get privilegeKeywords => 'Root, Shizuku, 授权, 超级用户, 权限';
 
   @override
@@ -15148,9 +14339,6 @@ class L10nZh extends L10n {
 
   @override
   String get remoteHostedTtlForever => '永久';
-
-  @override
-  String get remoteReopenBrowser => '重新打开浏览器';
 
   @override
   String get remoteRestoreDefault => '恢复默认';
@@ -16997,9 +16185,6 @@ class L10nZh extends L10n {
 
   @override
   String get selfUpdateShizuku => 'Shizuku';
-
-  @override
-  String get selfUpdateSecurityNote => '所有方式都受签名和系统安全策略限制，不保证跳过扫描。失败也不会自动换路线。';
 
   @override
   String get selfUpdateNativeConfirm => '仅安装校验通过的本应用更新，仍需系统弹窗确认。授权 Shizuku 不等于直接安装，也无需开手机操控。';

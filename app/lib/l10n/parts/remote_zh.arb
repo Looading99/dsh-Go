@@ -201,7 +201,6 @@
   "remoteHostedTtlWeek": "7 天",
   "remoteHostedTtlMonth": "30 天",
   "remoteHostedTtlForever": "永久",
-  "remoteReopenBrowser": "重新打开浏览器",
   "remoteRestoreDefault": "恢复默认",
   "remoteLinkCopied": "已复制链接",
   "remoteForumJustNow": "刚刚",

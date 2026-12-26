@@ -18,7 +18,5 @@
   "privilegeRefresh": "刷新状态",
   "privilegeLoading": "正在读取…",
   "privilegeStatusUnavailable": "暂时无法读取授权状态",
-  "privilegeUidLabel": "当前 UID",
-  "privilegeUidUnknown": "未知",
   "privilegeKeywords": "Root, Shizuku, 授权, 超级用户, 权限"
 }

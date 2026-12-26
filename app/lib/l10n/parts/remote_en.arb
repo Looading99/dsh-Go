@@ -111,7 +111,6 @@
   "remoteHostedTtlWeek": "7 days",
   "remoteHostedTtlMonth": "30 days",
   "remoteHostedTtlForever": "Forever",
-  "remoteReopenBrowser": "Reopen browser",
   "remoteRestoreDefault": "Restore default",
   "remoteLinkCopied": "Link copied",
   "remoteForumJustNow": "Just now",

@@ -1772,91 +1772,10 @@ class L10nEn extends L10n {
   String get terminalCommandHint => 'Open the terminal in this chat\'s folder';
 
   @override
-  String get androidBackgroundProtectionTitle => 'Enhanced background protection';
-
-  @override
-  String get androidBackgroundProtectionAudioHint =>
-      'Plays silent audio in the background during local tasks. May use more battery.';
-
-  @override
-  String get androidBackgroundProtectionLocationHint =>
-      'Uses coarse location to stay alive (never saved or sent); may use more battery. Turning off stops updates without revoking system permission.';
-
-  @override
-  String get androidBackgroundProtectionNeedsLocation =>
-      'Location permission needed. Tap to allow it in app settings → Permissions.';
-
-  @override
-  String get androidBackgroundProtectionNeedsAlways =>
-      'Background location isn’t active. Tap to set Location to “Allow all the time” in app settings.';
-
-  @override
-  String get backgroundProtectionDescription =>
-      'Off by default. Runs only during background local tasks; the system may still pause them.';
-
-  @override
   String get backgroundProtectionAudio => 'Silent audio protection';
 
   @override
-  String get backgroundProtectionAudioHint =>
-      'Plays silent audio during background tasks (uses more battery). Won’t interrupt recording, calls, or speech.';
-
-  @override
   String get backgroundProtectionLocation => 'Background location protection';
-
-  @override
-  String get backgroundProtectionLocationHint =>
-      'Requires “Always” location access (uses more battery and touches location privacy). Coordinates are never saved.';
-
-  @override
-  String get backgroundProtectionTask => 'Continuous task protection';
-
-  @override
-  String get backgroundProtectionTaskHint =>
-      'Requests a system continuous task during local runs; availability depends on this build and system approval.';
-
-  @override
-  String get backgroundProtectionStatus => 'Current status';
-
-  @override
-  String get backgroundProtectionOff => 'Enhanced protection is off';
-
-  @override
-  String get backgroundProtectionReady => 'Ready. Starts automatically when a local task moves to the background.';
-
-  @override
-  String get backgroundProtectionAudioActive => 'Silent audio protection is running';
-
-  @override
-  String get backgroundProtectionLocationActive => 'Background location protection is running';
-
-  @override
-  String get backgroundProtectionBothActive => 'Silent audio and background location protection are running';
-
-  @override
-  String get backgroundProtectionTaskActive => 'System continuous task protection is running';
-
-  @override
-  String get backgroundProtectionLocationRestricted =>
-      'Location is restricted by the system. Keep the app open or use a remote host.';
-
-  @override
-  String get backgroundProtectionNeedsAlways =>
-      'Location protection isn’t active. Tap to set Location to “Always” in system settings.';
-
-  @override
-  String get backgroundProtectionLocationServicesOff => 'Location services are off. Tap to check system settings.';
-
-  @override
-  String get backgroundProtectionTaskUnavailable =>
-      'This build can’t request continuous tasks. Keep the app open or use a remote host.';
-
-  @override
-  String get backgroundProtectionUnavailable =>
-      'Protection unavailable—return to the app and retry, or use a remote host for long tasks.';
-
-  @override
-  String get backgroundProtectionCleanup => 'Wrapping up the previous protection session…';
 
   @override
   String get backgroundProtectionUpdateFailed => 'Couldn’t update background protection. Check status and retry.';
@@ -5430,178 +5349,10 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get desktopChats => 'Chats';
-
-  @override
-  String get desktopDevices => 'Devices';
-
-  @override
-  String get desktopAgents => 'Agents';
-
-  @override
-  String get desktopFoldSidebar => 'Hide sidebar';
-
-  @override
-  String get desktopUnfoldSidebar => 'Show sidebar';
-
-  @override
-  String get desktopResizeSidebar => 'Drag to resize the sidebar';
-
-  @override
-  String get desktopMinimize => 'Minimize';
-
-  @override
-  String get desktopMaximize => 'Maximize';
-
-  @override
-  String get desktopRestore => 'Restore';
-
-  @override
-  String get desktopClose => 'Close';
-
-  @override
-  String get desktopRecent => 'Recent';
-
-  @override
   String get desktopThisComputer => 'This computer';
 
   @override
-  String get desktopStarting => 'Starting';
-
-  @override
-  String get desktopFailed => 'Not running';
-
-  @override
-  String get desktopFailedText => 'The host on this computer didn\'t start';
-
-  @override
-  String desktopDevicesOnline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count devices online',
-      one: '1 device online',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get desktopNoDeviceOnline => 'No device online';
-
-  @override
-  String get desktopShortcuts => 'Keyboard shortcuts';
-
-  @override
-  String get desktopKeySearch => 'Search chats';
-
-  @override
-  String get desktopKeyNewChat => 'New chat';
-
-  @override
-  String get desktopKeySections => 'Chats, Hive, Devices, Agents';
-
-  @override
-  String get desktopKeySidebar => 'Hide or show the sidebar';
-
-  @override
-  String get desktopKeySettings => 'Settings';
-
-  @override
-  String get desktopKeyBack => 'Back';
-
-  @override
-  String get desktopKeySend => 'Send';
-
-  @override
-  String get desktopKeyNewLine => 'New line';
-
-  @override
-  String get desktopKeyHelp => 'Shortcuts';
-
-  @override
-  String get desktopRenameComputer => 'Rename this computer';
-
-  @override
-  String get desktopComputerName => 'Computer name';
-
-  @override
-  String get desktopPairTitle => 'Connect a phone';
-
-  @override
-  String get desktopPairHint => 'Scan with DSH Go on your phone';
-
-  @override
-  String desktopPairExpires(String time) {
-    return 'Expires in $time';
-  }
-
-  @override
-  String get desktopPairExpired => 'Expired';
-
-  @override
-  String get desktopPairRenew => 'New code';
-
-  @override
-  String get desktopPairCopy => 'Copy link';
-
-  @override
-  String get desktopPaired => 'Connected';
-
-  @override
-  String get desktopPairAnother => 'Connect another';
-
-  @override
-  String get desktopDevicesKnown => 'Paired devices';
-
-  @override
-  String get desktopDevicesKnownHint => 'They can reach the agents on this computer';
-
-  @override
-  String get desktopDevicesNone => 'No devices yet';
-
-  @override
-  String get desktopDevicesNoneHint => 'Scan the code to connect a phone';
-
-  @override
-  String get desktopOnline => 'Online';
-
-  @override
-  String get desktopAway => 'Offline';
-
-  @override
-  String get desktopPathLan => 'Local network';
-
-  @override
-  String get desktopPathP2p => 'Direct';
-
-  @override
-  String get desktopPathRelay => 'Relay';
-
-  @override
   String get desktopRemove => 'Remove';
-
-  @override
-  String desktopRemoveAsk(String name) {
-    return 'Remove “$name”?';
-  }
-
-  @override
-  String get desktopRemoveText => 'It disconnects at once; scan again to reconnect';
-
-  @override
-  String get desktopJoin => 'Join another computer';
-
-  @override
-  String get desktopJoinHint => 'Paste that computer\'s pairing link';
-
-  @override
-  String get desktopJoinAction => 'Join';
-
-  @override
-  String get desktopJoinFailed => 'Couldn\'t join; the link may have expired';
-
-  @override
-  String get desktopSignIn => 'Sign in';
 
   @override
   String get desktopActivityTipSpeed => 'Right-click pill for live speed';
@@ -5626,139 +5377,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get desktopFirewallMissingTitle => 'Allow local network access';
-
-  @override
-  String get desktopFirewallMissingBody =>
-      'For phones on the same Wi-Fi to find this computer, Windows needs to allow the DSH Go host on private networks (one-time confirmation).';
-
-  @override
-  String get desktopFirewallMissingAction => 'Allow in Firewall';
-
-  @override
-  String get desktopFirewallBlockedTitle => 'Blocked by Windows Firewall';
-
-  @override
-  String get desktopFirewallBlockedBody =>
-      'A Windows Firewall block rule is stopping phones on the same Wi-Fi from finding this computer. Confirm to replace it with a private-network allow rule.';
-
-  @override
-  String get desktopFirewallBlockedAction => 'Fix Firewall Rule';
-
-  @override
-  String get desktopFirewallAllowing => 'Waiting for confirmation…';
-
-  @override
-  String get desktopFirewallCancelled =>
-      'Confirmation cancelled. This computer works as usual, though phones on Wi-Fi can’t connect yet — you can try again anytime.';
-
-  @override
-  String get desktopFirewallFailed => 'Couldn’t add the firewall rule. Please try again.';
-
-  @override
-  String get desktopCloseToTray => 'Minimize to tray on close';
-
-  @override
-  String get desktopCloseToTrayHint => 'Keep the host running in the tray; turn off to quit when closing the window';
-
-  @override
-  String get desktopFeelSoundsHint =>
-      'Short sounds when you send, when a reply finishes or stops, for approvals, questions, errors and switches';
-
-  @override
-  String get desktopEnterSends => 'Send with Enter';
-
-  @override
-  String get desktopEnterSendsHint =>
-      'When on, Enter sends and Shift+Enter inserts a new line. When off, Ctrl/⌘+Enter sends.';
-
-  @override
-  String get desktopSoundsSection => 'Sounds';
-
-  @override
-  String get desktopKeyPasteAttachment => 'Paste image or file';
-
-  @override
-  String get desktopDropTitle => 'Drop to attach';
-
-  @override
-  String desktopDropTitleCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Drop to attach $count files',
-      one: 'Drop to attach 1 file',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get desktopDropHint => 'Images and files';
-
-  @override
-  String get desktopDropImagesOnlyHint => 'Images only here';
-
-  @override
   String get desktopFoldersNotSupported => 'Folders can\'t be attached directly';
-
-  @override
-  String get desktopAutoStart => 'Start on sign-in';
-
-  @override
-  String get desktopAutoStartHint => 'Launch minimized to the system tray at sign-in so this host stays ready';
-
-  @override
-  String get desktopReopenWizard => 'Reopen setup wizard';
-
-  @override
-  String get desktopReopenWizardHint => 'Walk through local agents, preferences, and phone pairing again';
-
-  @override
-  String desktopUpdateAvailablePill(String version) {
-    return 'Update $version available';
-  }
-
-  @override
-  String desktopUpdateReadyPill(String version) {
-    return 'Update $version ready';
-  }
-
-  @override
-  String get desktopCrossNetworkSection => 'Cross-network';
-
-  @override
-  String get desktopRelayTitle => 'Self-hosted relay';
-
-  @override
-  String get desktopRelayNoLoginBadge => 'No sign-in';
-
-  @override
-  String get desktopRelayHint => 'No account needed — enter your relay URL for encrypted cross-network access';
-
-  @override
-  String get desktopRelayDeployNote =>
-      'Deploy standalone with Docker or Cloudflare Workers — independent of DSH Remote';
-
-  @override
-  String get desktopRelayStatusOff => 'Off';
-
-  @override
-  String get desktopRelayStatusStandby => 'Standby';
-
-  @override
-  String get desktopRelayStatusConnecting => 'Connecting…';
-
-  @override
-  String get desktopRelayStatusConnected => 'Connected';
-
-  @override
-  String get desktopRelayStatusError => 'Error';
-
-  @override
-  String get desktopRelayConfigure => 'Configure';
-
-  @override
-  String get desktopRelayUrlLabel => 'Relay URL';
 
   @override
   String get desktopRelayUrlHint => 'https://relay.example.com';
@@ -5768,237 +5387,16 @@ class L10nEn extends L10n {
       'Enter a valid https:// relay URL (http:// is allowed only for local/private hosts)';
 
   @override
-  String get desktopRelayTokenLabel => 'Access token (optional)';
-
-  @override
   String get desktopRelayTokenHint => 'Only if the relay requires RELAY_TOKEN';
 
   @override
   String get desktopRelayTokenKeepHint => 'Configured — leave blank to keep';
 
   @override
-  String get desktopRelayTokenConfigured => 'Token configured';
-
-  @override
   String get desktopRelayTokenClear => 'Clear token';
 
   @override
   String get desktopRelayTokenWillClear => 'Token will be cleared on save';
-
-  @override
-  String get desktopRelaySaveFailed => 'Couldn\'t save relay settings. Please try again.';
-
-  @override
-  String get desktopJoinRelayTokenBody =>
-      'The relay in this link requires an access token. Enter it to continue joining.';
-
-  @override
-  String get desktopJoinRelayAuthFailed => 'Couldn\'t join; the relay access token was rejected';
-
-  @override
-  String get desktopRemoteAccountTitle => 'DSH Remote';
-
-  @override
-  String get desktopRemoteOptionalBadge => 'Optional';
-
-  @override
-  String get desktopRemoteAccountHint =>
-      'Connect multiple computers across networks with one account, or use a self-hosted server';
-
-  @override
-  String get desktopRemoteHostOnline => 'Host online';
-
-  @override
-  String get desktopRemoteHostOnlyBadge => 'Paired host mode';
-
-  @override
-  String get desktopRemoteHostOnlyHint =>
-      'Online via phone QR pairing; phones can connect remotely. Sign in with an account to join sibling hosts’ Hive.';
-
-  @override
-  String get desktopRemoteServerLabel => 'Server URL';
-
-  @override
-  String get desktopRemoteServerApply => 'Apply';
-
-  @override
-  String get desktopRemoteInvalidServer =>
-      'Enter a valid https:// server URL (http:// is allowed only for local/private hosts)';
-
-  @override
-  String get desktopRemoteOAuthWaiting => 'Finish signing in in your browser…';
-
-  @override
-  String get desktopRemotePairStart => 'Pair with phone QR';
-
-  @override
-  String get desktopRemotePairQrHint => 'Scan with DSH Go on your phone, then enter the 8-digit code shown there';
-
-  @override
-  String desktopRemotePairClaimedBy(String name) {
-    return 'Scanned by “$name”';
-  }
-
-  @override
-  String get desktopRemotePairCodeHint => 'Enter 8-digit code';
-
-  @override
-  String get desktopRemotePairConfirm => 'Confirm pairing';
-
-  @override
-  String get desktopRemotePasswordLogin => 'Email & password';
-
-  @override
-  String get desktopRemote2faHint => 'Enter your two-factor code';
-
-  @override
-  String get desktopRemote2faSubmit => 'Verify & sign in';
-
-  @override
-  String get desktopRemoteSiblingHosts => 'Other hosts on this account';
-
-  @override
-  String get desktopRemoteNoSiblingHosts => 'No other hosts yet — click refresh to check';
-
-  @override
-  String get desktopRemoteJoinHive => 'Join Hive';
-
-  @override
-  String get desktopRemoteDisconnectHive => 'Disconnect';
-
-  @override
-  String get desktopRemoteInHive => 'In Hive';
-
-  @override
-  String get desktopRemoteActionFailed => 'Action couldn’t be completed. Try again.';
-
-  @override
-  String get desktopRemoteCollapse => 'Hide';
-
-  @override
-  String get desktopSshTitle => 'SSH hosts';
-
-  @override
-  String get desktopSshHint => 'Connect directly to your own servers — no relay or DSH required';
-
-  @override
-  String get desktopSshLeaveHive => 'Leave Hive';
-
-  @override
-  String get desktopSshHiveEnabled => 'Hive enabled';
-
-  @override
-  String get desktopSshHiveUnverified => 'Fingerprint unverified';
-
-  @override
-  String get desktopPairScopeLanOnly =>
-      'LAN-only QR · Enable Self-hosted relay or DSH Remote on the right for remote access';
-
-  @override
-  String get desktopPairScopeRelay => 'Includes self-hosted relay · Cross-network ready';
-
-  @override
-  String get desktopPairScopeLanWithRemote => 'LAN QR · Cross-network active via DSH Remote';
-
-  @override
-  String get macAutoStartHint => 'Launch at sign-in without opening a window so this host stays ready';
-
-  @override
-  String get macCloseToMenuBar => 'Keep running when the window is closed';
-
-  @override
-  String get macCloseToMenuBarHint =>
-      'The host stays in the background; reopen from the Dock or menu bar. Turn off to quit when closing the window';
-
-  @override
-  String get macMenuAbout => 'About DSH Go';
-
-  @override
-  String get macMenuBringAllToFront => 'Bring All to Front';
-
-  @override
-  String get macMenuCloseWindow => 'Close Window';
-
-  @override
-  String get macMenuCopy => 'Copy';
-
-  @override
-  String get macMenuCut => 'Cut';
-
-  @override
-  String get macMenuEdit => 'Edit';
-
-  @override
-  String get macMenuFile => 'File';
-
-  @override
-  String get macMenuFullScreen => 'Enter Full Screen';
-
-  @override
-  String get macMenuHelp => 'Help';
-
-  @override
-  String get macMenuHide => 'Hide DSH Go';
-
-  @override
-  String get macMenuHideOthers => 'Hide Others';
-
-  @override
-  String get macMenuMinimize => 'Minimize';
-
-  @override
-  String get macMenuPaste => 'Paste';
-
-  @override
-  String get macMenuQuit => 'Quit DSH Go';
-
-  @override
-  String get macMenuRedo => 'Redo';
-
-  @override
-  String get macMenuSelectAll => 'Select All';
-
-  @override
-  String get macMenuServices => 'Services';
-
-  @override
-  String get macMenuSettings => 'Settings…';
-
-  @override
-  String get macMenuShowAll => 'Show All';
-
-  @override
-  String get macMenuUndo => 'Undo';
-
-  @override
-  String get macMenuView => 'View';
-
-  @override
-  String get macMenuWindow => 'Window';
-
-  @override
-  String get macMenuZoom => 'Zoom';
-
-  @override
-  String get desktopWindowTrayHardwareRender => 'Restore hardware rendering & restart';
-
-  @override
-  String get desktopWindowTrayOpen => 'Open';
-
-  @override
-  String get desktopWindowTrayPair => 'Pair a phone';
-
-  @override
-  String get desktopWindowTrayQuit => 'Quit';
-
-  @override
-  String get desktopWindowTraySoftwareRender => 'Restart with software rendering';
-
-  @override
-  String get desktopWindowTrayTip => 'DSH Go';
-
-  @override
-  String get desktopWindowTrayCheckUpdate => 'Check for updates';
 
   @override
   String get systemImeTitle => 'System input-method diagnostics';
@@ -8716,10 +8114,6 @@ class L10nEn extends L10n {
       'Short sounds when you send, when a reply finishes or you stop it, when something waits for your OK, for questions, errors, switches, long presses, voice and switching modes. They follow the media volume (the volume keys set it in the app) and stay quiet while the phone is on silent or vibrate';
 
   @override
-  String get feelSoundsHintIos =>
-      'Short sounds when you send, when a reply finishes or you stop it, when something waits for your OK, for questions, errors, switches, long presses, voice and switching modes. They follow the ringer volume and stay quiet in silent mode';
-
-  @override
   String get feelLaunchSound => 'Launch sound';
 
   @override
@@ -8798,31 +8192,6 @@ class L10nEn extends L10n {
 
   @override
   String get harmonyKwSystemAccess => 'permissions,grant,microphone,notification permission,reply alerts,voice input';
-
-  @override
-  String get harmonyBackgroundSubtitle => 'On-device chats pause soon after the app leaves the screen';
-
-  @override
-  String get harmonyBackgroundAway => 'When the app leaves the screen';
-
-  @override
-  String get harmonyBackgroundLocal =>
-      'Active chats pause shortly after leaving the screen (timing is up to the system) and try to resume when you return';
-
-  @override
-  String get harmonyBackgroundRemoteTitle => 'Connected remote host';
-
-  @override
-  String get harmonyBackgroundRemote => 'Replies there keep running';
-
-  @override
-  String get harmonyBackgroundLong => 'Long tasks';
-
-  @override
-  String get harmonyBackgroundStay => 'Keep the app on screen';
-
-  @override
-  String get harmonyBackgroundUseRemote => 'Or run them on a connected remote host';
 
   @override
   String get harmonyKwBackground => 'background activity,keep alive,suspended,paused,killed';
@@ -8923,9 +8292,6 @@ class L10nEn extends L10n {
   @override
   String get harmonyKeyStorageHelp =>
       'Saved only on this phone, encrypted by the system keystore. Supports Ed25519, RSA and ECDSA.';
-
-  @override
-  String get harmonyUsageNotSent => 'Usage statistics aren\'t sent on HarmonyOS for now';
 
   @override
   String get harmonyNetworkRelayOnly => 'This version goes through the relay, end-to-end encrypted the whole way.';
@@ -9573,207 +8939,6 @@ class L10nEn extends L10n {
 
   @override
   String get iosAccessSubtitle => 'What each feature needs from iOS';
-
-  @override
-  String get iosPhoneLinkTitle => 'On-device connection';
-
-  @override
-  String get iosPhoneLinkIntro =>
-      'Reads the screen, taps, and types via this iPhone\'s developer services—no computer needed. Turn on Developer Mode and connect LocalDevVPN first.\n\nApprove each task once for up to 30 minutes; pause anytime.';
-
-  @override
-  String get iosPhoneLinkUnavailable => 'Needs iOS 17 or later.';
-
-  @override
-  String get iosPhoneLinkStepPairing => 'Import a pairing record';
-
-  @override
-  String get iosPhoneLinkPairingHint => 'A remote pairing file (.plist) made on a Mac or Windows computer';
-
-  @override
-  String get iosPhoneLinkPairingDevice => 'Kept on this phone';
-
-  @override
-  String get iosPhoneLinkPairingSession => 'This time only, cleared when the app quits';
-
-  @override
-  String get iosPhoneLinkPairingLocked => 'The saved record can be read once the phone is unlocked';
-
-  @override
-  String get iosPhoneLinkPairingUnreadable => 'The saved record can\'t be read. Import it again.';
-
-  @override
-  String get iosPhoneLinkImport => 'Import';
-
-  @override
-  String get iosPhoneLinkReplace => 'Replace';
-
-  @override
-  String get iosPhoneLinkLegacy => 'A pairing file from an earlier version was found';
-
-  @override
-  String get iosPhoneLinkLegacyHint =>
-      'Moving it saves it the way you choose, then deletes the old file. It isn\'t used until then.';
-
-  @override
-  String get iosPhoneLinkMigrate => 'Move';
-
-  @override
-  String get iosPhoneLinkStepEnable => 'Turn on the developer connection';
-
-  @override
-  String get iosPhoneLinkEnableHint => 'Off by default. Turning it off stops any phone task at once.';
-
-  @override
-  String get iosPhoneLinkStepCheck => 'Check the connection';
-
-  @override
-  String get iosPhoneLinkCheckHint => 'Confirms the VPN, pairing and developer services all work';
-
-  @override
-  String get iosPhoneLinkCheck => 'Check';
-
-  @override
-  String get iosPhoneLinkChecked => 'The connection works';
-
-  @override
-  String get iosPhoneLinkReadOnly =>
-      'Connected for screen reading and opening apps; tapping, scrolling and typing need XCTest enhancement';
-
-  @override
-  String get iosPhoneLinkErrorServices =>
-      'Developer services don\'t support this CoreDevice connection (redownloading may not help if mounted).\n\nUse XCTest enhancement or take over manually.';
-
-  @override
-  String get iosPhoneLinkDdi => 'Developer disk image';
-
-  @override
-  String get iosPhoneLinkDdiHint =>
-      'Needed for some features (~17 MB). Downloaded from the third-party DeveloperDiskImage mirror (not Apple), verified by fixed hash, then personalized for this iPhone by Apple.';
-
-  @override
-  String get iosPhoneLinkDdiPrepare => 'Prepare';
-
-  @override
-  String get iosPhoneLinkDdiMount => 'Mount';
-
-  @override
-  String get iosPhoneLinkDdiMounted => 'Mounted';
-
-  @override
-  String get iosPhoneLinkDdiMountedHint => 'Developer disk image is mounted on this iPhone.';
-
-  @override
-  String get iosPhoneLinkDdiCachedHint =>
-      'Image cached on this phone. Connect LocalDevVPN and tap Mount to personalize and mount.';
-
-  @override
-  String get iosPhoneLinkDdiDownloadOnly => 'Download image cache first';
-
-  @override
-  String get iosPhoneLinkDdiDownloadOnlyHint =>
-      'Doesn\'t need LocalDevVPN. Download while GitHub is reachable, then switch to LocalDevVPN to mount.';
-
-  @override
-  String get iosPhoneLinkDdiDownload => 'Download';
-
-  @override
-  String get iosPhoneLinkWorking => 'Working…';
-
-  @override
-  String iosPhoneLinkDownloading(String done, String total) {
-    return 'Downloading $done of $total';
-  }
-
-  @override
-  String get iosPhoneLinkClear => 'Clear the pairing record';
-
-  @override
-  String get iosPhoneLinkClearHint =>
-      'Also turns the developer connection off. Copies on your computer or in Files are yours to delete.';
-
-  @override
-  String get iosPhoneLinkClearConfirm => 'Clear the pairing record?';
-
-  @override
-  String get iosPhoneLinkEnhanceTitle => 'Optional';
-
-  @override
-  String get iosPhoneLinkXctest => 'XCTest enhancement';
-
-  @override
-  String get iosPhoneLinkXctestHint =>
-      'Needs PhoneRunner installed and signed separately to read UI elements; uses on-device connection when off.\n\nSome apps may require re-login or refuse.';
-
-  @override
-  String get iosPhoneLinkClipboardTitle => 'Restore your clipboard';
-
-  @override
-  String get iosPhoneLinkClipboardHint =>
-      'Typing temporarily used the clipboard. Confirm the other app finished or cancelled pasting before restoring.';
-
-  @override
-  String get iosPhoneLinkClipboardRestore => 'Restore';
-
-  @override
-  String get iosPhoneLinkClipboardOverwrite => 'Restore anyway, replacing what is there now';
-
-  @override
-  String get iosPhoneLinkClipboardDiscard => 'Discard the saved clipboard';
-
-  @override
-  String get iosPhoneLinkErrorBusy =>
-      'Another setup step is still running. Return to “On-device connection”, tap Cancel, confirm LocalDevVPN is connected, and check again.';
-
-  @override
-  String get iosPhoneLinkErrorForeground => 'Do this with the app open and the phone unlocked.';
-
-  @override
-  String get iosPhoneLinkErrorPairingInvalid => 'This file isn\'t a usable remote pairing record.';
-
-  @override
-  String get iosPhoneLinkErrorStorage => 'Save failed: “Kept on this phone” requires a device passcode.';
-
-  @override
-  String get iosPhoneLinkErrorPairingRequired => 'Import a pairing record first.';
-
-  @override
-  String get iosPhoneLinkErrorTunnel =>
-      'Can\'t reach on-device services. Confirm LocalDevVPN is connected and Developer Mode is on, then check again.';
-
-  @override
-  String get iosPhoneLinkErrorPairingRejected =>
-      'The phone didn\'t accept this pairing record. Make a new one and import it.';
-
-  @override
-  String get iosPhoneLinkErrorDdiNeeded => 'The developer disk image needs preparing first.';
-
-  @override
-  String get iosPhoneLinkErrorDdiDownload => 'The download didn\'t work. Check the network and try again.';
-
-  @override
-  String get iosPhoneLinkErrorDdiIntegrity => 'The downloaded image failed its check and was thrown away.';
-
-  @override
-  String get iosPhoneLinkErrorDdiUnsupported => 'There\'s no image for this phone\'s model or iOS version.';
-
-  @override
-  String get iosPhoneLinkErrorDdiMount => 'Mounting didn\'t work. An image already in use isn\'t replaced.';
-
-  @override
-  String get iosPhoneLinkErrorClipboardChanged => 'Something else was copied since, so it wasn\'t restored.';
-
-  @override
-  String get iosPhoneLinkFaulted => 'The last connection didn\'t confirm it closed';
-
-  @override
-  String get iosPhoneLinkFaultedHint =>
-      'New connections are paused so two sessions never control the phone at once.\n\nThis clears once the previous session closes; if it stays stuck, force-quit and reopen the app.';
-
-  @override
-  String iosPhoneLinkErrorOther(String code) {
-    return 'Didn\'t finish ($code).';
-  }
 
   @override
   String get launchScreenTitle => 'Launch screen';
@@ -11211,9 +10376,6 @@ class L10nEn extends L10n {
   String get phoneEngineTitle => 'Local engine';
 
   @override
-  String get phoneEngineLocal => 'This phone’s engine';
-
-  @override
   String get phoneEngineKeepAlive => 'Background running';
 
   @override
@@ -12506,23 +11668,6 @@ class L10nEn extends L10n {
 
   @override
   String get phoneSkillReplaySendUncertain => 'Route delivery unconfirmed; not auto-replayed. Check the original chat.';
-
-  @override
-  String get phoneIosServiceTitle => 'iOS automation service';
-
-  @override
-  String get phoneIosServiceHint =>
-      'Starts on demand after approval and stops when done, clearing the system “Automation Running” banner.';
-
-  @override
-  String get phoneIosSetupHint => 'Keep LocalDevVPN connected. On first use, allow control for 30 minutes.';
-
-  @override
-  String get phoneIosReturnHint =>
-      'Return to this conversation when the task finishes, then stop the phone-control service.';
-
-  @override
-  String get phoneIosNeedsSetup => 'Runner not ready. Verify the local engine and developer setup.';
 
   @override
   String get phoneDndConnected => 'Connected';
@@ -15385,12 +14530,6 @@ class L10nEn extends L10n {
   String get privilegeStatusUnavailable => 'Authorization status is unavailable right now';
 
   @override
-  String get privilegeUidLabel => 'Current UID';
-
-  @override
-  String get privilegeUidUnknown => 'Unknown';
-
-  @override
   String get privilegeKeywords => 'Root, Shizuku, authorization, superuser, permission';
 
   @override
@@ -15914,9 +15053,6 @@ class L10nEn extends L10n {
 
   @override
   String get remoteHostedTtlForever => 'Forever';
-
-  @override
-  String get remoteReopenBrowser => 'Reopen browser';
 
   @override
   String get remoteRestoreDefault => 'Restore default';
@@ -17883,10 +17019,6 @@ class L10nEn extends L10n {
 
   @override
   String get selfUpdateShizuku => 'Shizuku';
-
-  @override
-  String get selfUpdateSecurityNote =>
-      'All routes follow APK signature and system security rules; scans may still run. Failed routes won’t switch automatically.';
 
   @override
   String get selfUpdateNativeConfirm =>

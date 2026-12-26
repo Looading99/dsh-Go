@@ -18,7 +18,5 @@
   "privilegeRefresh": "Refresh status",
   "privilegeLoading": "Reading…",
   "privilegeStatusUnavailable": "Authorization status is unavailable right now",
-  "privilegeUidLabel": "Current UID",
-  "privilegeUidUnknown": "Unknown",
   "privilegeKeywords": "Root, Shizuku, authorization, superuser, permission"
 }

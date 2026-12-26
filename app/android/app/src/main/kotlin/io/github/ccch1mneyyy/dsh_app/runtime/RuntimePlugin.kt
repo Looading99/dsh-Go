@@ -68,9 +68,6 @@ class RuntimePlugin :
                 result.success(pm.isIgnoringBatteryOptimizations(appContext.packageName))
             }
             "requestBatteryExempt" -> result.success(requestBatteryExempt())
-            "backgroundProtection" -> result.success(protection.status())
-            "setBackgroundProtection" -> setBackgroundProtection(call, result)
-            "openBackgroundProtectionSettings" -> result.success(openBackgroundProtectionSettings())
             "backgroundSettings" -> result.success(
                 mapOf(
                     "vendor" to VendorSettings.vendorOf(Build.MANUFACTURER, Build.BRAND),
@@ -141,17 +138,6 @@ class RuntimePlugin :
         if (cm.activeNetwork == null) null else cm.isActiveNetworkMetered
     }.getOrNull()
 
-    private fun setBackgroundProtection(call: MethodCall, result: MethodChannel.Result) {
-        val locationEnabled = call.argument<Boolean>("locationEnabled")
-        protection.setEnabled(call.argument<Boolean>("audioEnabled"), locationEnabled)
-        val host = activity?.activity
-        if (locationEnabled != true || protection.hasCoarseLocation() || host == null) {
-            result.success(protection.status())
-            return
-        }
-        requestCoarseLocation(host, { result.success(protection.status()) }, { result.error(it, null, null) })
-    }
-
     /** Called by a foreground settings action, never by a preference update or a service. */
     internal fun requestRemoteLocation(result: MethodChannel.Result) {
         val host = activity?.activity ?: return result.success(false)
@@ -188,13 +174,7 @@ class RuntimePlugin :
     private fun finishLocationRequest() {
         val pending = pendingLocationResult ?: return
         pendingLocationResult = null
-        protection.refresh()
         pending()
-    }
-
-    private fun openBackgroundProtectionSettings(): Boolean {
-        val host = activity?.activity ?: return false
-        return openLocationSettings(host, protection.status()["error"] == AndroidBackgroundProtection.LOCATION_DISABLED)
     }
 
     private fun openLocationSettings(host: Activity, locationDisabled: Boolean): Boolean {
