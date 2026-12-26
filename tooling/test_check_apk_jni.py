@@ -44,12 +44,13 @@ class ApkJniTest(unittest.TestCase):
         self.check({"classes.dex": dex_fixture(REQUIRED_CLASSES)})
 
     def test_descriptor_strings_and_type_references_do_not_count_as_definitions(self):
-        with self.assertRaisesRegex(ApkJniError, "OrtException"):
+        with self.assertRaisesRegex(ApkJniError, "GeneratedPluginRegistrant"):
             self.check({"classes.dex": dex_fixture(set(), REQUIRED_CLASSES)})
 
-    def test_renamed_exception_class_fails(self):
-        defined = REQUIRED_CLASSES - {"Lai/onnxruntime/OrtException;"} | {"La/b;"}
-        with self.assertRaisesRegex(ApkJniError, "OrtException"):
+    def test_renamed_required_class_fails(self):
+        registrant = "Lio/flutter/plugins/GeneratedPluginRegistrant;"
+        defined = REQUIRED_CLASSES - {registrant} | {"La/b;"}
+        with self.assertRaisesRegex(ApkJniError, "GeneratedPluginRegistrant"):
             self.check({"classes.dex": dex_fixture(defined)})
 
     def test_jni_plugin_without_flutter_registrant_fails(self):

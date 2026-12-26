@@ -114,7 +114,7 @@ void main() {
     }
   });
 
-  test('load(deferRest: true) loads launch first, defers the other 16, and reuses pre-cached digests', () async {
+  test('load(deferRest: true) loads launch first, defers the other 11, and reuses pre-cached digests', () async {
     SharedPreferences.setMockInitialValues({});
     Feel.debugReset();
     final cacheRoot = await Directory.systemTemp.createTemp('feel-cache-test-');

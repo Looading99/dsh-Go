@@ -37,12 +37,9 @@ const _copiedCode = <LicenseEntry>[
 
 /// Libraries bundled by Gradle.
 const _inTheApk = <LicenseEntry>[
-  LicenseEntryWithLineBreaks(<String>['Google ML Kit Text Recognition (Chinese)'], _mlkitNotice),
   LicenseEntryWithLineBreaks(<String>['Shizuku-API'], _shizukuMit),
-  LicenseEntryWithLineBreaks(<String>['XZ for Java'], _xzForJava0bsd),
   LicenseEntryWithLineBreaks(<String>['AndroidX WebKit'], _androidxWebkitNotice + _apache2),
   LicenseEntryWithLineBreaks(<String>['AndroidX Media3'], _androidxMedia3Notice + _apache2),
-  // Speech models bundled as assets (app/android/app/src/main/assets/speech).
   // Native launcher built from source (runtime/tawcroot/build.py).
   // flutter_webrtc's own MIT licence comes with its pub package; these are its NOTICE and
   // the native WebRTC it bundles.
@@ -135,12 +132,6 @@ Copyright (c) 2026 qiannianhuanxiang
 
 $_mitTerms''';
 
-/// ONNX Runtime for Android (`com.microsoft.onnxruntime:onnxruntime-android`), 1.27.0.
-
-/// Silero VAD v6.2 (`silero_vad.onnx`).
-
-/// smart-turn v3.2 (`smart-turn-v3.2-cpu.onnx`), Pipecat.
-
 /// Libraries.dev (UI effects in lib/ui/fx), commit 387b049.
 const _librariesDevMit = '''
 MIT License
@@ -214,27 +205,8 @@ Copyright (c) 2023 Phosphor Icons
 
 $_mitTerms''';
 
-/// Lobe Icons: the external agents' marks (`assets/agents/`), from `@lobehub/icons-static-png`.
-
 /// discourse-emojis: the forum emoji names and aliases (`lib/forum/emoji_data.g.dart`, data
 /// only). The project ships no LICENSE file; its gemspec declares MIT.
-
-/// XZ for Java (`org.tukaani:xz`).
-const _xzForJava0bsd = '''
-Copyright (C) The XZ for Java authors and contributors
-
-Permission to use, copy, modify, and/or distribute this
-software for any purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
-WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL
-THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR
-CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
-NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
-CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-''';
 
 /// Apache License 2.0: DS Bot, AndroidX WebKit and Material Icons.
 /// flutter_webrtc's NOTICE: Android code it took from react-native-webrtc (MIT) and Shiguredo's
@@ -503,28 +475,4 @@ const _apache2 = '''
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
-''';
-
-/// GNU Lesser General Public License v3.0 (https://www.gnu.org/licenses/lgpl-3.0.txt).
-const _mlkitNotice = '''
-Google ML Kit Text Recognition (Chinese)
-com.google.mlkit:text-recognition-chinese:16.0.1
-
-This bundled Google SDK is subject to the Google ML Kit terms:
-https://developers.google.com/ml-kit/terms
-Android SDK data disclosure:
-https://developers.google.com/ml-kit/android-data-disclosure
-
-Recognition runs on-device. Screenshots and recognized text are not sent to
-Google by this SDK. The SDK collects usage statistics such as device model,
-app version and processing time. Phone control may send screenshots and
-recognized text to the user's configured model.
-
-Local recognition is enabled by default. While off, recognition requests do not
-trigger SDK loading or initialization. Turning it off prevents new recognition,
-but does not uninstall
-the SDK or promise to clear or stop sending previously accumulated SDK statistics.
-The dsh-go anonymous usage statistics switch does not control this SDK.
-The Apache 2.0 license for documentation sample code is not the license for
-this SDK binary. This notice does not replace Google's SDK terms.
 ''';

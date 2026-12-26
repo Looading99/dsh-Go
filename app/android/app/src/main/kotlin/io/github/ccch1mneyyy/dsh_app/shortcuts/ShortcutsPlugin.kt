@@ -169,24 +169,18 @@ class ShortcutsPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHa
         const val EXTRA_TEXT = "io.github.ccch1mneyyy.dsh_app.entry.TEXT"
         const val EXTRA_PATH = "io.github.ccch1mneyyy.dsh_app.entry.PATH"
         const val EXTRA_TOKEN = "io.github.ccch1mneyyy.dsh_app.entry.TOKEN"
-        const val EXTRA_TASK = "io.github.ccch1mneyyy.dsh_app.entry.TASK"
-        const val EXTRA_TASK_REV = "io.github.ccch1mneyyy.dsh_app.entry.TASK_REV"
-        const val EXTRA_ASSIST_PAGE = "io.github.ccch1mneyyy.dsh_app.entry.ASSIST_PAGE"
-        const val EXTRA_ASSIST_RETURN = "io.github.ccch1mneyyy.dsh_app.entry.ASSIST_RETURN"
-        const val KIND_COMPANION_ASSISTANT = "companion_assistant"
         private const val EXTRA_TAKEN = "io.github.ccch1mneyyy.dsh_app.entry.TAKEN"
 
         const val KIND_NEW = "new"
         const val KIND_VOICE = "voice"
         const val KIND_CHAT = "chat"
         const val KIND_SCREENSHOT = "screenshot"
-        const val KIND_COMPANION_TASK = "companion_task"
 
         const val MAX_RECENT = 3
         const val RECENT_PREFIX = "chat:"
 
-        /** 新对话 and 语音输入 in res/xml/shortcuts.xml. */
-        private const val STATIC_SHORTCUTS = 2
+        /** 新对话 in res/xml/shortcuts.xml. */
+        private const val STATIC_SHORTCUTS = 1
 
         /** Per process, never leaves it: proves an entry came through [EntryActivity]. */
         val token: String by lazy { UUID.randomUUID().toString() }

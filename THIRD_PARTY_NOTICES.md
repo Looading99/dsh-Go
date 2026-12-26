@@ -275,7 +275,6 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | 库 | 版本 | 许可 | 版权人 | 用途 |
 |---|---|---|---|---|
 | Shizuku-API（`dev.rikka.shizuku:api`、`provider`） | 13.1.5 | MIT | Copyright (c) 2021 RikkaW | 不打扰模式经 Shizuku 获得 shell 权限 |
-| XZ for Java（`org.tukaani:xz`） | 1.10 | 0BSD | Copyright (C) The XZ for Java authors and contributors | 解压 `.tar.xz` 运行时包 |
 | AndroidX WebKit | 1.15.0 | Apache-2.0 | The Android Open Source Project | 网页插件的深色模式 |
 | AndroidX Media3（`androidx.media3:media3-exoplayer`） | 1.8.0 | Apache-2.0 | The Android Open Source Project | 自定义启动视频和视频壁纸的播放（壁纸无缝循环） |
 | flutter_webrtc（pub 包，含 Android 插件代码） | 1.6.3 | MIT；其 NOTICE 另含 react-native-webrtc（MIT，Copyright (c) 2015 Howard Yang）与 `SimulcastVideoEncoderFactoryWrapper.kt`（Apache-2.0，Copyright 2017, Lyo Kato；Copyright 2017-2021, Shiguredo Inc.），原文见文末 | Copyright (c) 2018 湖北捷智云技术有限公司 | DSH Remote 直连（P2P / TURN）的 DataChannel；只用数据通道，不碰麦克风、摄像头和音频会话 |
@@ -772,24 +771,6 @@ their ideas; it does not contain their code.
     before it calls the plugin's speech service.
 ```
 
-### BSD Zero Clause License（XZ for Java）
-
-```text
-Copyright (C) The XZ for Java authors and contributors
-
-Permission to use, copy, modify, and/or distribute this
-software for any purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
-WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL
-THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR
-CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
-NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
-CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-```
-
 ### NOTICE：flutter_webrtc 1.6.3（pub 包原文照录）
 
 ```text
@@ -913,26 +894,3 @@ of the date such litigation is filed.
 - CC0 1.0 Universal（KayKit: Furniture Bits (1.0)）：https://creativecommons.org/publicdomain/zero/1.0/ ；上游原始声明全文随 App 资产存放于 `app/assets/licenses/kaykit-furniture-bits.txt`
 - GNU LGPL-3.0（libtalloc）：https://www.gnu.org/licenses/lgpl-3.0.txt
 - GNU GPL-2.0（proot）：随 APK 附带于 `assets/runtime/licenses/proot-COPYING.txt`
-
-## Google ML Kit Text Recognition (Chinese)
-
-Google ML Kit Text Recognition (Chinese)
-com.google.mlkit:text-recognition-chinese:16.0.1
-
-This bundled Google SDK is subject to the Google ML Kit terms:
-https://developers.google.com/ml-kit/terms
-Android SDK data disclosure:
-https://developers.google.com/ml-kit/android-data-disclosure
-
-Recognition runs on-device. Screenshots and recognized text are not sent to
-Google by this SDK. The SDK collects usage statistics such as device model,
-app version and processing time. Phone control may send screenshots and
-recognized text to the user's configured model.
-
-Local recognition is enabled by default. While off, recognition requests do not
-trigger SDK loading or initialization. Turning it off prevents new recognition,
-but does not uninstall
-the SDK or promise to clear or stop sending previously accumulated SDK statistics.
-The dsh-go anonymous usage statistics switch does not control this SDK.
-The Apache 2.0 license for documentation sample code is not the license for
-this SDK binary. This notice does not replace Google's SDK terms.

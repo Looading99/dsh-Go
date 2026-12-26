@@ -96,10 +96,6 @@ fun buildMinuteVersionCode(): Int {
 android {
     namespace = "io.github.ccch1mneyyy.dsh_app"
     compileSdk = flutter.compileSdkVersion
-    // The device tests under src/androidTest are AndroidTestCase tests; these platform libraries
-    // carry that API (no longer in android.jar). Device-test classpath only.
-    useLibrary("android.test.base")
-    useLibrary("android.test.runner")
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -141,21 +137,11 @@ android {
     }
 
     packaging {
-        // proot and friends ship as lib*.so; they must be extracted to
-        // nativeLibraryDir so they can be executed.
+        // Bundled native libraries are loaded by path, so keep them extracted.
         jniLibs {
             useLegacyPackaging = true
-            // sherpa_onnx_android_* 1.13.4 and ORT Android 1.27.0 each ship an ORT 1.27.0
-            // (sherpa's own build): either serves both, with the same exports.
-            pickFirsts += "**/libonnxruntime.so"
-            // Dart uses the Sherpa C API; the C++ wrapper has no app consumer.
-            excludes += "lib/*/libsherpa-onnx-cxx-api.so"
         }
-        // BouncyCastle's Picnic signature tables (1.2 MB compressed): nothing here registers the PQC provider.
         resources.excludes += listOf(
-            "org/bouncycastle/pqc/crypto/picnic/lowmcL1.bin.properties",
-            "org/bouncycastle/pqc/crypto/picnic/lowmcL3.bin.properties",
-            "org/bouncycastle/pqc/crypto/picnic/lowmcL5.bin.properties",
             "DebugProbesKt.bin",
             "META-INF/*.version",
             "kotlin-tooling-metadata.json",
@@ -212,31 +198,13 @@ flutter {
     source = "../.."
 }
 
-// bcpkix asks for [1.81,1.82) of these, which takes a version listing from Maven Central on
-// every fresh build and fails the build when that one request does.
-configurations.configureEach {
-    resolutionStrategy.force("org.bouncycastle:bcutil-jdk15to18:1.81", "org.bouncycastle:bcprov-jdk15to18:1.81")
-}
-
-// Local JVM tests need the desktop JNI library, not Android's classes.jar.
-configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
-    exclude(group = "com.microsoft.onnxruntime", module = "onnxruntime-android")
-}
-
 dependencies {
-    // MIT. 1.27.0 exactly: sherpa-onnx 1.13.4 (pubspec.yaml) links ORT 1.27.0's symbols.
-    // 1.23.2 crashed on Snapdragon 8 Elite with Android 16 (SME, onnxruntime#27884).
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")
-    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.27.0")
     testImplementation("junit:junit:4.13.2")
     // Android stubs do not implement JSONObject in local JVM upgrade tests.
     testImplementation("org.json:json:20240303")
 
-    // .tar.xz support for the rootfs bundle.
-    implementation("org.tukaani:xz:1.10")
-
-    // ML Kit common backs the pairing scanner; text recognition also remains linked here.
-    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    // ML Kit common: MlKit.initialize for the pairing scanner (the barcode plugin's ML Kit).
+    implementation("com.google.mlkit:common:18.11.0")
     // Shizuku API for the self-update installation route.
     implementation("dev.rikka.shizuku:api:13.1.5")       // MIT
     implementation("dev.rikka.shizuku:provider:13.1.5")  // MIT

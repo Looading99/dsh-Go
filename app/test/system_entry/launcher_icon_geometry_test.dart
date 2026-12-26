@@ -31,7 +31,7 @@ int _bytes(String expression) =>
     expression.replaceAll('L', '').split('*').map((p) => int.parse(p.trim())).reduce((a, b) => a * b);
 
 void main() {
-  const glyphs = ['ic_shortcut_new_chat_glyph', 'ic_shortcut_voice_glyph', 'ic_shortcut_chat_glyph'];
+  const glyphs = ['ic_shortcut_new_chat_glyph', 'ic_shortcut_chat_glyph'];
 
   group('shortcut glyphs', () {
     for (final name in glyphs) {
@@ -55,7 +55,7 @@ void main() {
     }
 
     test('each adaptive icon layers its glyph over the container tone', () {
-      for (final name in ['new_chat', 'voice', 'chat']) {
+      for (final name in ['new_chat', 'chat']) {
         final xml = readRes('drawable/ic_shortcut_$name.xml');
         expect(xml, contains('<adaptive-icon'));
         expect(xml, contains('<background android:drawable="@color/shortcut_icon_background" />'));
@@ -118,6 +118,10 @@ void main() {
       expect(labels['tile_new_chat'], '新对话');
       // English is the default resource set (values/), Chinese values-zh/.
       expect(readRes('values/entry_strings.xml'), contains('<string name="shortcut_new_chat">New chat</string>'));
+    });
+
+    test('the static shortcut count matches the XML', () {
+      expect(int.parse(_constant(_source('shortcuts/ShortcutsPlugin.kt'), 'STATIC_SHORTCUTS')), shortcuts.length);
     });
 
     test('point at EntryActivity with the actions it knows', () {

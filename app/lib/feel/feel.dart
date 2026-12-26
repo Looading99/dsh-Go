@@ -32,12 +32,7 @@ enum Cue {
   approval('approval'),
   question('question'),
   error('error'),
-  micOn('mic_on'),
-  micOff('mic_off'),
   launch('launch'),
-  modeWork('mode_work'),
-  modeCompanion('mode_companion'),
-  modeTavern('mode_tavern'),
   on('switch_on'),
   off('switch_off'),
   press('press'),
@@ -218,7 +213,7 @@ abstract final class Feel {
 
   /// Precomputed FNV-1a digests for `assets/sounds/*.wav` (kept in sync by
   /// `app/tool/make_feel_sounds.py` and verified by `test/feel/feel_test.dart`)
-  /// so cold starts can reuse cached WAV files without reading 3 MB from
+  /// so cold starts can reuse cached WAV files without reading all WAVs from
   /// [rootBundle] every time.
   @visibleForTesting
   static const soundDigests = <Cue, String>{
@@ -227,12 +222,7 @@ abstract final class Feel {
     Cue.approval: '991481f9',
     Cue.question: 'ea6b830a',
     Cue.error: '579be1ec',
-    Cue.micOn: '179df6b5',
-    Cue.micOff: '6b75ac6e',
     Cue.launch: 'e83317b',
-    Cue.modeWork: '2650fcbc',
-    Cue.modeCompanion: 'd4725eb2',
-    Cue.modeTavern: 'b582c47a',
     Cue.on: '69555071',
     Cue.off: 'f20e2a9b',
     Cue.press: '4bd1fe5a',
@@ -269,7 +259,7 @@ abstract final class Feel {
   /// they are on (the launch sound first: it is the one wanted soonest).
   ///
   /// When [deferRest] is true, only [Cue.launch] loads immediately; call [loadRestSounds] once the
-  /// first frame / launch settles so the remaining 16 WAVs stay off the cold-start path.
+  /// first frame / launch settles so the remaining 11 WAVs stay off the cold-start path.
   static Future<void> load({bool deferRest = false}) async {
     final prefsLoaded = _prefsLoaded = Completer<void>();
     _launchReady = Completer<void>();
@@ -311,7 +301,7 @@ abstract final class Feel {
     }
   }
 
-  /// Loads the 16 non-launch WAVs deferred by `load(deferRest: true)`. Safe to
+  /// Loads the 11 non-launch WAVs deferred by `load(deferRest: true)`. Safe to
   /// call before or after [load] finishes probing.
   static Future<void> loadRestSounds() async {
     _restDeferred = false;
