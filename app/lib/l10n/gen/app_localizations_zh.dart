@@ -11656,10 +11656,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get privilegeTitle => 'Root 与 Shizuku';
-
-  @override
-  String get privilegeEntryHint => '查看授权状态，供自更新使用';
+  String get privilegeSectionTitle => '自更新';
 
   @override
   String get privilegeIntro => 'Root 与 Shizuku 是供自更新安装使用的权限通道，不会向 AI 开放系统命令。';
@@ -11711,9 +11708,6 @@ class L10nZh extends L10n {
 
   @override
   String get privilegeStatusUnavailable => '暂时无法读取授权状态';
-
-  @override
-  String get privilegeKeywords => 'Root, Shizuku, 授权, 超级用户, 权限';
 
   @override
   String get pullRequestRowTitle => 'PR';
@@ -13795,7 +13789,7 @@ class L10nZh extends L10n {
   String get searchKwBackground => '后台保活,保活,后台,电池优化,自启动,被杀,杀后台,省电';
 
   @override
-  String get searchKwSystemAccess => '权限一览,授权,悬浮窗,无障碍,后台弹出界面,麦克风,文件访问,通知权限,受限制的设置,补开权限';
+  String get searchKwSystemAccess => '权限一览,系统权限,授权,通知权限,电池优化,后台运行,自启动,厂商设置,Root,Shizuku,超级用户,自更新,权限通道';
 
   @override
   String get searchKwDiagnostics => '日志,排障,诊断包,问题反馈,报错';

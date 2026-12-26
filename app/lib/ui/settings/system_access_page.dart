@@ -13,6 +13,7 @@ import '../access/access_text.dart';
 import '../access/access_widgets.dart';
 import '../access/system_access_route.dart';
 import '../shell/page_frame.dart';
+import 'privilege_section.dart';
 import 'settings_widgets.dart';
 
 /// An item two features need (通知) shows under both, with one state.
@@ -76,6 +77,7 @@ class _SystemAccessPageState extends ConsumerState<SystemAccessPage> {
                 title: feature.title(l10n),
                 children: rows,
               ),
+        const PrivilegeSection(key: ValueKey('access-section-privilege')),
       ],
     );
   }

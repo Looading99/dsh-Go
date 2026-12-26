@@ -36,7 +36,6 @@ import '../plugins/seats/plugin_settings_tiles.dart';
 import '../plugins/seats/seat_probe.dart';
 import '../providers/providers_page.dart';
 import '../remote/host_status.dart';
-import 'privilege_page.dart';
 import '../remote/remote_screen.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_frame.dart';
@@ -167,13 +166,6 @@ class SettingsScreen extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubGroupCapabilities,
           children: [
-            SettingsTile(
-              icon: AppIcons.redacted,
-              tint: SettingsHues.abilities,
-              spot: SettingsIndex.entry(SettingsPageId.privilegeAccess),
-              subtitle: l10n.privilegeEntryHint,
-              onTap: () => _push(context, const PrivilegePage()),
-            ),
             SettingsTile(
               icon: AppIcons.webSearch,
               tint: SettingsHues.abilities,

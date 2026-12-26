@@ -1,6 +1,5 @@
 {
-  "privilegeTitle": "Root & Shizuku",
-  "privilegeEntryHint": "Review the authorization used by self-update",
+  "privilegeSectionTitle": "Self-update",
   "privilegeIntro": "Root and Shizuku provide permissions for self-update installation. They do not expose system commands to the AI.",
   "privilegeShizukuTitle": "Shizuku",
   "privilegeShizukuMissing": "Shizuku is not installed",
@@ -17,6 +16,5 @@
   "privilegeRootDenied": "Root permission was not granted; allow this app in your root manager.",
   "privilegeRefresh": "Refresh status",
   "privilegeLoading": "Reading…",
-  "privilegeStatusUnavailable": "Authorization status is unavailable right now",
-  "privilegeKeywords": "Root, Shizuku, authorization, superuser, permission"
+  "privilegeStatusUnavailable": "Authorization status is unavailable right now"
 }

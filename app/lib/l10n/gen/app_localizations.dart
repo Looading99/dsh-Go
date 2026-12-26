@@ -21296,17 +21296,11 @@ abstract class L10n {
   /// **'第 {index} 张'**
   String plugViewGalleryPicture(int index);
 
-  /// No description provided for @privilegeTitle.
+  /// No description provided for @privilegeSectionTitle.
   ///
   /// In zh, this message translates to:
-  /// **'Root 与 Shizuku'**
-  String get privilegeTitle;
-
-  /// No description provided for @privilegeEntryHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'查看授权状态，供自更新使用'**
-  String get privilegeEntryHint;
+  /// **'自更新'**
+  String get privilegeSectionTitle;
 
   /// No description provided for @privilegeIntro.
   ///
@@ -21409,12 +21403,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'暂时无法读取授权状态'**
   String get privilegeStatusUnavailable;
-
-  /// No description provided for @privilegeKeywords.
-  ///
-  /// In zh, this message translates to:
-  /// **'Root, Shizuku, 授权, 超级用户, 权限'**
-  String get privilegeKeywords;
 
   /// No description provided for @pullRequestRowTitle.
   ///
@@ -25217,7 +25205,7 @@ abstract class L10n {
   /// No description provided for @searchKwSystemAccess.
   ///
   /// In zh, this message translates to:
-  /// **'权限一览,授权,悬浮窗,无障碍,后台弹出界面,麦克风,文件访问,通知权限,受限制的设置,补开权限'**
+  /// **'权限一览,系统权限,授权,通知权限,电池优化,后台运行,自启动,厂商设置,Root,Shizuku,超级用户,自更新,权限通道'**
   String get searchKwSystemAccess;
 
   /// No description provided for @searchKwDiagnostics.

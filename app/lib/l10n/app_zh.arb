@@ -7497,8 +7497,7 @@
       }
     }
   },
-  "privilegeTitle": "Root 与 Shizuku",
-  "privilegeEntryHint": "查看授权状态，供自更新使用",
+  "privilegeSectionTitle": "自更新",
   "privilegeIntro": "Root 与 Shizuku 是供自更新安装使用的权限通道，不会向 AI 开放系统命令。",
   "privilegeShizukuTitle": "Shizuku",
   "privilegeShizukuMissing": "未安装 Shizuku",
@@ -7516,7 +7515,6 @@
   "privilegeRefresh": "刷新状态",
   "privilegeLoading": "正在读取…",
   "privilegeStatusUnavailable": "暂时无法读取授权状态",
-  "privilegeKeywords": "Root, Shizuku, 授权, 超级用户, 权限",
   "pullRequestRowTitle": "PR",
   "pullRequestDraft": "草稿",
   "pullRequestMerged": "已合并",
@@ -8825,7 +8823,7 @@
   "searchKwNotifications": "提醒,推送,横幅,消息,铃声",
   "searchKwSharedLinks": "分享链接,链接,公开链接,分享",
   "searchKwBackground": "后台保活,保活,后台,电池优化,自启动,被杀,杀后台,省电",
-  "searchKwSystemAccess": "权限一览,授权,悬浮窗,无障碍,后台弹出界面,麦克风,文件访问,通知权限,受限制的设置,补开权限",
+  "searchKwSystemAccess": "权限一览,系统权限,授权,通知权限,电池优化,后台运行,自启动,厂商设置,Root,Shizuku,超级用户,自更新,权限通道",
   "searchKwDiagnostics": "日志,排障,诊断包,问题反馈,报错",
   "searchKwModels": "模型渠道,渠道,供应商,换模型,OpenRouter,ChatGPT,Claude",
   "searchKwEngineParams": "引擎设置,高级,参数,子代理,命令执行",

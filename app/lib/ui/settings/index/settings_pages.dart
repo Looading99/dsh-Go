@@ -16,7 +16,6 @@ import '../../plugins/plugin_inventory_page.dart';
 import '../../plugins/plugins_screen.dart';
 import '../../providers/providers_page.dart';
 import '../../remote/remote_screen.dart';
-import '../privilege_page.dart';
 import '../../share_hosted/hosted_links_page.dart';
 import '../about_page.dart';
 import '../appearance/appearance_page.dart';
@@ -42,7 +41,6 @@ Widget settingsPage(SettingsPageId id, {String? sessionId}) => switch (id) {
   SettingsPageId.performance => const PerformancePage(),
   SettingsPageId.notifications => const NotificationSettingsPage(),
   SettingsPageId.sharedLinks => const HostedLinksPage(),
-  SettingsPageId.privilegeAccess => const PrivilegePage(),
   SettingsPageId.background => const BackgroundGuidePage(),
   SettingsPageId.systemAccess => const SystemAccessPage(),
   SettingsPageId.diagnostics => const DiagnosticsPage(),

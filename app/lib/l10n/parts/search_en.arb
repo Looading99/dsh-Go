@@ -10,7 +10,7 @@
   "searchKwNotifications": "alerts,push,banner,sound",
   "searchKwSharedLinks": "links,share,shared,public link",
   "searchKwBackground": "keep alive,background activity,battery optimization,autostart,killed",
-  "searchKwSystemAccess": "permissions,grant,overlay,display over other apps,accessibility,background pop-ups,microphone,file access,notification permission,restricted settings",
+  "searchKwSystemAccess": "permissions,system permissions,grant,notification permission,battery optimization,background running,autostart,vendor settings,Root,Shizuku,superuser,self-update,permission channel",
   "searchKwDiagnostics": "logs,troubleshoot,report,bug,errors",
   "searchKwModels": "model providers,providers,provider,switch model,OpenRouter,ChatGPT,Claude",
   "searchKwEngineParams": "engine settings,advanced,parameters,subagent,commands",

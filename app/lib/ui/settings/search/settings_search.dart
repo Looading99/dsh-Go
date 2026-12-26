@@ -156,7 +156,6 @@ List<SearchHit> searchSettings(
 }
 
 const _desktopHiddenPages = <SettingsPageId>{
-  SettingsPageId.privilegeAccess,
   SettingsPageId.notifications,
   SettingsPageId.background,
   SettingsPageId.systemAccess,

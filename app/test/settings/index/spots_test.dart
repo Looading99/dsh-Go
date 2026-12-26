@@ -5,7 +5,7 @@
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/links/page_links.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
-import 'package:dsh_app/ui/settings/privilege_page.dart';
+import 'package:dsh_app/ui/settings/system_access_page.dart';
 import 'package:dsh_app/ui/settings/index/settings_pages.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,14 +14,18 @@ void main() {
   final zh = lookupL10n(const Locale('zh'));
   final en = lookupL10n(const Locale('en'));
 
-  test('Root and Shizuku authorization has a top-level settings page', () {
-    final entry = SettingsIndex.entry(SettingsPageId.privilegeAccess);
+  test('Root and Shizuku authorization lives in System permissions', () {
+    final entry = SettingsIndex.entry(SettingsPageId.systemAccess);
     expect(entry.page, SettingsPageId.hub);
     expect(entry.isEntry, isTrue);
     expect(entry.condition, isNull);
-    expect(SettingsIndex.trail(entry, zh), ['设置', 'Root 与 Shizuku']);
-    expect(SettingsIndex.trail(entry, en), ['Settings', 'Root & Shizuku']);
-    expect(settingsPage(entry.opens!), isA<PrivilegePage>());
+    expect(SettingsIndex.trail(entry, zh), ['设置', '系统权限']);
+    expect(SettingsIndex.trail(entry, en), ['Settings', 'System permissions']);
+    expect(settingsPage(entry.opens!), isA<SystemAccessPage>());
+    for (final l10n in [zh, en]) {
+      expect(entry.keywords!(l10n).toLowerCase(), contains('shizuku'));
+      expect(entry.keywords!(l10n).toLowerCase(), contains('root'));
+    }
   });
 
   test('ids are unique', () {

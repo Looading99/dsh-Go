@@ -58,7 +58,6 @@ enum SettingsPageId {
   permission,
   personalization,
   agentPresets,
-  privilegeAccess,
   webSearch,
   plugins,
   appearance,
@@ -386,12 +385,6 @@ final _pages = <SettingsPageMeta>[
     links: const ['agent-presets'],
   ),
   // 能力
-  SettingsPageMeta(
-    SettingsPageId.privilegeAccess,
-    title: (l) => l.privilegeTitle,
-    group: _abilities,
-    keywords: (l) => l.privilegeKeywords,
-  ),
   SettingsPageMeta(
     SettingsPageId.webSearch,
     title: (l) => l.engineSearchTitle,

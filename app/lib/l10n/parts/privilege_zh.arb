@@ -1,6 +1,5 @@
 {
-  "privilegeTitle": "Root 与 Shizuku",
-  "privilegeEntryHint": "查看授权状态，供自更新使用",
+  "privilegeSectionTitle": "自更新",
   "privilegeIntro": "Root 与 Shizuku 是供自更新安装使用的权限通道，不会向 AI 开放系统命令。",
   "privilegeShizukuTitle": "Shizuku",
   "privilegeShizukuMissing": "未安装 Shizuku",
@@ -17,6 +16,5 @@
   "privilegeRootDenied": "未获得 Root 权限；请在 Root 管理器中允许本 App。",
   "privilegeRefresh": "刷新状态",
   "privilegeLoading": "正在读取…",
-  "privilegeStatusUnavailable": "暂时无法读取授权状态",
-  "privilegeKeywords": "Root, Shizuku, 授权, 超级用户, 权限"
+  "privilegeStatusUnavailable": "暂时无法读取授权状态"
 }

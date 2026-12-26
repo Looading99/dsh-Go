@@ -12245,10 +12245,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get privilegeTitle => 'Root & Shizuku';
-
-  @override
-  String get privilegeEntryHint => 'Review the authorization used by self-update';
+  String get privilegeSectionTitle => 'Self-update';
 
   @override
   String get privilegeIntro =>
@@ -12304,9 +12301,6 @@ class L10nEn extends L10n {
 
   @override
   String get privilegeStatusUnavailable => 'Authorization status is unavailable right now';
-
-  @override
-  String get privilegeKeywords => 'Root, Shizuku, authorization, superuser, permission';
 
   @override
   String get pullRequestRowTitle => 'PR';
@@ -14520,7 +14514,7 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwSystemAccess =>
-      'permissions,grant,overlay,display over other apps,accessibility,background pop-ups,microphone,file access,notification permission,restricted settings';
+      'permissions,system permissions,grant,notification permission,battery optimization,background running,autostart,vendor settings,Root,Shizuku,superuser,self-update,permission channel';
 
   @override
   String get searchKwDiagnostics => 'logs,troubleshoot,report,bug,errors';
