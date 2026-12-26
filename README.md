@@ -32,7 +32,7 @@ bash tooling/build-apk.sh -f arm64
 
 ## 发布与更新
 
-应用内更新读取本 fork 的 GitHub Releases：<https://github.com/Looading99/dsh-Go/releases>。发版时先改 `app/pubspec.yaml` 的版本名，运行 `bash tooling/build-apk.sh -f arm64` 和 `python3 tooling/release_assets.py --version <版本> --notes <notes.md> --delta-from 0`，再推送 tag `v<版本>` 并用 `gh release create` 上传 `dist/` 中的 `update.json`、`SHA256SUMS`、`dsh-go-<版本>-arm64.apk`。Release 必须是正式发布（不能 draft 或 pre-release）。
+应用内更新读取本 fork 的 GitHub Releases：<https://github.com/Looading99/dsh-Go/releases>。发版时先改 `app/pubspec.yaml` 的版本名，运行 `bash tooling/build-apk.sh -f arm64` 和 `python3 tooling/release_assets.py --version <版本> --notes <notes.md> --delta-from 0`，再推送 tag `v<版本>` 并用 `gh release create` 上传 `dist/` 中的 `update.json`、`SHA256SUMS`、`dsh-go-<版本>-arm64.apk`。Release 必须是正式发布（不能 draft 或 pre-release）。发布前需在 `app/android/key.properties` 配置专用 release keystore（未入库，切勿提交）；没有它构建会回退到 debug 签名。
 
 ## 许可
 
