@@ -1,13 +1,14 @@
 /// Where in-app updates come from. Everything network-facing about updates is
 /// configured here.
 ///
-/// Checks compare our own release feed and GitHub's manifest. Beta builds
-/// also compare their channel ([UpdateChannel], `go.chimneys.ai/beta/update.json`).
-/// The GitHub API backs up its manifest; public accelerators are a last resort.
+/// Updates come from the fork's GitHub Releases: its `update.json` manifest is
+/// the first source, the GitHub API backs it up, and public accelerators are a
+/// last resort. Builds with a beta channel token also compare that channel
+/// ([UpdateChannel], `go.chimneys.ai/beta/update.json`); the fork ships no token.
 ///
 /// Build-time overrides (no code change needed):
-/// - `--dart-define=DSH_UPDATE_CHANNEL=run` locks the build to the public
-///   preview track (`dl.chimneys.ai/run/update.json`, no GitHub or mirrors);
+/// - `--dart-define=DSH_UPDATE_CHANNEL=run` locks the build to the upstream
+///   preview track (needs DSH_UPDATE_MIRROR or DSH_UPDATE_FEED; no GitHub or mirrors);
 /// - `--dart-define=DSH_BETA_CHANNEL_ORIGIN=https://example.com` moves the beta
 ///   channel;
 /// - `--dart-define=DSH_UPDATE_MIRROR=https://example.com` moves the copy of
@@ -18,8 +19,10 @@
 ///   replaces the public GitHub accelerator list (empty string = none).
 library;
 
-/// GitHub repository the releases live in.
-const updateRepo = 'ccch1mneyyy/dsh-go';
+/// GitHub repository the releases live in: the fork's own releases (not upstream's).
+/// A release needs update.json, SHA256SUMS and `dsh-go-<version>-arm64.apk` assets;
+/// tools/release_assets.py writes them. No server or self-hosted mirror is required.
+const updateRepo = 'Looading99/dsh-Go';
 
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
@@ -37,13 +40,14 @@ Uri githubReleaseAsset(String tag, String name) =>
     Uri.parse('https://github.com/$updateRepo/releases/download/$tag/$name');
 
 /// The share host (services/share-worker). It serves the beta channel under
-/// `/beta/`; public files come from [updateDownloadOrigin].
+/// `/beta/`. The fork ships no beta channel token; a build that sets one still
+/// needs [DSH_UPDATE_MIRROR] for a public copy of the release files.
 const updateMirrorOrigin = 'https://go.chimneys.ai';
 
-/// Our public copy of the release files (an R2 bucket): `/update.json`, the
-/// latest public manifest with absolute asset URLs, and
-/// `/download/<version>/<file>` for every file of every release.
-const updateDownloadOrigin = 'https://dl.chimneys.ai';
+/// No self-hosted copy of the release files ships with the fork: updates come
+/// from GitHub Releases (`updateRepo`). A build can still add one with
+/// `DSH_UPDATE_MIRROR` (empty = none), as before.
+const updateDownloadOrigin = '';
 
 /// Standalone preview track (`DSH Run`, package `...dsh_app.slim.run`): serves its
 /// own manifest at `/run/update.json` and files under `/run/<version>/`.
@@ -107,8 +111,8 @@ class UpdateMirror {
 
   static const github = UpdateMirror(id: 'github', label: 'GitHub');
 
-  /// The app's own mirror at [origin] (default [updateDownloadOrigin]).
-  static UpdateMirror selfHosted([String origin = updateDownloadOrigin]) {
+  /// A mirror of our release files at [origin] (for example an R2 copy).
+  static UpdateMirror selfHosted(String origin) {
     final base = origin.endsWith('/') ? origin.substring(0, origin.length - 1) : origin;
     return UpdateMirror(id: 'dshgo', label: Uri.tryParse(base)?.host ?? base, releases: '$base/download/');
   }

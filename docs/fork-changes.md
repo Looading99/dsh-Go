@@ -50,6 +50,7 @@
 - 通知标题与按钮不再带原手机操控用于无障碍归属判定的 `[DSH] ` 前缀。
 - 启动画面新增「开屏动画」开关（默认开）。关掉后冷启动不播动画：默认画面停在图标，自定义画面停在第一帧，App 就绪即收起。
 - 自更新：Shizuku 与 Root 路线都按已校验的 APK 快照路径调用 `cmd package install`（Android 16 不再接受旧的 `-S <大小> -` 标准输入写法）；更新面板已精简——更新内容可折叠、Shizuku 状态只留一行、授权/刷新/错误码只在需要时出现、「导出安装包」只在失败后出现、「跳过这个版本」收进「更多」；在更新面板点「安装」后不再弹原生确认弹窗（Shizuku / Root 直接准备并安装）。
+- 应用内更新源改为分支自己的 GitHub Releases（`Looading99/dsh-Go`）：先读 release 附带的 `update.json`，失败再走 GitHub API，公开加速镜像（ghfast.top、gh-proxy.com）兜底；默认不再读上游 `dl.chimneys.ai` 的自托管副本（仍可用 `DSH_UPDATE_MIRROR`/`DSH_UPDATE_FEED` 覆盖）。发版时在 GitHub Release 里带上 `update.json`、`SHA256SUMS`、`dsh-go-<version>-arm64.apk`，tag 用 `v<version>`，版本号需高于已装版本。
 - 内置指南不再同步上游：`dsh-go-guide` 换成 App 内手写的精简指南（`SKILL.md` + `zh.md` / `en.md`，只覆盖当前 Android 远程客户端），「问 AI」改为附对应语言的这一份指南。`dsh-go-support` 已删除；`dsh-go-plugin` / `dsh-go-ui` 中旧运行时和建议卡的说明已清理；`guide_sync.py` 及其门禁随旧的 `docs/guide` 同步流程移除（`docs/guide` 仅作上游历史参考）。后台运行页的步骤文案由「引擎运行中」通知改为「远程连接」通知。
 
 ## 文档边界
