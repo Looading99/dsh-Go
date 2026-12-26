@@ -15,7 +15,6 @@
 | packages/dsh_client 协议/API | `(cd packages/dsh_client && dart analyze && dart test)` |
 | packages/dsh_remote 传输 | `(cd packages/dsh_remote && dart analyze && dart test)` |
 | runtime/bridge 路由与删除逻辑 | `node --test runtime/tests/*.test.mjs` |
-| runtime/patches | pins（含 `targetSets`）同步检查、`python3 -I runtime/tests/test_patch_dsh.py`、对应 node 测试 |
 | sdk/plugin-kit | `(cd sdk/plugin-kit && npm test)` + `node sdk/plugin-kit/scripts/sync-skill.mjs --check` |
 | App 内置指南 app/assets/skills/dsh-go-guide | `flutter test test/state/ask_ai_test.dart` |
 | 文档入口、设计稿登记与注释链接 | `python3 tooling/check_docs_hygiene.py` |

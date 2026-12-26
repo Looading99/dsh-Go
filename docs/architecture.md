@@ -9,7 +9,7 @@
 - App：Flutter（`app/lib`）— DSH 自带聊天、子代理/Agent 团队、Agent 预设、插件市场、主题包、分享、通知。
 - 远程主机：`app/lib/remote/`（SSH / Relay / Computer link）、`app/lib/state/connection_state.dart`、`hosts_state.dart`。
 - 桥：`runtime/bridge/`（`dsh-go-bridge`，挂到 DSH 引擎的 `/dsh-go/v1/*` 路由）。
-- 引擎补丁：`runtime/patches/`、`runtime/locks/`、`runtime/session-deletion/`。
+- 桥接测试：`runtime/tests/`。
 - Dart 包：`packages/dsh_client`、`packages/dsh_remote`、`packages/dartssh2`。
 - 插件 SDK：`sdk/plugin-kit`；市场：`market/`；工具链：`tooling/`。
 - 文档：`docs/architecture.md`（本文）、`docs/guide/`（上游指南历史参考）、`docs/design/`（设计稿）；App 内置指南在 `app/assets/skills/dsh-go-guide/`。
@@ -20,7 +20,7 @@
 |---|---|
 | `app/` | Flutter App（`lib/` 源码、`test/`、`android/` 原生；仅 Android） |
 | `packages/` | `dsh_client`（Host API 客户端）、`dsh_remote`（Relay/P2P）、`dartssh2`（带压缩的 SSH） |
-| `runtime/` | `bridge/`（DSH 桥）、`patches/`、`locks/`、`session-deletion/`、`tools/`、`tests/` |
+| `runtime/` | `bridge/`（DSH 桥）、`tests/`（bridge 单测与夹具） |
 | `sdk/` | 插件 SDK（`plugin-kit`） |
 | `market/` | 插件市场数据 |
 | `tooling/` | 构建、发布、文档门禁工具箱 |

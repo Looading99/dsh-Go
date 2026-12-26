@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
 # End-to-end on a desktop host: installs the three example plugins into a throwaway DSH profile
 # the way a person does (`dsh plugin --profile web add <path>`), boots `dsh web` with the dsh-go
-# bridge loaded by path (as the app's on-device runtime does), and checks what the app would get
-# from the bridge (host-e2e.mjs). Never touches ~/.dsh; nothing is published or committed.
+# bridge loaded by path, and checks what the app would get from the bridge (host-e2e.mjs).
+# Never touches ~/.dsh; nothing is published or committed.
 #
 #   examples/plugins/e2e/host-e2e.sh [--dsh-prefix DIR] [--pnpm BIN] [--port N] [--keep] [--capture FILE]
 #
 # --capture: route the checks through sdk/plugin-kit/scripts/wire-capture.mjs and record the traffic.
 #
-# Defaults: runtime/.work/x86_64/dsh-prefix (the runtime build's DSH, route guard applied) and
-# runtime/.work/x86_64/pnpm-prefix (pnpm 11, as on the phone).
+# Requires: --dsh-prefix DIR (a DSH install with the dsh-go bridge) and --pnpm BIN.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
-PREFIX="$REPO/runtime/.work/x86_64/dsh-prefix"
-PNPM="$REPO/runtime/.work/x86_64/pnpm-prefix/node_modules/.bin/pnpm"
+PREFIX=""
+PNPM=""
 PORT=38231
 KEEP=0
 CAPTURE=""
@@ -28,6 +27,10 @@ while [[ $# -gt 0 ]]; do
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
+if [[ -z "$PREFIX" || -z "$PNPM" ]]; then
+  echo "host-e2e: --dsh-prefix DIR and --pnpm BIN are required" >&2
+  exit 2
+fi
 NODE="$(command -v node)"
 DSH="$PREFIX/node_modules/@deepseek-ai/dsh/lib/bin.js"
 [[ -f "$DSH" ]] || { echo "no DSH at $DSH" >&2; exit 2; }

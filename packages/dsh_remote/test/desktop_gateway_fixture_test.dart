@@ -1,5 +1,5 @@
 // The shared vectors the JavaScript host is built and checked against
-// (runtime/tests/fixtures/gateway/v1.json).
+// (test/fixtures/gateway/v1.json).
 
 import 'dart:convert';
 import 'dart:io';
@@ -12,7 +12,7 @@ import 'package:test/test.dart';
 String _hex(List<int> bytes) => bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
 void main() {
-  final file = File('../../runtime/tests/fixtures/gateway/v1.json');
+  final file = File('test/fixtures/gateway/v1.json');
   final v = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
   final keys = v['staticKeys'] as Map, ephemeral = v['ephemeralPrivateKeys'] as Map;
   final prologue = utf8.encode((v['prologue'] as Map)['text'] as String);

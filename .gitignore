@@ -4,11 +4,6 @@
 tooling/*.log
 tooling/env.sh
 tooling/shots/
-# runtime build cache and outputs (large, reproducible via runtime/build-runtime.sh)
-runtime/.cache/
-runtime/out*/
-runtime/.work/
-runtime/.build-*.log
 # Dart / Flutter tool state
 **/.dart_tool/
 app/build/
@@ -32,12 +27,6 @@ runtime/bridge/dsh-go-bridge/node_modules/
 /runtime/bridge/node_modules
 # upstream browser dependencies used by the real client UI fixture
 runtime/tests/fixtures/client-ui/node_modules/
-# the media plugin carries its own JS package
-runtime/media/dsh-media/node_modules/
-# the OHOS virtual process backend installs its pinned deps (npm ci) in place
-runtime/ohos/process/node_modules/
-# build-time esbuild for the OHOS Node build (runtime/ohos/node/BUILD.md)
-runtime/ohos/node/build-tools/node_modules/
 # Python bytecode from tooling/
 **/__pycache__/
 *.pyc
@@ -47,8 +36,6 @@ site/build/
 # Release assets (tooling/release_assets.py)
 /dist/
 
-# Reproducible private OHOS rg regex build
-runtime/ohos/process/build/
 # NodeMobile, the runtime archive and addon sources: tooling/ios/prepare-engine.sh
 app/ios/Engine/
 tooling/.node-cache/

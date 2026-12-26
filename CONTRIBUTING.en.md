@@ -30,7 +30,7 @@ Follow [README.md](README.md) to prepare the toolchain and runtime. Ordinary app
 - Android: use JDK 17 and match the runtime ABI to the APK flavor.
 - Plugin SDK: use Node.js 22.19 or later. The SDK is used from `sdk/plugin-kit/` and is not published to npm.
 
-The bundled runtime uses DSH `0.3.0-rc.2`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `DSH_VERSION`; `runtime/locks/dsh-0.2.1-rc.4/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
+This fork connects to remote hosts only; it does not bundle a local DSH runtime or engine patches.
 
 ## Keep changes focused
 

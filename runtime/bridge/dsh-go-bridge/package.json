@@ -16,7 +16,6 @@
     "lib/web-array.js",
     "lib/request-admission.js",
     "lib/session-deletion.js",
-    "lib/usage.js",
     "lib/config-source.js",
     "lib/client.js",
     "lib/native/*.js",
