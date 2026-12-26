@@ -7474,7 +7474,7 @@ class L10nZh extends L10n {
   String get feelSounds => '界面音效';
 
   @override
-  String get feelSoundsHint => '发送、回复完成或停下、等你确认、提问、出错、拨开关、长按、语音开关和切换模式时的提示音；跟随媒体音量，在 App 里按音量键就能调，手机静音或振动时不响';
+  String get feelSoundsHint => '发送、回复完成或停下、等你确认、提问、出错、拨开关、长按和切换模式时的提示音；跟随媒体音量，在 App 里按音量键就能调，手机静音或振动时不响';
 
   @override
   String get feelLaunchSound => '启动音';
@@ -9474,7 +9474,7 @@ class L10nZh extends L10n {
   String get performanceLightHint => '减少常驻效果和资源占用';
 
   @override
-  String get performanceChoiceHint => '手动选择的宠物和引擎设置优先';
+  String get performanceChoiceHint => '手动选择的引擎设置优先';
 
   @override
   String get performanceCooling => '正在减少效果，降温后恢复';

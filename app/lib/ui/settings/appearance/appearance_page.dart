@@ -126,7 +126,7 @@ class AppearancePage extends ConsumerWidget {
         ),
         if (includeThemePacks)
           SettingsSection(
-            title: AppLocale.usesEnglishFallback ? 'Theme Packs & Workshop' : '主题包与创意工坊',
+            title: AppLocale.usesEnglishFallback ? 'Theme Packs' : '主题包',
             children: const [ThemePacksSection()],
           ),
       ],

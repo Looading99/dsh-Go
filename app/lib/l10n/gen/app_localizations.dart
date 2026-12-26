@@ -13667,7 +13667,7 @@ abstract class L10n {
   /// No description provided for @feelSoundsHint.
   ///
   /// In zh, this message translates to:
-  /// **'发送、回复完成或停下、等你确认、提问、出错、拨开关、长按、语音开关和切换模式时的提示音；跟随媒体音量，在 App 里按音量键就能调，手机静音或振动时不响'**
+  /// **'发送、回复完成或停下、等你确认、提问、出错、拨开关、长按和切换模式时的提示音；跟随媒体音量，在 App 里按音量键就能调，手机静音或振动时不响'**
   String get feelSoundsHint;
 
   /// No description provided for @feelLaunchSound.
@@ -17387,7 +17387,7 @@ abstract class L10n {
   /// No description provided for @performanceChoiceHint.
   ///
   /// In zh, this message translates to:
-  /// **'手动选择的宠物和引擎设置优先'**
+  /// **'手动选择的引擎设置优先'**
   String get performanceChoiceHint;
 
   /// No description provided for @performanceCooling.
