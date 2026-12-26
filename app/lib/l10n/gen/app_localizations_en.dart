@@ -8962,9 +8962,6 @@ class L10nEn extends L10n {
   String get harmonyPluginVoiceUnavailable => 'This device can\'t listen for you';
 
   @override
-  String get hiveTitle => 'Hive';
-
-  @override
   String get hiveModeAsk => 'Ask';
 
   @override
@@ -17095,17 +17092,11 @@ class L10nEn extends L10n {
 
   @override
   String get remoteSshModeAgentHostHelp =>
-      'No DSH needed — requires Node 22+ on the host; manages agents automatically and can join Hive';
+      'No DSH needed — requires Node 22+ on the host; manages agents automatically';
 
   @override
   String get remoteSshAgentHostFooter =>
       'Only requires Node 22+ on the host — installs the lightweight agent host on first connect.';
-
-  @override
-  String get remoteSshJoinHive => 'Join Hive automatically';
-
-  @override
-  String get remoteSshJoinHiveHelp => 'Schedule this host’s agents in Hive directly without switching hosts';
 
   @override
   String get remoteRemoveHost => 'Remove host';

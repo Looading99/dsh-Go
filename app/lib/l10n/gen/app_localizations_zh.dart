@@ -8488,9 +8488,6 @@ class L10nZh extends L10n {
   String get harmonyPluginVoiceUnavailable => '这台设备不能听你开口';
 
   @override
-  String get hiveTitle => '蜂巢';
-
-  @override
   String get hiveModeAsk => '每次询问';
 
   @override
@@ -16238,16 +16235,10 @@ class L10nZh extends L10n {
   String get remoteSshConnectionMode => '连接方式';
 
   @override
-  String get remoteSshModeAgentHostHelp => '免装 DSH，只需远端有 Node 22+，自动托管 Agent 并可加入蜂巢';
+  String get remoteSshModeAgentHostHelp => '免装 DSH，只需远端有 Node 22+，自动托管 Agent';
 
   @override
   String get remoteSshAgentHostFooter => '仅需远端已安装 Node 22+，首次连接时自动部署轻量 Agent 主机。';
-
-  @override
-  String get remoteSshJoinHive => '自动加入蜂巢';
-
-  @override
-  String get remoteSshJoinHiveHelp => '打开后无需切换主机，蜂巢里也能直接调度它的 Agent';
 
   @override
   String get remoteRemoveHost => '移除主机';

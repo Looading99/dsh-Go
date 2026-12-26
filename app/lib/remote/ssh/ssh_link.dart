@@ -115,12 +115,11 @@ class SshHostLink implements HostLink {
 
   SshHostConfig get config => _config;
 
-  /// Takes a rename, Hive toggle, a new working directory or a re-pinned key without
+  /// Takes a rename, a new working directory or a re-pinned key without
   /// touching the SSH session (a new address or login needs a new link).
   void updateConfig(SshHostConfig next) {
     _config = _config.copyWith(
       name: next.name,
-      joinHive: next.joinHive,
       workingDirectory: () => next.workingDirectory,
       hostKeyType: () => next.hostKeyType,
       hostKeyFingerprint: () => next.hostKeyFingerprint,
@@ -306,7 +305,6 @@ class SshHostLink implements HostLink {
         endpoint = await RemoteDshBootstrap(
           transport,
           launchCommand: _config.launchCommand,
-          joinHive: _config.joinHive,
           workingDirectory: _config.workingDirectory,
           environment: remoteEnvironment,
         ).ensureRunning(

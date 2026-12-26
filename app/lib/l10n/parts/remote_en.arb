@@ -556,10 +556,8 @@
     }
   },
   "remoteSshConnectionMode": "Connection mode",
-  "remoteSshModeAgentHostHelp": "No DSH needed — requires Node 22+ on the host; manages agents automatically and can join Hive",
+  "remoteSshModeAgentHostHelp": "No DSH needed — requires Node 22+ on the host; manages agents automatically",
   "remoteSshAgentHostFooter": "Only requires Node 22+ on the host — installs the lightweight agent host on first connect.",
-  "remoteSshJoinHive": "Join Hive automatically",
-  "remoteSshJoinHiveHelp": "Schedule this host’s agents in Hive directly without switching hosts",
   "remoteRemoveHost": "Remove host",
   "remoteRemoveHostTitle": "Remove “{name}”?",
   "@remoteRemoveHostTitle": {

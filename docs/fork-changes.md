@@ -20,7 +20,7 @@
 - 社区中心、社区论坛和创意工坊。
 - 伙伴小屋、门廊和社交，桌面宠物，3D 鲸屿与求 Star 弹窗。
 - 酒馆（SillyTavern 兼容）。
-- 外部 Agent 后端（Claude Agent、Codex、Antigravity、OpenCode、Qwen 等）、模型渠道与 Hive / 蜂巢；DSH 自带的子代理、Agent 团队和 Agent 预设保留。
+- 外部 Agent 后端（Claude Agent、Codex、Antigravity、OpenCode、Qwen 等）、模型渠道与 Hive / 蜂巢；DSH 自带的子代理、Agent 团队和 Agent 预设保留。SSH 主机表单的「自动加入蜂巢」开关、`joinHive` 配置字段、主机列表的「蜂巢」标签和 `hive.yml` 启动补丁分支也已删除；旧配置里的 `joinHive` 会被忽略。
 - 生图、生视频。
 - 语音朗读、语音通话、语音输入入口。
 - 新对话页的四张建议卡（看看工作区、写个小脚本、新建项目、讲讲 Git）、下方灯泡 tip 行，以及「设置 → 界面 → 起始页 → 聊天建议」开关及其保存值。

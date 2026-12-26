@@ -15638,12 +15638,6 @@ abstract class L10n {
   /// **'这台设备不能听你开口'**
   String get harmonyPluginVoiceUnavailable;
 
-  /// No description provided for @hiveTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'蜂巢'**
-  String get hiveTitle;
-
   /// No description provided for @hiveModeAsk.
   ///
   /// In zh, this message translates to:
@@ -29627,7 +29621,7 @@ abstract class L10n {
   /// No description provided for @remoteSshModeAgentHostHelp.
   ///
   /// In zh, this message translates to:
-  /// **'免装 DSH，只需远端有 Node 22+，自动托管 Agent 并可加入蜂巢'**
+  /// **'免装 DSH，只需远端有 Node 22+，自动托管 Agent'**
   String get remoteSshModeAgentHostHelp;
 
   /// No description provided for @remoteSshAgentHostFooter.
@@ -29635,18 +29629,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'仅需远端已安装 Node 22+，首次连接时自动部署轻量 Agent 主机。'**
   String get remoteSshAgentHostFooter;
-
-  /// No description provided for @remoteSshJoinHive.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动加入蜂巢'**
-  String get remoteSshJoinHive;
-
-  /// No description provided for @remoteSshJoinHiveHelp.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开后无需切换主机，蜂巢里也能直接调度它的 Agent'**
-  String get remoteSshJoinHiveHelp;
 
   /// No description provided for @remoteRemoveHost.
   ///

@@ -61,7 +61,6 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   final _attachToken = TextEditingController();
   late final _remotePort = TextEditingController(text: '${widget.existing?.remotePort ?? 3080}');
   late SshDshMode _dshMode = widget.existing?.dshMode ?? widget.initialDshMode ?? SshDshMode.managed;
-  late bool _joinHive = widget.existing?.joinHive ?? (widget.initialDshMode == SshDshMode.none);
   late bool _compression = widget.existing?.compression ?? true;
 
   late SshAuthMethod _auth = widget.existing?.auth ?? SshAuthMethod.password;
@@ -170,7 +169,6 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
     'clearPassphrase': _clearSavedPassphrase,
     'auth': _auth.name,
     'dshMode': _dshMode.name,
-    'joinHive': _joinHive,
     'remotePort': _remotePort.text,
     'attachToken': _attachToken.text,
     'compression': _compression,
@@ -298,7 +296,6 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
       dshMode: _dshMode,
       remotePort: remotePort ?? 3080,
       compression: _compression,
-      joinHive: _joinHive,
       launchCommand: _command.text.trim().isEmpty ? defaultDshLaunchCommand : _command.text.trim(),
       workingDirectory: _cwd.text.trim().isEmpty ? null : _cwd.text.trim(),
       hostKeyType: keyValid ? _keyType : null,
@@ -958,13 +955,6 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                       ),
                     ),
                   ],
-                ),
-                SettingsSwitchTile(
-                  key: const ValueKey('ssh-form-join-hive'),
-                  title: l10n.remoteSshJoinHive,
-                  subtitle: l10n.remoteSshJoinHiveHelp,
-                  value: _joinHive,
-                  onChanged: (v) => setState(() => _joinHive = v),
                 ),
                 SettingsSwitchTile(
                   key: const ValueKey('ssh-form-compression'),

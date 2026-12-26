@@ -925,7 +925,6 @@ class _SshRow extends ConsumerWidget {
     final subtitle = [
       config.address,
       if (config.dshMode == SshDshMode.none) l10n.remoteAgentsOnly,
-      if (config.joinHive) l10n.hiveTitle,
     ].join(' · ');
     return Semantics(
       selected: active,
