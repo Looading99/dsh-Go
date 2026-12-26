@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseJsonc } from '../scripts/workshop-e2e-support.mjs';
+import { parseJsonc } from '../scripts/jsonc.mjs';
 
 const worker = fileURLToPath(new URL('..', import.meta.url));
 const cli = fileURLToPath(new URL('../scripts/wrangler-config.mjs', import.meta.url));

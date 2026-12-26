@@ -64,10 +64,10 @@ jobs:
             app: [*ci, 'app/**', 'packages/**', 'sdk/plugin-kit/**', 'site/share/**', 'docs/guide/**', 'THIRD_PARTY_NOTICES.md', 'tooling/fixtures/diagnostic-redaction.json']
             # The JVM tests read only the Android project; the plugins come from the pubspec.
             android: [*ci, 'app/android/**', 'app/pubspec.*']
-            packages: [*ci, 'packages/**', 'services/share-worker/scripts/fish-mail-e2e.dart', 'services/share-worker/test/fish-mail-e2e.mjs', 'services/share-worker/test/fish-mail-cleanup.test.ts', 'services/share-worker/package.json', 'services/share-worker/package-lock.json']
+            packages: [*ci, 'packages/**', 'services/share-worker/package.json', 'services/share-worker/package-lock.json']
             # dsh_remote depends on dsh_client and dartssh2; nothing else depends on another.
             pkg_client: [*ci, 'packages/dsh_client/**']
-            pkg_remote: [*ci, 'packages/dsh_remote/**', 'packages/dsh_client/**', 'packages/dartssh2/**', 'services/share-worker/scripts/fish-mail-e2e.dart', 'services/share-worker/test/fish-mail-e2e.mjs', 'services/share-worker/test/fish-mail-cleanup.test.ts', 'services/share-worker/package.json', 'services/share-worker/package-lock.json']
+            pkg_remote: [*ci, 'packages/dsh_remote/**', 'packages/dsh_client/**', 'packages/dartssh2/**', 'services/share-worker/package.json', 'services/share-worker/package-lock.json']
             pkg_ssh: [*ci, 'packages/dartssh2/**']
             runtime: [*ci, 'runtime/**']
       # A pull request whose file list GitHub has not computed yet (just opened) comes
@@ -356,14 +356,6 @@ jobs:
           # The runner image has sshd; apt only if one day it does not (its mirror can stall for minutes).
           command -v sshd > /dev/null || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends openssh-server; }
           sudo mkdir -p /run/sshd
-      - name: Mailbox cleanup and recovery
-        if: contains(needs.changes.outputs.dart_packages, 'dsh_remote')
-        working-directory: services/share-worker
-        env:
-          TEST_DART_PACKAGE_CONFIG: ${{ github.workspace }}/packages/dsh_remote/.dart_tool/package_config.json
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          node node_modules/vitest/vitest.mjs run test/fish-mail-cleanup.test.ts
       # The packages share nothing: side by side, each with its own log, printed in order afterwards.
       - name: Analyze and test the packages side by side
         env:

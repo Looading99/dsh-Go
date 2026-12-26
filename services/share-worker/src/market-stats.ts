@@ -11,15 +11,11 @@
 // Public read fallback (primary reads go directly to dl.chimneys.ai):
 //   GET|HEAD /market/stats.json
 
-import { json, readCapped } from './api';
+import { json, readCapped, sha256Hex } from './api';
 import type { Env } from './env';
 import { COMMON, matchesEtag, type Ctx } from './files';
-import { decodeFishBase64 } from './fish-canonical';
 import { burstAllowed, clientKey } from './limits';
 import { addDays, deviceCode, hmacHex, nextDayStart, statsDay } from './stats';
-import { REGISTRY_OBJECT_NAME } from './whale-island';
-import { kind as isWorkshopKind, sha256 } from './workshop-common';
-import { loadState } from './workshop-state';
 
 export const MARKET_STATS_OBJECT_NAME = 'global';
 export const STATS_R2_KEY = 'market/stats.json';
@@ -47,6 +43,15 @@ const PACKAGE_RE = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
 const WORKSHOP_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+/** Decode only the unique unpadded base64url spelling of a fixed-width value. */
+function decodeBase64Url(value: unknown, size: number): Uint8Array<ArrayBuffer> | null {
+  if (typeof value !== 'string' || value.length !== Math.ceil(size * 4 / 3) || /[^A-Za-z0-9_-]/.test(value)) return null;
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(base64);
+  if (btoa(binary).replace(/=+$/, '') !== base64) return null;
+  return Uint8Array.from(binary, ch => ch.charCodeAt(0));
+}
 
 export interface ParsedMarketTarget {
   key: string;
@@ -86,7 +91,7 @@ export function parseMarketTarget(raw: unknown): ParsedMarketTarget | null {
     if (slash < 1 || rest.indexOf('/', slash + 1) !== -1) return null;
     const k = rest.slice(0, slash);
     const id = rest.slice(slash + 1);
-    if (!isWorkshopKind(k) || id.length < 1 || id.length > 40 || !WORKSHOP_ID_RE.test(id)) return null;
+    if ((k !== 'pet' && k !== 'companion' && k !== 'theme') || id.length < 1 || id.length > 40 || !WORKSHOP_ID_RE.test(id)) return null;
     return { key: raw, domain: 'workshop', id: rest };
   }
   return null;
@@ -107,8 +112,8 @@ export async function verifyMarketRequest(
   const keyText = request.headers.get('X-Market-Key');
   const sigText = request.headers.get('X-Market-Sig');
   const timeText = request.headers.get('X-Market-Time');
-  const rawKey = decodeFishBase64(keyText, 32);
-  const rawSig = decodeFishBase64(sigText, 64);
+  const rawKey = decodeBase64Url(keyText, 32);
+  const rawSig = decodeBase64Url(sigText, 64);
   if (!keyText || !rawKey || !rawSig || !timeText || !/^[0-9]{1,12}$/.test(timeText) || !Number.isSafeInteger(Number(timeText))) {
     return json(401, { error: 'bad_signature' });
   }
@@ -118,7 +123,7 @@ export async function verifyMarketRequest(
   }
   const bytes = await readCapped(request, maxBytes);
   if (!bytes) return json(413, { error: 'too_large' });
-  const bodyHash = await sha256(bytes);
+  const bodyHash = await sha256Hex(bytes);
   const pathname = new URL(request.url).pathname;
   const payload = encoder.encode(`dsh.market.req.v1\n${request.method}\n${pathname}\n${timeText}\n${bodyHash}`);
   const key = await crypto.subtle.importKey('raw', rawKey, 'Ed25519', false, ['verify']);
@@ -475,7 +480,7 @@ export class MarketStats {
     return { likes, reactions };
   }
 
-  private buildSnapshot(workshopIslands: Record<string, number>, nowMs: number): MarketStatsSnapshot {
+  private buildSnapshot(nowMs: number): MarketStatsSnapshot {
     const sql = this.state.storage.sql;
     const today = statsDay(nowMs);
     const todayMs = Date.parse(`${today}T00:00:00Z`);
@@ -510,7 +515,6 @@ export class MarketStats {
     const workshop: Record<string, MarketStatsItem> = {};
 
     const allKeys = new Set<string>(counters.map((c) => c.item_key));
-    for (const wsId of Object.keys(workshopIslands)) allKeys.add(`workshop:${wsId}`);
 
     const counterMap = new Map(counters.map((c) => [c.item_key, c]));
     for (const key of [...allKeys].sort()) {
@@ -521,11 +525,9 @@ export class MarketStats {
       const l = c?.likes ?? 0;
       const t = Math.round(trendByKey.get(key) ?? 0);
       const r = reactionsByKey.get(key);
-      const is = parsed.domain === 'workshop' ? workshopIslands[parsed.id] : undefined;
-      if (d === 0 && l === 0 && t === 0 && !r && is === undefined) continue;
+      if (d === 0 && l === 0 && t === 0 && !r) continue;
       const entry: MarketStatsItem = { d, l, t };
       if (r && Object.keys(r).length > 0) entry.r = r;
-      if (is !== undefined) entry.is = is;
       if (parsed.domain === 'plugin') plugins[parsed.id] = entry;
       else workshop[parsed.id] = entry;
     }
@@ -569,20 +571,16 @@ export class MarketStats {
     }
 
     if (request.method === 'POST' && pathname === '/export') {
-      const body = (await request.json()) as {
-        workshopIslands?: Record<string, number>;
-        stateSig?: string;
-        force?: boolean;
-      };
+      const body = (await request.json()) as { force?: boolean };
       const nowMs = this.now();
       const today = statsDay(nowMs);
       const rev = this.getMeta('rev') ?? '0';
-      const sig = `${rev}:${today}:${body.stateSig ?? ''}`;
+      const sig = `${rev}:${today}`;
       const lastSig = this.getMeta('published_sig');
       if (!body.force && lastSig === sig) {
         return Response.json({ dirty: false, sig });
       }
-      const snapshot = this.buildSnapshot(body.workshopIslands ?? {}, nowMs);
+      const snapshot = this.buildSnapshot(nowMs);
       return Response.json({ dirty: true, sig, snapshot });
     }
 
@@ -631,66 +629,17 @@ export async function loadCachedMarketStats(env: Env, nowMs = Date.now()): Promi
   }
 }
 
-async function resolveWorkshopIslands(env: Env): Promise<{ workshopIslands: Record<string, number>; workshopRev: number; islandCount: number }> {
-  let workshopRev = 0;
-  const authorByWork = new Map<string, number>();
-  try {
-    const snapshot = await loadState(env);
-    workshopRev = snapshot.state.revision;
-    const byId = new Map(snapshot.state.submissions.map((s) => [s.submissionId, s]));
-    for (const sid of snapshot.state.current) {
-      const s = byId.get(sid);
-      if (s) authorByWork.set(`${s.metadata.kind}/${s.metadata.id}`, s.owner.accountId);
-    }
-  } catch {
-    // Missing/corrupt workshop state leaves islands empty rather than failing stats export.
-  }
-
-  const workshopIslands: Record<string, number> = {};
-  let islandCount = 0;
-  if (env.WHALE_ISLAND_REGISTRY && authorByWork.size > 0) {
-    try {
-      const githubIds = [...new Set(authorByWork.values())];
-      const stub = env.WHALE_ISLAND_REGISTRY.get(env.WHALE_ISLAND_REGISTRY.idFromName(REGISTRY_OBJECT_NAME));
-      const res = await stub.fetch('https://whale-island-registry/lookup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ githubIds }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { islands?: Record<string, number>; totalClaimed?: number };
-        islandCount = typeof data.totalClaimed === 'number' ? data.totalClaimed : 0;
-        if (data.islands) {
-          for (const [workId, githubId] of authorByWork) {
-            const serial = data.islands[String(githubId)];
-            if (typeof serial === 'number' && Number.isSafeInteger(serial) && serial >= 1) {
-              workshopIslands[workId] = serial;
-            }
-          }
-        }
-      } else {
-        islandCount = -1;
-      }
-    } catch {
-      islandCount = -1;
-    }
-  }
-  return { workshopIslands, workshopRev, islandCount };
-}
-
-/** Cron publisher: exports aggregated MarketStats + workshop creator islands
- *  onto the public R2 bucket `DL` at `market/stats.json` only when dirty or
- *  when the public object does not yet exist. */
+/** Cron publisher: exports aggregated MarketStats onto the public R2 bucket
+ *  `DL` at `market/stats.json` only when dirty or when the public object does
+ *  not yet exist. */
 export async function publishMarketStats(env: Env): Promise<void> {
   if (!env.MARKET_STATS || !env.DL) return;
-  const { workshopIslands, workshopRev, islandCount } = await resolveWorkshopIslands(env);
-  const stateSig = `${workshopRev}:${islandCount}`;
   const stub = env.MARKET_STATS.get(env.MARKET_STATS.idFromName(MARKET_STATS_OBJECT_NAME));
 
   let res = await stub.fetch('https://market-stats/export', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ workshopIslands, stateSig, force: false }),
+    body: JSON.stringify({ force: false }),
   });
   if (!res.ok) throw new Error(`market-stats-export-failed:${res.status}`);
   let data = (await res.json()) as { dirty: boolean; sig: string; snapshot?: MarketStatsSnapshot };
@@ -701,7 +650,7 @@ export async function publishMarketStats(env: Env): Promise<void> {
     res = await stub.fetch('https://market-stats/export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workshopIslands, stateSig, force: true }),
+      body: JSON.stringify({ force: true }),
     });
     if (!res.ok) throw new Error(`market-stats-export-failed:${res.status}`);
     data = (await res.json()) as { dirty: boolean; sig: string; snapshot?: MarketStatsSnapshot };
@@ -713,45 +662,11 @@ export async function publishMarketStats(env: Env): Promise<void> {
     httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'public, max-age=300' },
   });
   statsMemory.set(env, { at: Date.now(), snapshot: data.snapshot, text });
-  // Only mark published if island lookup succeeded (islandCount >= 0) so transient failures retry.
-  if (islandCount >= 0) {
-    await stub.fetch('https://market-stats/mark-published', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sig: data.sig }),
-    });
-  }
-}
-
-/** Passive legacy fallback for public Workshop ZIP downloads (GET without Range
- *  or `bytes=0-`, and without `X-Market-Client-Telemetry: 1`). Never throws. */
-export async function recordPassiveWorkshopDownload(
-  env: Env,
-  request: Request,
-  kind: string,
-  id: string,
-  nowMs = Date.now(),
-): Promise<void> {
-  if (!env.MARKET_STATS || !env.USAGE_SECRET) return;
-  try {
-    const target = parseMarketTarget(`workshop:${kind}/${id}`);
-    if (!target) return;
-    const today = statsDay(nowMs);
-    const code = await deviceCode(env, request, nowMs);
-    if (!code) return;
-    const [deviceHash, ipHash] = await Promise.all([
-      hmacHex(env.USAGE_SECRET, `mpd\n${today}\n${code}`, 16),
-      hmacHex(env.USAGE_SECRET, `mip\n${today}\n${clientKey(request)}`, 16),
-    ]);
-    const stub = env.MARKET_STATS.get(env.MARKET_STATS.idFromName(MARKET_STATS_OBJECT_NAME));
-    await stub.fetch('https://market-stats/install', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemKey: target.key, deviceHash, ipHash }),
-    });
-  } catch {
-    // Passive counting never interferes with ZIP downloads.
-  }
+  await stub.fetch('https://market-stats/mark-published', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sig: data.sig }),
+  });
 }
 
 // ── Public HTTP Router ───────────────────────────────────────────────────
@@ -791,19 +706,18 @@ async function serveStatsJson(request: Request, env: Env): Promise<Response> {
   }
   if (text === null) {
     if (!env.MARKET_STATS) return json(503, { error: 'stats_unavailable' });
-    const { workshopIslands } = await resolveWorkshopIslands(env);
     const stub = env.MARKET_STATS.get(env.MARKET_STATS.idFromName(MARKET_STATS_OBJECT_NAME));
     const res = await stub.fetch('https://market-stats/export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workshopIslands, stateSig: 'fallback', force: true }),
+      body: JSON.stringify({ force: true }),
     });
     if (!res.ok) return json(503, { error: 'stats_unavailable' });
     const data = (await res.json()) as { snapshot?: MarketStatsSnapshot };
     if (!data.snapshot) return json(503, { error: 'stats_unavailable' });
     text = JSON.stringify(data.snapshot);
   }
-  const tag = `"${await sha256(text)}"`;
+  const tag = `"${await sha256Hex(text)}"`;
   const headers = { ...STATS_PUBLIC_HEADERS, ETag: tag };
   if (matchesEtag(request.headers.get('If-None-Match'), tag)) {
     return new Response(null, { status: 304, headers });

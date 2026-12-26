@@ -1,22 +1,8 @@
 import type { RateLimiter } from './limits';
 
 export interface Env {
-  /** Emergency switches. Absent/"1" is enabled; "0" pauses the new capability. */
-  WORKSHOP_UPLOAD_ENABLED?: string;
-  WORKSHOP_COMPANION_ENABLED?: string;
-  /** "1": a submission that passes the archive checks is approved as soon as
-   *  it is uploaded. Absent/"0": it waits in the review queue as pending. */
-  WORKSHOP_AUTO_APPROVE?: string;
-  /** Public client id of the GitHub OAuth App the App signs authors in with;
-   *  empty or malformed: capabilities announce `clientId: null`. */
-  WORKSHOP_GITHUB_CLIENT_ID?: string;
-  /** Tests and the local rehearsal only: an HTTPS origin standing in for
-   *  https://api.github.com. Never set in production; never request-supplied. */
-  WORKSHOP_GITHUB_API_URL?: string;
   /** HTTPS publication root; defaults to dsh-go-market GitHub Pages. */
   MARKET_SOURCE_URL?: string;
-  /** "1": cron also verifies and mirrors pets/adapters from the same market. */
-  PET_MARKET_ENABLED?: string;
   /** Static files (public/): the site, and the viewer the Worker serves at /c/<id>. */
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** Ciphertexts, under the tier prefixes of ids.ts. */
@@ -32,10 +18,6 @@ export interface Env {
   ADMIN_KEY?: string;
   UPLOADS_PER_HOUR?: string;
   MAX_BYTES?: string;
-  /** Per-fish card and opaque mail, with a rolling cross-recipient client quota. */
-  BLIND_MAILBOX?: DurableObjectNamespace;
-  FISH_MAIL_QUOTA?: DurableObjectNamespace;
-  FISH_MAIL_LIMIT?: RateLimiter;
   /** Wrong access keys per client (src/beta-guard.ts). */
   BETA_GUARD?: DurableObjectNamespace;
   /** Secret: keys the access-key hashes and signs beta download links
@@ -56,14 +38,8 @@ export interface Env {
   CHECKS?: AnalyticsEngineDataset;
   USAGE?: AnalyticsEngineDataset;
   USAGE_V4?: AnalyticsEngineDataset;
-  /** Anonymous daily activity in the companion room. */
-  OCEAN_PULSE?: DurableObjectNamespace;
   /** Today's random salt for daily device codes (src/stats.ts). */
   STATS_SALT?: DurableObjectNamespace;
-  /** Global Whale Island sequential numbering & DNA uniqueness registry (src/whale-island.ts). */
-  WHALE_ISLAND_REGISTRY?: DurableObjectNamespace;
-  /** Ed25519 PKCS#8 DER private key, unpadded base64url (scripts/island-attest-key.mjs). */
-  ISLAND_ATTEST_KEY?: string;
   /** Secret: keys the hash of the app's install id (src/usage.ts). Without
    *  it /api/usage/v1 is 404. */
   USAGE_SECRET?: string;

@@ -12,7 +12,7 @@ it('preserves generated Worker source mtimes on an unchanged Wrangler rebuild', 
     const worker = 'services/share-worker';
     const generated = join(repo, worker, 'src/generated');
     for (const path of [
-      'app/tool/pet-pack.rules.json', 'app/lib/pets/pet_unicode_data.g.dart', 'site/home/dist/index.html',
+      'site/home/dist/index.html',
       ...['src', 'scripts', 'package.json', 'package-lock.json', 'tsconfig.json'].map(p => worker + '/' + p),
     ]) {
       const dest = join(copy, path);
@@ -24,8 +24,7 @@ it('preserves generated Worker source mtimes on an unchanged Wrangler rebuild', 
       env: { ...process.env, SITE_BUILD: resolve(process.env.SITE_BUILD ?? join(repo, 'site/build/share')) },
     });
     build();
-    const files = ['pages.ts', 'workshop-data.ts', 'pet-market-profile.ts']
-      .map(name => join(copy, worker, 'src/generated', name));
+    const files = ['pages.ts'].map(name => join(copy, worker, 'src/generated', name));
     // An old fixed mtime makes the assertion independent of filesystem clock resolution.
     for (const path of files) utimesSync(path, 946684800, 946684800);
     const before = files.map(path => statSync(path).mtimeMs);
