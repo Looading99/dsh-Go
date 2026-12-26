@@ -20411,6 +20411,11 @@ class L10nZh extends L10n {
   String get viewModelNone => '暂无可用模型';
 
   @override
+  String viewModelUnavailable(String value) {
+    return '$value · 不可用';
+  }
+
+  @override
   String get viewModelKeyHint => 'Key 可能还没生效或已过期';
 
   @override

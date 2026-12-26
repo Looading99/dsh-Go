@@ -56,6 +56,69 @@ String modelShortName(ModelSelection? selection, ModelCatalog? catalog) {
   return shortModelName(findModel(catalog, selection)?.name ?? selection.model);
 }
 
+/// 模型胶囊要展示的状态。只有 [available] 代表当前可发送的模型；
+/// [unavailable] 保留会话里选过的名字，但明确标出它已经不可用。
+enum ModelChoiceStatus { available, unavailable, unknown, noModels, choose }
+
+/// 把一个显式选择（待发新对话的 pending 或会话自己的模型）或宿主默认值
+/// 解析成模型控件该展示的状态。
+///
+/// [catalog] 必须是当前权威目录；加载中、只读旧缓存或离线时传 null。
+/// 没有任何可用凭据的宿主仍会返回 `defaultSelection`，所以默认值只有能在
+/// 当前目录里找到对应模型时才算已选模型；否则新对话显示「暂无可用模型」。
+final class ModelChoice {
+  const ModelChoice._(this.status, {this.model, this.selection, this.name});
+
+  final ModelChoiceStatus status;
+  final ModelInfo? model;
+
+  /// 本次要发送的选择。可用时取自目录命中的选择；不可用或目录未确认时
+  /// 保留原始选择，方便打开弹层时仍从原来那条渠道开始。
+  final ModelSelection? selection;
+
+  /// 没有目录条目时用于显示的短名（已格式化）。
+  final String? name;
+
+  /// 胶囊文字。不要用原始模型 id 冒充当前可用的模型。
+  String get label => switch (status) {
+    ModelChoiceStatus.available => shortModelName(model!.name),
+    ModelChoiceStatus.unavailable => appL10n.viewModelUnavailable(name!),
+    ModelChoiceStatus.unknown => name!,
+    ModelChoiceStatus.noModels => appL10n.viewModelNone,
+    ModelChoiceStatus.choose => appL10n.viewModelSelect,
+  };
+
+  /// 胶囊上展示的思考深度；模型不可用时不展示旧深度。
+  String? get effort => switch (status) {
+    ModelChoiceStatus.available || ModelChoiceStatus.unknown => selection?.reasoningEffort,
+    _ => null,
+  };
+
+  /// 打开选择弹层时的当前选择；没有可用模型或待选择时为 null。
+  ModelSelection? get pickerSelection => switch (status) {
+    ModelChoiceStatus.noModels || ModelChoiceStatus.choose => null,
+    _ => selection,
+  };
+}
+
+ModelChoice resolveModelChoice(ModelCatalog? catalog, ModelSelection? explicit) {
+  if (catalog == null) {
+    return explicit == null
+        ? const ModelChoice._(ModelChoiceStatus.choose)
+        : ModelChoice._(ModelChoiceStatus.unknown, selection: explicit, name: shortModelName(explicit.model));
+  }
+  final selection = explicit ?? catalog.defaultSelection;
+  final model = findModel(catalog, selection);
+  if (model != null && selection != null) {
+    return ModelChoice._(ModelChoiceStatus.available, model: model, selection: selection);
+  }
+  if (explicit != null) {
+    return ModelChoice._(ModelChoiceStatus.unavailable, selection: explicit, name: shortModelName(explicit.model));
+  }
+  if (catalog.models.isEmpty) return const ModelChoice._(ModelChoiceStatus.noModels);
+  return const ModelChoice._(ModelChoiceStatus.choose);
+}
+
 /// 思考深度的中文名。协议词(off/low/high/max)不直接给人看。
 String effortLabel(String id, [String? fallback]) => switch (id) {
   'off' || 'none' => appL10n.viewModelThinkingOff,
@@ -80,13 +143,13 @@ class ComposerModelPill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final catalog = ref.watch(currentModelCatalogProvider);
-    final effective = selection ?? catalog?.defaultSelection;
-    final effort = effective?.reasoningEffort;
-    final name = modelShortName(effective, catalog);
+    final choice = resolveModelChoice(catalog, selection);
+    final effort = choice.effort;
+    final name = choice.label;
     final label = effort == null ? name : '$name ${effortLabel(effort)}';
     void open() {
       Composer.prepareFooterAction(context);
-      showModelSheet(context, current: effective, onSelected: onSelected);
+      showModelSheet(context, current: choice.pickerSelection, onSelected: onSelected);
     }
 
     return ComposerFootPill(
@@ -183,14 +246,14 @@ class ModelChip extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final catalog = ref.watch(currentModelCatalogProvider);
-    final effective = selection ?? catalog?.defaultSelection;
-    final effort = effective?.reasoningEffort;
-    final label = modelShortName(effective, catalog);
+    final choice = resolveModelChoice(catalog, selection);
+    final effort = choice.effort;
+    final label = choice.label;
     final quick = AppMotion.of(context, AppMotion.quick);
     final scramble = AppMotion.textScramble(context);
     final em = MediaQuery.textScalerOf(context).scale(13);
     final style = theme.textTheme.labelMedium?.copyWith(fontSize: 13);
-    void open() => showModelSheet(context, current: effective, onSelected: onSelected);
+    void open() => showModelSheet(context, current: choice.pickerSelection, onSelected: onSelected);
     final chipLabel = scramble
         ? _ChipLabel(
             gap: 5,

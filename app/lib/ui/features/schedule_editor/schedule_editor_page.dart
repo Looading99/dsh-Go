@@ -682,11 +682,16 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
   Widget _placeSection() {
     final sessions = ref.watch(sessionsProvider).value ?? const <SessionSummary>[];
     final workspaces = ref.watch(hostWorkspacesProvider).value ?? const <Workspace>[];
-    final catalog = ref.watch(modelCatalogProvider).value;
+    final catalog = ref.watch(currentModelCatalogProvider);
     final existing = sessions.where((s) => s.sessionId == _sessionId).firstOrNull;
     final workspace = workspaces.where((w) => w.workspaceId == _workspaceId).firstOrNull;
     final enabled = !_saving;
-    final model = _model ?? catalog?.defaultSelection;
+    final choice = resolveModelChoice(catalog, _model);
+    final modelLabel = switch (choice.status) {
+      ModelChoiceStatus.available => [choice.label, if (choice.effort case final e?) effortLabel(e)].join(' · '),
+      ModelChoiceStatus.choose => _model == null ? context.l10n.commonDefault : choice.label,
+      _ => choice.label,
+    };
     return SettingsSection(
       title: context.l10n.featuresScheduleRunLocation,
       children: [
@@ -712,15 +717,8 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
             ),
           SettingsTile(
             title: context.l10n.featuresModel,
-            value: Text(
-              model == null
-                  ? context.l10n.commonDefault
-                  : [
-                      modelShortName(model, catalog),
-                      if (model.reasoningEffort case final e?) effortLabel(e),
-                    ].join(' · '),
-            ),
-            onTap: enabled ? () => _pickModel(model) : null,
+            value: Text(modelLabel),
+            onTap: enabled ? () => _pickModel(choice.pickerSelection) : null,
           ),
         ],
       ],

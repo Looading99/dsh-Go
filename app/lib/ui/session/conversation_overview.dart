@@ -583,11 +583,11 @@ class _Basics extends ConsumerWidget {
     );
     final model = ref.watch(chatProvider(sessionId).select((s) => s.model));
     final catalog = ref.watch(currentModelCatalogProvider);
-    final effective = model ?? catalog?.defaultSelection;
+    final choice = resolveModelChoice(catalog, model);
     return LayoutBuilder(
       builder: (context, constraints) {
         final under = panelValueUnder(context, constraints);
-        return _settings(context, ref, under: under, readOnly: readOnly, effective: effective, catalog: catalog);
+        return _settings(context, ref, under: under, readOnly: readOnly, choice: choice);
       },
     );
   }
@@ -597,11 +597,10 @@ class _Basics extends ConsumerWidget {
     WidgetRef ref, {
     required bool under,
     required bool readOnly,
-    required ModelSelection? effective,
-    required ModelCatalog? catalog,
+    required ModelChoice choice,
   }) {
     final l10n = context.l10n;
-    final effort = effective?.reasoningEffort;
+    final effort = choice.effort;
     final modes = ref.watch(sessionModesProvider(sessionId));
     final presets = ref.watch(agentPresetsProvider).value;
     final presetId = modes.agentPreset;
@@ -617,7 +616,7 @@ class _Basics extends ConsumerWidget {
     final workspace = folderLabel(cwd);
     final schedules = ref.watch(sessionSchedulesProvider(sessionId)).value ?? const <ScheduleTask>[];
     final next = schedules.firstOrNull?.scheduledAt;
-    VoidCallback? pick() => readOnly ? null : () => _pickModel(context, ref, effective);
+    VoidCallback? pick() => readOnly ? null : () => _pickModel(context, ref, choice.pickerSelection);
     ListPageRow setting({
       Key? key,
       IconData? icon,
@@ -650,7 +649,7 @@ class _Basics extends ConsumerWidget {
           key: const ValueKey('overview-model'),
           icon: AppIcons.model,
           title: l10n.shellPanelModel,
-          value: modelShortName(effective, catalog),
+          value: choice.label,
           onTap: pick(),
         ),
         if (effort != null)

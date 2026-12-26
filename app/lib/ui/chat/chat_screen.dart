@@ -1407,9 +1407,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   Future<void> _showModelSheet() {
     final sessionId = ref.read(currentSessionProvider);
     final selection = sessionId == null ? ref.read(pendingModelProvider) : ref.read(chatProvider(sessionId)).model;
+    final choice = resolveModelChoice(ref.read(currentModelCatalogProvider), selection);
     return showModelSheet(
       context,
-      current: selection ?? ref.read(currentModelCatalogProvider)?.defaultSelection,
+      current: choice.pickerSelection,
       onSelected: _modelTarget(),
     );
   }

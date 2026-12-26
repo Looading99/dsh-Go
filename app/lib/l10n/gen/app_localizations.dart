@@ -37106,6 +37106,12 @@ abstract class L10n {
   /// **'暂无可用模型'**
   String get viewModelNone;
 
+  /// No description provided for @viewModelUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'{value} · 不可用'**
+  String viewModelUnavailable(String value);
+
   /// No description provided for @viewModelKeyHint.
   ///
   /// In zh, this message translates to:

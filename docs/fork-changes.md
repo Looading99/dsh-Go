@@ -37,6 +37,7 @@
 ## 行为变化与兼容残留
 
 - 版本号改由轻量 `AppDetailsPlugin`（`dsh/app_info`）提供，不再借用 `UsagePlugin`。
+- 模型选择显示以当前权威目录为准：宿主默认模型或会话选过的模型不在可用目录中时，不再以模型名冒充当前模型。新对话在目录没有可用模型时显示「暂无可用模型」；已有会话或显式选择缺失时显示「模型名 · 不可用」并隐藏思考深度；目录尚未确认时只保留会话记录的选择名。首页与输入栏的模型胶囊、会话概览和自动化任务编辑页共用这套状态。
 - 会话历史兼容 Host 0.3.0-rc.3 起对 `session/page` 的移除：`dsh_client.history()` 优先读 `session/events`，接口不存在时回退旧 `session/page` 并记住结果；DSH Relay 的端点允许列表同时保留两者。这修复了在 0.4.0-alpha.1 Host 上「一轮完成」通知因历史读取 404 不出现的问题。
 - Android 原生删除了 companion、pet、speech、voice 代码及对应测试；`DshService` 删除，`PhoneSkillRuntime` 是「不可用」占位。更新、分享、通知等设施保留。
 - bridge 删除 companion、speech、agents、hive 和 usage 相关路由 / 计数；保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。

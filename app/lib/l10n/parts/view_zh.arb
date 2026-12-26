@@ -778,6 +778,14 @@
   "viewModelEnterKey": "填写 API Key",
   "viewModelAddProvider": "添加其他渠道",
   "viewModelNone": "暂无可用模型",
+  "viewModelUnavailable": "{value} · 不可用",
+  "@viewModelUnavailable": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "viewModelKeyHint": "Key 可能还没生效或已过期",
   "viewModelManageProviders": "管理渠道",
   "viewContinuePrompt": "接着附件里这段对话聊：",

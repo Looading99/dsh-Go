@@ -21528,6 +21528,11 @@ class L10nEn extends L10n {
   String get viewModelNone => 'No models available';
 
   @override
+  String viewModelUnavailable(String value) {
+    return '$value · Unavailable';
+  }
+
+  @override
   String get viewModelKeyHint => 'Key may not be active yet or has expired';
 
   @override

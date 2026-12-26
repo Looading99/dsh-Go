@@ -6169,6 +6169,7 @@
   "viewModelEnterKey": "Enter API key",
   "viewModelAddProvider": "Add provider",
   "viewModelNone": "No models available",
+  "viewModelUnavailable": "{value} · Unavailable",
   "viewModelKeyHint": "Key may not be active yet or has expired",
   "viewModelManageProviders": "Manage providers",
   "viewContinuePrompt": "Continue the chat attached here:",
