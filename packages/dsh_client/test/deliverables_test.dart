@@ -228,6 +228,12 @@ void main() {
                 },
               }),
             );
+        } else if (request.method == 'POST' && request.uri.path == '/api/workspaceFiles/readBytes') {
+          // A readable but malformed RPC answer, so the fallback test does not
+          // depend on an empty 200 sometimes surfacing as a transport error.
+          request.response
+            ..headers.contentType = ContentType.json
+            ..write('not an RPC envelope');
         } else if (request.uri.path == '/api/file') {
           final path = request.uri.queryParameters['path'];
           if (path == '/root/workspace/out/chart.png') {

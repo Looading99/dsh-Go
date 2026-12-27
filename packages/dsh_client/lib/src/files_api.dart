@@ -23,6 +23,7 @@ import 'endpoint_compat.dart';
 import 'errors.dart';
 import 'json.dart';
 import 'session_api.dart';
+import 'workspace_wire.dart';
 
 /// One regular file as the Host sees it (`workspaceFiles/stat`).
 class DshFileStat {
@@ -67,7 +68,7 @@ extension DshFilesApi on DshClient {
   /// `workspaceFiles/stat`: [path] absolute or relative to the Session's
   /// working directory; files outside the workspace are allowed.
   Future<DshFileStat> statFile(String sessionId, String path) async {
-    final value = await rpc.call('workspaceFiles/stat', {'workspaceFileScopeId': sessionId, 'path': path});
+    final value = await callWorkspaceFiles(this, 'workspaceFiles/stat', sessionId, path);
     return DshFileStat.fromJson(value);
   }
 
@@ -204,9 +205,7 @@ extension DshFilesApi on DshClient {
     var offset = 0;
     while (true) {
       final value = asMapOrEmpty(
-        await rpc.call('workspaceFiles/readBytes', {
-          'workspaceFileScopeId': sessionId,
-          'path': path,
+        await callWorkspaceFiles(this, 'workspaceFiles/readBytes', sessionId, path, extra: {
           'options': {
             'range': {'offset': offset, 'length': fileWindowBytes},
           },
