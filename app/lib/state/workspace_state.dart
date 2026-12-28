@@ -2,7 +2,7 @@
 // official file panel (`dsh-client-ui-sidebar-files`): one directory at a
 // time, directories first in natural name order, each open directory kept
 // current by its own `workspaceFiles/changes` watch, plus name search over
-// `fileReferences/list` (the `@` completion's index).
+// `workspaceFiles/search` (falling back to `fileReferences/list` on older Hosts).
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -59,7 +59,7 @@ class ClientWorkspaceSource implements WorkspaceSource {
   Stream<DshWorkspaceWatchFrame> watch(String path) => client.watchWorkspace(sessionId, path);
 
   @override
-  Future<List<FileReferenceCandidate>> search(String query) => client.fileReferences(sessionId, query);
+  Future<List<FileReferenceCandidate>> search(String query) => client.workspaceFileCandidates(sessionId, query);
 }
 
 /// Workspace access for one conversation; null while not connected.

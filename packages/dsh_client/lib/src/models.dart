@@ -559,6 +559,14 @@ class SessionProjections {
   final Map<String, Object?> values;
 
   bool has(String key) => values.containsKey(key);
+
+  /// Session lists omit `workingDirectoryHost`; only a full snapshot can
+  /// distinguish a local stand-in path from a remote execution directory.
+  String? get executionDirectory {
+    final host = values['workingDirectoryHost'];
+    return host == null ? asString(values['workingDirectory']) : asString(asMap(host)?['cwd']);
+  }
+
   String? get title => asString(values['title']);
   String? get agentPreset => asString(values['agentPreset']);
 

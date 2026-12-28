@@ -338,4 +338,35 @@ void main() {
       expect(next.revision, 2);
     });
   });
+
+  test('watchJobs omits attached foreground jobs and reads description', () async {
+    host.onOpen = (socket, streamId, endpoint, payload) {
+      if (endpoint != 'job/list') return;
+      socket.item(streamId, {
+        'type': 'rows',
+        'jobs': [
+          {
+            'id': 'fg',
+            'kind': 'bash',
+            'label': 'sleep 1',
+            'status': 'running',
+            'attached': true,
+          },
+          {
+            'id': 'bg',
+            'kind': 'bash',
+            'label': 'npm run dev',
+            'description': 'Dev server',
+            'status': 'running',
+            'output': {'total': 0, 'earliest': 0},
+          },
+        ],
+      });
+    };
+    final client = await connect();
+    final jobs = await client.watchJobs('session-1').first;
+    expect(jobs.map((j) => j.id), ['bg']);
+    expect(jobs.single.description, 'Dev server');
+    expect(jobs.single.attached, isFalse);
+  });
 }
