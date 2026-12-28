@@ -1,6 +1,6 @@
 # dsh-go-slim 架构与代码地图
 
-> 本仓库是 dsh-Go 2.3.3 的 Android-only、remote-only fork（分支 `slim/android-only`）。
+> 本仓库是 dsh-Go 2.3.3 的 Android-only、remote-only fork（主分支 `main`）。
 > 相对上游的删除与行为变化统一见 [fork-changes.md](fork-changes.md)；本文只说明当前保留部分的架构、代码位置和验证入口。
 > 源码与测试是唯一事实源；本文若与源码冲突，以源码为准。
 

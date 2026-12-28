@@ -49,7 +49,7 @@
 - bridge 删除 companion、speech、agents、hive 和 usage 相关路由 / 计数；保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
 - `services/share-worker` 的 `/api/usage/*` 接收端保留，只用于兼容仍在上报的上游客户端；本 fork 不上报。
 - 部分上游主题 / 插件字段与 `ui.json` 的旧条目仍可解析，但界面不再消费的部分不会再产生可见效果；它们只是兼容残留，不代表功能仍可用。插件的 `emptyState.starters` 协议字段仍在，客户端不再渲染建议卡。
-- 构建入口不再接受 `--no-companion` / `--no-star`；非 Android 或已删功能对应的 CI 与旧 runtime 测试已清理。
+- 构建入口不再接受 `--no-companion` / `--no-star`；已清理 `.github/workflows/`（原上游 CI / goldens / pr-gate / release-apk）与非 Android 或已删功能对应的旧 runtime 测试。
 - 通知标题与按钮不再带原手机操控用于无障碍归属判定的 `[DSH] ` 前缀。
 - 启动画面新增「开屏动画」开关（默认开）。关掉后冷启动不播动画：默认画面停在图标，自定义画面停在第一帧，App 就绪即收起。
 - 自更新：Shizuku 与 Root 路线都按已校验的 APK 快照路径调用 `cmd package install`（Android 16 不再接受旧的 `-S <大小> -` 标准输入写法）；更新面板已精简——更新内容可折叠、Shizuku 状态只留一行、授权/刷新/错误码只在需要时出现、「导出安装包」只在失败后出现、「跳过这个版本」收进「更多」；在更新面板点「安装」后不再弹原生确认弹窗（Shizuku / Root 直接准备并安装）。
