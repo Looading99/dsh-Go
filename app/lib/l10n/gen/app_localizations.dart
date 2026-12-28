@@ -15974,12 +15974,6 @@ abstract class L10n {
   /// **'添加 MCP 服务器'**
   String get mcpAddTitle;
 
-  /// No description provided for @mcpImport.
-  ///
-  /// In zh, this message translates to:
-  /// **'从 Codex / Claude Code 导入'**
-  String get mcpImport;
-
   /// No description provided for @mcpOff.
   ///
   /// In zh, this message translates to:
@@ -16291,126 +16285,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'用 OAuth 时，名称只能用小写字母、数字和 -，并以字母开头'**
   String get mcpProblemNameOAuth;
-
-  /// No description provided for @mcpImportTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入 MCP 服务器'**
-  String get mcpImportTitle;
-
-  /// No description provided for @mcpImportNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'只带上名称和地址或命令；请求头、令牌、OAuth 和环境变量导入后再到服务器里设置'**
-  String get mcpImportNote;
-
-  /// No description provided for @mcpImportMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有这个文件：{path}'**
-  String mcpImportMissing(String path);
-
-  /// No description provided for @mcpImportUnreadable.
-  ///
-  /// In zh, this message translates to:
-  /// **'读不了这个文件：{path}'**
-  String mcpImportUnreadable(String path);
-
-  /// No description provided for @mcpImportEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'里面没有 MCP 服务器'**
-  String get mcpImportEmpty;
-
-  /// No description provided for @mcpImportAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入 {count} 个'**
-  String mcpImportAction(int count);
-
-  /// No description provided for @mcpImportDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入了 {count} 个服务器'**
-  String mcpImportDone(int count);
-
-  /// No description provided for @mcpImportDisabled.
-  ///
-  /// In zh, this message translates to:
-  /// **'在原工具里是关着的'**
-  String get mcpImportDisabled;
-
-  /// No description provided for @mcpImportProject.
-  ///
-  /// In zh, this message translates to:
-  /// **'仅项目 {project}'**
-  String mcpImportProject(String project);
-
-  /// No description provided for @mcpImportImported.
-  ///
-  /// In zh, this message translates to:
-  /// **'已导入'**
-  String get mcpImportImported;
-
-  /// No description provided for @mcpImportSkipped.
-  ///
-  /// In zh, this message translates to:
-  /// **'没导入：读完之后配置又变了'**
-  String get mcpImportSkipped;
-
-  /// No description provided for @mcpImportFailedItem.
-  ///
-  /// In zh, this message translates to:
-  /// **'没完成：{message}'**
-  String mcpImportFailedItem(String message);
-
-  /// No description provided for @mcpBlockedAppEntry.
-  ///
-  /// In zh, this message translates to:
-  /// **'由 Codex 应用提供，只能在 Codex 里运行'**
-  String get mcpBlockedAppEntry;
-
-  /// No description provided for @mcpBlockedTemplate.
-  ///
-  /// In zh, this message translates to:
-  /// **'含有 DSH 留不住的 \${…} 表达式'**
-  String get mcpBlockedTemplate;
-
-  /// No description provided for @mcpBlockedDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'所属的项目文件夹已经不在了'**
-  String get mcpBlockedDirectory;
-
-  /// No description provided for @mcpBlockedTransport.
-  ///
-  /// In zh, this message translates to:
-  /// **'不支持 {detail} 连接方式'**
-  String mcpBlockedTransport(String detail);
-
-  /// No description provided for @mcpBlockedEnvironment.
-  ///
-  /// In zh, this message translates to:
-  /// **'在 Codex 环境 {detail} 里运行，不在这台主机上'**
-  String mcpBlockedEnvironment(String detail);
-
-  /// No description provided for @mcpBlockedEntry.
-  ///
-  /// In zh, this message translates to:
-  /// **'配置项 {detail} 缺失或用不了'**
-  String mcpBlockedEntry(String detail);
-
-  /// No description provided for @mcpBlockedNameTaken.
-  ///
-  /// In zh, this message translates to:
-  /// **'和已有的服务器「{detail}」重名'**
-  String mcpBlockedNameTaken(String detail);
-
-  /// No description provided for @mcpBlockedDraft.
-  ///
-  /// In zh, this message translates to:
-  /// **'DSH 不接受这项配置：'**
-  String get mcpBlockedDraft;
 
   /// No description provided for @connectorsOfficial.
   ///

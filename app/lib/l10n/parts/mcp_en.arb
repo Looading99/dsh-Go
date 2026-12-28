@@ -1,6 +1,5 @@
 {
   "mcpAddTitle": "Add MCP server",
-  "mcpImport": "Import from Codex / Claude Code",
   "mcpOff": "Off",
   "mcpUnrecognized": "Unrecognized entry; edit it on the host",
   "mcpNotEditable": "A connector provides this server, so it can’t be edited here",
@@ -67,96 +66,6 @@
   "mcpProblemRowSecretMissing": "A row marked secret needs a value",
   "mcpProblemAuthorizationHeader": "With a token or OAuth, leave out the Authorization header",
   "mcpProblemNameOAuth": "With OAuth, the name uses lowercase letters, digits and - and starts with a letter",
-  "mcpImportTitle": "Import MCP servers",
-  "mcpImportNote": "Only the name and the URL or command come along; set headers, tokens, OAuth and environment variables on the server afterwards",
-  "mcpImportMissing": "No file at {path}",
-  "@mcpImportMissing": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpImportUnreadable": "Couldn’t read {path}",
-  "@mcpImportUnreadable": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpImportEmpty": "It holds no MCP servers",
-  "mcpImportAction": "{count, plural, =0{Import} =1{Import 1} other{Import {count}}}",
-  "@mcpImportAction": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mcpImportDone": "{count, plural, =1{Imported 1 server} other{Imported {count} servers}}",
-  "@mcpImportDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mcpImportDisabled": "Off in its source",
-  "mcpImportProject": "Project {project} only",
-  "@mcpImportProject": {
-    "placeholders": {
-      "project": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpImportImported": "Imported",
-  "mcpImportSkipped": "Not imported: it changed after it was read",
-  "mcpImportFailedItem": "Not finished: {message}",
-  "@mcpImportFailedItem": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpBlockedAppEntry": "The Codex app provides it, and it runs only in Codex",
-  "mcpBlockedTemplate": "It holds a ${…} expression DSH can’t keep",
-  "mcpBlockedDirectory": "Its project folder no longer exists",
-  "mcpBlockedTransport": "The {detail} connection type isn’t supported",
-  "@mcpBlockedTransport": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpBlockedEnvironment": "It runs in the Codex environment {detail}, not on this host",
-  "@mcpBlockedEnvironment": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpBlockedEntry": "The {detail} setting is missing or unusable",
-  "@mcpBlockedEntry": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpBlockedNameTaken": "Its name clashes with the server “{detail}”",
-  "@mcpBlockedNameTaken": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "mcpBlockedDraft": "DSH doesn’t accept this configuration:",
   "connectorsOfficial": "Official connectors",
   "connectorFeishu": "Feishu",
   "connectorWecom": "WeCom",

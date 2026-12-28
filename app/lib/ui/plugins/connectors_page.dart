@@ -28,7 +28,6 @@ import '../theme/theme.dart';
 import 'connector_accounts.dart';
 import 'mcp/custom_mcp_errors.dart';
 import 'mcp/mcp_host_server_form_page.dart';
-import 'mcp/mcp_import_sheet.dart';
 import 'mcp/mcp_probe.dart';
 import 'mcp/mcp_server_form_page.dart';
 import 'official_connectors.dart';
@@ -125,11 +124,6 @@ class _ConnectorsPageState extends ConsumerState<ConnectorsPage> {
   Future<void> _add() async {
     if (await _ensure() == null || !mounted) return;
     await openMcpServerForm(context);
-  }
-
-  Future<void> _import() async {
-    if (await _ensure() == null || !mounted) return;
-    await showMcpImportSheet(context);
   }
 
   /// A running server's row, opened before the custom list was there.
@@ -251,15 +245,13 @@ class _ConnectorsPageState extends ConsumerState<ConnectorsPage> {
                       onEdit: manageable && custom == null ? () => _editRunning(server) : null,
                     ),
                 ]),
-                if (manageable) ...[
+                if (manageable)
                   ListPageRow(
                     icon: AppIcons.add,
                     title: l10n.mcpAddTitle,
                     trailing: _enabling ? const _Spinner() : null,
                     onTap: _enabling ? null : _add,
                   ),
-                  ListPageRow(icon: AppIcons.download, title: l10n.mcpImport, onTap: _enabling ? null : _import),
-                ],
                 if (hosted != null && hostWritable)
                   ListPageRow(
                     icon: AppIcons.configure,

@@ -123,11 +123,4 @@ class CustomMcpActions {
     if (now == null || jsonEncode(now.raw) != jsonEncode(base.raw)) throw const CustomMcpChangedException();
     return list;
   }
-
-  Future<List<McpImportSource>> scan() async {
-    await ensure();
-    return _client.scanMcpImports();
-  }
-
-  Future<List<McpImportResult>> import(List<McpImportItem> items) => _client.importMcpServers(items);
 }

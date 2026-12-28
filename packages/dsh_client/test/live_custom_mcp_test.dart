@@ -79,14 +79,6 @@ void main() {
       throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'connectors/conflict')),
     );
 
-    final sources = await client.scanMcpImports();
-    final echo = sources.expand((s) => s.servers).singleWhere((s) => s.name == 'echo');
-    expect(echo.blocked, isNull);
-    final results = await client.importMcpServers([echo]);
-    expect(results.single.imported, isTrue, reason: results.single.message);
-    final imported = (await list()).servers.singleWhere((s) => s.name == 'echo');
-    await client.removeCustomMcpServer(imported.id, revision: (await list()).revision!);
-
     await client.removeCustomMcpServer(row.id, revision: (await list()).revision!);
     expect((await list()).servers.where((s) => s.name == 'live-docs'), isEmpty);
   });

@@ -1,6 +1,6 @@
 // What a refused custom MCP change says to a person. The Host names a
-// draft's problems by code in an English sentence; those codes, and an
-// import's blocked reasons, read in the app's language here. Anything else
+// draft's problems by code in an English sentence; those codes read in
+// the app's language here. Anything else
 // the Host says is shown in its own words.
 
 import 'package:dsh_client/dsh_client.dart';
@@ -28,7 +28,7 @@ String? mcpProblemText(L10n l10n, String problem) => switch (problem) {
 String _problems(L10n l10n, Iterable<String> problems) =>
     problems.map((p) => mcpProblemText(l10n, p) ?? p).join('\n');
 
-/// A failed save, switch, removal, scan or import, in words.
+/// A failed save, switch or removal, in words.
 String customMcpErrorText(L10n l10n, Object error) => switch (error) {
   CustomMcpUnavailableException(reason: CustomMcpUnavailable.disconnected) => l10n.commonEngineUnreachable,
   CustomMcpUnavailableException(reason: CustomMcpUnavailable.refused, :final message) =>
@@ -42,16 +42,4 @@ String customMcpErrorText(L10n l10n, Object error) => switch (error) {
   ),
   DshRemoteException(:final message) when message.isNotEmpty => message,
   _ => l10n.connectorsFailed,
-};
-
-/// Why a found server can't be imported.
-String mcpBlockedText(L10n l10n, McpImportBlock block) => switch (block.kind) {
-  'app-entry' => l10n.mcpBlockedAppEntry,
-  'template' => l10n.mcpBlockedTemplate,
-  'directory' => l10n.mcpBlockedDirectory,
-  'transport' => l10n.mcpBlockedTransport(block.detail ?? ''),
-  'environment' => l10n.mcpBlockedEnvironment(block.detail ?? ''),
-  'entry' => l10n.mcpBlockedEntry(block.detail ?? ''),
-  'name-taken' => l10n.mcpBlockedNameTaken(block.detail ?? ''),
-  _ => [l10n.mcpBlockedDraft, if (block.problems.isNotEmpty) _problems(l10n, block.problems)].join('\n'),
 };

@@ -1,10 +1,8 @@
 import 'json.dart';
-import 'mcp_import.dart';
 import 'mcp_server_draft.dart';
 import 'mcp_stream.dart';
 import 'session_api.dart';
 
-export 'mcp_import.dart';
 export 'mcp_server_draft.dart';
 
 /// The experimental bundle whose Host service answers `connectors/*`. Shipped
@@ -101,15 +99,4 @@ extension CustomMcpApi on DshClient {
   Future<void> setCustomMcpServerEnabled(String id, bool enabled, {required String revision}) async {
     await rpc.call('connectors/setServerEnabled', {'id': id, 'enabled': enabled, 'revision': revision});
   }
-
-  /// The Codex `config.toml` and the Claude Code `.claude.json` the Host
-  /// reads, in that order, with the servers each holds. Writes nothing.
-  Future<List<McpImportSource>> scanMcpImports() async =>
-      asListOrEmpty(await rpc.call('connectors/scanImports')).map(McpImportSource.fromJson).toList(growable: false);
-
-  /// Imports previewed [items], one outcome each in their order. The Host
-  /// reads the files again and skips an item whose entry changed since.
-  Future<List<McpImportResult>> importMcpServers(List<McpImportItem> items) async => asListOrEmpty(
-    await rpc.call('connectors/importServers', {'picks': [for (final item in items) item.pick]}),
-  ).map(McpImportResult.fromJson).toList(growable: false);
 }

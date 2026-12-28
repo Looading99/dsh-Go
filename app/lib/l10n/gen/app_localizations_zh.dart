@@ -8701,9 +8701,6 @@ class L10nZh extends L10n {
   String get mcpAddTitle => '添加 MCP 服务器';
 
   @override
-  String get mcpImport => '从 Codex / Claude Code 导入';
-
-  @override
   String get mcpOff => '已关闭';
 
   @override
@@ -8862,86 +8859,6 @@ class L10nZh extends L10n {
 
   @override
   String get mcpProblemNameOAuth => '用 OAuth 时，名称只能用小写字母、数字和 -，并以字母开头';
-
-  @override
-  String get mcpImportTitle => '导入 MCP 服务器';
-
-  @override
-  String get mcpImportNote => '只带上名称和地址或命令；请求头、令牌、OAuth 和环境变量导入后再到服务器里设置';
-
-  @override
-  String mcpImportMissing(String path) {
-    return '没有这个文件：$path';
-  }
-
-  @override
-  String mcpImportUnreadable(String path) {
-    return '读不了这个文件：$path';
-  }
-
-  @override
-  String get mcpImportEmpty => '里面没有 MCP 服务器';
-
-  @override
-  String mcpImportAction(int count) {
-    return '导入 $count 个';
-  }
-
-  @override
-  String mcpImportDone(int count) {
-    return '导入了 $count 个服务器';
-  }
-
-  @override
-  String get mcpImportDisabled => '在原工具里是关着的';
-
-  @override
-  String mcpImportProject(String project) {
-    return '仅项目 $project';
-  }
-
-  @override
-  String get mcpImportImported => '已导入';
-
-  @override
-  String get mcpImportSkipped => '没导入：读完之后配置又变了';
-
-  @override
-  String mcpImportFailedItem(String message) {
-    return '没完成：$message';
-  }
-
-  @override
-  String get mcpBlockedAppEntry => '由 Codex 应用提供，只能在 Codex 里运行';
-
-  @override
-  String get mcpBlockedTemplate => '含有 DSH 留不住的 \${…} 表达式';
-
-  @override
-  String get mcpBlockedDirectory => '所属的项目文件夹已经不在了';
-
-  @override
-  String mcpBlockedTransport(String detail) {
-    return '不支持 $detail 连接方式';
-  }
-
-  @override
-  String mcpBlockedEnvironment(String detail) {
-    return '在 Codex 环境 $detail 里运行，不在这台主机上';
-  }
-
-  @override
-  String mcpBlockedEntry(String detail) {
-    return '配置项 $detail 缺失或用不了';
-  }
-
-  @override
-  String mcpBlockedNameTaken(String detail) {
-    return '和已有的服务器「$detail」重名';
-  }
-
-  @override
-  String get mcpBlockedDraft => 'DSH 不接受这项配置：';
 
   @override
   String get connectorsOfficial => '官方连接器';

@@ -9178,9 +9178,6 @@ class L10nEn extends L10n {
   String get mcpAddTitle => 'Add MCP server';
 
   @override
-  String get mcpImport => 'Import from Codex / Claude Code';
-
-  @override
   String get mcpOff => 'Off';
 
   @override
@@ -9340,100 +9337,6 @@ class L10nEn extends L10n {
   @override
   String get mcpProblemNameOAuth =>
       'With OAuth, the name uses lowercase letters, digits and - and starts with a letter';
-
-  @override
-  String get mcpImportTitle => 'Import MCP servers';
-
-  @override
-  String get mcpImportNote =>
-      'Only the name and the URL or command come along; set headers, tokens, OAuth and environment variables on the server afterwards';
-
-  @override
-  String mcpImportMissing(String path) {
-    return 'No file at $path';
-  }
-
-  @override
-  String mcpImportUnreadable(String path) {
-    return 'Couldn’t read $path';
-  }
-
-  @override
-  String get mcpImportEmpty => 'It holds no MCP servers';
-
-  @override
-  String mcpImportAction(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Import $count',
-      one: 'Import 1',
-      zero: 'Import',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String mcpImportDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Imported $count servers',
-      one: 'Imported 1 server',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get mcpImportDisabled => 'Off in its source';
-
-  @override
-  String mcpImportProject(String project) {
-    return 'Project $project only';
-  }
-
-  @override
-  String get mcpImportImported => 'Imported';
-
-  @override
-  String get mcpImportSkipped => 'Not imported: it changed after it was read';
-
-  @override
-  String mcpImportFailedItem(String message) {
-    return 'Not finished: $message';
-  }
-
-  @override
-  String get mcpBlockedAppEntry => 'The Codex app provides it, and it runs only in Codex';
-
-  @override
-  String get mcpBlockedTemplate => 'It holds a \${…} expression DSH can’t keep';
-
-  @override
-  String get mcpBlockedDirectory => 'Its project folder no longer exists';
-
-  @override
-  String mcpBlockedTransport(String detail) {
-    return 'The $detail connection type isn’t supported';
-  }
-
-  @override
-  String mcpBlockedEnvironment(String detail) {
-    return 'It runs in the Codex environment $detail, not on this host';
-  }
-
-  @override
-  String mcpBlockedEntry(String detail) {
-    return 'The $detail setting is missing or unusable';
-  }
-
-  @override
-  String mcpBlockedNameTaken(String detail) {
-    return 'Its name clashes with the server “$detail”';
-  }
-
-  @override
-  String get mcpBlockedDraft => 'DSH doesn’t accept this configuration:';
 
   @override
   String get connectorsOfficial => 'Official connectors';
