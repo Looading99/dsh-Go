@@ -69,7 +69,7 @@
 - **会话历史**：兼容 Host `0.3.0-rc.3` 移除 `session/page`。`dsh_client.history()` 优先读 `session/events`，不存在时回退 `session/page` 并缓存结果；Relay 允许列表同时保留两者。
 - **`workspaceFiles` `location` 优先**：Host `0.4.0-rc.1` 将 `list` / `read` / `readBytes` / `stat` / `changes` 的顶层 `path` 改为 `location: { path, hostId? }`（要求绝对路径）。`workspace_wire.dart` 优先使用 `location` 形状（相对路径按会话 `cwd` 解析），仅在旧 Host 以 `gateway/arguments-invalid` 明确拒绝时回退平铺 `path` 并按连接缓存；`changes` 流遇拒绝会自动重开。文件浏览错误提示仅在真正的方法不可用时提示“不支持浏览文件”。
 - **RC1 低风险 API 对齐**：`JobInfo` 增加 `description` / `attached` 并在 `watchJobs` 过滤前台 `attached: true` 任务（任务页优先显示 `description`）；`SessionProjections` 增加 `executionDirectory`（优先取 `workingDirectoryHost.cwd`）；`ClientWorkspaceSource.search` 优先走 `workspaceFiles/search`（`location` 优先，拒绝时回退无 `location`，缺失时再回退 `fileReferences/list`）；DSH Relay 端点允许列表补齐 RC1 读/流/写端点；bridge `subprocess.js` 放行 `-o ConnectTimeout=<n>`。
-- **已移植的 9 项 RC1 功能**：
+- **已移植的 10 项 RC1 功能**：
   1. 队列恢复（`session/resumeQueue`：`cancel()` 在 0.4+ 保留队列，`sendNow()` 与输入栏播放键原样唤醒队列）。
   2. 可续聊子代理单独选模型（`subagents/selectModelByUser`，不改全局默认）。
   3. 后台任务标题优先显示 `job.description`。
@@ -79,7 +79,8 @@
   7. 根会话模型菜单「团队模式」开关（`model_team_option.dart`）。
   8. 「辅助模型」设置页与目录刷新事件（`auxiliary_models_page.dart`、`ModelCatalog.auxiliarySlots`）。
   9. 定时任务增强（`schedule/create` 新优先、每次新建对话与最小间隔 `deliveryLimits`、编辑前 `viewSchedule`、暂停/恢复、`deleteInactive`、`executionActive`/`deliveryFloorEndsAt` 保护与倒计时）。
-- **明确未移植**：Gemini API 协议、MCP 多工具扫描导入、Git Worktree UI、远端多目录与远程执行主机 UI。
+  10. Gemini API 协议（`ProviderApi.googleGenerativeAi` / `google-generative-ai`：按 Host `llm-pi-ai` schema 宣告动态显示 `Gemini` 协议，发现模型不回退 `/v1`，`normalizeBaseUrl` 剥离 `/models`，模型配置页仅提供 `minimal`/`low`/`medium`/`high`/`xhigh` 五档且隐藏 `off`/`max`，编辑时无 `apiKeyEnv` 强制填 Key，保留 `compat` 等未知字段）。
+- **明确未移植**：MCP 多工具扫描导入、Git Worktree UI、远端多目录与远程执行主机 UI（Gemini 本机 runtime / 外部 Agent 通道随本机引擎一并移除，仅移植远程 Host 客户端适配）。
 
 ### 6. 兼容残留与文档边界
 

@@ -387,6 +387,7 @@ class SettingsSection {
     this.writable = true,
     this.user,
     this.base,
+    this.rawSchema,
   });
 
   /// Reads one namespace view; [writable] comes from the describe envelope.
@@ -399,10 +400,12 @@ class SettingsSection {
       writable: writable,
       user: asMap(map['user']),
       base: asMap(map['base']),
+      rawSchema: map['schema'],
     );
   }
 
   final String ns;
+  final Object? rawSchema;
 
   /// Resolved value: schema defaults, then the composition base, then the
   /// user layer (secrets redacted).
