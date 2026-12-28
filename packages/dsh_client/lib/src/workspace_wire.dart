@@ -2,10 +2,10 @@
 ///
 /// Host 0.4.0-rc.1 replaced the flat `path` argument with
 /// `location: {path, hostId?}` and requires an absolute `path`. Older Hosts
-/// only accept the flat form. These helpers try the old shape first, switch
-/// once after a genuine argument-shape refusal, then remember the accepted
-/// shape for this client. A relative path is resolved from the Session's cwd
-/// only when the Host demands an absolute path.
+/// only accept the flat form. These helpers try the `location` shape first
+/// (resolving relative paths from the Session's cwd), switch once to the
+/// legacy flat `path` shape after a genuine argument-shape refusal, then
+/// remember the accepted shape for this client.
 library;
 
 import 'dart:async';
@@ -18,7 +18,7 @@ enum WorkspaceFilesWire { legacy, location }
 
 /// One client's remembered `workspaceFiles` wire generation and session cwds.
 class WorkspaceFilesWireState {
-  WorkspaceFilesWire mode = WorkspaceFilesWire.legacy;
+  WorkspaceFilesWire mode = WorkspaceFilesWire.location;
 
   final Map<String, String> _sessionCwds = {};
   bool _sessionsLoaded = false;

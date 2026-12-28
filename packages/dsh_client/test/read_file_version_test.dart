@@ -23,7 +23,9 @@ class _Files {
         } else {
           final envelope = jsonDecode(await utf8.decoder.bind(request).join()) as Map;
           Map<String, Object?> value;
-          if (request.uri.path == '/api/workspaceFiles/stat') {
+          if (request.uri.path == '/api/session/list') {
+            value = {'items': <Object?>[]};
+          } else if (request.uri.path == '/api/workspaceFiles/stat') {
             value = {
               'absolutePath': '/synthetic/file',
               'bytes': versions.length * 2,

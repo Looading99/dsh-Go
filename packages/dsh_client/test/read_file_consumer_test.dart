@@ -15,6 +15,7 @@ class _Windows extends DshCarrier {
   DshTracer? get tracer => null;
   @override
   Future<RpcResult> call(String endpoint, Map<String, Object?> args, {Duration? timeout}) async {
+    if (endpoint == 'session/list') return const RpcOk({'items': <Object?>[]});
     if (endpoint == 'workspaceFiles/stat') {
       return const RpcOk({'absolutePath': '/w/file', 'bytes': 4, 'version': 'v1'});
     }
@@ -55,7 +56,9 @@ class _HttpFiles {
         } else {
           final envelope = jsonDecode(await utf8.decoder.bind(request).join()) as Map;
           Object value;
-          if (request.uri.path == '/api/workspaceFiles/stat') {
+          if (request.uri.path == '/api/session/list') {
+            value = {'items': <Object?>[]};
+          } else if (request.uri.path == '/api/workspaceFiles/stat') {
             value = {'absolutePath': '/w/file', 'bytes': 4, 'version': 'v1'};
           } else if (request.uri.path == '/api/workspaceFiles/readBytes') {
             host.reads++;

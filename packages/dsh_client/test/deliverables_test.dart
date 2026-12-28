@@ -162,7 +162,7 @@ void main() {
       ];
       expect(reads, hasLength(2));
       expect(reads.first['workspaceFileScopeId'], 's1');
-      expect(reads.first['path'], 'a.bin');
+      expect((reads.first['location'] as Map)['path'], 'a.bin');
     });
 
     test('a known size over the limit is refused before reading', () async {
@@ -174,7 +174,7 @@ void main() {
         client.readFileBytes('s', 'big.zip', maxBytes: 100),
         throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'workspace-file/too-large')),
       );
-      expect(carrier.calls.map((c) => c.$1), ['workspaceFiles/stat']);
+      expect(carrier.calls.map((c) => c.$1), ['session/list', 'workspaceFiles/stat']);
     });
 
     test('a growing file never delivers a byte window past maxBytes', () async {
@@ -213,9 +213,24 @@ void main() {
       final seen = <String>[];
       server.listen((request) async {
         seen.add('${request.method} ${request.uri}');
-        if (request.method == 'POST' && request.uri.path == '/api/workspaceFiles/stat') {
+        if (request.method == 'POST' && request.uri.path == '/api/session/list') {
           final envelope = jsonDecode(await utf8.decoder.bind(request).join()) as Map;
-          final path = ((envelope['payload'] as Map)['args'] as Map)['path'];
+          request.response
+            ..headers.contentType = ContentType.json
+            ..write(
+              jsonEncode({
+                'type': 'server-response',
+                'rpcId': envelope['rpcId'],
+                'result': {
+                  'ok': true,
+                  'value': {'items': <Object?>[]},
+                },
+              }),
+            );
+        } else if (request.method == 'POST' && request.uri.path == '/api/workspaceFiles/stat') {
+          final envelope = jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+          final args = (envelope['payload'] as Map)['args'] as Map;
+          final path = args['location'] is Map ? (args['location'] as Map)['path'] : args['path'];
           request.response
             ..headers.contentType = ContentType.json
             ..write(
@@ -320,8 +335,22 @@ void main() {
         final args = ((envelope['payload'] as Map)['args'] as Map).cast<String, Object?>();
         final endpoint = request.uri.path.substring('/api/'.length);
         endpoints.add(endpoint);
-        final stat = {'absolutePath': '/w/${args['path']}', 'version': 'v', 'bytes': content.length};
-        if (endpoint == 'workspaceFiles/stat') {
+        final path = args['location'] is Map ? (args['location'] as Map)['path'] : args['path'];
+        final stat = {'absolutePath': '/w/$path', 'version': 'v', 'bytes': content.length};
+        if (endpoint == 'session/list') {
+          request.response
+            ..headers.contentType = ContentType.json
+            ..write(
+              jsonEncode({
+                'type': 'server-response',
+                'rpcId': envelope['rpcId'],
+                'result': {
+                  'ok': true,
+                  'value': {'items': <Object?>[]},
+                },
+              }),
+            );
+        } else if (endpoint == 'workspaceFiles/stat') {
           request.response
             ..headers.contentType = ContentType.json
             ..write(
@@ -383,7 +412,7 @@ void main() {
       addTearDown(() => server.close(force: true));
       final client = DshClient(DshConnection(Uri.parse('http://127.0.0.1:${server.port}')));
       expect(await client.readFileBytes('s', 'big.bin'), content);
-      expect(endpoints, ['workspaceFiles/stat', 'workspaceFiles/readBytes', 'workspaceFiles/readBytes']);
+      expect(endpoints, ['session/list', 'workspaceFiles/stat', 'workspaceFiles/readBytes', 'workspaceFiles/readBytes']);
 
       final office = await client.renderOfficePdf('s', 'deck.pptx');
       expect(utf8.decode(office.pdf), '%PDF-1.7 fake');

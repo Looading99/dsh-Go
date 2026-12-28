@@ -139,7 +139,7 @@ void main() {
 
   tearDown(() => client.close());
 
-  test('list: the root goes out as `.`', () async {
+  test('list: prefers location shape (empty path sends location)', () async {
     carrier.answers['workspaceFiles/list'] = {
       'path': '',
       'entries': [
@@ -151,8 +151,11 @@ void main() {
       'truncated': true,
     };
     final listing = await client.listWorkspace('s1', '');
-    expect(carrier.calls.single.$1, 'workspaceFiles/list');
-    expect(carrier.calls.single.$2, {'workspaceFileScopeId': 's1', 'path': '.'});
+    expect(carrier.calls.map((c) => c.$1), ['session/list', 'workspaceFiles/list']);
+    expect(carrier.calls.last.$2, {
+      'workspaceFileScopeId': 's1',
+      'location': {'path': ''},
+    });
     expect(listing.entries.map((e) => (e.name, e.type, e.size)), [
       ('lib', DshWorkspaceEntryType.directory, null),
       ('a.txt', DshWorkspaceEntryType.file, 3),
@@ -160,7 +163,7 @@ void main() {
     ]);
     expect(listing.truncated, isTrue);
     await client.listWorkspace('s1', 'lib');
-    expect(carrier.calls.last.$2['path'], 'lib');
+    expect(carrier.calls.last.$2['location'], {'path': 'lib'});
   });
 
   test('read: a line window, capped at the Host page limit', () async {
@@ -174,9 +177,9 @@ void main() {
       'eof': true,
     };
     final page = await client.readWorkspaceText('s1', 'a.txt', offset: 501, limit: 9000);
-    expect(carrier.calls.single.$2, {
+    expect(carrier.calls.last.$2, {
       'workspaceFileScopeId': 's1',
-      'path': 'a.txt',
+      'location': {'path': 'a.txt'},
       'range': {'offset': 501, 'limit': workspaceMaxPageLines},
     });
     expect((page.text, page.lines, page.eof, page.offset, page.version, page.bytes), ('x\ny', 2, true, 501, 'v1', 12));
@@ -190,9 +193,9 @@ void main() {
       'bytes': 9000,
     };
     final window = await client.readWorkspaceWindow('s1', 'x.csv', length: 3);
-    expect(carrier.calls.single.$2, {
+    expect(carrier.calls.last.$2, {
       'workspaceFileScopeId': 's1',
-      'path': 'x.csv',
+      'location': {'path': 'x.csv'},
       'options': {
         'range': {'offset': 0, 'length': 3},
       },
@@ -228,7 +231,10 @@ void main() {
     final link = carrier.links.single;
     final id = link.idOf('workspaceFiles/changes');
     expect(link.opened.last.$3, {
-      'args': {'workspaceFileScopeId': 's1', 'path': '.'},
+      'args': {
+        'workspaceFileScopeId': 's1',
+        'location': {'path': ''},
+      },
     });
     link.item(id, {'kind': 'ready'});
     link.item(id, {

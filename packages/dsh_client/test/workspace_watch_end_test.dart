@@ -14,8 +14,10 @@ class _Carrier extends DshCarrier {
   @override
   DshTracer? get tracer => null;
   @override
-  Future<RpcResult> call(String endpoint, Map<String, Object?> args, {Duration? timeout}) async =>
-      throw StateError('unexpected RPC: $endpoint');
+  Future<RpcResult> call(String endpoint, Map<String, Object?> args, {Duration? timeout}) async {
+    if (endpoint == 'session/list') return const RpcOk({'items': <Object?>[]});
+    throw StateError('unexpected RPC: $endpoint');
+  }
   @override
   Future<DshMuxLink> openLink(MuxOptions options) async {
     final link = _Link();
@@ -93,6 +95,7 @@ void main() {
     try {
       final link = await _connect(client, carrier);
       watch = client.watchWorkspace('session-1', '').listen(frames.add, onError: errors.add, onDone: () => done++);
+      await _drain();
       final id = link.idOf('workspaceFiles/changes');
       link.item(id, {'kind': 'ready'});
       link.end(id);
@@ -107,6 +110,7 @@ void main() {
 
       final nextFrames = <DshWorkspaceWatchFrame>[];
       next = client.watchWorkspace('session-1', 'next').listen(nextFrames.add, onError: errors.add);
+      await _drain();
       final nextId = link.idOf('workspaceFiles/changes');
       expect(nextId, isNot(id));
       link.item(nextId, {'kind': 'ready'});
@@ -132,6 +136,7 @@ void main() {
     try {
       final link = await _connect(client, carrier);
       watch = client.watchWorkspace('session-1', '.').listen(frames.add, onError: errors.add, onDone: () => done++);
+      await _drain();
       link.item(link.idOf('workspaceFiles/changes'), {'kind': 'ready'});
       await _drain();
       link.lose();
@@ -168,6 +173,7 @@ void main() {
     try {
       final link = await _connect(client, carrier);
       watch = client.watchWorkspace('session-1', '.').listen((_) {}, onError: errors.add, onDone: () => done++);
+      await _drain();
       link.refuse(link.idOf('workspaceFiles/changes'));
       await _drain();
       print('Host refusal: errors=${errors.length}, done=$done');

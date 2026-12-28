@@ -4,8 +4,8 @@
 /// `workspaceFiles` service (`@deepseek-ai/dsh-api-workspace-files`):
 ///
 /// * `workspaceFiles/list` — a directory's direct children (workspace-scoped;
-///   Host 0.4.0-rc.1 takes an absolute `location.path`, while older Hosts take
-///   a flat `path` and use `.` for the root; see `workspace_wire.dart`);
+///   prefers Host 0.4.0-rc.1's absolute `location.path`, falling back to flat
+///   `path` with `.` for the root on older Hosts; see `workspace_wire.dart`);
 /// * `workspaceFiles/read` — one page of a UTF-8 text file (1-based line
 ///   window, at most `maxLines` = 5000 lines and 2 MiB per page);
 /// * `workspaceFiles/readBytes` with a `range` — one byte window;
