@@ -7,11 +7,11 @@
 /// create validators, `dsh-agent-preset-registry` Remote typings,
 /// `dsh-plugin-manager` `listBundles`) and a throwaway `dsh web`.
 ///
-/// The Host has no create Remote for either: a task is made by the model's
-/// `schedule_create` tool in the conversation that will receive it, and a
-/// preset by a bundle the creator mode (`cordis` preset) writes and installs.
+/// Creation uses `schedule/create` on target-based Hosts. The model tool is
+/// reserved for legacy Hosts that lack that endpoint.
 library;
 
+import 'errors.dart';
 import 'features_api.dart';
 import 'json.dart';
 import 'plugins_api.dart';
@@ -156,6 +156,53 @@ const builtInAgentPresets = {'standard', 'ptc', 'minimal', 'cordis'};
 const agentPresetModule = '@deepseek-ai/dsh-agent-preset';
 
 extension EditorsApi on DshClient {
+  /// A new target reserves one conversation unless each run requests a fresh one.
+  Future<ScheduleTask> createSchedule({
+    required String title,
+    required String prompt,
+    required ScheduleTiming timing,
+    String? sessionId,
+    String? workspaceId,
+    bool newEachRun = false,
+  }) async {
+    final result = await rpc.call('schedule/create', {
+      'request': {
+        'title': title,
+        'prompt': prompt,
+        'timing': timing.toChange(),
+        'target': sessionId != null
+            ? {'kind': 'session', 'sessionId': sessionId}
+            : {
+                'kind': newEachRun ? 'new' : 'new_once',
+                if (workspaceId != null) 'create': {'workspaceId': workspaceId},
+              },
+      },
+    });
+    return ScheduleTask.fromJson(result) ?? (throw const DshProtocolException('schedule/create: invalid task'));
+  }
+
+  Future<ScheduleTask?> viewSchedule(String id) async {
+    final result = await rpc.call('schedule/view', {
+      'request': {'id': id},
+    });
+    if (asMap(result)?['code'] == 'schedule_not_found') return null;
+    final task = ScheduleTask.fromJson(result);
+    if (task == null || task.id != id) throw const DshProtocolException('schedule/view: invalid task');
+    return task;
+  }
+
+  Future<int> newSessionIntervalSeconds() async {
+    final limits = asMap(await rpc.call('schedule/deliveryLimits'));
+    return asInt(limits?['newSessionIntervalSeconds']) ??
+        (throw const DshProtocolException('schedule/deliveryLimits: invalid interval'));
+  }
+
+  /// Host-wide. The Host removes ended tasks only, preserving paused tasks.
+  Future<int> deleteEndedSchedules() async {
+    final result = asMap(await rpc.call('schedule/deleteInactive'));
+    return asInt(result?['deleted']) ?? (throw const DshProtocolException('schedule/deleteInactive: invalid count'));
+  }
+
   /// `schedule/update` with the stored record as `expected`: any of the
   /// name, the instruction and the run time ([timing]; omitted keeps the
   /// committed target). A rule kind may change; the Host recomputes the

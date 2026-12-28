@@ -18,6 +18,18 @@ import 'sessions_state.dart';
 /// The phone's IANA time zone (the default for new rules).
 final deviceTimeZoneProvider = FutureProvider<String>((ref) => detectDeviceTimeZone());
 
+/// The Host's minimum interval applies only to fresh conversations on every run.
+final newSessionIntervalProvider = FutureProvider.autoDispose<int?>((ref) async {
+  final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));
+  if (client == null) return null;
+  try {
+    return await client.newSessionIntervalSeconds();
+  } catch (error) {
+    if (client.isOptionalEndpointAbsent(error, 'schedule/deliveryLimits')) return null;
+    rethrow;
+  }
+});
+
 /// Workspaces of the active host (`workspace/follow` baseline); empty when
 /// the Host has none or doesn't answer in time.
 final hostWorkspacesProvider = FutureProvider.autoDispose<List<Workspace>>((ref) async {
@@ -166,5 +178,5 @@ Future<ScheduleTask> requestSchedule(
 
 /// 「立即运行」: uses the Host target-aware run API on 0.2.2; legacy Hosts
 /// retain the queued conversation prompt behavior.
-Future<void> runScheduleNow(DshClient client, ScheduleTask task, {String? timeZone}) =>
+Future<ScheduleTask?> runScheduleNow(DshClient client, ScheduleTask task, {String? timeZone}) =>
     client.runScheduledTask(task, timeZone: timeZone);

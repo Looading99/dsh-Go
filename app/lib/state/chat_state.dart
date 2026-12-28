@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../diagnostics/app_error_log.dart';
 import '../l10n/l10n.dart';
+import 'agents_state.dart' show hostSessionsProvider, sessionModelRouteProvider;
 import 'attachments.dart';
 import 'chat_error_text.dart';
 import 'connection_state.dart';
@@ -283,6 +284,11 @@ class CommandNotice {
         text: text ?? this.text,
       );
 }
+
+/// A reconnect can replace the Host release without replacing the client.
+final queueResumeAvailableProvider = FutureProvider.autoDispose.family<bool, (DshClient, MuxGeneration?)>(
+  (ref, key) => key.$1.supportsQueueResume(),
+);
 
 /// Render state for one session's conversation.
 class ChatState {
@@ -1987,8 +1993,8 @@ class ChatController extends Notifier<ChatState> {
   /// The stop key. What waits in the inbox then goes right away, as if the
   /// turn had ended: DSH keeps the inbox across a stop but starts no turn
   /// for it, so the last waiting prompt is taken out and put back, which
-  /// wakes it with the order unchanged. Resolves to what could not be put
-  /// back (the screen returns it to the composer).
+  /// Stop leaves the inbox intact for explicit resumption. Older Hosts can
+  /// only wake up if the last waiting prompt is taken out and put back.
   Future<List<PendingPrompt>> cancel() async {
     final client = _client;
     if (client == null || !_canControl || !state.running || state.stopping) return const [];
@@ -1997,12 +2003,37 @@ class ChatController extends Notifier<ChatState> {
       return const [];
     }
     final last = _waiting().lastOrNull;
-    if (last == null || !last.resendable || !await _takeOut(operation, last)) return const [];
+    if (last == null || !last.resendable || await client.supportsQueueResume()) return const [];
+    if (!_currentOperation(operation) || !await _takeOut(operation, last)) return const [];
     if (!_currentOperation(operation)) return _retireTaken([last]);
     return _putBack(operation, [last]);
   }
 
-  /// 「立即发送」: stops the running turn so [prompt] goes right away, in its
+  _ChatOperation? _resumingQueue;
+
+  // A receipt from another device cannot be restaged here. Wake the original
+  // inbox with its own order, identities and attachments after an explicit tap.
+  Future<void> _resumeQueue(_ChatOperation operation, PendingPrompt prompt) async {
+    if (_resumingQueue case final active? when _currentOperation(active)) return;
+    _resumingQueue = operation;
+    bool waiting() => _waiting().any((p) => p.inboxId == prompt.inboxId && p.requestId == prompt.requestId);
+    try {
+      if (!waiting() || state.stopping) return;
+      if (_transcript.running) {
+        if (!await _stop(operation, failure: appL10n.stateChatStopFailed) || !await _waitForIdleAfterStop(operation)) {
+          return;
+        }
+      }
+      if (!_currentOperation(operation) || _transcript.running || !waiting()) return;
+      await operation.client.resumeQueue(sessionId);
+    } catch (error) {
+      if (_currentOperation(operation)) _showError(chatError(error, action: appL10n.stateSendFailed));
+    } finally {
+      if (identical(_resumingQueue, operation)) _resumingQueue = null;
+    }
+  }
+
+  /// Legacy 「立即发送」: stops the running turn so [prompt] goes right away, in its
   /// place among what else waits (「发送」 does the same for a prompt left
   /// waiting with no turn running). It is taken out of the inbox first: gone
   /// already means the agent has read it, and nothing is stopped. After the
@@ -2012,10 +2043,17 @@ class ChatController extends Notifier<ChatState> {
   /// could not be put back (the screen returns it to the composer).
   Future<List<PendingPrompt>> sendNow(PendingPrompt prompt) async {
     final client = _client;
-    if (client == null || !_canControl || prompt.isAutomatic || prompt.inboxId == null || !prompt.resendable) {
+    if (client == null || !_canControl || prompt.isAutomatic || prompt.inboxId == null) {
       return const [];
     }
     final operation = _ChatOperation(ref, client, _syncScope);
+    final resumable = await client.supportsQueueResume();
+    if (!_currentOperation(operation)) return const [];
+    if (resumable) {
+      await _resumeQueue(operation, prompt);
+      return const [];
+    }
+    if (!prompt.resendable) return const [];
     final hostScope = _approvalScope;
     final behind = [
       for (final p in _waiting().skipWhile((p) => p.requestId != prompt.requestId).skip(1))
@@ -2251,6 +2289,15 @@ class ChatController extends Notifier<ChatState> {
     if (!owner.mounted) return false;
     final client = _client;
     if (client == null) return false;
+    // Before the first follow an opened child can be known only from the
+    // existing session list. Do not start a list read just to choose a model.
+    final listed = owner.exists(hostSessionsProvider) || owner.exists(sessionsProvider);
+    final route = listed ? owner.read(sessionModelRouteProvider(sessionId)) : client.subagentRoute(sessionId);
+    if (route == null && listed && owner.read(hostSessionsProvider)[sessionId]?.isSubagent == true) return false;
+    if (route != null) {
+      if (route.mode != SubagentMode.continuable || !client.supportsSubagentModelSelection) return false;
+      client.routeSubagent(route);
+    }
     final generation = client.mux.generation;
     final attempt = Object();
     _modelChange = attempt;
@@ -2286,7 +2333,7 @@ class ChatController extends Notifier<ChatState> {
       state = state.copyWith(model: result.selected, defaultModelSaveFailed: _defaultModelSaveFailed);
       // Old hosts do not acknowledge persistence; a fresh catalog is still
       // useful, but is never presented as proof that the default was saved.
-      ref.invalidate(modelCatalogProvider);
+      if (route == null) ref.invalidate(modelCatalogProvider);
       return current();
     } catch (e) {
       if (!current()) return false;

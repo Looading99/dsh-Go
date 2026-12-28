@@ -19,7 +19,7 @@ import '../../l10n/l10n.dart';
 import '../../remote/computer/computer_link.dart' show ComputerLink;
 import '../../remote/computer/unified_computer_link.dart' show UnifiedComputerLink;
 import '../../notify/chat_alerts.dart' show AlertKind, approvalText, questionText;
-import '../../state/agents_state.dart' show subagentParentProvider;
+import '../../state/agents_state.dart' show sessionModelSelectableProvider, subagentParentProvider;
 import '../../state/attachments.dart';
 import '../../state/balance_state.dart';
 import '../../state/chat_error_text.dart';
@@ -38,6 +38,7 @@ import '../../state/mention_state.dart';
 import '../../state/models_state.dart';
 import '../../state/new_chat_modes.dart';
 import '../../state/notify_state.dart' show isViewedChat, viewedChatProvider;
+import '../../state/question_timeout.dart';
 import '../../state/session_search.dart' show folderLabel;
 import '../../state/reply_versions_state.dart';
 import '../../state/session_modes.dart';
@@ -1444,6 +1445,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                 approval: s.openApproval,
                 question: s.questions.firstOrNull,
                 singleQuestion: s.singleQuestion != null,
+                queued: s.pending.where((p) => !p.isAutomatic && p.inboxId != null && p.queued).firstOrNull,
                 model: s.model,
                 error: s.error,
                 errorDetail: s.errorDetail,
@@ -1597,6 +1599,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     // Mirror _send for ordinary text; attachments, quotes and generation
     // stay messages even while a question is waiting.
     final answerInComposer = (chat?.singleQuestion ?? false) && approval == null && _drafts.isEmpty && quote == null;
+    final queued = chat?.queued;
+    final resumeQueue =
+        sessionId != null &&
+        conn != null &&
+        queued != null &&
+        !(chat?.running ?? false) &&
+        !(chat?.stopping ?? false) &&
+        connected &&
+        question == null &&
+        approval == null &&
+        quote == null &&
+        ref.watch(queueResumeAvailableProvider((conn.client, conn.client.mux.generation))).value == true;
     final modelDefaultWarning = sessionId != null && chat?.error == null && (chat?.defaultModelSaveFailed ?? false);
     final error = sessionId == null
         ? _localError?.text
@@ -1740,6 +1754,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                   trailing: narrow && (sessionId != null || !connected)
                       ? null
                       : ModelChip(
+                          sessionId: sessionId,
                           selection: sessionId == null ? pendingModel : chat?.model,
                           onSelected: _modelTarget(),
                           grouped: true,
@@ -1969,6 +1984,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               : null,
                           placeholder: null,
                           onSend: _send,
+                          onResumeQueue: resumeQueue ? () => _sendNow(queued) : null,
+                          onAnswerInteraction: answerInComposer && question?.timeoutId != null
+                              ? () => ref.read(questionTimeoutProvider(question!).notifier).hold()
+                              : null,
                           onSendOptions: chat?.controlReady ?? true ? _sendOptions : null,
                           onKeyEvent: _composerKey,
                           onContentInserted: connected ? _pasteContent : null,
@@ -1983,8 +2002,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                             ),
                           ),
                           keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
-                          footer: viewport.composerOpens && !isChild
+                          footer: viewport.composerOpens &&
+                                  (sessionId == null || ref.watch(sessionModelSelectableProvider(sessionId)))
                               ? ComposerModelPill(
+                                  sessionId: sessionId,
                                   selection: sessionId == null ? pendingModel : chat?.model,
                                   onSelected: _modelTarget(),
                                 )

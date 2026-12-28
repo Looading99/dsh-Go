@@ -49,6 +49,8 @@ class Composer extends StatefulWidget {
     required this.running,
     required this.onSend,
     required this.onStop,
+    this.onResumeQueue,
+    this.onAnswerInteraction,
     this.focusNode,
     this.groupId = EditableText,
     this.busy = false,
@@ -99,6 +101,8 @@ class Composer extends StatefulWidget {
   final bool sessionReady;
   final VoidCallback onSend;
   final VoidCallback onStop;
+  final VoidCallback? onResumeQueue;
+  final VoidCallback? onAnswerInteraction;
 
   /// 发送键左边的小件,40dp 高,底对齐。
   final Widget? accessory;
@@ -490,9 +494,13 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
             final fullscreen = widget.fullscreen;
             final empty = _draftEmpty.value && !widget.hasAttachments;
             final showStop = widget.running && empty;
+            final resume = empty && !showStop && widget.onResumeQueue != null;
             final enabled =
-                !widget.busy && widget.connected && widget.sessionReady && (showStop || !empty || widget.sendWhenEmpty);
-            final emptySend = empty && widget.sendWhenEmpty && !showStop;
+                !widget.busy &&
+                widget.connected &&
+                widget.sessionReady &&
+                (showStop || resume || !empty || widget.sendWhenEmpty);
+            final emptySend = empty && widget.sendWhenEmpty && !showStop && !resume;
             final waiting = widget.waiting || widget.waitHint != null;
             final hint = !widget.connected
                 ? l10n.chatConnectToSend
@@ -505,7 +513,11 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
             final leading = widget.leading;
             final accessory = widget.accessory;
 
-            final mode = showStop ? _KeyMode.stopRun : _KeyMode.send;
+            final mode = showStop
+                ? _KeyMode.stopRun
+                : resume
+                ? _KeyMode.resumeQueue
+                : _KeyMode.send;
             final keyBusy = widget.busy || (showStop && widget.stopping);
             final leadingKey = leading;
             final field = Focus(
@@ -521,6 +533,8 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 skipTraversal: true,
                 onKeyEvent: fullscreen ? null : widget.onKeyEvent,
                 child: TextField(
+                    onTap: widget.onAnswerInteraction,
+                    onChanged: widget.onAnswerInteraction == null ? null : (_) => widget.onAnswerInteraction!(),
                     groupId: widget.groupId,
                     controller: widget.controller,
                     focusNode: widget.focusNode,
@@ -578,10 +592,13 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
               enabled: enabled,
               onLongPress: mode != _KeyMode.send || !enabled ? null : widget.onSendOptions,
               onTap: () {
-                if (mode == _KeyMode.stopRun) {
-                  _stop();
-                } else {
-                  _send();
+                switch (mode) {
+                  case _KeyMode.resumeQueue:
+                    widget.onResumeQueue?.call();
+                  case _KeyMode.stopRun:
+                    _stop();
+                  case _KeyMode.send:
+                    _send();
                 }
               },
             );
@@ -904,6 +921,9 @@ enum _KeyMode {
   /// ↑ send.
   send,
 
+  /// ▶ wake an interrupted queue without restaging items.
+  resumeQueue,
+
   /// ■ stop the running turn.
   stopRun,
 }
@@ -979,6 +999,7 @@ class _SendButtonState extends State<_SendButton> {
     final keyShape = themeStyle.keyShape;
     final (icon, size, label) = switch (mode) {
       _KeyMode.send => (AppIcons.send, 20.0, widget.sendLabel ?? l10n.commonSend),
+      _KeyMode.resumeQueue => (AppIcons.play, 20.0, l10n.chatResumeQueue),
       _KeyMode.stopRun => (AppIcons.stopGenerating, 18.0, l10n.chatStopGenerating),
     };
     final button = Semantics(

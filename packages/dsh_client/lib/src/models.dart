@@ -9,6 +9,7 @@ library;
 import 'dart:convert';
 
 import 'json.dart';
+import 'plugins_api.dart' show LocalizedText;
 
 // =============================================================================
 // Content parts and messages
@@ -794,6 +795,42 @@ class ProviderGroup {
   final List<ModelInfo> models;
 }
 
+class AuxiliaryModelTask {
+  const AuxiliaryModelTask({
+    required this.id,
+    required this.settingsNs,
+    required this.label,
+    required this.defaultModel,
+    required this.defaultEffort,
+    this.notice,
+    this.rowId,
+  });
+
+  static AuxiliaryModelTask? fromJson(Object? json) {
+    final map = asMap(json);
+    if (map case {'id': final String id, 'settingsNs': final String ns} when ns == 'auxiliary-model-$id') {
+      return AuxiliaryModelTask(
+        id: id,
+        settingsNs: ns,
+        label: LocalizedText.fromJson(map['label']) ?? LocalizedText.plain(id),
+        defaultModel: asString(map['defaultModel']) ?? 'auxiliary',
+        defaultEffort: asString(map['defaultEffort']) ?? 'inherit',
+        notice: asString(map['notice']),
+        rowId: asString(map['rowId']),
+      );
+    }
+    return null;
+  }
+
+  final String id;
+  final String settingsNs;
+  final LocalizedText label;
+  final String defaultModel;
+  final String defaultEffort;
+  final String? notice;
+  final String? rowId;
+}
+
 /// `models/catalog` (older Hosts: `session/modelCatalog`).
 ///
 /// 0.2.1-rc.2 only lists providers that have a usable credential: with no
@@ -805,6 +842,9 @@ class ModelCatalog {
     required this.routableProviders,
     required this.groups,
     required this.failures,
+    this.auxiliarySlots,
+    this.auxiliaryAutomatic,
+    this.auxiliaryUsesPrimary = false,
   });
 
   factory ModelCatalog.fromJson(Object? json) {
@@ -845,6 +885,11 @@ class ModelCatalog {
         .toList(growable: false);
     return ModelCatalog(
       defaultSelection: ModelSelection.fromJson(map['default']),
+      auxiliarySlots: map['auxiliarySlots'] is List
+          ? [for (final entry in asListOrEmpty(map['auxiliarySlots'])) ?AuxiliaryModelTask.fromJson(entry)]
+          : null,
+      auxiliaryAutomatic: ModelSelection.fromJson(map['auxiliaryAutomatic']),
+      auxiliaryUsesPrimary: map['auxiliaryAutomatic'] == 'primary',
       routableProviders: asStringList(map['routableProviders']),
       groups: groups,
       failures: asListOrEmpty(map['failures'])
@@ -862,6 +907,12 @@ class ModelCatalog {
 
   /// Used by sessions that never selected a model.
   final ModelSelection? defaultSelection;
+
+  /// Null when this Host does not expose auxiliary preferences. An empty
+  /// list still permits changing the shared default.
+  final List<AuxiliaryModelTask>? auxiliarySlots;
+  final ModelSelection? auxiliaryAutomatic;
+  final bool auxiliaryUsesPrimary;
 
   /// Providers with at least one available model right now.
   final List<String> routableProviders;
@@ -1150,6 +1201,7 @@ class UserQuestionRequest {
     required this.sessionId,
     required this.questions,
     this.waitCallId,
+    this.timeoutId,
     this.timed = false,
     this.raw = const {},
   });
@@ -1162,6 +1214,7 @@ class UserQuestionRequest {
       sessionId: agentId,
       questions: asListOrEmpty(map['questions']).map(UserQuestion.fromJson).toList(growable: false),
       waitCallId: asString(wait?['callId']),
+      timeoutId: asString(asMap(map['timeout'])?['id']),
       timed: wait?['timed'] == true,
       raw: map,
     );
@@ -1173,6 +1226,9 @@ class UserQuestionRequest {
 
   /// Tool call the question card is keyed by.
   final String? waitCallId;
+
+  /// Separate from the foreground wait: the Host owns a blocking deadline.
+  final String? timeoutId;
 
   /// Foreground timed wait: claim it with `userQuestions/attachWait` before
   /// counting down; unanswered it times out and becomes `continued`.

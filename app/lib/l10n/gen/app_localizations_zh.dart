@@ -1565,6 +1565,27 @@ class L10nZh extends L10n {
   String get terminalCommandHint => '在这个对话的文件夹里打开终端';
 
   @override
+  String get auxiliaryModels => '辅助模型';
+
+  @override
+  String get auxiliaryAutomatic => '自动';
+
+  @override
+  String get auxiliaryPrimary => '跟随对话模型';
+
+  @override
+  String get auxiliaryShared => '使用默认辅助模型';
+
+  @override
+  String get auxiliaryHistory => '对话历史可能会发送给其他提供商。';
+
+  @override
+  String get auxiliaryAccess => '此模型可以批准具有完全访问权限的工具调用。';
+
+  @override
+  String get auxiliarySessionLog => '标题请求可能会发送给其他提供商。开启会话日志上传后，DeepSeek 也可能收到会话事件和环境信息。';
+
+  @override
   String get backgroundProtectionAudio => '静音音频保护';
 
   @override
@@ -2773,6 +2794,18 @@ class L10nZh extends L10n {
 
   @override
   String get botsTeamModeUnsupported => '这条连接还切换不了团队模式';
+
+  @override
+  String get botsTeamModeTitle => '团队模式';
+
+  @override
+  String get botsTeamModeDetail => '让多个智能体通过共享任务板协作，可能增加 Token 用量。此开关也会更新新对话的默认设置。';
+
+  @override
+  String get botsTeamModeDisableWarning => '关闭后，当前对话将停用共享任务工具和团队协调指令。已有队友和任务会保留，但可能降低缓存复用率并增加后续 Token 用量。';
+
+  @override
+  String get botsTeamModeDefaultFailed => '当前对话已切换，无法确认新对话的默认设置是否已保存。';
 
   @override
   String get brandXiaomi => '小米 / Redmi';
@@ -4458,6 +4491,17 @@ class L10nZh extends L10n {
   String chatHtmlFixMessage(String title, String errors) {
     return '网页「$title」运行出错：\n$errors\n请修复后重新给出完整的 HTML。';
   }
+
+  @override
+  String get chatResumeQueue => '继续发送队列';
+
+  @override
+  String chatQuestionRejectCountdown(int seconds) {
+    return '$seconds 秒后自动拒绝';
+  }
+
+  @override
+  String get chatQuestionHoldTimeout => '暂停倒计时';
 
   @override
   String get commonCancel => '取消';
@@ -13580,6 +13624,29 @@ class L10nZh extends L10n {
 
   @override
   String get selfUpdateRootHint => '仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。';
+
+  @override
+  String get scheduleEachNew => '每次都新建对话';
+
+  @override
+  String scheduleSpacing(int seconds) {
+    return '每次新建对话至少间隔 $seconds 秒';
+  }
+
+  @override
+  String get schedulePause => '暂停任务';
+
+  @override
+  String get scheduleResume => '继续任务';
+
+  @override
+  String get scheduleClearEnded => '清除已结束的任务';
+
+  @override
+  String get scheduleClearEndedHint => '将永久删除此主机上所有已结束的任务及其运行记录。暂停的任务会保留。';
+
+  @override
+  String get scheduleCreating => '正在创建任务';
 
   @override
   String get schemaDocumentationTitle => '字段说明';

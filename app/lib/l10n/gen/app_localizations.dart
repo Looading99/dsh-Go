@@ -2978,6 +2978,48 @@ abstract class L10n {
   /// **'在这个对话的文件夹里打开终端'**
   String get terminalCommandHint;
 
+  /// No description provided for @auxiliaryModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'辅助模型'**
+  String get auxiliaryModels;
+
+  /// No description provided for @auxiliaryAutomatic.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动'**
+  String get auxiliaryAutomatic;
+
+  /// No description provided for @auxiliaryPrimary.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随对话模型'**
+  String get auxiliaryPrimary;
+
+  /// No description provided for @auxiliaryShared.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用默认辅助模型'**
+  String get auxiliaryShared;
+
+  /// No description provided for @auxiliaryHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'对话历史可能会发送给其他提供商。'**
+  String get auxiliaryHistory;
+
+  /// No description provided for @auxiliaryAccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'此模型可以批准具有完全访问权限的工具调用。'**
+  String get auxiliaryAccess;
+
+  /// No description provided for @auxiliarySessionLog.
+  ///
+  /// In zh, this message translates to:
+  /// **'标题请求可能会发送给其他提供商。开启会话日志上传后，DeepSeek 也可能收到会话事件和环境信息。'**
+  String get auxiliarySessionLog;
+
   /// No description provided for @backgroundProtectionAudio.
   ///
   /// In zh, this message translates to:
@@ -5113,6 +5155,30 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'这条连接还切换不了团队模式'**
   String get botsTeamModeUnsupported;
+
+  /// No description provided for @botsTeamModeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'团队模式'**
+  String get botsTeamModeTitle;
+
+  /// No description provided for @botsTeamModeDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'让多个智能体通过共享任务板协作，可能增加 Token 用量。此开关也会更新新对话的默认设置。'**
+  String get botsTeamModeDetail;
+
+  /// No description provided for @botsTeamModeDisableWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后，当前对话将停用共享任务工具和团队协调指令。已有队友和任务会保留，但可能降低缓存复用率并增加后续 Token 用量。'**
+  String get botsTeamModeDisableWarning;
+
+  /// No description provided for @botsTeamModeDefaultFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前对话已切换，无法确认新对话的默认设置是否已保存。'**
+  String get botsTeamModeDefaultFailed;
 
   /// No description provided for @brandXiaomi.
   ///
@@ -8143,6 +8209,24 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'网页「{title}」运行出错：\n{errors}\n请修复后重新给出完整的 HTML。'**
   String chatHtmlFixMessage(String title, String errors);
+
+  /// No description provided for @chatResumeQueue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续发送队列'**
+  String get chatResumeQueue;
+
+  /// No description provided for @chatQuestionRejectCountdown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds} 秒后自动拒绝'**
+  String chatQuestionRejectCountdown(int seconds);
+
+  /// No description provided for @chatQuestionHoldTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停倒计时'**
+  String get chatQuestionHoldTimeout;
 
   /// No description provided for @commonCancel.
   ///
@@ -24817,6 +24901,48 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。'**
   String get selfUpdateRootHint;
+
+  /// No description provided for @scheduleEachNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'每次都新建对话'**
+  String get scheduleEachNew;
+
+  /// No description provided for @scheduleSpacing.
+  ///
+  /// In zh, this message translates to:
+  /// **'每次新建对话至少间隔 {seconds} 秒'**
+  String scheduleSpacing(int seconds);
+
+  /// No description provided for @schedulePause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停任务'**
+  String get schedulePause;
+
+  /// No description provided for @scheduleResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续任务'**
+  String get scheduleResume;
+
+  /// No description provided for @scheduleClearEnded.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除已结束的任务'**
+  String get scheduleClearEnded;
+
+  /// No description provided for @scheduleClearEndedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'将永久删除此主机上所有已结束的任务及其运行记录。暂停的任务会保留。'**
+  String get scheduleClearEndedHint;
+
+  /// No description provided for @scheduleCreating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在创建任务'**
+  String get scheduleCreating;
 
   /// No description provided for @schemaDocumentationTitle.
   ///

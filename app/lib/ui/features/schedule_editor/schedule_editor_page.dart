@@ -72,6 +72,7 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
   /// Create only: null = a new conversation.
   String? _sessionId;
   String? _workspaceId;
+  bool _eachRun = false;
   ModelSelection? _model;
 
   bool _saving = false;
@@ -101,6 +102,7 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
     _cron.text,
     _sessionId,
     _workspaceId,
+    _eachRun,
     _model?.provider,
     _model?.model,
     _model?.reasoningEffort,
@@ -204,7 +206,10 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
       ],
     );
     if (picked == null || !mounted) return;
-    setState(() => _sessionId = picked.isEmpty ? null : picked);
+    setState(() {
+      _sessionId = picked.isEmpty ? null : picked;
+      if (_sessionId != null) _eachRun = false;
+    });
   }
 
   Future<void> _pickWorkspace(List<Workspace> workspaces) async {
@@ -363,6 +368,32 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
     final client = authorization.client;
     String? sessionId = _sessionId;
     try {
+      // A per-chat model needs a real chat first. The Host's create spec
+      // accepts a workspace or preset, but no model selection.
+      if (sessionId == null && !_eachRun && _model != null) {
+        sessionId = await startConversation(ref, ConversationPlan(workspaceId: _workspaceId, model: _model));
+        if (!_currentSave(authorization)) return;
+        authorization.setSession(sessionId);
+      }
+      try {
+        final created = await client.createSchedule(
+          title: _title.text.trim(),
+          prompt: _prompt.text.trim(),
+          timing: draft.toTiming()!,
+          sessionId: sessionId,
+          workspaceId: _workspaceId,
+          newEachRun: _eachRun,
+        );
+        if (!mounted || !_currentSave(authorization)) return;
+        ref.invalidate(schedulesProvider);
+        Navigator.of(context).pop(created);
+        return;
+      } catch (error) {
+        // Never repeat an uncertain write, or silently replace a fresh
+        // conversation per run with a single shared conversation.
+        if (!client.isOptionalEndpointAbsent(error, 'schedule/create') || _eachRun) rethrow;
+        if (!_currentSave(authorization)) return;
+      }
       sessionId ??= await startConversation(ref, ConversationPlan(workspaceId: _workspaceId, model: _model));
       if (!_currentSave(authorization)) return;
       authorization.setSession(sessionId);
@@ -528,7 +559,7 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
     );
     final label = switch ((_saving, _isEdit)) {
       (true, true) => l10n.featuresScheduleSaving,
-      (true, false) => l10n.featuresScheduleCreating,
+      (true, false) => l10n.scheduleCreating,
       (false, true) => l10n.commonSave,
       (false, false) => l10n.commonCreate,
     };
@@ -685,6 +716,7 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
     final catalog = ref.watch(currentModelCatalogProvider);
     final existing = sessions.where((s) => s.sessionId == _sessionId).firstOrNull;
     final workspace = workspaces.where((w) => w.workspaceId == _workspaceId).firstOrNull;
+    final limit = ref.watch(newSessionIntervalProvider).value;
     final enabled = !_saving;
     final choice = resolveModelChoice(catalog, _model);
     final modelLabel = switch (choice.status) {
@@ -715,11 +747,21 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
               value: Text(workspace == null ? context.l10n.commonDefault : _workspaceTitle(workspace)),
               onTap: enabled ? () => _pickWorkspace(workspaces) : null,
             ),
-          SettingsTile(
-            title: context.l10n.featuresModel,
-            value: Text(modelLabel),
-            onTap: enabled ? () => _pickModel(choice.pickerSelection) : null,
-          ),
+          if (ref.watch(activeConnectionProvider).value?.client.supportsEndpoint('schedule/create') == true)
+            SettingsTile(
+              title: context.l10n.scheduleEachNew,
+              subtitle: limit == null ? null : context.l10n.scheduleSpacing(limit),
+              trailing: Switch.adaptive(
+                value: _eachRun,
+                onChanged: enabled ? (value) => setState(() => _eachRun = value) : null,
+              ),
+            ),
+          if (!_eachRun)
+            SettingsTile(
+              title: context.l10n.featuresModel,
+              value: Text(modelLabel),
+              onTap: enabled ? () => _pickModel(choice.pickerSelection) : null,
+            ),
         ],
       ],
     );

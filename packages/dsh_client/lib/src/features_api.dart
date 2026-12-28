@@ -40,6 +40,8 @@ class ScheduleTask {
     this.expression,
     this.lastDeliveredAt,
     this.lastDeliveryTargetSessionId,
+    this.executionActive = false,
+    this.deliveryFloorEndsAt,
     this.target,
     this.involvedSessionIds = const [],
     this.status,
@@ -91,6 +93,8 @@ class ScheduleTask {
       expression: asString(map['expression']),
       lastDeliveredAt: DateTime.tryParse(asString(last?['deliveredAt']) ?? ''),
       lastDeliveryTargetSessionId: asString(last?['targetSessionId']),
+      executionActive: map['executionActive'] == true,
+      deliveryFloorEndsAt: DateTime.tryParse(asString(map['deliveryFloorEndsAt']) ?? ''),
     );
   }
 
@@ -133,6 +137,12 @@ class ScheduleTask {
 
   /// Actual recipient of the latest inbox delivery; absent on legacy receipts.
   final String? lastDeliveryTargetSessionId;
+  final bool executionActive;
+  final DateTime? deliveryFloorEndsAt;
+
+  /// New-session destinations are not linked chats until the first delivery.
+  String? get workspaceId => asString(asMap(target?['create'])?['workspaceId']);
+  String? get cwd => asString(asMap(target?['create'])?['cwd']);
 
   /// The stored record as returned (for `schedule/update`'s `expected`).
   final Map<String, Object?> record;

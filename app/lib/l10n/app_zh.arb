@@ -921,6 +921,13 @@
   "peersWorkLook": "看看群里的任务",
   "terminalOpenFailed": "现在打不开终端",
   "terminalCommandHint": "在这个对话的文件夹里打开终端",
+  "auxiliaryModels": "辅助模型",
+  "auxiliaryAutomatic": "自动",
+  "auxiliaryPrimary": "跟随对话模型",
+  "auxiliaryShared": "使用默认辅助模型",
+  "auxiliaryHistory": "对话历史可能会发送给其他提供商。",
+  "auxiliaryAccess": "此模型可以批准具有完全访问权限的工具调用。",
+  "auxiliarySessionLog": "标题请求可能会发送给其他提供商。开启会话日志上传后，DeepSeek 也可能收到会话事件和环境信息。",
   "backgroundProtectionAudio": "静音音频保护",
   "backgroundProtectionLocation": "后台定位保护",
   "backgroundProtectionUpdateFailed": "后台保护更新失败，请查看状态后重试。",
@@ -1795,6 +1802,10 @@
   "botsTeamModeOffDone": "已关闭团队模式，队友和任务都还在",
   "botsTeamModeFailed": "没切换成，请重试",
   "botsTeamModeUnsupported": "这条连接还切换不了团队模式",
+  "botsTeamModeTitle": "团队模式",
+  "botsTeamModeDetail": "让多个智能体通过共享任务板协作，可能增加 Token 用量。此开关也会更新新对话的默认设置。",
+  "botsTeamModeDisableWarning": "关闭后，当前对话将停用共享任务工具和团队协调指令。已有队友和任务会保留，但可能降低缓存复用率并增加后续 Token 用量。",
+  "botsTeamModeDefaultFailed": "当前对话已切换，无法确认新对话的默认设置是否已保存。",
   "brandXiaomi": "小米 / Redmi",
   "brandHuawei": "华为",
   "brandHonor": "荣耀",
@@ -2966,6 +2977,16 @@
       }
     }
   },
+  "chatResumeQueue": "继续发送队列",
+  "chatQuestionRejectCountdown": "{seconds} 秒后自动拒绝",
+  "@chatQuestionRejectCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "chatQuestionHoldTimeout": "暂停倒计时",
   "commonCancel": "取消",
   "commonRetry": "重试",
   "commonClose": "关闭",
@@ -8710,6 +8731,20 @@
   "selfUpdateRootRiskAction": "用 Root 安装",
   "selfUpdateRoot": "Root",
   "selfUpdateRootHint": "仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。",
+  "scheduleEachNew": "每次都新建对话",
+  "scheduleSpacing": "每次新建对话至少间隔 {seconds} 秒",
+  "@scheduleSpacing": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "schedulePause": "暂停任务",
+  "scheduleResume": "继续任务",
+  "scheduleClearEnded": "清除已结束的任务",
+  "scheduleClearEndedHint": "将永久删除此主机上所有已结束的任务及其运行记录。暂停的任务会保留。",
+  "scheduleCreating": "正在创建任务",
   "schemaDocumentationTitle": "字段说明",
   "schemaDocumentationOverview": "概述",
   "schemaDocumentationEach": "每一项",

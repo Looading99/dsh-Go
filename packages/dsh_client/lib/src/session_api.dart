@@ -11,6 +11,7 @@ import 'agents_api.dart';
 import 'background_session_read.dart';
 import 'carrier.dart';
 import 'session_activation.dart';
+import 'session_search.dart';
 import 'connection.dart';
 import 'endpoint_compat.dart';
 import 'errors.dart';
@@ -20,6 +21,8 @@ import 'mux.dart';
 import 'rpc.dart';
 import 'rpc_envelope.dart';
 import 'workspace_upload.dart';
+
+export 'session_search.dart' show SessionSearchWindow;
 
 /// Optional Host-side narrowing, never part of the Typert arguments.
 enum SessionArchiveFilter {
@@ -436,29 +439,13 @@ class DshClient {
   Future<List<({String sessionId, String snippet})>> searchSessions(String query) async =>
       (await searchSessionsPage(query)).items;
 
-  /// `session/search`: the Host's ranked search over current user and
-  /// assistant message text, one hit per session (best match first) with a
-  /// plain-text, whitespace-normalized snippet of at most 240 code points.
-  /// At most 20 hits; [hasMore] when the Host cut the list. Matching is FTS5
-  /// `unicode61` tokens/phrases, so a CJK query only hits a whole run between
-  /// punctuation. The index is opt-in on the Host: the stock `dsh web` profile
-  /// mounts it with `openAt: never` and the call fails with `gateway/internal`
-  /// ("session search is disabled ..."). An empty or >500-char query is
-  /// `gateway/bad-request`.
-  Future<({List<({String sessionId, String snippet})> items, bool hasMore})> searchSessionsPage(String query) async {
-    final value = asMapOrEmpty(
-      await rpc.call('session/search', {
-        'request': {'query': query},
-      }),
-    );
-    final items = asListOrEmpty(value['items'])
-        .map((i) {
-          final item = asMapOrEmpty(i);
-          return (sessionId: asString(item['sessionId']) ?? '', snippet: asString(item['snippet']) ?? '');
-        })
-        .toList(growable: false);
-    return (items: items, hasMore: value['hasMore'] == true);
-  }
+  /// One ranked page from `session/searchStream` or legacy `session/search`.
+  Future<SessionSearchPage> searchSessionsPage(String query) async => (await searchSessionsWindow(query)).page;
+
+  /// Fetches a single ranked window. When `canLoadMore` is true, pass every
+  /// previously returned Session id in [seen] to continue.
+  Future<SessionSearchWindow> searchSessionsWindow(String query, {List<String>? seen}) =>
+      searchSessionWindow(this, query, seen);
 
   // ---------------------------------------------------------------------------
   // Prompting
@@ -669,6 +656,14 @@ class DshClient {
     );
   }
 
+  /// Wake the existing inbox in order without removing items or replacing
+  /// request IDs and file receipts. The Host only acknowledges admission.
+  Future<void> resumeQueue(String sessionId) async {
+    await rpc.call('session/resumeQueue', {
+      'request': {'sessionId': sessionId},
+    });
+  }
+
   /// Edits/removes/steers a still-queued prompt (`session/updateQueue`).
   Future<void> updateQueue(
     String sessionId,
@@ -780,6 +775,21 @@ class DshClient {
     'error': {'name': name, 'message': message, 'code': ?code},
   });
 
+  /// Observe a blocking question deadline. A null duration means another
+  /// observer permanently stopped the timer. The Host alone expires it.
+  Stream<Duration?> watchQuestionTimeout(String sessionId, String id) {
+    return mux.open('userQuestions/watchTimeout', {'agentId': sessionId, 'id': id}).items.map((item) {
+      final frame = asMapOrEmpty(item);
+      if (frame['held'] == true) return null;
+      final ms = asInt(frame['remainingMs']);
+      if (ms == null) throw const DshProtocolException('Invalid question timeout');
+      return Duration(milliseconds: ms);
+    });
+  }
+
+  Future<bool> holdQuestionTimeout(String sessionId, String id) async =>
+      await rpc.call('userQuestions/holdTimeout', {'agentId': sessionId, 'id': id}) == true;
+
   /// Claims a timed question wait (`userQuestions/attachWait`); items are
   /// `{remainingMs: n}`. Cancel the stream to release the claim.
   MuxStream claimQuestionWait(String sessionId, String callId) =>
@@ -865,24 +875,41 @@ class DshClient {
   }) async =>
       (await setModelResult(sessionId, provider: provider, model: model, reasoningEffort: reasoningEffort)).selected;
 
-  /// `session/selectModel`; unavailable routes fail the request. A failure to
-  /// save the next-session default does not undo an accepted session selection.
-  /// Older hosts omit [ModelSelectionResult.defaultSave].
+  /// `session/selectModel` for ordinary sessions, `subagents/selectModelByUser`
+  /// for continuable children. Child choices never set a global default.
+  /// For ordinary sessions, a failure to save the next-session default does
+  /// not undo an accepted session selection. Older hosts omit
+  /// [ModelSelectionResult.defaultSave].
   Future<ModelSelectionResult> setModelResult(
     String sessionId, {
     required String provider,
     required String model,
     String? reasoningEffort,
   }) async {
+    final selection = ModelSelection(provider: provider, model: model, reasoningEffort: reasoningEffort);
+    final child = subagentRoute(sessionId);
+    if (child != null) {
+      if (!supportsSubagentModelSelection || (await resolveSubagentMode(child)).mode != SubagentMode.continuable) {
+        throw const SubagentReadOnlyException('此子代理不支持切换模型');
+      }
+      // An unconfirmed selection may already have taken effect. Never replay
+      // this write against the ordinary (default-saving) endpoint.
+      final receipt = asMapOrEmpty(
+        await rpc.call('subagents/selectModelByUser', {
+          'request': {'childSessionId': sessionId, ...selection.toJson()},
+        }),
+      );
+      final selected = ModelSelection.fromJson(receipt['selected']);
+      if (selected == null) throw const DshProtocolException('Missing subagent model selection receipt');
+      return ModelSelectionResult(selected: selected);
+    }
     final value = asMapOrEmpty(
       await rpc.call('session/selectModel', {
-        'request': {'sessionId': sessionId, 'provider': provider, 'model': model, 'reasoningEffort': ?reasoningEffort},
+        'request': {'sessionId': sessionId, ...selection.toJson()},
       }),
     );
     return ModelSelectionResult(
-      selected:
-          ModelSelection.fromJson(value['selected']) ??
-          ModelSelection(provider: provider, model: model, reasoningEffort: reasoningEffort),
+      selected: ModelSelection.fromJson(value['selected']) ?? selection,
       defaultSave: ModelDefaultSave.fromJson(value['defaultSave']),
     );
   }

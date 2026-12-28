@@ -672,7 +672,7 @@ bool _isLowSurrogate(int unit) => unit >= 0xDC00 && unit <= 0xDFFF;
 
 typedef FallbackContentSearch = Future<({List<ContentHit> items, bool hasMore})?> Function(String query);
 
-/// `session/search` on a [DshClient], backed by the lightweight user-message
+/// `session/searchStream` or legacy `session/search` on a [DshClient], backed by the lightweight user-message
 /// and turn-outline search when the Host's SQLite index is off (`openAt: never`)
 /// or when FTS5 `unicode61` misses a CJK substring.
 class HostContentSearch implements SessionContentSearch {
@@ -685,41 +685,47 @@ class HostContentSearch implements SessionContentSearch {
   static final _unsupported = Expando<bool>('sessionContentSearchUnsupported');
   static final _rpcUnsupported = Expando<bool>('sessionSearchRpcUnsupported');
 
+  bool get _hasEndpoint => client.supportsEndpoint('session/searchStream') || client.supportsEndpoint('session/search');
+
   @override
-  bool get knownUnsupported =>
-      _unsupported[client] ?? (!client.supportsEndpoint('session/search') && fallbackSearch == null);
+  bool get knownUnsupported => _unsupported[client] ?? (!_hasEndpoint && fallbackSearch == null);
 
   @override
   void markUnsupported() => _unsupported[client] = true;
 
   @override
-  Future<({List<ContentHit> items, bool hasMore})> search(String query) => _search(query);
+  Future<({List<ContentHit> items, bool hasMore})> search(String query) async => (await _search(query)).page;
 
-  Future<_ContentPage> _search(String query, {bool Function(_ContentPage)? acceptHostPage}) async {
-    final rpcDisabled = _rpcUnsupported[client] == true || !client.supportsEndpoint('session/search');
+  Future<SessionSearchWindow> _search(String query, {bool Function(_ContentPage)? acceptHostPage}) async {
+    final rpcDisabled = _rpcUnsupported[client] == true || !_hasEndpoint;
     if (!rpcDisabled) {
-      final _ContentPage page;
+      final SessionSearchWindow window;
       try {
-        page = await client.searchSessionsPage(query);
+        window = await client.searchSessionsWindow(query);
       } catch (error) {
         if (!isContentSearchUnsupported(error)) rethrow;
         _rpcUnsupported[client] = true;
         final fallback = await fallbackSearch?.call(query);
-        if (fallback != null) return fallback;
+        if (fallback != null) return (page: fallback, canLoadMore: false);
         rethrow;
       }
+      final page = window.page;
       final supplement = fallbackSearch;
-      if (supplement == null || page.hasMore || page.items.length >= _contentPageLimit || !_han.hasMatch(query)) {
-        return page;
+      if (window.canLoadMore ||
+          supplement == null ||
+          page.hasMore ||
+          page.items.length >= _contentPageLimit ||
+          !_han.hasMatch(query)) {
+        return window;
       }
-      if (acceptHostPage?.call(page) == false) return page;
+      if (acceptHostPage?.call(page) == false) return window;
       final _ContentPage? extra;
       try {
         extra = await supplement(query);
       } catch (_) {
-        return page;
+        return window;
       }
-      if (extra == null) return page;
+      if (extra == null) return window;
       final seen = {for (final hit in page.items) hit.sessionId};
       final items = [
         ...page.items,
@@ -727,12 +733,15 @@ class HostContentSearch implements SessionContentSearch {
           if (seen.add(hit.sessionId)) hit,
       ];
       return (
-        items: items.take(_contentPageLimit).toList(),
-        hasMore: extra.hasMore || items.length > _contentPageLimit,
+        page: (
+          items: items.take(_contentPageLimit).toList(),
+          hasMore: extra.hasMore || items.length > _contentPageLimit,
+        ),
+        canLoadMore: false,
       );
     }
     final fallback = await fallbackSearch?.call(query);
-    if (fallback != null) return fallback;
+    if (fallback != null) return (page: fallback, canLoadMore: false);
     throw const DshRemoteException('gateway/internal', 'session search is disabled');
   }
 }
@@ -808,7 +817,12 @@ Future<({List<ContentHit> items, bool hasMore})?> _searchHostUserCorpus(Ref ref,
 /// query service not mounted, method missing) rather than a passing failure.
 bool isContentSearchUnsupported(Object error) {
   if (error is! DshRemoteException) return false;
-  const codes = {'gateway/method-unavailable', 'gateway/service-unavailable', 'gateway/lookup-unavailable'};
+  const codes = {
+    'session/search-disabled',
+    'gateway/method-unavailable',
+    'gateway/service-unavailable',
+    'gateway/lookup-unavailable',
+  };
   if (codes.contains(error.code)) return true;
   final message = error.message.toLowerCase();
   return message.contains('search is disabled') ||
@@ -841,6 +855,8 @@ enum ContentSearchStatus {
   failed,
 }
 
+enum SearchContinuation { none, available, loading, failed }
+
 class SessionSearchState {
   const SessionSearchState({
     this.text = '',
@@ -850,6 +866,7 @@ class SessionSearchState {
     this.content = ContentSearchStatus.idle,
     this.hits = const [],
     this.hasMore = false,
+    this.continuation = SearchContinuation.none,
   });
 
   /// Field text, including an IME composition in progress.
@@ -866,8 +883,9 @@ class SessionSearchState {
   final ContentSearchStatus content;
   final List<ContentHit> hits;
 
-  /// The Host cut its hit list (20 sessions).
+  /// More matches existed. Legacy and local searches may still be capped.
   final bool hasMore;
+  final SearchContinuation continuation;
 
   SessionSearchState copyWith({
     String? text,
@@ -877,6 +895,7 @@ class SessionSearchState {
     ContentSearchStatus? content,
     List<ContentHit>? hits,
     bool? hasMore,
+    SearchContinuation? continuation,
   }) => SessionSearchState(
     text: text ?? this.text,
     committed: committed ?? this.committed,
@@ -885,6 +904,7 @@ class SessionSearchState {
     content: content ?? this.content,
     hits: hits ?? this.hits,
     hasMore: hasMore ?? this.hasMore,
+    continuation: continuation ?? (hasMore == false ? SearchContinuation.none : this.continuation),
   );
 }
 
@@ -938,6 +958,34 @@ class SessionSearchController extends Notifier<SessionSearchState> {
     if (state.content == ContentSearchStatus.failed) _schedule(state.contentQuery, force: true);
   }
 
+  /// One explicit action fetches at most one additional Host window.
+  Future<void> loadMore() async {
+    if (state.composing ||
+        state.content != ContentSearchStatus.ready ||
+        (state.continuation != SearchContinuation.available && state.continuation != SearchContinuation.failed)) {
+      return;
+    }
+    final backend = ref.read(sessionContentSearchProvider);
+    if (backend is! HostContentSearch) return;
+    final generation = _generation;
+    final prior = state.hits;
+    final seen = [for (final hit in prior) hit.sessionId];
+    final query = state.contentQuery;
+    state = state.copyWith(continuation: SearchContinuation.loading);
+    try {
+      final window = await backend.client.searchSessionsWindow(query, seen: seen).timeout(timeout);
+      if (!ref.mounted || generation != _generation) return;
+      state = state.copyWith(
+        hits: [...prior, ...window.page.items],
+        hasMore: window.page.hasMore,
+        continuation: window.canLoadMore ? SearchContinuation.available : SearchContinuation.none,
+      );
+    } catch (_) {
+      if (!ref.mounted || generation != _generation) return;
+      state = state.copyWith(continuation: SearchContinuation.failed);
+    }
+  }
+
   void _schedule(String query, {bool force = false}) {
     if (!force && sameSearchQuery(query, state.contentQuery) && state.content != ContentSearchStatus.idle) return;
     _timer?.cancel();
@@ -982,16 +1030,22 @@ class SessionSearchController extends Notifier<SessionSearchState> {
 
       final search = backend is HostContentSearch
           ? backend._search(query, acceptHostPage: acceptHostPage)
-          : backend.search(query);
-      final page = await search.timeout(
+          : backend.search(query).then((page) => (page: page, canLoadMore: false));
+      final window = await search.timeout(
         timeout,
         onTimeout: () {
           expired = true;
-          return hostPage ?? (throw TimeoutException('Future not completed', timeout));
+          final page = hostPage ?? (throw TimeoutException('Future not completed', timeout));
+          return (page: page, canLoadMore: false);
         },
       );
       if (!ref.mounted || generation != _generation) return;
-      state = state.copyWith(content: ContentSearchStatus.ready, hits: page.items, hasMore: page.hasMore);
+      state = state.copyWith(
+        content: ContentSearchStatus.ready,
+        hits: window.page.items,
+        hasMore: window.page.hasMore,
+        continuation: window.canLoadMore ? SearchContinuation.available : SearchContinuation.none,
+      );
     } catch (error) {
       if (!ref.mounted || generation != _generation) return;
       if (isContentSearchUnsupported(error)) {
@@ -1017,6 +1071,7 @@ class SessionSearchView {
     this.results = SessionSearchResults.empty,
     this.content = ContentSearchStatus.idle,
     this.hasMore = false,
+    this.continuation = SearchContinuation.none,
   });
 
   /// The query [results] are for (trimmed); empty = nothing typed yet.
@@ -1028,6 +1083,7 @@ class SessionSearchView {
 
   /// The Host had more content hits than it returned.
   final bool hasMore;
+  final SearchContinuation continuation;
 }
 
 /// Results for [state]. While an IME composition is in progress the full text
@@ -1062,6 +1118,7 @@ SessionSearchView buildSessionSearchView(
       ),
       content: content,
       hasMore: sameQuery && state.hasMore,
+      continuation: sameQuery ? state.continuation : SearchContinuation.none,
     );
   }
 

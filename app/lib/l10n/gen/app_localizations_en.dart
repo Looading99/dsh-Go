@@ -1638,6 +1638,28 @@ class L10nEn extends L10n {
   String get terminalCommandHint => 'Open the terminal in this chat\'s folder';
 
   @override
+  String get auxiliaryModels => 'Auxiliary models';
+
+  @override
+  String get auxiliaryAutomatic => 'Automatic';
+
+  @override
+  String get auxiliaryPrimary => 'Use conversation model';
+
+  @override
+  String get auxiliaryShared => 'Use default auxiliary model';
+
+  @override
+  String get auxiliaryHistory => 'Another provider may receive conversation history.';
+
+  @override
+  String get auxiliaryAccess => 'This model can approve tool calls with full access.';
+
+  @override
+  String get auxiliarySessionLog =>
+      'Another provider may receive title requests. If session log uploads are enabled, DeepSeek may also receive session events and environment details.';
+
+  @override
   String get backgroundProtectionAudio => 'Silent audio protection';
 
   @override
@@ -2908,6 +2930,20 @@ class L10nEn extends L10n {
 
   @override
   String get botsTeamModeUnsupported => 'This connection can\'t switch team mode yet';
+
+  @override
+  String get botsTeamModeTitle => 'Team mode';
+
+  @override
+  String get botsTeamModeDetail =>
+      'Agents coordinate work on a shared task board. This may use more tokens. This switch also updates the default for new chats.';
+
+  @override
+  String get botsTeamModeDisableWarning =>
+      'Turning this off disables shared task tools and coordination instructions for this chat. Teammates and tasks stay, but cache reuse may drop and token usage may rise.';
+
+  @override
+  String get botsTeamModeDefaultFailed => 'This chat was updated. The default for new chats could not be confirmed.';
 
   @override
   String get brandXiaomi => 'Xiaomi / Redmi';
@@ -4735,6 +4771,17 @@ class L10nEn extends L10n {
   String chatHtmlFixMessage(String title, String errors) {
     return 'The page “$title” hit errors:\n$errors\nPlease fix them and give the complete HTML again.';
   }
+
+  @override
+  String get chatResumeQueue => 'Resume queue';
+
+  @override
+  String chatQuestionRejectCountdown(int seconds) {
+    return 'Automatic rejection in ${seconds}s';
+  }
+
+  @override
+  String get chatQuestionHoldTimeout => 'Stop countdown';
 
   @override
   String get commonCancel => 'Cancel';
@@ -14294,6 +14341,30 @@ class L10nEn extends L10n {
   @override
   String get selfUpdateRootHint =>
       'Installs only verified updates of this app, as UID 0. Your root manager may ask for access.';
+
+  @override
+  String get scheduleEachNew => 'New chat on every run';
+
+  @override
+  String scheduleSpacing(int seconds) {
+    return 'At least $seconds seconds between new chats';
+  }
+
+  @override
+  String get schedulePause => 'Pause task';
+
+  @override
+  String get scheduleResume => 'Resume task';
+
+  @override
+  String get scheduleClearEnded => 'Clear ended tasks';
+
+  @override
+  String get scheduleClearEndedHint =>
+      'Permanently delete all ended tasks and their history on this host? Paused tasks will be kept.';
+
+  @override
+  String get scheduleCreating => 'Creating task';
 
   @override
   String get schemaDocumentationTitle => 'Field descriptions';
