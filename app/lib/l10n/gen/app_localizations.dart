@@ -24200,6 +24200,18 @@ abstract class L10n {
   /// **'已在这台手机上生成密钥'**
   String get remoteSshKeyGenerated;
 
+  /// No description provided for @remoteErrDshPublicUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'远端 DSH 输出了非本机地址，无法通过 SSH 隧道连接'**
+  String get remoteErrDshPublicUrl;
+
+  /// No description provided for @remoteErrDshPublicUrlDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'启动日志输出的地址是 {url}，而不是 http://127.0.0.1:<端口>。\n通常是因为远端 web profile 配置了 publicUrl。\n请移除 publicUrl，或在启动命令中通过 --patch 覆盖 web-runtime（去掉 publicUrl，并保持 printUrl: true、openBrowser: false）。'**
+  String remoteErrDshPublicUrlDetail(String url);
+
   /// No description provided for @remotePairTitle.
   ///
   /// In zh, this message translates to:

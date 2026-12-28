@@ -4018,6 +4018,8 @@
   "remoteRegenerateKeyBody": "The old public key stops working immediately. Add the new public key to the host's ~/.ssh/authorized_keys and remove the old one.",
   "remoteErrGenerateKey": "Couldn't generate a key: {error}",
   "remoteSshKeyGenerated": "Key generated on this phone",
+  "remoteErrDshPublicUrl": "Remote DSH printed a non-loopback URL and can't be reached over the SSH tunnel",
+  "remoteErrDshPublicUrlDetail": "Startup log printed {url} instead of http://127.0.0.1:<port>.\nThis usually means publicUrl is set in the remote web profile.\nRemove publicUrl, or pass --patch in the launch command to override web-runtime without publicUrl (keeping printUrl: true and openBrowser: false).",
   "remotePairTitle": "Pair a computer",
   "remotePairSubtitle": "No Remote account needed; your DeepSeek password and tokens are never sent.",
   "remotePairNeedsDeepSeek": "Sign in to DeepSeek first",

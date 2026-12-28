@@ -124,6 +124,9 @@ class RemoteDshBootstrap {
       final probe = await this.probe();
       if (probe.reusable) {
         final url = DshLaunchUrl.tryParse(probe.launchLine!)!;
+        if (!_isLoopbackLaunchUrl(url.baseUri)) {
+          throw _nonLoopbackLaunchUrlError(url.baseUri);
+        }
         onDetail?.call(appL10n.remoteBootstrapReusePort(url.baseUri.port));
         return RemoteDshEndpoint(
           port: url.baseUri.port,
@@ -450,6 +453,9 @@ fi''');
     }
     final parsed = url == null ? null : DshLaunchUrl.tryParse(url);
     if (parsed != null) {
+      if (!_isLoopbackLaunchUrl(parsed.baseUri)) {
+        throw _nonLoopbackLaunchUrlError(parsed.baseUri);
+      }
       return RemoteDshEndpoint(port: parsed.baseUri.port, token: parsed.token, pid: pid, home: home, dshPath: dsh);
     }
     final tail = redactTokens(log.where((l) => l.trim().isNotEmpty).join('\n')).trim();
@@ -489,6 +495,16 @@ fi''');
       ].join('\n'),
     );
   }
+
+  static bool _isLoopbackLaunchUrl(Uri uri) =>
+      uri.scheme == 'http' &&
+      (uri.host == '127.0.0.1' || uri.host == 'localhost' || uri.host == '::1');
+
+  static HostLinkError _nonLoopbackLaunchUrlError(Uri uri) => HostLinkError(
+    HostLinkErrorKind.dshStartFailed,
+    appL10n.remoteErrDshPublicUrl,
+    detail: appL10n.remoteErrDshPublicUrlDetail(uri.toString()),
+  );
 
   static HostLinkError _sharedInstanceError() => HostLinkError(
     HostLinkErrorKind.dshStartFailed,

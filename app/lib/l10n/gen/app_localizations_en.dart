@@ -13930,6 +13930,14 @@ class L10nEn extends L10n {
   String get remoteSshKeyGenerated => 'Key generated on this phone';
 
   @override
+  String get remoteErrDshPublicUrl => 'Remote DSH printed a non-loopback URL and can\'t be reached over the SSH tunnel';
+
+  @override
+  String remoteErrDshPublicUrlDetail(String url) {
+    return 'Startup log printed $url instead of http://127.0.0.1:<port>.\nThis usually means publicUrl is set in the remote web profile.\nRemove publicUrl, or pass --patch in the launch command to override web-runtime without publicUrl (keeping printUrl: true and openBrowser: false).';
+  }
+
+  @override
   String get remotePairTitle => 'Pair a computer';
 
   @override

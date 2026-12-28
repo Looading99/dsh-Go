@@ -76,6 +76,60 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
       expect(endpoint.dshPath, '/opt/homebrew/bin/dsh');
     });
 
+    test('start output: rejects non-loopback or https launch URLs without leaking token', () {
+      for (final line in [
+        'dsh web: https://example.com:8443/?token=secret-tok',
+        'dsh web: http://example.com:3080/?token=secret-tok',
+        'dsh web: https://127.0.0.1:41234/?token=secret-tok',
+      ]) {
+        expect(
+          () => RemoteDshBootstrap.parseStart(
+            RemoteExecResult(0, 'DSHAPP home /h\nDSHAPP started 10\nDSHAPP url $line\n', ''),
+          ),
+          throwsA(
+            isA<HostLinkError>()
+                .having((e) => e.kind, 'kind', HostLinkErrorKind.dshStartFailed)
+                .having((e) => e.retryable, 'retryable', isFalse)
+                .having((e) => e.detail, 'detail', contains('publicUrl'))
+                .having((e) => e.detail, 'detail', isNot(contains('secret-tok'))),
+          ),
+        );
+      }
+    });
+
+    test('start output: accepts localhost and IPv6 loopback launch URLs', () {
+      for (final line in [
+        'dsh web: http://localhost:51235/?token=tok-local',
+        'dsh web: http://[::1]:51236/?token=tok-v6',
+      ]) {
+        final endpoint = RemoteDshBootstrap.parseStart(
+          RemoteExecResult(0, 'DSHAPP home /h\nDSHAPP started 10\nDSHAPP url $line\n', ''),
+        );
+        expect(endpoint.port, isPositive);
+      }
+    });
+
+    test('ensureRunning: rejects reused instance with non-loopback launch URL', () {
+      final b = RemoteDshBootstrap(
+        _StaticProbeShell(
+          'DSHAPP home /h\n'
+          'DSHAPP alive 42\n'
+          'DSHAPP samecmd\n'
+          'DSHAPP url dsh web: https://example.com:8443/?token=secret-tok\n',
+        ),
+      );
+      expect(
+        b.ensureRunning,
+        throwsA(
+          isA<HostLinkError>()
+              .having((e) => e.kind, 'kind', HostLinkErrorKind.dshStartFailed)
+              .having((e) => e.retryable, 'retryable', isFalse)
+              .having((e) => e.detail, 'detail', contains('https://example.com:8443'))
+              .having((e) => e.detail, 'detail', isNot(contains('secret-tok'))),
+        ),
+      );
+    });
+
     test('start output: missing dsh is a helpful, non-retryable error', () {
       expect(
         () => RemoteDshBootstrap.parseStart(const RemoteExecResult(127, 'DSHAPP home /h\nDSHAPP nodsh\n', '')),
@@ -406,4 +460,13 @@ class _WindowsShell extends LocalProcessShell implements RemotePlatformShell {
 
   @override
   bool get windowsHost => true;
+}
+
+class _StaticProbeShell implements RemoteShell {
+  _StaticProbeShell(this.stdout);
+
+  final String stdout;
+
+  @override
+  Future<RemoteExecResult> run(String command, {Duration? timeout}) async => RemoteExecResult(0, stdout, '');
 }
