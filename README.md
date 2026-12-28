@@ -1,39 +1,44 @@
 # dsh-go-slim
 
-dsh-go 的精简个人分支：**仅 Android、仅连接远程主机**，基于 dsh-go 2.3.3。
+**dsh-go 的精简 Android 分支：只连接远程主机，不内置本机运行环境。**
 
-完整的裁剪范围和相对上游的行为变化见 [docs/fork-changes.md](docs/fork-changes.md)；其他文档不再重复维护这份清单。
+基于 `dsh-go 2.3.3`（主分支 `main`），去掉了移动端本机引擎、非 Android 平台与周边娱乐功能，保留核心对话和工作流，并优先跟进最新 DSH Host 协议。
 
-## 保留范围
+> 完整删改清单见 [docs/fork-changes.md](docs/fork-changes.md)。
 
-- Android 上的 Flutter 原生界面与 DSH 对话。
-- 子代理、Agent 团队与 Agent 预设。
-- 远程主机连接（SSH、DSH Relay、已配对电脑）。
-- 插件市场、主题包、分享、通知、终端、工作区、自动化任务与更新。
+## 主要特点
+
+- **轻量纯粹**：只保留 Android 端与远程主机连接（SSH / DSH Relay / 已配对电脑），无 PRoot / Ubuntu。
+- **核心能力齐全**：DSH 对话、子代理 / Agent 团队 / 预设、模型与辅助模型、插件市场、主题包、分享、通知、终端、工作区、自动化任务。
+- **可与原版并装**：独立包名 `io.github.ccch1mneyyy.dsh_app.slim`（「DSH Go Slim」），不影响原版 DSH Go。
+- **优先支持新协议**：适配 DSH Host `0.4.0-rc.1`，协议兼容路径优先走新版本。
+
+## 安装与更新
+
+- 从 [GitHub Releases](https://github.com/Looading99/dsh-Go/releases) 下载最新 `arm64` APK 安装即可。
+- 首次打开直接进入「远程主机」，支持密码、导入私钥，或 App 内**生成 Ed25519 密钥**登录 SSH。
+- 应用内检查更新同样读取本仓库的 GitHub Releases，支持普通安装、Shizuku 和 Root（仅作为自更新通道，不提供命令控制台）。
 
 ## 文档
 
-- [相对上游的改动](docs/fork-changes.md)
-- [架构与代码地图](docs/architecture.md)
-- [使用指南](docs/guide/README.md)
+- [相对上游的改动](docs/fork-changes.md)：概述 + 详细删改与兼容性说明
+- [架构与代码地图](docs/architecture.md)：目录结构、启动链与功能文件索引
+- [当前版使用说明（中文）](app/assets/skills/dsh-go-guide/zh.md) / [English](app/assets/skills/dsh-go-guide/en.md)：App 内置精简指南
+- [上游使用指南](docs/guide/README.md)：部分页面仍描述上游功能，冲突时以 [docs/fork-changes.md](docs/fork-changes.md) 与源码为准
 
-使用指南与设计稿中保留了部分上游页面；当前可用范围和删除项以 [docs/fork-changes.md](docs/fork-changes.md) 及源码为准。
+## 本地构建
 
-## 构建
-
-在 WSL / Linux 中准备好 Flutter Android 工具链后：
+在 WSL / Linux 准备好 Flutter Android 工具链后：
 
 ```bash
 source tooling/env.sh
 bash tooling/build-apk.sh -f arm64
 ```
 
-默认构建使用分支自己的 Android 包名 `io.github.ccch1mneyyy.dsh_app.slim`（桌面名称「DSH Go Slim」），可与原版 DSH Go 并装。本机开发测试可用 `bash tooling/build-apk.sh --side -f arm64` 构建「DSH Go Slim 测试」旁路包（`.slim.test`）。
-
-## 发布与更新
-
-应用内更新读取本 fork 的 GitHub Releases：<https://github.com/Looading99/dsh-Go/releases>。发版时先改 `app/pubspec.yaml` 的版本名，运行 `bash tooling/build-apk.sh -f arm64` 和 `python3 tooling/release_assets.py --version <版本> --notes <notes.md> --delta-from 0`，再推送 tag `v<版本>` 并用 `gh release create` 上传 `dist/` 中的 `update.json`、`SHA256SUMS`、`dsh-go-<版本>-arm64.apk`。Release 必须是正式发布（不能 draft 或 pre-release）。发布前需在 `app/android/key.properties` 配置专用 release keystore（未入库，切勿提交）；没有它构建会回退到 debug 签名。
+- 默认构建 `.slim` 正式包；开发测试可用 `bash tooling/build-apk.sh --side -f arm64` 构建 `.slim.test` 旁路包。
+- 发版步骤：更新 `app/pubspec.yaml` 版本号 → 构建 arm64 APK → 运行 `python3 tooling/release_assets.py --version <版本> --notes <notes.md> --delta-from 0` → 推送 tag `v<版本>` → 发布正式 GitHub Release（非 draft / pre-release）并上传 `dist/` 下的 `update.json`、`SHA256SUMS` 与 APK。
+- 正式签名需提前配置未入库的 `app/android/key.properties`（缺失时会静默回退到 debug 签名，**切勿提交密钥或配置**）。
 
 ## 许可
 
-许可证与上游一致，详见 [LICENSE](LICENSE)。
+与上游一致，详见 [LICENSE](LICENSE)。

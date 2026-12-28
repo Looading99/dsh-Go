@@ -49,10 +49,10 @@ app/lib/main.dart
 
 | 功能 | 入口 / 状态 / 适配 |
 |---|---|
-| DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/state/chat_state.dart` |
-| 子代理 / Agent 团队 | `app/lib/ui/agents/team_page.dart`、`app/lib/state/agents_state.dart` |
+| DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/state/chat_state.dart`、`app/lib/state/question_timeout.dart` |
+| 子代理 / Agent 团队 | `app/lib/ui/agents/team_page.dart`、`app/lib/ui/chat/model_team_option.dart`、`app/lib/state/agents_state.dart` |
 | Agent 预设 | `app/lib/ui/features/agent_presets_page.dart`、`app/lib/state/preset_editor_state.dart` |
-| 模型供应商 | `app/lib/ui/providers/`、`app/lib/state/providers_state.dart` |
+| 模型供应商 / 辅助模型 | `app/lib/ui/providers/`（含 `auxiliary_models_page.dart`）、`app/lib/state/providers_state.dart`、`app/lib/state/models_state.dart` |
 | 引擎参数 | `app/lib/ui/engine_settings/`、`app/lib/state/engine_settings_state.dart` |
 | 插件市场 | `app/lib/ui/plugins/`、`app/lib/state/plugins_state.dart` |
 | 主题包 | `app/lib/themes/`、`app/lib/state/appearance_state.dart` |
@@ -63,6 +63,7 @@ app/lib/main.dart
 | 通知 | `app/lib/notify/`、`app/lib/state/notify_state.dart` |
 | 更新 | `app/lib/ui/update/`、`app/lib/state/update_state.dart` |
 | 终端 | `app/lib/ui/terminal/`、`app/lib/state/terminal_state.dart` |
+| 协议适配（新协议优先） | `packages/dsh_client/lib/src/workspace_wire.dart`、`packages/dsh_client/lib/src/session_search.dart` |
 | 设置索引 | `app/lib/ui/settings/index/spots.dart`、`app/lib/ui/settings/settings_screen.dart` |
 | 全部功能 | `app/lib/ui/features/feature_catalog.dart` |
 | 本地化 | `app/lib/l10n/parts/`（`tool/l10n_merge.py` 生成 `lib/l10n/gen/`） |

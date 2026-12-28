@@ -2,7 +2,7 @@
 
 > dsh-go 2.3.3
 
-> 裁剪范围与删除项见仓库根目录的 `docs/fork-changes.md`；本指南部分页面沿用上游内容，若与该清单或源码冲突，以清单和源码为准。
+> 裁剪范围与删除项见 [docs/fork-changes.md](../fork-changes.md)；本指南部分页面沿用上游内容，若与该清单或源码冲突，以清单和源码为准。当前 Android 远程客户端的精简说明见 [中文](../../app/assets/skills/dsh-go-guide/zh.md) / [English](../../app/assets/skills/dsh-go-guide/en.md)。
 
 ## 中文
 

@@ -9,7 +9,7 @@ dsh-go-slim：Android-only 的 dsh-Go 精简分支（只连远程主机）；Flu
 2. **定 Non-goals**：最小改动；不重构无关代码、不手改生成物、不加无触发条件防御。
 3. **联动验真**：跑垂线验证；改目录、通道、协议或生成链同步 `docs/architecture.md`，跑 `python3 tooling/check_docs_hygiene.py`。
 
-## 高频验证（CI 看 `.github/workflows/ci.yml` `CI OK`，不代真机）
+## 高频验证（本 fork 已移除 `.github/workflows/`，本地按需运行，不代真机）
 
 | 改动面 | 命令 |
 |---|---|
@@ -21,8 +21,8 @@ dsh-go-slim：Android-only 的 dsh-Go 精简分支（只连远程主机）；Flu
 
 ## 硬红线
 
-- **禁外部 PR（最高）**：不收/不合外部 PR，关闭并引导开 Issue（`.github/workflows/pr-gate.yml`）；未要求不建 PR。
-- **源码与生成物**：禁手改 `app/build/`、`.dart_tool/`、`app/lib/l10n/gen/`、`app/assets/skills/`（`dsh-go-guide/` 除外，是手写精简指南）、`sdk/plugin-kit/types/`、`replay_viewer.g.dart`；改 `app/lib/l10n/parts/*_zh.arb` 与 `*_en.arb`、`sdk/plugin-kit/skill/` 跑生成器；`README`/`CONTRIBUTING`/`SECURITY` 中英同步。
+- **禁外部 PR（最高）**：不收/不合外部 PR，关闭并引导开 Issue；未要求不建 PR。
+- **源码与生成物**：禁手改 `app/build/`、`.dart_tool/`、`app/lib/l10n/gen/`、`app/assets/skills/`（`dsh-go-guide/` 除外，是手写精简指南）、`sdk/plugin-kit/types/`、`replay_viewer.g.dart`；改 `app/lib/l10n/parts/*_zh.arb` 与 `*_en.arb`、`sdk/plugin-kit/skill/` 跑生成器；顶层仅维护中文 `README.md`；`CONTRIBUTING`/`SECURITY` 保持中英同步。
 - **协议与危险操作**：改客户端/桥/插件查对端兼容；删会话/权限/凭据以 Host 为准，失败给稳定错误码不吞错。
 - **真机**：Android 操控/更新须真机，缺引擎写「未运行」。
 - **凭据隐私**：禁录/显/入库密钥/token/cookie/`DSH_OHOS_SIGN`；诊断包外发人工复核。
