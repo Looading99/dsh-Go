@@ -48,10 +48,11 @@
 - **移除本机引擎**：PRoot / Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页与 root 终端已删除。`HostKind.local` 仅作为「尚未选择远程主机」的占位，不是可切换模式；依赖本机运行环境的入口与旧数据不做迁移。
 - **移除 Android Shell 与 ADB 自连**：Android Shell 页面、开关、风险提示、Shizuku / Root 命令执行链和 `android_shell` 工具已删除；ADB 后端与配对 UI、自更新本机 ADB 路线与端口输入、后台 ADB starter / 配对通知 / 密钥存储，以及 `libadb-android`、Conscrypt、BouncyCastle 依赖与对应清单项一并移除。
 - **Android 原生与 bridge 裁剪**：Android 原生删除 companion、pet、speech、voice 代码及测试与 `DshService`（保留更新、分享、通知）；bridge 删除 companion、speech、agents、hive 和 usage 路由 / 计数，保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
-- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `74 parts / 5611 keys`）。
+- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `74 parts / 5613 keys`）。
 
 ### 4. 新增功能与行为调整
 
+- **SSH 托管启动 URL 校验**：托管模式解析启动与复用日志中的 URL 时仅放行 `http://` 且 host 为 `127.0.0.1` / `localhost` / `::1`；遇 `https://` 或非回环地址（如远端 `web` profile 配了 `publicUrl`）时直接拦截并给出排查提示（不泄露 token），不再误转发到错误端口报 `Connection reset by peer`。
 - **SSH 生成 Ed25519 密钥**：SSH 主机新增「生成密钥」登录方式；私钥仅写入手机安全存储，不显示、不导出，页面只提供可复制 / 分享的公钥；密码和导入私钥保留，App 不改主机文件。
 - **轻量化版本号通道**：版本号改由 `AppDetailsPlugin`（`dsh/app_info`）提供，不再借用 `UsagePlugin`。
 - **模型权威显示**：首页与输入栏模型胶囊、会话概览和自动化任务编辑页共用 `ModelChoice / resolveModelChoice`——目录无可用模型时显示「暂无可用模型」；显式选择不在目录时显示「模型名 · 不可用」并隐藏思考深度；目录未确认时保留会话记录的选择名。
