@@ -132,24 +132,40 @@ void main() {
       expect(forkPointAfterReply(events, 2), 3);
     });
 
-    test('not when something visible follows the reply in its turn', () {
-      final tool = [
+    test('trailing tools, retries, empty replies and error endings keep the turn/end cut', () {
+      final toolCall = [
         _reply(1, 'let me look', toolCall: true),
         _event(2, 'tool/call', {'turn': 1}),
         _turnEnd(3, 'completed'),
       ];
-      expect(forkPointAfterReply(tool, 1), isNull);
-      final laterStep = [_reply(1, 'first'), _reply(2, 'second'), _turnEnd(3, 'completed')];
-      expect(forkPointAfterReply(laterStep, 1), isNull);
-      expect(forkPointAfterReply(laterStep, 2), 3);
-      final failed = [_reply(1, 'text'), _turnEnd(2, 'error')];
-      expect(forkPointAfterReply(failed, 1), isNull);
+      expect(forkPointAfterReply(toolCall, 1), 3);
+      final toolResult = [
+        _reply(1, 'text'),
+        _event(2, 'tool/result', {'turn': 1}),
+        _turnEnd(3, 'completed'),
+      ];
+      expect(forkPointAfterReply(toolResult, 1), 3);
+      final emptyReply = [_reply(1, 'text'), _reply(2, ''), _turnEnd(3, 'completed')];
+      expect(forkPointAfterReply(emptyReply, 1), 3);
       final retried = [
         _reply(1, 'text'),
         _event(2, 'llm/retry', {'turn': 1, 'retry': 1}),
         _turnEnd(3, 'completed'),
       ];
-      expect(forkPointAfterReply(retried, 1), isNull);
+      expect(forkPointAfterReply(retried, 1), 3);
+      final failed = [_reply(1, 'text'), _turnEnd(2, 'error')];
+      expect(forkPointAfterReply(failed, 1), 2);
+    });
+
+    test('a later non-empty reply in the same turn is the closing reply', () {
+      final laterStep = [_reply(1, 'first'), _reply(2, 'second'), _turnEnd(3, 'completed')];
+      expect(forkPointAfterReply(laterStep, 1), isNull);
+      expect(forkPointAfterReply(laterStep, 2), 3);
+    });
+
+    test('an interrupted turn/end has no branch cut', () {
+      final events = [_reply(1, 'partial'), _turnEnd(2, 'interrupted')];
+      expect(forkPointAfterReply(events, 1), isNull);
     });
 
     test('not for a running turn, a reply without text, or another event', () {

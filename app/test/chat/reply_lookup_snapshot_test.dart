@@ -55,7 +55,7 @@ class _Peer {
       else
         event('turn/end', 4, {
           'turn': 1,
-          'reason': {'kind': cut == null ? 'error' : 'completed'},
+          'reason': {'kind': cut == null ? 'interrupted' : 'completed'},
         }),
       event('sandbox/mode', 5, {'mode': 'off'}),
     ];
@@ -201,7 +201,7 @@ void main() {
   );
 
   test(
-    'an error-ended replacement does not inherit the old branch permission',
+    'an interrupted replacement does not inherit the old branch permission',
     () => scenario((p) async {
       p.warm();
       await p.selectB();

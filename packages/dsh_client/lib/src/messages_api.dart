@@ -258,9 +258,12 @@ String bumpedForkTitle(String title) {
 
 /// Where "branch from this reply" cuts: the `turn/end` seq of the turn that
 /// the `assistant/message` at [replySeq] closes, or `null` when it does not
-/// close a finished turn — the official web client's rule: the reply has
-/// text, the turn has ended, nothing transcript-visible (another step, a tool
-/// call or result, a retry, an error ending) comes after it.
+/// close a finished turn. The official web client's RC2 `turn-tail` rule:
+/// the reply at [replySeq] must have non-empty text; tool calls, tool
+/// results, retries and empty-text replies after it are ignored; a later
+/// non-empty reply means this one is not the turn's closing text reply; and
+/// an `interrupted` (crash-closed) or still-running turn cannot be branched
+/// from. Replies trailing tools/retries or an `error` turn/end stay branchable.
 ///
 /// [events] must be in seq order (`ChatTranscript.events`).
 int? forkPointAfterReply(Iterable<SessionLogEvent> events, int replySeq) {
@@ -274,9 +277,12 @@ int? forkPointAfterReply(Iterable<SessionLogEvent> events, int replySeq) {
     }
     switch (event) {
       case TurnEndedEvent(:final reason):
-        return reason.isError ? null : event.seq;
-      case AssistantMessageEvent() || ToolCallEvent() || ToolResultEvent() || LlmRetryEvent():
-        return null;
+        return reason.isInterrupted ? null : event.seq;
+      case AssistantMessageEvent(:final message):
+        if (message.text.trim().isNotEmpty) return null;
+        break;
+      case ToolCallEvent() || ToolResultEvent() || LlmRetryEvent():
+        break;
       default:
         break;
     }

@@ -17,7 +17,7 @@
 | **语言与包名** | 仅保留简体中文 / English；独立包名 `io.github.ccch1mneyyy.dsh_app.slim`（「DSH Go Slim」），可与原版并装 |
 | **主要裁剪** | 非 Android 平台、本机 PRoot/Ubuntu、社区/工坊/宠物/酒馆、外部 Agent 与 Hive、生图生视频、语音、手机操控与 Skydive、Android Shell / ADB 自连、移动端统计、Codex / Claude Code MCP 导入、新对话建议卡、上游 `.github/workflows/` |
 | **新增与强化** | SSH App 内生成 Ed25519 密钥、开屏动画开关、直接 Root 自更新 + 精简更新面板、独立 GitHub Releases 更新源、模型目录权威显示、精简手写内置指南 |
-| **协议策略** | **优先支持最新 DSH Host**（当前面向 `0.4.0-rc.1`）；兼容路径优先走新协议，仅在旧 Host 明确不支持时回退 |
+| **协议策略** | **优先支持最新 DSH Host**（当前面向 `0.4.0-rc.2`）；兼容路径优先走新协议，仅在旧 Host 明确不支持时回退 |
 
 > Shizuku / Root 在本分支**仅作为自更新权限通道**（`设置 › 通用 › 系统权限 › 自更新`），不提供任何命令执行能力。
 
@@ -63,9 +63,11 @@
 - **通知与文案**：通知标题与按钮去掉原手机操控无障碍归属用的 `[DSH] ` 前缀；后台运行页步骤文案由「引擎运行中」通知改为「远程连接」通知。
 - **内置精简指南**：`dsh-go-guide` 改为 App 内手写（`app/assets/skills/dsh-go-guide/` 的 `SKILL.md` + `zh.md` / `en.md`），仅覆盖当前 Android 远程客户端；「问 AI」直接发送对应语言的这份指南。`dsh-go-support` 及旧 `guide_sync.py` 同步流程已移除，`dsh-go-plugin` / `dsh-go-ui` 已清理旧运行时和建议卡说明。
 
-### 5. DSH Host 兼容性与 0.4.0-rc.1 适配
+### 5. DSH Host 兼容性与 0.4.0-rc.2 适配
 
 本项目采用**新协议优先**策略：兼容路径优先按最新 DSH Host 协议请求，仅在旧 Host 明确拒绝或接口不存在时回退。
+
+- **`0.4.0-rc.2` 核验**：相对 `0.4.0-rc.1` 无服务端 API / 事件 / 投影 / Relay 协议变化，客户端直接兼容；已移植 RC2 `turn-tail` 的分支门禁规则（`forkPointAfterReply`：尾部 tool/retry 与 error 结束的回复仍可分支，仅缺少收尾文本、运行中回合或 `interrupted` 回合结束禁用分支）。
 
 - **会话历史**：兼容 Host `0.3.0-rc.3` 移除 `session/page`。`dsh_client.history()` 优先读 `session/events`，不存在时回退 `session/page` 并缓存结果；Relay 允许列表同时保留两者。
 - **`workspaceFiles` `location` 优先**：Host `0.4.0-rc.1` 将 `list` / `read` / `readBytes` / `stat` / `changes` 的顶层 `path` 改为 `location: { path, hostId? }`（要求绝对路径）。`workspace_wire.dart` 优先使用 `location` 形状（相对路径按会话 `cwd` 解析），仅在旧 Host 以 `gateway/arguments-invalid` 明确拒绝时回退平铺 `path` 并按连接缓存；`changes` 流遇拒绝会自动重开。文件浏览错误提示仅在真正的方法不可用时提示“不支持浏览文件”。

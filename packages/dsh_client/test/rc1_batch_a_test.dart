@@ -112,6 +112,12 @@ void main() {
     await modern.mux.ready();
     expect(await modern.supportsQueueResume(), isTrue);
 
+    final rc2 = DshClient.withCarrier(_BatchACarrier(version: '0.4.0-rc.2'));
+    addTearDown(rc2.close);
+    await rc2.mux.start();
+    await rc2.mux.ready();
+    expect(await rc2.supportsQueueResume(), isTrue);
+
     final old = DshClient.withCarrier(_BatchACarrier(version: '0.3.0-rc.4'));
     addTearDown(old.close);
     await old.mux.start();

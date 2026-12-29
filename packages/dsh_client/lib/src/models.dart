@@ -1586,6 +1586,7 @@ class TurnEndReason {
   bool get isCompleted => kind == 'completed';
   bool get isAborted => kind == 'aborted';
   bool get isError => kind == 'error';
+  bool get isInterrupted => kind == 'interrupted';
 }
 
 final class TurnEndedEvent extends SessionLogEvent {
