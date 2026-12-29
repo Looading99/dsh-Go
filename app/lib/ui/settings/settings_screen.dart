@@ -30,6 +30,7 @@ import '../engine_settings/web_search_page.dart';
 import '../features/feature_format.dart' show permissionName;
 import '../features/permission_page.dart';
 import '../onboarding/api_key_page.dart' show maskApiKey;
+import '../../plugins/seams/seat_state.dart' show bridgeInventoryProvider, webBootProvider;
 import '../plugins/native/native_settings_items.dart';
 import '../plugins/plugins_screen.dart';
 import '../plugins/seats/plugin_settings_tiles.dart';
@@ -332,10 +333,8 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 /// The hub's overview card: who is paying (DeepSeek account or API Key) and
-/// the balance, with the engine's state underneath. The card opens 账号, the
-/// engine line opens 引擎. With no runtime on this phone and a remote host in
-/// use there is nothing here to sign in to: the card shows that host and
-/// opens 远程主机.
+/// the balance, or — with no on-device engine and a remote host in use — that
+/// host's name, connection status and DSH version. Opens 账号 or 远程主机.
 class SettingsOverview extends ConsumerStatefulWidget {
   const SettingsOverview({super.key});
 
@@ -396,7 +395,8 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
       case _ when remoteOnly:
         leading = OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind));
         title = ref.watch(hostNameProvider(active)) ?? l10n.commonRemoteHost;
-        subtitle = [l10n.commonRemoteHost, linkView.label].join(' · ');
+        final dshVersion = linkView.tone == StatusTone.ok ? _readRemoteDshVersion(ref) : null;
+        subtitle = [l10n.commonRemoteHost, linkView.label, if (dshVersion != null) 'DSH $dshVersion'].join(' · ');
         warn = linkView.tone == StatusTone.error || linkView.tone == StatusTone.warn;
         hostLink = linkView.label;
       case _ when settings.hasApiKey:
@@ -437,9 +437,17 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
             ? l10n.hubSettingsHostSemantics(title, hostLink)
             : l10n.hubSettingsAccountSemantics(title, subtitle),
         onTap: () => _push(hostLink != null ? const RemoteScreen() : const AccountPage()),
-        footer: OverviewFooter(tone: linkView.tone, text: [l10n.commonRemoteHost, linkView.label].join(' · ')),
-        onFooterTap: () => _push(const RemoteScreen()),
       ),
     );
+  }
+
+  String? _readRemoteDshVersion(WidgetRef ref) {
+    final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));
+    if (client == null) return null;
+    final version =
+        client.carrier.hostVersion ??
+        ref.watch(webBootProvider.select((s) => s.value?.release?.version)) ??
+        ref.watch(bridgeInventoryProvider.select((s) => s.value?.release?.version));
+    return version != null && version.isNotEmpty ? version : null;
   }
 }
