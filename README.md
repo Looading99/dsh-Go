@@ -8,8 +8,9 @@
 
 ## 主要特点
 
-- **轻量纯粹**：只保留 Android 端与远程主机连接（SSH / DSH Relay / 已配对电脑），无 PRoot / Ubuntu。
+- **轻量纯粹**：只保留 Android 端与远程主机连接（SSH / DSH Relay / 已配对电脑），无 PRoot / Ubuntu；如需在手机本机运行 DSH，可在 Termux 中搭配 [dsh-termux](https://github.com/ErEbusE/dsh-termux)（或自行配置 PRoot / chroot）通过本机 SSH 连接，避免内置重复环境浪费空间与性能。
 - **核心能力齐全**：DSH 对话、子代理 / Agent 团队 / 预设、模型与辅助模型、插件市场、主题包、分享、通知、终端、工作区、自动化任务。
+- **本分支专属增强**：SSH App 内生成 Ed25519 密钥与托管启动 URL 校验、直接 Root 自更新 + 精简更新面板、独立 GitHub Releases 更新源、开屏动画开关、设置页显示远程 DSH 版本号、模型目录权威显示、精简手写内置指南。
 - **可与原版并装**：独立包名 `io.github.ccch1mneyyy.dsh_app.slim`（「DSH Go Slim」），不影响原版 DSH Go。
 - **优先支持新协议**：适配 DSH Host `0.4.0-rc.2`，协议兼容路径优先走新版本。
 
