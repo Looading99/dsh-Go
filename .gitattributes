@@ -1,3 +1,17 @@
 # Nested patches are applied to upstream sources byte for byte; never convert their line endings.
 tooling/ios/phone-self-runner/*.patch -text
 runtime/tawcroot/*.diff -text
+
+# Enforce LF for source, script, l10n, and doc files.
+*.dart text eol=lf
+*.kt text eol=lf
+*.kts text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.arb text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
