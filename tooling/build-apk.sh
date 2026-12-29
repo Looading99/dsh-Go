@@ -122,10 +122,21 @@ if ((run)) && ((side || want_beta)); then
   die "--run cannot be combined with --side or --beta"
 fi
 
+# Recents label: keep in sync with manifestPlaceholders["appLabel"] in
+# app/android/app/build.gradle.kts.
+if ((run)); then
+  app_label='DSH Run'
+elif ((side)); then
+  app_label='DSH Go Slim 测试'
+else
+  app_label='DSH Go Slim'
+fi
+
 commands=()
 for f in "${flavors[@]}"; do
   cmd=(flutter build apk "--$mode" --flavor "$f" --target-platform "$(platform_of "$f")"
-    --build-name "$name" --build-number "$code" "--dart-define=DSH_APP_VERSION=$name+$code")
+    --build-name "$name" --build-number "$code" "--dart-define=DSH_APP_VERSION=$name+$code"
+    "--dart-define=DSH_APP_LABEL=$app_label")
   [[ -n $target ]] && cmd+=(-t "$target")
   ((run)) && cmd+=("--dart-define=DSH_UPDATE_CHANNEL=run")
   ((beta)) && cmd+=("--dart-define-from-file=$beta_json")

@@ -28,7 +28,7 @@
 ### 1. 平台、包名与入口
 
 - **仅维护 Android**：iOS、鸿蒙、桌面端与 Web 的平台工程、runtime 实现、平台专属 Dart 模块、桌面窗口 / 托盘依赖以及对应指南与设计稿已删除。共享 UI 中仍保留少量按 OS 名称取文案或降级的旧判断，不再构成可构建平台。
-- **独立包名**：默认 `applicationId` 为 `io.github.ccch1mneyyy.dsh_app.slim`（「DSH Go Slim」），可与上游 DSH Go（`io.github.ccch1mneyyy.dsh_app`）并装；Kotlin `namespace` 仍沿用上游的 `io.github.ccch1mneyyy.dsh_app`。`--side` 测试包为 `.slim.test`（「DSH Go Slim 测试」），`--run` 为 `.slim.run`（「DSH Run」）。
+- **独立包名**：默认 `applicationId` 为 `io.github.ccch1mneyyy.dsh_app.slim`（「DSH Go Slim」），可与上游 DSH Go（`io.github.ccch1mneyyy.dsh_app`）并装；Kotlin `namespace` 仍沿用上游的 `io.github.ccch1mneyyy.dsh_app`。`--side` 测试包为 `.slim.test`（「DSH Go Slim 测试」），`--run` 为 `.slim.run`（「DSH Run」）。Flutter `MaterialApp.title` 同步读取 `AppInfo.appLabel`（`--dart-define=DSH_APP_LABEL`，由 `tooling/build-apk.sh` 按轨道注入），使 Android 多任务界面标题与桌面图标名称一致。
 - **主分支与 CI**：`slim/android-only` 已扶正为 `main`；上游 `.github/workflows/`（`ci.yml`、`goldens.yml`、`pr-gate.yml`、`release-apk.yml`）已移除，构建入口不再接受 `--no-companion` / `--no-star`。非 Android 或已删功能对应的旧 runtime 测试已清理。
 - **首启直达**：不再显示 Welcome 或 Official channels 页面，新装直接进入「远程主机」，相关已读状态不再保存。
 

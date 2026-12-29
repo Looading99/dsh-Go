@@ -14,9 +14,12 @@ abstract final class AppInfo {
     return parts.length == 2 ? '${parts[0]} (${parts[1]})' : version;
   }
 
-  /// The app's name as the phone shows it: launcher, Recents, notifications, system
-  /// settings, the licence page. Matches `android:label` in AndroidManifest.xml.
+  /// The brand name: splash animation, share cards and in-app chrome.
   static const name = 'DSH Go';
+
+  /// OS task switcher / Recents label. Mirrors `manifestPlaceholders["appLabel"]`
+  /// in android/app/build.gradle.kts (passed by tooling/build-apk.sh).
+  static const appLabel = String.fromEnvironment('DSH_APP_LABEL', defaultValue: 'DSH Go Slim');
 
   /// The in-app wordmark: the drawer's lockup and the brand mark's spoken label.
   static const wordmark = 'DSH';

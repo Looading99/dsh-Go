@@ -290,7 +290,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     final reducedChanged = _reducedBefore != null && _reducedBefore != reduced;
     _reducedBefore = reduced;
     return MaterialApp(
-      title: AppInfo.name,
+      title: AppInfo.appLabel,
       debugShowCheckedModeBanner: false,
       theme: _light,
       darkTheme: _dark,
