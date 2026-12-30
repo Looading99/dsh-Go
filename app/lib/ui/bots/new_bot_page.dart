@@ -19,7 +19,7 @@ import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import 'bot_avatar.dart';
 import 'bot_chat_page.dart';
-import 'bot_details_page.dart' show BotColorPicker, effortName, shortModel;
+import 'bot_details_page.dart' show BotColorPicker, effortName;
 import 'bot_format.dart';
 import 'bot_creation_scope.dart';
 
@@ -199,7 +199,10 @@ class _NewBotPageState extends ConsumerState<NewBotPage> {
                   value: model == null
                       ? l10n.botsChooseModel
                       : [
-                          shortModel(modelLabel('${model.provider}/${model.model}', status.team?.models ?? const [])),
+                          displayModelName(
+                            modelLabel('${model.provider}/${model.model}', status.team?.models ?? const []),
+                            provider: model.provider,
+                          ),
                           if (model.reasoningEffort case final e?) effortName(e),
                         ].join(' · '),
                   onTap: () => showModelSheet(

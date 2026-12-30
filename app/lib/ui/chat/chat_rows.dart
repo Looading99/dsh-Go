@@ -547,6 +547,7 @@ List<ChatRow> deriveRows({
     text: '',
     reasoning: item.reasoning,
     model: item.model,
+    provider: item.provider,
   ),
   AssistantChatItem(
     id: item.id,
@@ -558,6 +559,7 @@ List<ChatRow> deriveRows({
     interrupted: item.interrupted,
     usage: item.usage,
     model: item.model,
+    provider: item.provider,
     isFinalAnswer: item.isFinalAnswer,
   ),
 );

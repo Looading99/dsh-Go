@@ -29,9 +29,11 @@ import '../../state/android_features.dart';
 import '../../state/artifact_files.dart';
 import '../../state/artifacts.dart';
 import '../../state/chat_state.dart';
+import '../../state/models_state.dart' show modelListViewProvider;
 import '../../state/regenerate.dart' show sessionImageBytes;
 import '../../state/sessions_state.dart';
 import '../chat/dsh_ui/dsh_ui.dart' show dshUiPlainText;
+import '../chat/model_sheet.dart' show resolveModelDisplayName;
 import '../common/app_sheet.dart';
 import '../common/sheet_navigator.dart';
 import '../replay/continue_chat.dart' show conversationMarkdown;
@@ -433,10 +435,25 @@ class SharePanelModel extends ChangeNotifier {
   ShareContent _makeCard() {
     final state = chat;
     final reply = anchor;
+    final catalog = _ref.exists(modelListViewProvider) ? _ref.read(modelListViewProvider).value : null;
     if (_scope == ShareScope.reply && reply != null) {
-      return shareContentForReply(state, reply, sessionId: _sessionId, images: _privacy.images, tools: _privacy.tools);
+      return shareContentForReply(
+        state,
+        reply,
+        sessionId: _sessionId,
+        images: _privacy.images,
+        tools: _privacy.tools,
+        catalog: catalog,
+      );
     }
-    return shareContentForItems(state, keys, sessionId: _sessionId, images: _privacy.images, tools: _privacy.tools);
+    return shareContentForItems(
+      state,
+      keys,
+      sessionId: _sessionId,
+      images: _privacy.images,
+      tools: _privacy.tools,
+      catalog: catalog,
+    );
   }
 
   /// Messages, tool calls and pictures in scope, for the summary line.
@@ -565,6 +582,7 @@ class SharePanelModel extends ChangeNotifier {
     await _loadHistory();
     final sessionId = _sessionId!;
     final state = chat;
+    final catalog = _ref.exists(modelListViewProvider) ? _ref.read(modelListViewProvider).value : null;
     final notifier = _ref.read(chatProvider(sessionId).notifier);
     final listed = _ref.exists(sessionsProvider) ? _ref.read(sessionsProvider).value : null;
     final title =
@@ -577,7 +595,7 @@ class SharePanelModel extends ChangeNotifier {
       turns: state.turns,
       commands: state.commands,
       events: List.of(notifier.events),
-      model: state.model?.model,
+      model: resolveModelDisplayName(state.model?.model, provider: state.model?.provider, catalog: catalog),
     );
   }
 

@@ -60,6 +60,7 @@ final class AssistantChatItem extends ChatItem {
     this.screenLine = false,
     this.usage,
     this.model,
+    this.provider,
     this.rowKey,
   });
 
@@ -86,6 +87,7 @@ final class AssistantChatItem extends ChatItem {
   final bool screenLine;
   final TokenUsage? usage;
   final String? model;
+  final String? provider;
 
   @override
   String get key => rowKey ?? id;
@@ -439,6 +441,7 @@ class ChatTranscript {
                 screenLine: screenLine,
                 usage: event.usage,
                 model: message.source.model,
+                provider: message.source.provider,
               ),
             );
           }

@@ -10,6 +10,7 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/bots_state.dart';
 import '../chat/chat_list.dart';
+import '../chat/model_sheet.dart' show displayModelName;
 import '../common/app_sheet.dart';
 import '../common/fluid_bits.dart';
 import '../common/list_page_row.dart';
@@ -252,13 +253,16 @@ class BotDetailsPage extends ConsumerWidget {
                     title: l10n.botsLastMonth,
                     value: '${compactCount(usage.month.total)} tokens',
                   ),
-                  for (final m in usage.models)
-                    ListPageRow(
+                  ...usage.models.map((m) {
+                    final slash = m.key.indexOf('/');
+                    final provider = slash > 0 ? m.key.substring(0, slash) : null;
+                    return ListPageRow(
                       icon: AppIcons.modelItem,
-                      title: shortModel(m.name),
+                      title: displayModelName(m.name, provider: provider),
                       subtitle: l10n.botsMonthCalls(m.totals.calls),
                       value: '${compactCount(m.totals.total)} tokens',
-                    ),
+                    );
+                  }),
                 ],
               ),
             ],
@@ -312,19 +316,6 @@ class BotDetailsPage extends ConsumerWidget {
 
 extension on String {
   String ifEmpty(String other) => isEmpty ? other : this;
-}
-
-/// 「DeepSeek-V4-Pro」 → 「V4 Pro」, kept short for the figures.
-String shortModel(String name) {
-  final stripped = name.replaceFirst(RegExp(r'^deepseek[-_ ]?', caseSensitive: false), '');
-  final words = stripped
-      .split(RegExp(r'[-_ ]+'))
-      .where((w) => w.isNotEmpty)
-      .map((w) {
-        return w.length == 1 ? w.toUpperCase() : w[0].toUpperCase() + w.substring(1);
-      })
-      .join(' ');
-  return words.isEmpty ? name : words;
 }
 
 /// The thinking level's Chinese name.

@@ -126,6 +126,7 @@ Map<String, Object?> assistant(int n, int step, {String? tool, String? phase}) =
     'role': 'assistant',
     'source': {
       'kind': 'model',
+      'provider': 'one-provider',
       'model': 'one',
       if (phase != null)
         'replayState': {

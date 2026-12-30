@@ -12,6 +12,7 @@ import '../../state/app_notes.dart';
 import '../../state/chat_state.dart';
 import '../../update/update_config.dart' show updateRepo;
 import '../chat/dsh_ui/dsh_ui.dart';
+import '../chat/model_sheet.dart' show resolveModelDisplayName;
 import '../chat/run_info.dart' show formatSpan;
 
 /// The project page every card's QR code and footer point at.
@@ -601,18 +602,32 @@ ShareContent shareContentForReply(
   String? sessionId,
   bool images = true,
   bool tools = true,
+  ModelCatalog? catalog,
 }) {
   // The list may hold a newer copy of the same message.
   final reply = state.items.whereType<AssistantChatItem>().where((i) => i.key == message.key).firstOrNull ?? message;
   final question = questionFor(state.items, reply);
   final trace = turnOf(state.turns, reply.seq);
+  final traceModel = trace?.lastModel;
+  final String? model;
+  final String? provider;
+  if (reply.model case final m? when m.isNotEmpty) {
+    model = m;
+    provider = reply.provider;
+  } else if (traceModel?.model case final m? when m.isNotEmpty) {
+    model = m;
+    provider = traceModel!.provider;
+  } else {
+    model = state.model?.model;
+    provider = state.model?.provider;
+  }
   return ShareContent(
     title: shareTitleText(state.title),
     blocks: [
       if (question != null) shareQuestionOf(question, images: images),
       ShareAnswer(shareMarkdown(reply.text, images: images), turn: _imageTurn(state, reply)),
     ],
-    model: reply.model ?? trace?.lastModel.model ?? state.model?.model,
+    model: resolveModelDisplayName(model, provider: provider, catalog: catalog),
     stats: shareStats(trace),
     process: tools ? shareProcess([trace]) : const [],
     sessionId: sessionId,
@@ -631,14 +646,15 @@ List<ChatItem> shareableItems(List<ChatItem> items) => [
 
 /// A card of several picked messages ([keys] are `ChatItem.key`s). Time and
 /// steps are added up over the replies' turns, shown only when every reply
-/// has one; the model only when they all used the same. [images] and
-/// [tools] as for [shareContentForReply].
+/// has one; the model only when they all resolve to the same display name.
+/// [images] and [tools] as for [shareContentForReply].
 ShareContent shareContentForItems(
   ChatState state,
   Set<String> keys, {
   String? sessionId,
   bool images = true,
   bool tools = true,
+  ModelCatalog? catalog,
 }) {
   final picked = [
     for (final item in shareableItems(state.items))
@@ -646,7 +662,11 @@ ShareContent shareContentForItems(
   ];
   final replies = picked.whereType<AssistantChatItem>().toList();
   final traces = [for (final r in replies) turnOf(state.turns, r.seq)];
-  final models = {for (final r in replies) r.model}..remove(null);
+  final models = {
+    for (final r in replies)
+      if (r.model != null && r.model!.isNotEmpty)
+        resolveModelDisplayName(r.model, provider: r.provider, catalog: catalog),
+  }..remove(null);
   return ShareContent(
     title: shareTitleText(state.title),
     blocks: [
@@ -660,7 +680,11 @@ ShareContent shareContentForItems(
           _ => throw StateError('not shareable'),
         },
     ],
-    model: models.length == 1 ? models.single : (models.isEmpty ? state.model?.model : null),
+    model: models.length == 1
+        ? models.single
+        : (models.isEmpty
+              ? resolveModelDisplayName(state.model?.model, provider: state.model?.provider, catalog: catalog)
+              : null),
     stats: shareStatsOf(traces),
     process: tools ? shareProcess(traces) : const [],
     sessionId: sessionId,

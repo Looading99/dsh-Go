@@ -1154,6 +1154,7 @@ class AgentTranscript {
     interrupted: interrupted ?? item.interrupted,
     usage: item.usage,
     model: item.model,
+    provider: item.provider,
   );
 
   /// A backend's tool in DSH's vocabulary: Claude's names, Codex's items and

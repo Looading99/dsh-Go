@@ -147,9 +147,9 @@ mixin _Landing on ConsumerState<ChatList>, TickerProvider {
 
 /// The line under a reply: when it was answered and by which model. None
 /// while it is written.
-String Function()? replyStampOf(AssistantChatItem item) {
+String Function()? replyStampOf(AssistantChatItem item, {ModelCatalog? catalog}) {
   final time = item.time;
   if (time == null || item.streaming || item.text.trim().isEmpty) return null;
-  final model = item.model;
-  return () => [formatWhen(time), if (model != null && model.isNotEmpty) shortModelName(model)].join(' · ');
+  final name = resolveModelDisplayName(item.model, provider: item.provider, catalog: catalog);
+  return () => [formatWhen(time), ?name].join(' · ');
 }

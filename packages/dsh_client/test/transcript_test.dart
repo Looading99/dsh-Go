@@ -35,6 +35,7 @@ void main() {
     expect(items.first.id, 'a1');
     expect(items.first.key, 'm0.1');
     expect(items.first.screenLine, isTrue);
+    expect(items.first.provider, 'screen-provider');
     expect(items.first.time?.millisecondsSinceEpoch, spoken);
     expect(items.last.screenLine, isFalse);
     expect(items.last.time?.millisecondsSinceEpoch, committed);
@@ -51,6 +52,7 @@ void main() {
     final assistant = items[1] as AssistantChatItem;
     expect(assistant.text, 'OK');
     expect(assistant.streaming, isFalse);
+    expect(assistant.provider, 'deepseek-official');
     expect(assistant.usage!.outputTokens, 2);
     expect(transcript.running, isFalse);
     expect(transcript.title, 'Probe session');
@@ -73,6 +75,7 @@ void main() {
     expect(draft.key, 'm1.1');
     events.skip(durableIndex).forEach(transcript.apply);
     expect(transcript.items.whereType<AssistantChatItem>().single.id, 'a16');
+    expect(transcript.items.whereType<AssistantChatItem>().single.provider, 'deepseek-official');
     expect(transcript.items.whereType<AssistantChatItem>().single.key, draft.key);
   });
 

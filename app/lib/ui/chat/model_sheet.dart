@@ -53,10 +53,40 @@ String shortModelName(String raw) {
   return words.isEmpty ? raw : words;
 }
 
+/// 内置渠道继续短写；自定义渠道的模型名按目录原样显示，不改大小写、不剥前缀。
+bool isBuiltInModelProvider(String? provider) =>
+    provider == 'deepseek-official' ||
+    provider == 'deepseek-account' ||
+    provider == 'deepseek' ||
+    Subscription.fromWire(provider) != null;
+
+String displayModelName(String raw, {String? provider}) =>
+    provider == null || isBuiltInModelProvider(provider) ? shortModelName(raw) : raw;
+
+/// Resolve a model's display name from [catalog] when available, falling back
+/// to [model] itself. Built-in providers keep [shortModelName]; custom
+/// providers render verbatim.
+String? resolveModelDisplayName(String? model, {String? provider, ModelCatalog? catalog}) {
+  if (model == null || model.isEmpty) return null;
+  ModelInfo? found;
+  if (provider != null && provider.isNotEmpty) {
+    found = findModel(catalog, ModelSelection(provider: provider, model: model));
+  } else {
+    for (final candidate in catalog?.models ?? const <ModelInfo>[]) {
+      if (candidate.id == model) {
+        found = candidate;
+        break;
+      }
+    }
+  }
+  return displayModelName(found?.name ?? model, provider: found?.provider ?? provider);
+}
+
 /// 胶囊上的模型短名;没有选择时是「选择模型」。
 String modelShortName(ModelSelection? selection, ModelCatalog? catalog) {
   if (selection == null) return appL10n.viewModelSelect;
-  return shortModelName(findModel(catalog, selection)?.name ?? selection.model);
+  final found = findModel(catalog, selection);
+  return displayModelName(found?.name ?? selection.model, provider: found?.provider ?? selection.provider);
 }
 
 /// 模型胶囊要展示的状态。只有 [available] 代表当前可发送的模型；
@@ -84,7 +114,7 @@ final class ModelChoice {
 
   /// 胶囊文字。不要用原始模型 id 冒充当前可用的模型。
   String get label => switch (status) {
-    ModelChoiceStatus.available => shortModelName(model!.name),
+    ModelChoiceStatus.available => displayModelName(model!.name, provider: model!.provider),
     ModelChoiceStatus.unavailable => appL10n.viewModelUnavailable(name!),
     ModelChoiceStatus.unknown => name!,
     ModelChoiceStatus.noModels => appL10n.viewModelNone,
@@ -108,7 +138,11 @@ ModelChoice resolveModelChoice(ModelCatalog? catalog, ModelSelection? explicit) 
   if (catalog == null) {
     return explicit == null
         ? const ModelChoice._(ModelChoiceStatus.choose)
-        : ModelChoice._(ModelChoiceStatus.unknown, selection: explicit, name: shortModelName(explicit.model));
+        : ModelChoice._(
+            ModelChoiceStatus.unknown,
+            selection: explicit,
+            name: displayModelName(explicit.model, provider: explicit.provider),
+          );
   }
   final selection = explicit ?? catalog.defaultSelection;
   final model = findModel(catalog, selection);
@@ -116,7 +150,11 @@ ModelChoice resolveModelChoice(ModelCatalog? catalog, ModelSelection? explicit) 
     return ModelChoice._(ModelChoiceStatus.available, model: model, selection: selection);
   }
   if (explicit != null) {
-    return ModelChoice._(ModelChoiceStatus.unavailable, selection: explicit, name: shortModelName(explicit.model));
+    return ModelChoice._(
+      ModelChoiceStatus.unavailable,
+      selection: explicit,
+      name: displayModelName(explicit.model, provider: explicit.provider),
+    );
   }
   if (catalog.models.isEmpty) return const ModelChoice._(ModelChoiceStatus.noModels);
   return const ModelChoice._(ModelChoiceStatus.choose);
@@ -788,7 +826,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
                     (
                       value: model,
                       key: _cardKey(model),
-                      name: shortModelName(model.name),
+                      name: displayModelName(model.name, provider: model.provider),
                       description: model.description?.trim(),
                     ),
                 ],

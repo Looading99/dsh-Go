@@ -26,7 +26,8 @@ import '../../state/chat_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/fork_prompt_receipt.dart' show firstOwnForkPrompt;
 import '../../state/hosts_state.dart' show HostKind, HostRef, activeHostProvider;
-import '../../state/models_state.dart' show accountRouteFor, deepSeekAccountRoute, modelCatalogProvider;
+import '../../state/models_state.dart'
+    show accountRouteFor, deepSeekAccountRoute, modelCatalogProvider, modelListViewProvider;
 import '../../state/regenerate.dart';
 import '../../state/reply_versions_state.dart';
 import '../../state/sessions_state.dart';
@@ -47,7 +48,7 @@ import 'chat_rows_cache.dart';
 import 'media/media_paths.dart';
 import 'composer_toast.dart';
 import 'dsh_ui/dsh_ui.dart';
-import 'model_sheet.dart' show shortModelName;
+import 'model_sheet.dart' show resolveModelDisplayName;
 import 'render/markdown_image.dart';
 import 'trajectory_sheet.dart';
 import 'turn_summary.dart' show forgetToolSummaries;
@@ -247,6 +248,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   Locale? _builtLocale;
   ThemeShapeSpec _builtShapes = const ThemeShapeSpec();
   String _builtFenceKey = '';
+  ModelCatalog? _catalog;
 
   /// The pack's mark between turns and its colour (null without one), which
   /// [_rowFrame] paints into the gap above a turn's first message.
@@ -969,18 +971,21 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         (fences) => fences.map((f) => '${f.package}/${f.id}:${f.languages.join('+')}').join(','),
       ),
     );
+    final catalog = ref.watch(modelListViewProvider.select((v) => v.value));
     if (motion != _builtMotion ||
         locale != _builtLocale ||
         shapes != _builtShapes ||
         divider != _builtDivider ||
         dividerColor != _builtDividerColor ||
-        fenceKey != _builtFenceKey) {
+        fenceKey != _builtFenceKey ||
+        catalog != _catalog) {
       _builtMotion = motion;
       _builtLocale = locale;
       _builtShapes = shapes;
       _builtDivider = divider;
       _builtDividerColor = dividerColor;
       _builtFenceKey = fenceKey;
+      _catalog = catalog;
       _forgetBuiltRows();
     }
 
@@ -1287,7 +1292,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     final prompt = branchable && widget.onResend != null
         ? regenerablePrompt(ref.read(chatProvider(widget.sessionId)), item)
         : null;
-    final stamp = replyStampOf(item);
+    final stamp = replyStampOf(item, catalog: _catalog);
     final message = AssistantMessage(
       key: _builtFenceKey.isEmpty ? null : ValueKey('dsh-reply|${item.id}|$_builtFenceKey'),
       item: item,

@@ -56,7 +56,7 @@
 - **SSH 托管启动 URL 校验**：托管模式解析启动与复用日志中的 URL 时仅放行 `http://` 且 host 为 `127.0.0.1` / `localhost` / `::1`；遇 `https://` 或非回环地址（如远端 `web` profile 配了 `publicUrl`）时直接拦截并给出排查提示（不泄露 token），不再误转发到错误端口报 `Connection reset by peer`。
 - **SSH 生成 Ed25519 密钥**：SSH 主机新增「生成密钥」登录方式；私钥仅写入手机安全存储，不显示、不导出，页面只提供可复制 / 分享的公钥；密码和导入私钥保留，App 不改主机文件。
 - **轻量化版本号通道**：版本号改由 `AppDetailsPlugin`（`dsh/app_info`）提供，不再借用 `UsagePlugin`。
-- **模型权威显示**：首页与输入栏模型胶囊、会话概览和自动化任务编辑页共用 `ModelChoice / resolveModelChoice`——目录无可用模型时显示「暂无可用模型」；显式选择不在目录时显示「模型名 · 不可用」并隐藏思考深度；目录未确认时保留会话记录的选择名。
+- **模型权威显示**：首页与输入栏模型胶囊、会话概览和自动化任务编辑页共用 `ModelChoice / resolveModelChoice`——目录无可用模型时显示「暂无可用模型」；显式选择不在目录时显示「模型名 · 不可用」并隐藏思考深度；目录未确认时保留会话记录的选择名；模型胶囊、选择弹层、回复时间行、分享卡片与 Bots 页统一按目录显示模型名，内置渠道继续短写，自定义渠道按目录原名显示（不改大小写、不剥前缀），回复时间行目录未命中时回退原名。
 - **直接 Root 与自更新**：新增直接 Root 自更新通道（需已 root，`su` 由 KernelSU / Magisk / APatch 提供，实际 UID 0）；Shizuku 与 Root 都按已校验的 App 私有目录 APK 快照路径调用 `cmd package install`（兼容 Android 16，不再使用 `-S <size> -` 标准输入）；原依赖本机 `host-root` 的 `RootAccessGate` 已删除。更新面板已精简（更新内容可折叠、Shizuku 状态单行、错误码/授权/刷新按需出现、「导出安装包」仅失败后出现、「跳过此版本」收进「更多」），点「安装」后不再弹原生确认弹窗。
 - **独立更新源**：应用内更新改为读取本 fork 的 GitHub Releases（`Looading99/dsh-Go`），顺序为 release 附件 `update.json` → GitHub API → 公共加速镜像（`ghfast.top` / `gh-proxy.com`），不再默认读取上游 `dl.chimneys.ai`（仍可通过 `DSH_UPDATE_MIRROR` / `DSH_UPDATE_FEED` 覆盖）。
 - **开屏动画开关**：启动画面新增「开屏动画」开关（默认开）；关闭后冷启动停在图标或自定义画面第一帧，App 就绪即收起。
