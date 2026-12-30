@@ -63,6 +63,9 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
     final status = ref.watch(hostLinkStatusProvider(widget.host)).value ?? HostLinkStatus.idle;
     final name = ref.watch(hostNameProvider(widget.host)) ?? l10n.commonRemoteHost;
     final relay = widget.host.kind == HostKind.relay;
+    final ssh = widget.host.kind == HostKind.ssh
+        ? ref.watch(hostsProvider.select((h) => h.sshById(widget.host.id)))
+        : null;
     // No WebRTC there (hostsProvider's peer connector): the relay isn't a fallback.
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';
     final connected = status.isConnected;
@@ -88,42 +91,45 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SheetHeader(l10n.remoteNetworkDetails),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(kSheetGutter, 0, kSheetGutter, 12),
-              child: Text(
-                relay
-                    ? '${ohos ? l10n.harmonyNetworkRelayOnly : l10n.remoteNetworkAutomatic}\n${l10n.remoteNetworkSnapshotHint}'
-                    : l10n.hostDetailsSshNetworkHint,
-                style: TextStyle(color: colors.textTertiary),
+            if (relay)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(kSheetGutter, 0, kSheetGutter, 12),
+                child: Text(
+                  '${ohos ? l10n.harmonyNetworkRelayOnly : l10n.remoteNetworkAutomatic}\n${l10n.remoteNetworkSnapshotHint}',
+                  style: TextStyle(color: colors.textTertiary),
+                ),
               ),
-            ),
             SheetGroup(
               children: [
                 _NetworkValue(label: l10n.remoteHost, value: name),
                 _NetworkValue(label: l10n.hostDetailsConnectionType, value: relay ? 'DSH Remote' : 'SSH'),
                 _NetworkValue(label: l10n.commonStatus, value: status.summary),
-                _NetworkValue(
-                  label: l10n.remoteNetworkCurrentPath,
-                  value: connected && widget.host.kind == HostKind.ssh
-                      ? 'SSH'
-                      : path?.label ?? l10n.remoteNetworkUnknownPath,
-                ),
-                _NetworkValue(label: l10n.remoteNetworkConnectDuration, value: timing(network?.connectDuration)),
-                _NetworkValue(label: l10n.remoteNetworkRoundTripTime, value: timing(network?.roundTripTime)),
-                if (relay && connected && path != null && path != RelayPath.relay) ...[
-                  _NetworkValue(label: l10n.remoteNetworkLocalIpVersion, value: ipVersion(network?.localIpVersion)),
-                  _NetworkValue(label: l10n.remoteNetworkRemoteIpVersion, value: ipVersion(network?.remoteIpVersion)),
+                if (relay) ...[
+                  _NetworkValue(label: l10n.remoteNetworkCurrentPath, value: path?.label ?? l10n.remoteNetworkUnknownPath),
+                  _NetworkValue(label: l10n.remoteNetworkConnectDuration, value: timing(network?.connectDuration)),
+                  _NetworkValue(label: l10n.remoteNetworkRoundTripTime, value: timing(network?.roundTripTime)),
+                  if (connected && path != null && path != RelayPath.relay) ...[
+                    _NetworkValue(label: l10n.remoteNetworkLocalIpVersion, value: ipVersion(network?.localIpVersion)),
+                    _NetworkValue(label: l10n.remoteNetworkRemoteIpVersion, value: ipVersion(network?.remoteIpVersion)),
+                    _NetworkValue(
+                      label: l10n.remoteNetworkIceProtocol,
+                      value: network?.iceProtocol?.name.toUpperCase() ?? l10n.remoteNetworkUnknownPath,
+                    ),
+                  ],
+                  if (observedLabel != null) _NetworkValue(label: l10n.remoteNetworkObservedAt, value: observedLabel),
+                  if (network?.fallbackReason != null)
+                    _NetworkValue(
+                      label: l10n.remoteNetworkFallback,
+                      value: _fallbackLabel(l10n, network!.fallbackReason!, ohos: ohos),
+                    ),
+                ] else if (ssh != null) ...[
+                  _NetworkValue(label: l10n.computerPairAddress, value: ssh.address),
+                  _NetworkValue(label: l10n.remoteDshMode, value: _sshModeLabel(l10n, ssh)),
                   _NetworkValue(
-                    label: l10n.remoteNetworkIceProtocol,
-                    value: network?.iceProtocol?.name.toUpperCase() ?? l10n.remoteNetworkUnknownPath,
+                    label: l10n.remoteSshCompression,
+                    value: ssh.compression ? l10n.accessStateOn : l10n.accessStateOff,
                   ),
                 ],
-                if (observedLabel != null) _NetworkValue(label: l10n.remoteNetworkObservedAt, value: observedLabel),
-                if (network?.fallbackReason != null)
-                  _NetworkValue(
-                    label: l10n.remoteNetworkFallback,
-                    value: _fallbackLabel(l10n, network!.fallbackReason!, ohos: ohos),
-                  ),
               ],
             ),
             if (relay)
@@ -165,15 +171,24 @@ class _NetworkValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(label, style: TextStyle(color: DshColors.of(context).textTertiary)),
-        ),
-        const SizedBox(width: 16),
-        Expanded(child: Text(value, textAlign: TextAlign.end)),
-      ],
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final labelText = Text(label, style: TextStyle(color: DshColors.of(context).textTertiary));
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (constraints.hasBoundedWidth)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.48),
+                child: labelText,
+              )
+            else
+              labelText,
+            const SizedBox(width: 16),
+            Expanded(child: Text(value, textAlign: TextAlign.end)),
+          ],
+        );
+      },
     ),
   );
 }
@@ -189,4 +204,10 @@ String _fallbackLabel(L10n l10n, String code, {required bool ohos}) => switch (c
   'turnTimeout' => l10n.remoteNetworkFallbackTurnTimeout,
   'pathUnverified' => l10n.remoteNetworkFallbackPathUnverified,
   _ => l10n.remoteNetworkFallbackUnknown,
+};
+
+String _sshModeLabel(L10n l10n, SshHostConfig ssh) => switch (ssh.dshMode) {
+  SshDshMode.managed => l10n.remoteManaged,
+  SshDshMode.attachOnly => '${l10n.remoteAttachOnly} (:${ssh.remotePort})',
+  SshDshMode.none => l10n.remoteAgentsOnly,
 };

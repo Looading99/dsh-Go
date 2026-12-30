@@ -52,6 +52,7 @@
 
 ### 4. 新增功能与行为调整
 
+- **SSH 网络详情精简**：`RemoteNetworkDetailsSheet` 对 SSH 主机隐藏无意义的「当前路径 / 连接耗时 / 往返延迟（RTT）」占位项与说明文案，改为展示 SSH 地址（`user@host:port`）、实例管理模式与 SSH 压缩状态；DSH Remote 路径检测与测量保持不变。
 - **设置概览卡精简**：移除 `SettingsOverview` 中重复的底部 `OverviewFooter` 与分割线（不再双显「远程主机 · 已连接」）；已连接时主体副标题按 `carrier.hostVersion` → `webBootProvider` → `bridgeInventoryProvider` 顺序附加 `· DSH <版本号>`（无额外请求，未连接或版本未知时不显示）。
 - **SSH 托管启动 URL 校验**：托管模式解析启动与复用日志中的 URL 时仅放行 `http://` 且 host 为 `127.0.0.1` / `localhost` / `::1`；遇 `https://` 或非回环地址（如远端 `web` profile 配了 `publicUrl`）时直接拦截并给出排查提示（不泄露 token），不再误转发到错误端口报 `Connection reset by peer`。
 - **SSH 生成 Ed25519 密钥**：SSH 主机新增「生成密钥」登录方式；私钥仅写入手机安全存储，不显示、不导出，页面只提供可复制 / 分享的公钥；密码和导入私钥保留，App 不改主机文件。
