@@ -18,7 +18,8 @@ import 'state/talk_days_state.dart' show talkDaysProvider;
 import 'state/tile_style_state.dart';
 import 'state/visit_days_state.dart' show visitDaysProvider;
 import 'themes/plugin_theme_mapper.dart' show isPluginThemeId;
-import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
+import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent, clearDshUiParseCache;
+import 'ui/chat/render/code_block.dart' show clearCodeHighlightCache;
 import 'ui/chat/run_info.dart' show runActivityProvider;
 import 'ui/common/side_insets.dart';
 import 'ui/fx/bot_avatar/bot_avatar.dart' show BotAvatar;
@@ -119,6 +120,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   void didHaveMemoryPressure() {
     BotAvatar.clearStillCache();
+    clearCodeHighlightCache();
+    clearDshUiParseCache();
   }
 
   /// The system's remove-animations setting changed while the app was open: page

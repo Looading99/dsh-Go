@@ -696,5 +696,7 @@
   "statePluginPackageMismatch": "插件依赖不兼容",
   "statePluginPackageEngine": "当前主机的 Node.js 或 pnpm 版本不符合要求。请查看详情中的版本要求，或选择兼容的插件版本。",
   "statePluginPackagePlatform": "这个软件包不支持当前主机的系统或处理器架构。请选择兼容的版本或换一台主机。",
-  "statePluginPackagePeers": "主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。"
+  "statePluginPackagePeers": "主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。",
+  "stateCredentialWriteRejected": "引擎没能保存这个凭据。请检查凭据文件及写入权限。",
+  "stateChatCorrupt": "这段对话的历史已损坏。请保留原记录、导出诊断包，暂时新建对话继续。"
 }

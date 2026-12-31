@@ -1,3 +1,5 @@
 {
-  "liveSettingsSwitch": "显示实时活动"
+  "liveSettingsSwitch": "显示实时活动",
+  "notifyHideDetails": "隐藏对话详情",
+  "notifyHideDetailsHint": "对话通知只显示状态。打开对话查看详情并确认。"
 }

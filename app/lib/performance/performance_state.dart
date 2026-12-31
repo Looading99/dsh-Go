@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -124,6 +125,7 @@ class PerformancePrefsController extends Notifier<PerformancePrefs> {
   static const dynamicToolbarKey = 'performance.dynamic_toolbar';
   static const refreshRateKey = 'performance.refresh_rate';
   static const frameCacheKey = 'performance.frame_cache';
+  static const keepScreenOnKey = 'performance.keep_screen_on';
   late Future<void> ready;
 
   @override
@@ -147,6 +149,7 @@ class PerformancePrefsController extends Notifier<PerformancePrefs> {
         dynamicToolbar: prefs.getBool(dynamicToolbarKey),
         refreshRate: RefreshRateMode.values.asNameMap()[prefs.getString(refreshRateKey)] ?? RefreshRateMode.auto,
         frameCache: prefs.getBool(frameCacheKey) ?? true,
+        keepScreenOn: prefs.getBool(keepScreenOnKey) ?? false,
         loaded: true,
       );
       // The engine starts with it on, so only the other answer has anything to say.
@@ -186,6 +189,8 @@ class PerformancePrefsController extends Notifier<PerformancePrefs> {
       _save((s) => s.copyWith(dynamicToolbar: value), (p) => p.setBool(dynamicToolbarKey, value));
   Future<void> setRefreshRate(RefreshRateMode mode) =>
       _save((s) => s.copyWith(refreshRate: mode), (p) => p.setString(refreshRateKey, mode.name));
+  Future<void> setKeepScreenOn(bool value) =>
+      _save((s) => s.copyWith(keepScreenOn: value), (p) => p.setBool(keepScreenOnKey, value));
   Future<void> setFrameCache(bool value) async {
     await _save((s) => s.copyWith(frameCache: value), (p) => p.setBool(frameCacheKey, value));
     if (ref.mounted) _sendFrameCache(value);
@@ -210,6 +215,28 @@ class PerformancePrefsController extends Notifier<PerformancePrefs> {
 final performancePrefsProvider = NotifierProvider<PerformancePrefsController, PerformancePrefs>(
   PerformancePrefsController.new,
 );
+
+/// Running chats and active preview images watch this while visible. Sharing the
+/// request lets stacked routes hand it over without clearing each other's flag.
+final taskScreenProvider = Provider.autoDispose<void>((ref) {
+  if (ref.watch(operatingSystemProvider) != 'android') return;
+  if (!ref.watch(performancePrefsProvider.select((s) => s.keepScreenOn))) return;
+  const app = OptionalMethodChannel('dsh/app');
+  var active = false;
+  void sync(AppLifecycleState? state) {
+    final on = state == AppLifecycleState.resumed;
+    if (active == on) return;
+    active = on;
+    unawaited(app.invokeMethod<void>('setTaskScreenOn', {'on': on}));
+  }
+
+  final listener = AppLifecycleListener(onStateChange: sync);
+  sync(WidgetsBinding.instance.lifecycleState);
+  ref.onDispose(() {
+    listener.dispose();
+    sync(null);
+  });
+});
 
 final performanceDefaultsProvider = Provider<PerformanceDefaults>(
   (ref) => PerformanceDefaults.resolve(ref.watch(performanceProvider), ref.watch(performancePrefsProvider)),
@@ -237,6 +264,7 @@ Map<String, Object?> performanceDiagnostics(Ref ref) {
       'dynamicToolbarOverride': prefs.dynamicToolbar,
       'refreshRate': prefs.refreshRate.name,
       if (ref.read(operatingSystemProvider) == 'ohos') 'frameCache': prefs.frameCache,
+      if (ref.read(operatingSystemProvider) == 'android') 'keepScreenOn': prefs.keepScreenOn,
     },
     'defaults': ref.read(performanceDefaultsProvider).toMap(),
   };

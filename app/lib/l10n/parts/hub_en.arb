@@ -177,5 +177,9 @@
   "hubSessionJumpByTurn": "Go to turn",
   "hubSessionSearchLoaded": "Search loaded messages",
   "hubSessionSearchLoadedEmpty": "No matches in the loaded questions and replies.",
-  "hubSessionQuestionIndex": "Your questions"
+  "hubSessionQuestionIndex": "Your questions",
+  "hubRecentsPreview": "Hide preview in Recents",
+  "hubRecentsPreviewHint": "Hide the app thumbnail when switching apps. You can still take screenshots in the app.",
+  "hubRecentsTask": "Hide from Recents",
+  "hubRecentsTaskHint": "Hides the whole card. Reopen the app from its icon or a notification. Ongoing notifications stay visible, and the system can still stop the app."
 }

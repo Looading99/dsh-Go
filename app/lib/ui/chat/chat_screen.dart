@@ -19,6 +19,7 @@ import '../../l10n/l10n.dart';
 import '../../remote/computer/computer_link.dart' show ComputerLink;
 import '../../remote/computer/unified_computer_link.dart' show UnifiedComputerLink;
 import '../../notify/chat_alerts.dart' show AlertKind, approvalText, questionText;
+import '../../performance/performance_state.dart' show taskScreenProvider;
 import '../../state/agents_state.dart' show sessionModelSelectableProvider, subagentParentProvider;
 import '../../state/artifacts.dart' show FilesChannel;
 import '../../state/attachments.dart';
@@ -1550,6 +1551,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
               ),
             ),
           );
+    if (_routeCurrent && chat?.running == true) ref.watch(taskScreenProvider);
     final listedTitle = sessionId == null
         ? null
         : ref.watch(

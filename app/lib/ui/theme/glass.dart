@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -63,6 +64,15 @@ extension GlassFinishPainters on GlassFinish {
 /// 玻璃内部是半透明的,普通 `BoxShadow` 画在形状下方会透过玻璃、又被模糊
 /// 一次,玻璃中间发灰。这里用 even-odd 裁剪,只在形状**外部**画投影。
 class GlassSurface extends StatelessWidget {
+  /// Extra paint space for scrollable glass and its shadow clip.
+  static double shadowExtent(List<BoxShadow> shadows) {
+    var extent = 0.0;
+    for (final s in shadows) {
+      extent = math.max(extent, s.blurRadius * 2 + s.spreadRadius.abs() + s.offset.distance);
+    }
+    return extent;
+  }
+
   const GlassSurface({
     super.key,
     this.tier = GlassTier.card,
@@ -253,7 +263,30 @@ class GlassSurface extends StatelessWidget {
 }
 
 final _glassPaths = <(ShapeBorder, Rect, TextDirection?), Path>{};
+final _glassShadowClips = <(ShapeBorder, Rect, int, TextDirection?), Path>{};
 const _glassPathCacheLimit = 64;
+
+/// Returns an exact [RRect] for shapes whose outline is a rounded rectangle (so Skia
+/// can run analytic GPU RRect stroke/clip shaders), or null for superellipses/custom paths.
+RRect? _exactRRectFor(ShapeBorder shape, Rect rect, TextDirection? textDirection) {
+  if (shape is CircleBorder && shape.eccentricity == 0) {
+    final diameter = rect.shortestSide;
+    return RRect.fromRectAndRadius(
+      Rect.fromCenter(center: rect.center, width: diameter, height: diameter),
+      Radius.circular(diameter / 2),
+    );
+  }
+  if (shape is StadiumBorder) {
+    return RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2));
+  }
+  if (shape is RoundedRectangleBorder) {
+    return shape.borderRadius.resolve(textDirection).toRRect(rect);
+  }
+  return null;
+}
+
+RRect? _shadowRRectFor(ShapeBorder shape, Rect rect, TextDirection? textDirection) =>
+    _exactRRectFor(shape, rect, textDirection);
 
 Path _cachedOuterPath(ShapeBorder shape, Rect rect, TextDirection? textDirection) {
   final key = (shape, rect, textDirection);
@@ -265,6 +298,28 @@ Path _cachedOuterPath(ShapeBorder shape, Rect rect, TextDirection? textDirection
   final path = shape.getOuterPath(rect, textDirection: textDirection);
   if (_glassPaths.length >= _glassPathCacheLimit) _glassPaths.remove(_glassPaths.keys.first);
   _glassPaths[key] = path;
+  return path;
+}
+
+Path _cachedShadowClipPath(ShapeBorder shape, Rect rect, double extent, TextDirection? textDirection) {
+  final extentKey = (extent * 4).ceil();
+  final key = (shape, rect, extentKey, textDirection);
+  final cached = _glassShadowClips.remove(key);
+  if (cached != null) {
+    _glassShadowClips[key] = cached;
+    return cached;
+  }
+  final outer = rect.inflate(extentKey / 4 + 2);
+  final path = Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(outer);
+  if (_exactRRectFor(shape, rect, textDirection) case final rrect?) {
+    path.addRRect(rrect);
+  } else {
+    path.addPath(_cachedOuterPath(shape, rect, textDirection), Offset.zero);
+  }
+  if (_glassShadowClips.length >= _glassPathCacheLimit) _glassShadowClips.remove(_glassShadowClips.keys.first);
+  _glassShadowClips[key] = path;
   return path;
 }
 
@@ -333,20 +388,25 @@ class _GlassShadowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final rect = Offset.zero & size;
-    var extent = 0.0;
-    for (final s in shadows) {
-      extent = math.max(extent, s.blurRadius * 2 + s.spreadRadius.abs() + s.offset.distance);
-    }
-    final outside = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(rect.inflate(extent + 2))
-      ..addPath(_cachedOuterPath(shape, rect, textDirection), Offset.zero);
+    final extent = GlassSurface.shadowExtent(shadows);
+    final skia = !ui.ImageFilter.isShaderFilterSupported;
+    final outside = skia
+        ? _cachedShadowClipPath(shape, rect, extent, textDirection)
+        : (Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(rect.inflate(extent + 2))
+            ..addPath(_cachedOuterPath(shape, rect, textDirection), Offset.zero));
     canvas.save();
     canvas.clipPath(outside);
     for (final s in shadows) {
       final shadowRect = rect.shift(s.offset).inflate(s.spreadRadius);
       final paint = s.toPaint();
-      canvas.drawPath(_cachedOuterPath(shape, shadowRect, textDirection), paint);
+      final rrect = skia ? _shadowRRectFor(shape, shadowRect, textDirection) : null;
+      if (rrect != null) {
+        canvas.drawRRect(rrect, paint);
+      } else {
+        canvas.drawPath(_cachedOuterPath(shape, shadowRect, textDirection), paint);
+      }
     }
     canvas.restore();
   }

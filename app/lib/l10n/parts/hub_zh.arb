@@ -332,5 +332,9 @@
   "hubSessionJumpByTurn": "按轮次跳转",
   "hubSessionSearchLoaded": "查找已加载的消息",
   "hubSessionSearchLoadedEmpty": "已加载的提问和回复中没有匹配项。",
-  "hubSessionQuestionIndex": "提问目录"
+  "hubSessionQuestionIndex": "提问目录",
+  "hubRecentsPreview": "在最近任务中隐藏预览",
+  "hubRecentsPreviewHint": "切换应用时隐藏本应用的缩略图，仍可在应用内正常截图。",
+  "hubRecentsTask": "从最近任务中隐藏",
+  "hubRecentsTaskHint": "隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。"
 }

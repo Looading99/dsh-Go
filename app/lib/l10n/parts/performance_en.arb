@@ -32,5 +32,7 @@
   "performanceRefreshHintOhos": "Auto: fastest while things move, handed back when still; Max: always fastest, more battery and heat; System: asks for nothing extra.",
   "performanceFrameCache": "Frame cache",
   "performanceFrameCacheHint": "Smoother, with slightly more touch delay",
-  "searchKwRefreshRate": "refresh rate high refresh 120Hz 90Hz smooth"
+  "searchKwRefreshRate": "refresh rate high refresh 120Hz 90Hz smooth",
+  "performanceKeepScreenOn": "Keep screen on during a task",
+  "performanceKeepScreenOnHint": "Keeps the screen awake while you view a running chat. Leaving the view, switching apps or finishing the task restores the system timeout."
 }

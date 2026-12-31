@@ -362,5 +362,7 @@
   "statePluginPackageMismatch": "Incompatible plugin dependencies",
   "statePluginPackageEngine": "The host’s Node.js or pnpm version does not meet the requirements. Check the required versions in Details or choose a compatible plugin version.",
   "statePluginPackagePlatform": "This package does not support the host’s operating system or processor architecture. Choose a compatible version or another host.",
-  "statePluginPackagePeers": "The host is missing a peer dependency or has an incompatible version. Check Details for the packages and versions required."
+  "statePluginPackagePeers": "The host is missing a peer dependency or has an incompatible version. Check Details for the packages and versions required.",
+  "stateCredentialWriteRejected": "The engine couldn’t save the credential. Check the credentials file and its write permissions.",
+  "stateChatCorrupt": "This conversation’s history is damaged. Keep the original, export diagnostics, and use a new chat for now."
 }

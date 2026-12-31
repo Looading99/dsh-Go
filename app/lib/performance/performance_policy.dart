@@ -67,6 +67,7 @@ class PerformancePrefs {
     this.dynamicToolbar,
     this.refreshRate = RefreshRateMode.auto,
     this.frameCache = true,
+    this.keepScreenOn = false,
     this.loaded = false,
   });
 
@@ -93,6 +94,7 @@ class PerformancePrefs {
   /// HarmonyOS's engine holds back one frame to smooth rate changes, at slightly more touch
   /// delay. A switch because the difference can only be judged on a device.
   final bool frameCache;
+  final bool keepScreenOn;
   final bool loaded;
 
   /// Whether any per-effect override is active instead of following the profile.
@@ -116,6 +118,7 @@ class PerformancePrefs {
     bool? dynamicToolbar,
     RefreshRateMode? refreshRate,
     bool? frameCache,
+    bool? keepScreenOn,
     bool? loaded,
     bool resetEffects = false,
   }) => PerformancePrefs(
@@ -129,6 +132,7 @@ class PerformancePrefs {
     dynamicToolbar: resetEffects ? null : dynamicToolbar ?? this.dynamicToolbar,
     refreshRate: refreshRate ?? this.refreshRate,
     frameCache: frameCache ?? this.frameCache,
+    keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     loaded: loaded ?? this.loaded,
   );
 }

@@ -4573,6 +4573,9 @@ class L10nZh extends L10n {
   String get chatBranchQueueCheck => '已另开对话，发送前请检查是否带入了排队消息';
 
   @override
+  String get chatApplyPatch => '应用补丁';
+
+  @override
   String get chatResumeQueue => '继续发送队列';
 
   @override
@@ -8371,6 +8374,18 @@ class L10nZh extends L10n {
   String get hubSessionQuestionIndex => '提问目录';
 
   @override
+  String get hubRecentsPreview => '在最近任务中隐藏预览';
+
+  @override
+  String get hubRecentsPreviewHint => '切换应用时隐藏本应用的缩略图，仍可在应用内正常截图。';
+
+  @override
+  String get hubRecentsTask => '从最近任务中隐藏';
+
+  @override
+  String get hubRecentsTaskHint => '隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。';
+
+  @override
   String get iosSaveToFiles => '存到「文件」';
 
   @override
@@ -8539,6 +8554,12 @@ class L10nZh extends L10n {
 
   @override
   String get liveSettingsSwitch => '显示实时活动';
+
+  @override
+  String get notifyHideDetails => '隐藏对话详情';
+
+  @override
+  String get notifyHideDetailsHint => '对话通知只显示状态。打开对话查看详情并确认。';
 
   @override
   String get localeTitle => '语言';
@@ -9659,6 +9680,12 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwRefreshRate => '刷新率 高刷 120Hz 90Hz 流畅';
+
+  @override
+  String get performanceKeepScreenOn => '任务运行时保持屏幕常亮';
+
+  @override
+  String get performanceKeepScreenOnHint => '查看运行中的对话时保持屏幕常亮。离开页面、切换应用或任务结束后恢复系统超时。';
 
   @override
   String get phoneDiagnosticsCollecting => '正在收集…';
@@ -16581,6 +16608,12 @@ class L10nZh extends L10n {
 
   @override
   String get statePluginPackagePeers => '主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。';
+
+  @override
+  String get stateCredentialWriteRejected => '引擎没能保存这个凭据。请检查凭据文件及写入权限。';
+
+  @override
+  String get stateChatCorrupt => '这段对话的历史已损坏。请保留原记录、导出诊断包，暂时新建对话继续。';
 
   @override
   String get systemActionsOpenedUi => '已打开界面';

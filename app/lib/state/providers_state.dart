@@ -404,7 +404,7 @@ String describeProviderError(Object error) {
     final message = error.message;
     final code = error.code;
     if (code == 'settings/conflict') return appL10n.stateProviderConflict;
-    if (code == 'credential/rejected') return appL10n.stateCredentialFromEnvironment;
+    if (code == 'credential/rejected') return credentialRejectionReason(message);
     if (code == 'gateway/method-not-found' || code == 'gateway/not-found') {
       return appL10n.stateProviderUnsupported;
     }

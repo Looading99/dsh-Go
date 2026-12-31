@@ -248,7 +248,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
           children: [
             SettingsSwitchTile(
               spot: Spots.notifyDone,
-              subtitle: l10n.pluginsReplyPreview,
+              subtitle: prefs.hideDetails ? null : l10n.pluginsReplyPreview,
               value: prefs.done,
               onChanged: on ? (v) => unawaited(notifier.setDone(v)) : null,
             ),
@@ -269,6 +269,12 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
               subtitle: l10n.pluginsQuestionsDescription,
               value: prefs.question,
               onChanged: on ? (v) => unawaited(notifier.setQuestion(v)) : null,
+            ),
+            SettingsSwitchTile(
+              title: l10n.notifyHideDetails,
+              subtitle: l10n.notifyHideDetailsHint,
+              value: prefs.hideDetails,
+              onChanged: (v) => unawaited(notifier.setHideDetails(v)),
             ),
           ],
         ),

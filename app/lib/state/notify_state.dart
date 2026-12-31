@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../notify/chat_alerts.dart';
 import '../notify/notify_channel.dart';
 import 'android_features.dart';
+import 'app_info.dart';
 import 'bots_state.dart';
 import 'chat_state.dart';
 import 'connection_state.dart';
+import 'draft_store.dart' show sshDraftTarget;
 import 'hosts_state.dart';
 import 'sessions_state.dart';
 
@@ -18,6 +23,18 @@ final notifyChannelProvider = Provider<NotifyChannel>((ref) => NotifyChannel());
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
+/// The same conversation ID can exist on several hosts. Store only a digest,
+/// including the SSH target so editing a saved destination doesn't carry mutes over.
+String resultMuteKey(HostRef host, String sessionId, {String? sshTarget}) =>
+    sha256.convert(utf8.encode(jsonEncode([host.kind.name, host.id, sshTarget, sessionId]))).toString();
+
+bool resultMuted(Ref ref, HostRef host, String sessionId) {
+  final muted = ref.read(notifyPrefsProvider).mutedResults;
+  if (muted.isEmpty) return false;
+  final ssh = host.kind == HostKind.ssh ? ref.read(hostsProvider).sshById(host.id) : null;
+  return muted.contains(resultMuteKey(host, sessionId, sshTarget: ssh == null ? null : sshDraftTarget(ssh)));
+}
+
 /// 设置 → 通知: a master switch plus one per kind of event.
 class NotifyPrefs {
   const NotifyPrefs({
@@ -26,7 +43,9 @@ class NotifyPrefs {
     this.failed = true,
     this.approval = true,
     this.question = true,
+    this.live = true,
     this.hideDetails = false,
+    this.mutedResults = const {},
     this.loaded = false,
   });
 
@@ -44,8 +63,11 @@ class NotifyPrefs {
   /// 向你提问.
   final bool question;
 
+  /// 实时活动: the status bar chip / island while DSH works (lib/notify/live_activity.dart).
+  final bool live;
   /// 通知里隐藏对话标题与内容（只看发送者/群名）。
   final bool hideDetails;
+  final Set<String> mutedResults;
   final bool loaded;
 
   /// Don't reveal a title while the saved preference is still being read.
@@ -66,7 +88,9 @@ class NotifyPrefs {
     bool? failed,
     bool? approval,
     bool? question,
+    bool? live,
     bool? hideDetails,
+    Set<String>? mutedResults,
     bool? loaded,
   }) => NotifyPrefs(
     enabled: enabled ?? this.enabled,
@@ -74,7 +98,9 @@ class NotifyPrefs {
     failed: failed ?? this.failed,
     approval: approval ?? this.approval,
     question: question ?? this.question,
+    live: live ?? this.live,
     hideDetails: hideDetails ?? this.hideDetails,
+    mutedResults: mutedResults ?? this.mutedResults,
     loaded: loaded ?? this.loaded,
   );
 }
@@ -86,7 +112,9 @@ class NotifyPrefsController extends Notifier<NotifyPrefs> {
     failed: 'notify_failed',
     approval: 'notify_approval',
     question: 'notify_question',
+    live: 'notify_live',
     hideDetails: 'notify_hide_details',
+    mutedResults: 'notify_muted_results_v1',
   );
 
   late Future<void> _loaded;
@@ -106,7 +134,9 @@ class NotifyPrefsController extends Notifier<NotifyPrefs> {
         failed: prefs.getBool(_keys.failed) ?? true,
         approval: prefs.getBool(_keys.approval) ?? true,
         question: prefs.getBool(_keys.question) ?? true,
+        live: prefs.getBool(_keys.live) ?? true,
         hideDetails: prefs.getBool(_keys.hideDetails) ?? false,
+        mutedResults: Set.unmodifiable(prefs.getStringList(_keys.mutedResults) ?? const <String>[]),
         loaded: true,
       );
     } catch (_) {
@@ -133,6 +163,24 @@ class NotifyPrefsController extends Notifier<NotifyPrefs> {
   Future<void> setApproval(bool v) => _save(_keys.approval, v, (s) => s.copyWith(approval: v));
   Future<void> setQuestion(bool v) => _save(_keys.question, v, (s) => s.copyWith(question: v));
   Future<void> setHideDetails(bool v) => _save(_keys.hideDetails, v, (s) => s.copyWith(hideDetails: v));
+  Future<void> setLive(bool v) => _save(_keys.live, v, (s) => s.copyWith(live: v));
+
+  Future<void> setResultMuted(String key, bool muted) async {
+    await _loaded;
+    if (!ref.mounted || state.mutedResults.contains(key) == muted) return;
+    final updated = {...state.mutedResults};
+    if (muted) {
+      updated.add(key);
+    } else {
+      updated.remove(key);
+    }
+    state = state.copyWith(mutedResults: Set.unmodifiable(updated));
+    try {
+      await (await SharedPreferences.getInstance()).setStringList(_keys.mutedResults, updated.toList());
+    } catch (_) {
+      // Kept for this run only.
+    }
+  }
 }
 
 final notifyPrefsProvider = NotifierProvider<NotifyPrefsController, NotifyPrefs>(NotifyPrefsController.new);
@@ -239,20 +287,21 @@ AlertDelivery deliveryFor(
 bool isViewedChat(ChatTarget? viewed, HostRef host, String sessionId) =>
     viewed != null && viewed.host == host && viewed.sessionId == sessionId;
 
-NotifyPost postFor(ChatAlert alert, {bool reAlert = true}) => NotifyPost(
+NotifyPost postFor(ChatAlert alert, {bool reAlert = true, bool hideDetails = false}) => NotifyPost(
   group: notifyGroup(alert.host, alert.sessionId),
   key: alert.key,
   attention: alert.kind.attention,
-  title: alert.title,
-  text: alert.text,
+  title: hideDetails ? AppInfo.name : alert.title,
+  text: hideDetails ? alert.kind.publicText : alert.text,
   publicText: alert.kind.publicText,
   sessionId: alert.sessionId,
   host: alert.host,
   kind: alert.kind.name,
   eventId: alert.eventId,
-  canApprove: alert.canApprove,
-  fullText: alert.fullText,
-  requestToken: alert.petToken,
+  // A decision belongs in the chat when its details are not on the card.
+  canApprove: !hideDetails && alert.canApprove,
+  fullText: hideDetails ? null : alert.fullText,
+  requestToken: hideDetails ? null : alert.petToken,
   reAlert: reAlert,
 );
 
@@ -327,6 +376,17 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
         unawaited(_channel.cancelAll());
       }
     });
+    ref.listen(notifyPrefsProvider.select((p) => p.redact), (was, redact) {
+      // Clear earlier previews. Pending prompts are offered again on backgrounding.
+      if (was == false && redact) unawaited(_channel.cancelAll());
+    });
+    ref.listen(notifyPrefsProvider.select((p) => p.mutedResults), (_, muted) {
+      if (muted.isEmpty) return;
+      _bannerQueue.removeWhere(_muted);
+      _inactiveTerminal.removeWhere((e) => _muted(e.alert));
+      final banner = _banner;
+      if (banner != null && _muted(banner)) _advanceBanner();
+    });
     ref.listen(appInactiveProvider, (_, inactive) {
       // Returned to active resumed screen: buffered terminal alerts were seen.
       if (!inactive && ref.read(appForegroundProvider)) _inactiveTerminal.clear();
@@ -355,7 +415,7 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
         final seenKeys = <(HostRef, String, String)>{};
         for (final alert in terminal) {
           if (seenKeys.add((alert.host, alert.sessionId, alert.key))) {
-            unawaited(_channel.show(postFor(alert)));
+            _post(alert);
           }
         }
       }
@@ -446,6 +506,11 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
     tracker.start();
   }
 
+  void _post(ChatAlert alert, {bool reAlert = true}) {
+    final hide = ref.read(notifyPrefsProvider).redact;
+    unawaited(_channel.show(postFor(alert, reAlert: reAlert, hideDetails: hide)));
+  }
+
   void _onReannounce(ChatAlert alert) {
     if (ref.read(operatingSystemProvider) != 'ohos') return;
     if (ref.read(dsBotSessionFilterProvider)(alert.host, alert.sessionId)) return;
@@ -458,7 +523,7 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
           viewed: ref.read(viewedChatProvider),
             ) ==
         AlertDelivery.system) {
-      unawaited(_channel.show(postFor(alert, reAlert: false)));
+      _post(alert, reAlert: false);
     }
   }
 
@@ -514,9 +579,15 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
     _deliver(alert);
   }
 
+  // Only host turn outcomes carry an end sequence. A local send failure is
+  // actionable even in a conversation whose background results are muted.
+  bool _muted(ChatAlert alert) =>
+      !alert.kind.attention && alert.endSeq != null && resultMuted(ref, alert.host, alert.sessionId);
+
   void _deliver(ChatAlert alert) {
     // DS Bot's own conversations: it sends its own notifications.
     if (ref.read(dsBotSessionFilterProvider)(alert.host, alert.sessionId)) return;
+    if (_muted(alert)) return;
     final prefs = ref.read(notifyPrefsProvider);
     final foreground = ref.read(appForegroundProvider);
     final delivery = deliveryFor(
@@ -542,7 +613,7 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
         _showBanner(alert);
         alert.kind.feel();
       case AlertDelivery.system:
-        unawaited(_channel.show(postFor(alert)));
+        _post(alert);
     }
   }
 

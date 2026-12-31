@@ -114,6 +114,19 @@ void main() {
       expect(clock.adjust(raw), clock.maxStep);
     });
 
+    test('sustained slow rendering does not stretch a transition over many seconds', () {
+      final clock = FrameClock()..enabled = true;
+      clock.adjust(Duration.zero);
+      final start = clock.adjust(const Duration(milliseconds: 200));
+      final end = clock.adjust(const Duration(milliseconds: 500));
+      expect(start, clock.maxStep);
+      expect(end - start, const Duration(milliseconds: 300));
+
+      final recovered = clock.adjust(const Duration(milliseconds: 500) + frame);
+      expect(recovered - end, frame);
+      expect(clock.adjust(const Duration(seconds: 3)) - recovered, clock.maxStep);
+    });
+
     test('steady frames pass through untouched, at any refresh rate down to 30', () {
       for (final step in [frame, const Duration(microseconds: 8333), const Duration(microseconds: 33333)]) {
         final clock = FrameClock()..enabled = true;
@@ -923,6 +936,25 @@ void main() {
       expect(snapshotting(tester), isFalse);
     });
 
+    testWidgets('a delegated transition respects snapshot permission changes while moving', (tester) async {
+      final motion = AnimationController(vsync: tester, duration: const Duration(seconds: 1));
+      addTearDown(motion.dispose);
+      final transition = const AppPageTransitionsBuilder.fluid().delegatedTransition!;
+      Widget page(bool allow) => shell(
+        Builder(builder: (context) => transition(context, kAlwaysCompleteAnimation, motion, allow, const SizedBox())!),
+        fluid: true,
+      );
+      await tester.pumpWidget(page(false));
+      motion.forward();
+      await tester.pump();
+      expect(snapshotting(tester), isFalse);
+      await tester.pumpWidget(page(true));
+      expect(snapshotting(tester), isTrue);
+      await tester.pumpWidget(page(false));
+      expect(snapshotting(tester), isFalse);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('is always live on the standard tier', (tester) async {
       await tester.pumpWidget(shell(home(), fluid: false));
       await tester.tap(find.text('open'));
@@ -1090,6 +1122,28 @@ void main() {
         }
       });
     }
+
+    testWidgets('a second touch while the theme rebuilds does not move the running reveal', (tester) async {
+      await tester.pumpWidget(lateApp(late: 1));
+      final start = tester.getCenter(find.text('switch'));
+      await tester.tap(find.text('switch'));
+      await pumpUntil(tester, () => ThemeRevealHost.active);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final before = hole(tester);
+      expect(before, greaterThan(0));
+      await tester.tapAt(const Offset(42, 45));
+      tester.element(find.byType(ThemeRevealHost)).markNeedsBuild();
+      await tester.pump(const Duration(milliseconds: 16));
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(of: overlay().last, matching: find.byType(CustomPaint)).first,
+      );
+      expect((paint.painter! as dynamic).center, start);
+      expect(hole(tester), greaterThan(before));
+      await tester.pumpAndSettle();
+      expect(ThemeRevealHost.active, isFalse);
+    });
 
     testWidgets('switching again mid-reveal takes over and ends clean', (tester) async {
       await tester.pumpWidget(lateApp(late: 1));

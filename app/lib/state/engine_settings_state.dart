@@ -402,7 +402,7 @@ String describeSettingsError(Object error) {
       case 'settings/conflict':
         return appL10n.stateSettingsRefreshed;
       case 'credential/rejected':
-        return appL10n.stateCredentialFromEnvironment;
+        return credentialRejectionReason(message);
     }
     if (engineErrorReason(error) case final reason?) return reason;
     if (message.contains('overridden by a home patch')) return appL10n.stateSettingsFromFile;

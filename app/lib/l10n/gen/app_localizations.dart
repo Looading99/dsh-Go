@@ -8366,6 +8366,12 @@ abstract class L10n {
   /// **'已另开对话，发送前请检查是否带入了排队消息'**
   String get chatBranchQueueCheck;
 
+  /// No description provided for @chatApplyPatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用补丁'**
+  String get chatApplyPatch;
+
   /// No description provided for @chatResumeQueue.
   ///
   /// In zh, this message translates to:
@@ -15344,6 +15350,30 @@ abstract class L10n {
   /// **'提问目录'**
   String get hubSessionQuestionIndex;
 
+  /// No description provided for @hubRecentsPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'在最近任务中隐藏预览'**
+  String get hubRecentsPreview;
+
+  /// No description provided for @hubRecentsPreviewHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换应用时隐藏本应用的缩略图，仍可在应用内正常截图。'**
+  String get hubRecentsPreviewHint;
+
+  /// No description provided for @hubRecentsTask.
+  ///
+  /// In zh, this message translates to:
+  /// **'从最近任务中隐藏'**
+  String get hubRecentsTask;
+
+  /// No description provided for @hubRecentsTaskHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。'**
+  String get hubRecentsTaskHint;
+
   /// No description provided for @iosSaveToFiles.
   ///
   /// In zh, this message translates to:
@@ -15679,6 +15709,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'显示实时活动'**
   String get liveSettingsSwitch;
+
+  /// No description provided for @notifyHideDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏对话详情'**
+  String get notifyHideDetails;
+
+  /// No description provided for @notifyHideDetailsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'对话通知只显示状态。打开对话查看详情并确认。'**
+  String get notifyHideDetailsHint;
 
   /// No description provided for @localeTitle.
   ///
@@ -17785,6 +17827,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'刷新率 高刷 120Hz 90Hz 流畅'**
   String get searchKwRefreshRate;
+
+  /// No description provided for @performanceKeepScreenOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务运行时保持屏幕常亮'**
+  String get performanceKeepScreenOn;
+
+  /// No description provided for @performanceKeepScreenOnHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看运行中的对话时保持屏幕常亮。离开页面、切换应用或任务结束后恢复系统超时。'**
+  String get performanceKeepScreenOnHint;
 
   /// No description provided for @phoneDiagnosticsCollecting.
   ///
@@ -30397,6 +30451,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。'**
   String get statePluginPackagePeers;
+
+  /// No description provided for @stateCredentialWriteRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'引擎没能保存这个凭据。请检查凭据文件及写入权限。'**
+  String get stateCredentialWriteRejected;
+
+  /// No description provided for @stateChatCorrupt.
+  ///
+  /// In zh, this message translates to:
+  /// **'这段对话的历史已损坏。请保留原记录、导出诊断包，暂时新建对话继续。'**
+  String get stateChatCorrupt;
 
   /// No description provided for @systemActionsOpenedUi.
   ///

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../state/credential_recovery.dart';
 import '../../state/engine_settings_state.dart';
+import '../../state/recents_preview.dart';
 import '../engine_settings/namespace_copy.dart';
 import '../engine_settings/schema_form.dart';
 import '../share_code/profile_share_sheet.dart';
@@ -40,6 +41,23 @@ class PrivacyPage extends ConsumerWidget {
             SettingsTile(spot: Spots.appSettingsBackup, onTap: () => unawaited(showAppSettingsBackup(context, ref))),
           ],
         ),
+        if (ref.watch(recentsPreviewHiddenProvider).value case final hidden?)
+          SettingsSection(
+            title: l10n.commonThisPhone,
+            children: [
+              SettingsSwitchTile(
+                title: l10n.hubRecentsPreview,
+                subtitle: l10n.hubRecentsPreviewHint,
+                value: hidden,
+                onChanged: (next) async {
+                  final saved = await ref.read(recentsPreviewHiddenProvider.notifier).setHidden(next);
+                  if (!saved && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.commonSaveFailedRetry)));
+                  }
+                },
+              ),
+            ],
+          ),
         if (ref.watch(credentialsUnreadableProvider).value ?? false)
           SettingsSection(
             title: l10n.harmonyCredentialsSection,

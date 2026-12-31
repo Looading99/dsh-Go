@@ -286,6 +286,8 @@ class DshClient {
   /// them; it answers null when DSH's bridge does.
   Future<DshConnection?> Function()? agentHost;
 
+  bool? _historyUsesEvents;
+
   /// Any carrier. Nothing connects until the first call or [DshMux.ready].
   DshClient.withCarrier(
     this.carrier, {
@@ -840,19 +842,23 @@ class DshClient {
         if (turnWindow != null) 'turnWindow': turnWindow.toJson(),
       },
     };
-    // Older tunnels reject unknown names before the Gateway can report a
-    // missing export. Keep their route unless the Host removed session/page.
+    // New-protocol-first: prefer `session/events` unless the carrier explicitly
+    // lacks it or reports a Host older than 0.3.0-rc.3; fall back and cache
+    // `session/page` only when `session/events` is explicitly absent.
     final version = carrier.hostVersion;
-    final useCurrent =
+    final defaultCurrent =
         !supportsEndpoint(legacy) ||
-        (version != null && compareSemver(version, '0.3.0-rc.3') >= 0 && supportsEndpoint(current));
+        (supportsEndpoint(current) && (version == null || compareSemver(version, '0.3.0-rc.3') >= 0));
+    final useCurrent = _historyUsesEvents ?? defaultCurrent;
     final (first, fallback) = useCurrent ? (current, legacy) : (legacy, current);
     JsonMap value;
     try {
       value = asMapOrEmpty(await rpc.call(first, args));
+      _historyUsesEvents = useCurrent;
     } catch (error) {
       if (!isRemoteEndpointAbsent(error, first) || !supportsEndpoint(fallback)) rethrow;
       value = asMapOrEmpty(await rpc.call(fallback, args));
+      _historyUsesEvents = !useCurrent;
     }
     return HistoryPage(
       asListOrEmpty(

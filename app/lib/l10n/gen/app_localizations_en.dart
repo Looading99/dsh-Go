@@ -4860,6 +4860,9 @@ class L10nEn extends L10n {
   String get chatBranchQueueCheck => 'New chat opened. Check for inherited queued messages before sending.';
 
   @override
+  String get chatApplyPatch => 'Apply patch';
+
+  @override
   String get chatResumeQueue => 'Resume queue';
 
   @override
@@ -8848,6 +8851,20 @@ class L10nEn extends L10n {
   String get hubSessionQuestionIndex => 'Your questions';
 
   @override
+  String get hubRecentsPreview => 'Hide preview in Recents';
+
+  @override
+  String get hubRecentsPreviewHint =>
+      'Hide the app thumbnail when switching apps. You can still take screenshots in the app.';
+
+  @override
+  String get hubRecentsTask => 'Hide from Recents';
+
+  @override
+  String get hubRecentsTaskHint =>
+      'Hides the whole card. Reopen the app from its icon or a notification. Ongoing notifications stay visible, and the system can still stop the app.';
+
+  @override
   String get iosSaveToFiles => 'Save to Files';
 
   @override
@@ -9022,6 +9039,13 @@ class L10nEn extends L10n {
 
   @override
   String get liveSettingsSwitch => 'Show live activity';
+
+  @override
+  String get notifyHideDetails => 'Hide chat details';
+
+  @override
+  String get notifyHideDetailsHint =>
+      'Chat notifications show status only. Open the chat to see details and approve requests.';
 
   @override
   String get localeTitle => 'Language';
@@ -10163,6 +10187,13 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwRefreshRate => 'refresh rate high refresh 120Hz 90Hz smooth';
+
+  @override
+  String get performanceKeepScreenOn => 'Keep screen on during a task';
+
+  @override
+  String get performanceKeepScreenOnHint =>
+      'Keeps the screen awake while you view a running chat. Leaving the view, switching apps or finishing the task restores the system timeout.';
 
   @override
   String get phoneDiagnosticsCollecting => 'Collecting…';
@@ -17488,6 +17519,14 @@ class L10nEn extends L10n {
   @override
   String get statePluginPackagePeers =>
       'The host is missing a peer dependency or has an incompatible version. Check Details for the packages and versions required.';
+
+  @override
+  String get stateCredentialWriteRejected =>
+      'The engine couldn’t save the credential. Check the credentials file and its write permissions.';
+
+  @override
+  String get stateChatCorrupt =>
+      'This conversation’s history is damaged. Keep the original, export diagnostics, and use a new chat for now.';
 
   @override
   String get systemActionsOpenedUi => 'Page opened';

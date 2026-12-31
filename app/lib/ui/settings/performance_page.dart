@@ -63,7 +63,8 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
     final defaults = ref.watch(performanceDefaultsProvider);
     final thermal = ref.watch(performanceProvider.select((s) => s.thermalLightweight));
     final notifier = ref.read(performancePrefsProvider.notifier);
-    final ohos = ref.watch(operatingSystemProvider) == 'ohos';
+    final os = ref.watch(operatingSystemProvider);
+    final ohos = os == 'ohos';
     final detailCount = [
       defaults.progressiveBlur,
       defaults.textShimmer,
@@ -112,6 +113,18 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                 ],
                 selected: prefs.refreshRate,
                 onChanged: (mode) => unawaited(notifier.setRefreshRate(mode)),
+              ),
+            ],
+          ),
+        if (os == 'android')
+          SettingsSection(
+            children: [
+              SettingsSwitchTile(
+                key: const ValueKey('performance-keep-screen-on'),
+                title: l10n.performanceKeepScreenOn,
+                subtitle: l10n.performanceKeepScreenOnHint,
+                value: prefs.keepScreenOn,
+                onChanged: (value) => unawaited(notifier.setKeepScreenOn(value)),
               ),
             ],
           ),

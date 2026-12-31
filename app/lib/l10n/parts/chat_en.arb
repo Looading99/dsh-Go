@@ -627,5 +627,6 @@
   "chatPasteImage": "Paste image",
   "chatBranchCurrent": "Start a new chat with this context",
   "chatBranchCurrentHint": "Copies saved history only, excluding text still streaming. The new chat appears in the list and the original keeps running.",
-  "chatBranchQueueCheck": "New chat opened. Check for inherited queued messages before sending."
+  "chatBranchQueueCheck": "New chat opened. Check for inherited queued messages before sending.",
+  "chatApplyPatch": "Apply patch"
 }

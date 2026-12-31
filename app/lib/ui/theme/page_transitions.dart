@@ -31,8 +31,8 @@ import 'surfaces.dart';
 ///
 /// The fluid tier ([AppMotion.fluid]) adds two things:
 ///
-/// - the page underneath is drawn from a snapshot while it moves, so its glass
-///   doesn't re-sample the backdrop every frame (the transition gets cheaper);
+/// - where supported, the moving page underneath uses a snapshot so its glass
+///   doesn't re-sample the backdrop every frame;
 /// - a page pushed from a card ([CardOrigin]) grows out of that card, and shrinks
 ///   back into it on the way out.
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
@@ -54,8 +54,12 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
 
   @override
   DelegatedTransitionBuilder? get delegatedTransition =>
-      (context, animation, secondaryAnimation, allowSnapshotting, child) =>
-          _Recede(animation: secondaryAnimation, linear: false, child: child ?? const SizedBox.shrink());
+      (context, animation, secondaryAnimation, allowSnapshotting, child) => _Recede(
+        animation: secondaryAnimation,
+        linear: false,
+        allowSnapshotting: allowSnapshotting,
+        child: child ?? const SizedBox.shrink(),
+      );
 
   @override
   Widget buildTransitions<T>(
@@ -73,6 +77,7 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
         child: _Recede(
           animation: secondaryAnimation,
           linear: linear,
+          allowSnapshotting: route.allowSnapshotting,
           route: route,
           child: origin == null
               ? _PushIn(animation: animation, linear: linear, child: child)
@@ -340,10 +345,17 @@ class _PushInState extends State<_PushIn> {
 /// left and dims slightly. Under a page growing out of one of its cards it stays
 /// where it is, and that page does the dimming.
 class _Recede extends StatefulWidget {
-  const _Recede({required this.animation, required this.linear, required this.child, this.route});
+  const _Recede({
+    required this.animation,
+    required this.linear,
+    required this.allowSnapshotting,
+    required this.child,
+    this.route,
+  });
 
   final Animation<double> animation;
   final bool linear;
+  final bool allowSnapshotting;
   final Widget child;
   final PageRoute<dynamic>? route;
 
@@ -357,7 +369,7 @@ class _RecedeState extends State<_Recede> {
   /// Only while the page moves: it would otherwise hold a full-screen image for
   /// as long as it is covered.
   final _snapshot = SnapshotController();
-  bool _fluid = false;
+  bool _canSnapshot = false;
 
   @override
   void initState() {
@@ -369,13 +381,12 @@ class _RecedeState extends State<_Recede> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _fluid = AppMotion.fluid(context);
+    _canSnapshot = AppMotion.fluid(context) && !kIsWeb;
     _syncSnapshot(widget.animation.status);
   }
 
   void _syncSnapshot(AnimationStatus status) {
-    // CanvasKit renders on the UI thread: no gain there (see SnapshotWidget).
-    _snapshot.allowSnapshotting = !kIsWeb && _fluid && status.isAnimating && (widget.route?.allowSnapshotting ?? true);
+    _snapshot.allowSnapshotting = _canSnapshot && widget.allowSnapshotting && status.isAnimating;
   }
 
   CurvedAnimation _curve() => CurvedAnimation(
@@ -390,6 +401,8 @@ class _RecedeState extends State<_Recede> {
     if (old.animation != widget.animation) {
       old.animation.removeStatusListener(_syncSnapshot);
       widget.animation.addStatusListener(_syncSnapshot);
+    }
+    if (old.animation != widget.animation || old.allowSnapshotting != widget.allowSnapshotting) {
       _syncSnapshot(widget.animation.status);
     }
     if (old.animation != widget.animation || old.linear != widget.linear) {
@@ -497,6 +510,17 @@ class _BackGestureState extends State<_BackGesture> with WidgetsBindingObserver,
   // ── Android predictive back ────────────────────────────────────────────────
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The OS may take focus for a dialog without ever hiding the activity or
+    // delivering the swipe's final event. Leave an already released swipe alone.
+    if (state != AppLifecycleState.inactive && state != AppLifecycleState.hidden) return;
+    if (_gestureNavigator == null || _settle.isAnimating) return;
+    _progress = null;
+    if (_route.isCurrent) _route.handleUpdateBackGestureProgress(progress: 1);
+    handleCancelBackGesture();
+  }
+
+  @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
     if (backEvent.isButtonEvent || !_canGesture || _progress != null) {
       return false;
@@ -508,6 +532,7 @@ class _BackGestureState extends State<_BackGesture> with WidgetsBindingObserver,
 
   @override
   void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
+    if (_gestureNavigator == null) return;
     _route.handleUpdateBackGestureProgress(progress: 1 - backEvent.progress);
   }
 

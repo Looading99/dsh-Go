@@ -1,3 +1,5 @@
 {
-  "liveSettingsSwitch": "Show live activity"
+  "liveSettingsSwitch": "Show live activity",
+  "notifyHideDetails": "Hide chat details",
+  "notifyHideDetailsHint": "Chat notifications show status only. Open the chat to see details and approve requests."
 }
