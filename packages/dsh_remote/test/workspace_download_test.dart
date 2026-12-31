@@ -234,7 +234,11 @@ void main() {
         {'transferId': _transfer},
       ]);
       expect(host.rpcMethods, contains('workspace.download.close'));
-      expect(host.calls.map((c) => c.$1), ['workspaceFiles/stat', 'workspaceFiles/stat']);
+      // slim DshClient resolves relative workspace paths through session/list.
+      expect(
+        host.calls.map((c) => c.$1).where((endpoint) => endpoint.startsWith('workspaceFiles/')),
+        ['workspaceFiles/stat', 'workspaceFiles/stat'],
+      );
     });
   }
 
@@ -263,7 +267,9 @@ void main() {
     }
     expect(host.rpcMethods.where((m) => m == 'workspace.download.open'), hasLength(3));
     expect(host.rpcMethods, isNot(contains('workspace.read.binary.open')));
-    expect(host.calls.every((c) => c.$1 == 'workspaceFiles/stat'), isTrue);
+    // slim DshClient resolves relative workspace paths through session/list.
+    expect(host.calls.where((c) => c.$1 == 'workspaceFiles/stat'), isNotEmpty);
+    expect(host.calls.every((c) => c.$1 == 'workspaceFiles/stat' || c.$1 == 'session/list'), isTrue);
   });
 
   test('empty downloads close; member Relay can stream 100 MiB without a 32 MiB preview cap', () async {

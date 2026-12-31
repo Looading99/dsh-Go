@@ -494,6 +494,18 @@ void main() {
     expect(plain.data, isNull);
   });
 
+  test('#4381 default characters agree with DS Bot for ASCII, Unicode and surrogate pairs', () {
+    expect(dsBotDefaultShape('s1'), 'acorn');
+    expect(dsBotDefaultShape('s2'), 'cloud');
+    expect(dsBotDefaultShape('m1'), 'octopus');
+    expect(dsBotDefaultShape('b2'), 'moon');
+    expect(dsBotDefaultShape('01JB7Q8XYZ'), 'cloud');
+    expect(dsBotDefaultShape('019a1b2c-3d4e-7f80-9abc-def012345678'), 'sprout');
+    expect(dsBotDefaultShape('会话'), 'star');
+    expect(dsBotDefaultShape('🐳x'), 'bunny');
+    expect(dsBotDefaultShape(''), 'gumdrop');
+  });
+
   test('a Bot without a color gets the one DS Bot picks from its id', () {
     // Values from DS Bot's own `defaultColor` / `fnv1a` (src/client/characters.js) in Node.
     const expected = {
@@ -562,6 +574,45 @@ void main() {
       await expectLater(
         api.send('m1', 'hi'),
         throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'bot/read-only')),
+      );
+    });
+
+    test('DS Bot file references survive typed history and distinguish equal captions', () {
+      DsBotItem withFile(String name) => DsBotItem.fromJson({
+        'kind': 'user',
+        'text': 'notes',
+        'time': 10,
+        'fileRefs': [
+          {'attachmentId': 'file-id', 'name': name, 'bytes': 123},
+        ],
+      });
+      expect(withFile('a.txt').fileNames, ['a.txt']);
+      expect(withFile('a.txt').sameAs(withFile('a.txt')), isTrue);
+      expect(withFile('a.txt').sameAs(withFile('b.txt')), isFalse);
+    });
+
+    test('RPC stages each picture through dsBot/call and sends the returned reference', () async {
+      final api = DsBotApi.of(client)!;
+      relay.handlers['dsBot/call'] = (args) => RpcOk({
+        'ok': true,
+        'value': args['endpoint'] == 'stage-image' ? {'id': 'picture'} : true,
+      });
+      final id = await api.stageImage(mediaType: 'image/png', data: 'YWJj', name: 'test.png');
+      await api.send('b', '', images: [id]);
+      expect(relay.calls.where((c) => c.$1 == 'dsBot/call').map((c) => c.$2), [
+        {
+          'endpoint': 'stage-image',
+          'payload': {'mediaType': 'image/png', 'data': 'YWJj', 'name': 'test.png'},
+        },
+        {
+          'endpoint': 'send',
+          'payload': {'sessionId': 'b', 'text': '', 'images': ['picture']},
+        },
+      ]);
+      relay.handlers['dsBot/call'] = (_) => const RpcOk({'ok': true, 'value': {}});
+      await expectLater(
+        api.stageImage(mediaType: 'image/png', data: 'YWJj', name: 'test.png'),
+        throwsA(isA<DshProtocolException>()),
       );
     });
 

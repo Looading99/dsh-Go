@@ -311,12 +311,14 @@ class ProviderProfile {
     this.api,
     this.baseUrl,
     this.apiKeyEnv,
+    this.useSystemRole = false,
     this.models = const [],
     this.headers = const {},
     this.modelOverrides = const {},
     this.defaultContextWindow,
     this.defaultMaxTokens,
     this.defaultInput,
+    this.retryPolicy,
   });
 
   factory ProviderProfile.fromJson(String route, Object? json) {
@@ -333,6 +335,7 @@ class ProviderProfile {
       api: asString(map['api']),
       baseUrl: asString(map['baseURL']),
       apiKeyEnv: asString(map['apiKeyEnv']),
+      useSystemRole: asMap(map['compat'])?['supportsDeveloperRole'] == false,
       models: [for (final m in asListOrEmpty(map['models'])) ?ProviderModelSpec.fromJson(m)],
       headers: {
         for (final entry in headers.entries)
@@ -342,6 +345,7 @@ class ProviderProfile {
       defaultContextWindow: asInt(map['defaultContextWindow']),
       defaultMaxTokens: asInt(map['defaultMaxTokens']),
       defaultInput: asList(map['defaultInput'])?.whereType<String>().toList(growable: false),
+      retryPolicy: asMap(map['retryPolicy']),
     );
   }
 
@@ -354,6 +358,10 @@ class ProviderProfile {
 
   /// Credential reference the key is stored under (a name, not the key).
   final String? apiKeyEnv;
+
+  /// This route explicitly sends instructions as system messages. Otherwise
+  /// the engine and any existing model-specific settings choose the role.
+  final bool useSystemRole;
   final List<ProviderModelSpec> models;
   final Map<String, String> headers;
 
@@ -363,11 +371,14 @@ class ProviderProfile {
   final Map<String, ModelOverride> modelOverrides;
 
   /// What the route assumes for a model that does not say (read back with
-  /// the schema's defaults filled in; null on a profile built here). Not
-  /// edited by this client.
+  /// the schema's defaults filled in when supplied by the engine).
   final int? defaultContextWindow;
   final int? defaultMaxTokens;
   final List<String>? defaultInput;
+
+  /// Read the policy intact so newer host modes and backoff options survive.
+  /// The count editor only updates individual fields on normal policies.
+  final Map<String, Object?>? retryPolicy;
 
   ProviderApi? get protocol => ProviderApi.fromWire(api);
 
@@ -385,6 +396,7 @@ class ProviderProfile {
     'api': ?api,
     'baseURL': ?baseUrl,
     'apiKeyEnv': ?apiKeyEnv,
+    if (useSystemRole) 'compat': {'supportsDeveloperRole': false},
     'models': [for (final m in models) m.toJson()],
     if (headers.isNotEmpty) 'headers': headers,
     if (modelOverrides.isNotEmpty)
@@ -392,6 +404,7 @@ class ProviderProfile {
     'defaultContextWindow': ?defaultContextWindow,
     'defaultMaxTokens': ?defaultMaxTokens,
     'defaultInput': ?defaultInput,
+    'retryPolicy': ?retryPolicy,
   };
 }
 
@@ -466,7 +479,17 @@ class ProviderSettings {
 /// One `llm/discoverModels` candidate: metadata the endpoint advertised, for
 /// the user to adopt. Nothing is stored.
 class DiscoveredModel {
-  const DiscoveredModel({required this.id, this.name, this.contextWindow, this.maxTokens, this.inputModalities});
+  const DiscoveredModel({
+    required this.id,
+    this.name,
+    this.contextWindow,
+    this.maxTokens,
+    this.inputModalities,
+    this.outputModalities,
+    this.tools,
+    this.efforts,
+    this.defaultEffort,
+  });
 
   static DiscoveredModel? fromJson(Object? json) {
     final map = asMap(json);
@@ -479,6 +502,10 @@ class DiscoveredModel {
       contextWindow: asInt(map['contextWindow']),
       maxTokens: asInt(map['maxTokens']),
       inputModalities: input?.whereType<String>().toList(growable: false),
+      outputModalities: asList(map['outputModalities'])?.whereType<String>().toList(growable: false),
+      tools: asBool(map['tools']),
+      efforts: asList(map['efforts'])?.whereType<String>().toList(growable: false),
+      defaultEffort: asString(map['defaultEffort']),
     );
   }
 
@@ -487,6 +514,23 @@ class DiscoveredModel {
   final int? contextWindow;
   final int? maxTokens;
   final List<String>? inputModalities;
+
+  final List<String>? outputModalities;
+  final bool? tools;
+  final List<String>? efforts;
+  final String? defaultEffort;
+
+  /// The channel stores declarations separately from runtime capabilities.
+  Map<String, Object?> get channelDetails => {
+    'name': ?name,
+    'contextWindow': ?contextWindow,
+    'maxTokens': ?maxTokens,
+    'inputModalities': ?inputModalities,
+    'outputModalities': ?outputModalities,
+    'tools': ?tools,
+    'efforts': ?efforts,
+    'defaultEffort': ?defaultEffort,
+  };
 
   /// As a `models` entry (the official page's `adopt`). A name equal to the
   /// id adds nothing and is dropped.
@@ -549,6 +593,10 @@ class ConfigurableProvider {
   final String? error;
 }
 
+/// An omitted edit leaves the route untouched. A null value in an edit
+/// removes the override so the engine can supply its default.
+typedef ProviderLimitEdit = ({int? value});
+
 extension ProvidersApi on DshClient {
   /// The legacy pi-ai section, or one current directory [target]'s profile.
   /// The returned revision and writability belong to that target's namespace.
@@ -580,12 +628,17 @@ extension ProvidersApi on DshClient {
   /// are. [models] replaces the whole list; [headers] replaces the whole map,
   /// with an empty map explicitly clearing inherited headers. Pass the current
   /// directory [target] and the revision read from its settings namespace.
+  /// [useSystemRole] false removes just that override, restoring detection.
   Future<ProviderSettings> updateProvider(
     String route, {
     String? displayName,
     ProviderApi? api,
     String? baseUrl,
     String? apiKeyEnv,
+    bool? useSystemRole,
+    ProviderLimitEdit? defaultContextWindow,
+    ProviderLimitEdit? defaultMaxTokens,
+    ProviderLimitEdit? maxRetries,
     List<ProviderModelSpec>? models,
     Map<String, String>? headers,
     int? expectedRevision,
@@ -594,11 +647,26 @@ extension ProvidersApi on DshClient {
     _checkRoute(route);
     final path = target?._profilePath ?? ['providers', route];
     List<String> at(String field) => [...path, field];
+    SettingsOp limit(String field, ProviderLimitEdit edit) =>
+        edit.value == null ? SettingsOp.unset(at(field)) : SettingsOp.set(at(field), edit.value);
     final ops = [
       if (displayName != null) SettingsOp.set(at('displayName'), displayName),
       if (api != null) SettingsOp.set(at('api'), api.wire),
       if (baseUrl != null) SettingsOp.set(at('baseURL'), baseUrl),
       if (apiKeyEnv != null) SettingsOp.set(at('apiKeyEnv'), apiKeyEnv),
+      if (useSystemRole != null)
+        useSystemRole
+            ? SettingsOp.set([...path, 'compat', 'supportsDeveloperRole'], false)
+            : SettingsOp.unset([...path, 'compat', 'supportsDeveloperRole']),
+      if (defaultContextWindow != null) limit('defaultContextWindow', defaultContextWindow),
+      if (defaultMaxTokens != null) limit('defaultMaxTokens', defaultMaxTokens),
+      if (maxRetries != null)
+        if (maxRetries.value == null)
+          SettingsOp.unset([...path, 'retryPolicy', 'maxRetries'])
+        else ...[
+          SettingsOp.set([...path, 'retryPolicy', 'mode'], 'normal'),
+          SettingsOp.set([...path, 'retryPolicy', 'maxRetries'], maxRetries.value),
+        ],
       if (models != null) SettingsOp.set(at('models'), [for (final m in models) m.toJson()]),
       if (headers != null) SettingsOp.set(at('headers'), headers),
     ];

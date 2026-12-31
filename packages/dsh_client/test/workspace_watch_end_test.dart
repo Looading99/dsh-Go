@@ -8,6 +8,9 @@ import 'package:test/test.dart';
 class _Carrier extends DshCarrier {
   final links = <_Link>[];
   var closed = false;
+  @override
+  String? hostVersion;
+  FutureOr<RpcResult> Function(String endpoint, Map<String, Object?> args)? respond;
 
   @override
   String get kind => 'memory';
@@ -15,6 +18,8 @@ class _Carrier extends DshCarrier {
   DshTracer? get tracer => null;
   @override
   Future<RpcResult> call(String endpoint, Map<String, Object?> args, {Duration? timeout}) async {
+    final answer = respond;
+    if (answer != null) return answer(endpoint, args);
     if (endpoint == 'session/list') return const RpcOk({'items': <Object?>[]});
     throw StateError('unexpected RPC: $endpoint');
   }
@@ -33,6 +38,7 @@ class _Link implements DshMuxLink {
   late DshMuxFrameHandler frame;
   late DshMuxLossHandler lost;
   final opened = <(String, String)>[];
+  final payload = <String, Map<String, Object?>>{};
   final cancelled = <String>[];
   var closed = false;
 
@@ -43,7 +49,10 @@ class _Link implements DshMuxLink {
   }
 
   @override
-  void open(String streamId, String endpoint, Map<String, Object?> payload) => opened.add((streamId, endpoint));
+  void open(String streamId, String endpoint, Map<String, Object?> payload) {
+    opened.add((streamId, endpoint));
+    this.payload[streamId] = payload;
+  }
   String idOf(String endpoint) => opened.lastWhere((entry) => entry.$2 == endpoint).$1;
   void ready() => item(idOf(r'$events'), {
     'type': 'ready',

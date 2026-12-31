@@ -416,12 +416,24 @@ void main() {
       addTearDown(() => forward.close());
 
       final client = await Socket.connect(forward.host, forward.port);
-      addTearDown(() => client.close());
+      addTearDown(() async {
+        try {
+          await client.close();
+        } on SocketException {
+          // Expected: the forward resets the overflow victim.
+        }
+      });
+      // The forward resets this socket when the handshake buffer overflows;
+      // keep a listener so the expected reset is not reported as unhandled.
+      final incoming = client.asBroadcastStream();
+      final overflowListener = incoming.listen((_) {}, onError: (_) {});
+      addTearDown(overflowListener.cancel);
+      unawaited(client.done.then((_) {}, onError: (_) {}));
 
       // Send a valid greeting but then flood the handshake buffer beyond
       // kMaxHandshakeSize (32768). The server should close the connection
       // rather than keep buffering indefinitely.
-      await _sendGreeting(client, client.asBroadcastStream());
+      await _sendGreeting(client, incoming);
       final huge = Uint8List(33000);
       client.add(huge);
 
@@ -432,7 +444,13 @@ void main() {
 
       // Verify the forward still accepts new connections.
       final client2 = await Socket.connect(forward.host, forward.port);
-      addTearDown(() => client2.close());
+      addTearDown(() async {
+        try {
+          await client2.close();
+        } on SocketException {
+          // The forward may already have closed this connection.
+        }
+      });
       await _sendGreeting(client2, client2.asBroadcastStream());
     });
   });

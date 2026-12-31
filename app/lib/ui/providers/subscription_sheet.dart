@@ -23,6 +23,7 @@ import '../theme/theme.dart';
 String subscriptionLetter(Subscription s) => switch (s) {
   Subscription.chatgpt || Subscription.chatgptOfficial => 'G',
   Subscription.claude => 'C',
+  _ => s.displayName.isEmpty ? '?' : s.displayName.substring(0, 1).toUpperCase(),
 };
 
 /// Opens the sign-in sheet; true once signed in. Closing it cancels the

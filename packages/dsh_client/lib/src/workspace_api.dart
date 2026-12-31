@@ -32,7 +32,7 @@ import 'workspace_wire.dart';
 
 /// One direct child of a listed directory.
 class DshWorkspaceEntry {
-  const DshWorkspaceEntry({required this.name, required this.type, this.size});
+  const DshWorkspaceEntry({required this.name, required this.type, this.size, this.modifiedAt});
 
   factory DshWorkspaceEntry.fromJson(Map<String, Object?> json) => DshWorkspaceEntry(
     name: asString(json['name']) ?? '',
@@ -42,6 +42,7 @@ class DshWorkspaceEntry {
       _ => DshWorkspaceEntryType.other,
     },
     size: asInt(json['size']),
+    modifiedAt: asEpochMs(json['mtimeMs']),
   );
 
   /// Basename inside the listed directory.
@@ -50,6 +51,9 @@ class DshWorkspaceEntry {
 
   /// Byte size of a regular file, when the backend reports it.
   final int? size;
+
+  /// Timestamp supplied with the listing, avoiding a per-file stat over SSH.
+  final DateTime? modifiedAt;
 
   bool get isDirectory => type == DshWorkspaceEntryType.directory;
   bool get isFile => type == DshWorkspaceEntryType.file;

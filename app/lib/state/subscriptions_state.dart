@@ -16,10 +16,7 @@ import 'read_list_identity.dart' show readListLiveConnectionProvider;
 export 'package:dsh_client/dsh_client.dart' show LoginPhase, LoginStep, Subscription, SubscriptionStatus;
 
 /// 订阅在界面上的名字。
-String subscriptionLabel(Subscription s) => switch (s) {
-  Subscription.chatgpt || Subscription.chatgptOfficial => 'ChatGPT',
-  Subscription.claude => 'Claude',
-};
+String subscriptionLabel(Subscription s) => s.displayName;
 
 /// One short line for a failure of the bridge itself (not of the provider's
 /// own flow, whose `error` is shown as it comes).

@@ -200,6 +200,7 @@ class _BotChatPageState extends ConsumerState<BotChatPage> {
                     ),
                     DsBotItemKind.answer => BotEventLine(text: l10n.botsAnsweredQuestion, icon: AppIcons.done),
                     DsBotItemKind.divider => BotEventLine(text: l10n.botsEarlierMessages, icon: AppIcons.history),
+                    DsBotItemKind.view => const SizedBox.shrink(),
                     DsBotItemKind.unknown => const SizedBox.shrink(),
                   },
                 },
