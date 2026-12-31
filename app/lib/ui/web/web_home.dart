@@ -130,7 +130,11 @@ class _WebHomeState extends ConsumerState<WebHome> {
     // does the empty page while it is away: it stays where it is, and a share
     // falls back at once, not in 30 seconds or on some later host's page.
     final scripted = identical(link, _link) && _scripted;
-    if (scripted) await link.open(request.target);
+    if (scripted) {
+      // The bridge pairs a paste with the preceding open. Queue both in
+      // this turn so a second share in the same frame can't get between.
+      unawaited(link.open(request.target));
+    }
     final compose = request.compose;
     if (compose == null) return;
     final problems = [...compose.problems];
@@ -171,7 +175,17 @@ class _WebHomeState extends ConsumerState<WebHome> {
     await ref.read(uiModeProvider.notifier).set(UiMode.native);
   }
 
-  Widget _handle(double size) => WebHandleButton(size: size, onNative: _toNative);
+  VoidCallback? _captureReopen() {
+    final reopen = _link.captureReopen();
+    if (reopen == null) return null;
+    final session = _webSession;
+    final selected = ref.read(currentSessionProvider);
+    return () {
+      if (mounted && session == _webSession && selected == ref.read(currentSessionProvider)) reopen();
+    };
+  }
+
+  Widget _handle(double size) => WebHandleButton(size: size, onNative: _toNative, captureReopen: _captureReopen);
 
   @override
   Widget build(BuildContext context) {
@@ -182,11 +196,12 @@ class _WebHomeState extends ConsumerState<WebHome> {
     final Widget page = switch (access) {
       SshDshWeb(:final url, :final hostName) => WebViewPage(
         // A new forward (reconnect) or layout switch: a new page.
-        key: ValueKey((link, url, phoneLayout)),
+        key: WebLaunchKey((link, url, phoneLayout)),
         url: url,
         title: context.l10n.webTitle,
         subtitle: hostName,
         externalDisabledReason: context.l10n.webSshAppOnly,
+        unauthorizedHint: context.l10n.webSshUnauthorized,
         // Android suspends the page in the background and its socket drops.
         reloadAfterBackground: const Duration(seconds: 60),
         dshWeb: true,

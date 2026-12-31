@@ -19176,4 +19176,31 @@ class L10nZh extends L10n {
 
   @override
   String get webTargetTabMissing => '没找到这个标签页，可能它的插件没开';
+
+  @override
+  String get webLegacyEngine => '这个网页内核可能无法加载 DSH 网页版。请更新 Android 系统 WebView，或切回原生界面。';
+
+  @override
+  String get webMissingStructuredClone => '当前网页内核缺少 structuredClone，插件加载失败。请更新 Android 系统 WebView 后重新打开。';
+
+  @override
+  String get webSshUnauthorized => 'SSH 已连接，但网页版未能登录。请核对同一实例的 DSH Web 登录令牌。桌面端的 SSH 令牌可能只适用于原生界面。';
+
+  @override
+  String get webPageBlank => '网页仍未显示内容。可以重试，或切回原生界面。';
+
+  @override
+  String get webMicrophoneUnsupported => '当前页面暂不支持直接使用麦克风。请在原生聊天界面使用语音输入。';
+
+  @override
+  String get webPluginImportFailed => '网页插件加载失败。请重试，或在原生界面检查插件是否有更新。';
+
+  @override
+  String get webReopenPage => '重新打开网页';
+
+  @override
+  String get webReopenConfirm => '未发送的文字和附件可能会丢失。确定要重新打开当前网页吗？';
+
+  @override
+  String get webPluginBootSlow => '网页插件加载进度长时间没有变化。可以继续等待或重试。';
 }

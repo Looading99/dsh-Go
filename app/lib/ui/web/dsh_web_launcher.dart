@@ -126,6 +126,7 @@ void openDshWeb(BuildContext context, WidgetRef ref, {DshWebTarget target = cons
         title: context.l10n.webTitle,
         subtitle: hostName,
         externalDisabledReason: context.l10n.webSshAppOnly,
+        unauthorizedHint: context.l10n.webSshUnauthorized,
         // Android suspends the page in the background and its socket drops.
         reloadAfterBackground: const Duration(seconds: 60),
         dshWeb: true,

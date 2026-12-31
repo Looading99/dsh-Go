@@ -34707,6 +34707,60 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'没找到这个标签页，可能它的插件没开'**
   String get webTargetTabMissing;
+
+  /// No description provided for @webLegacyEngine.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个网页内核可能无法加载 DSH 网页版。请更新 Android 系统 WebView，或切回原生界面。'**
+  String get webLegacyEngine;
+
+  /// No description provided for @webMissingStructuredClone.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前网页内核缺少 structuredClone，插件加载失败。请更新 Android 系统 WebView 后重新打开。'**
+  String get webMissingStructuredClone;
+
+  /// No description provided for @webSshUnauthorized.
+  ///
+  /// In zh, this message translates to:
+  /// **'SSH 已连接，但网页版未能登录。请核对同一实例的 DSH Web 登录令牌。桌面端的 SSH 令牌可能只适用于原生界面。'**
+  String get webSshUnauthorized;
+
+  /// No description provided for @webPageBlank.
+  ///
+  /// In zh, this message translates to:
+  /// **'网页仍未显示内容。可以重试，或切回原生界面。'**
+  String get webPageBlank;
+
+  /// No description provided for @webMicrophoneUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前页面暂不支持直接使用麦克风。请在原生聊天界面使用语音输入。'**
+  String get webMicrophoneUnsupported;
+
+  /// No description provided for @webPluginImportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'网页插件加载失败。请重试，或在原生界面检查插件是否有更新。'**
+  String get webPluginImportFailed;
+
+  /// No description provided for @webReopenPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新打开网页'**
+  String get webReopenPage;
+
+  /// No description provided for @webReopenConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'未发送的文字和附件可能会丢失。确定要重新打开当前网页吗？'**
+  String get webReopenConfirm;
+
+  /// No description provided for @webPluginBootSlow.
+  ///
+  /// In zh, this message translates to:
+  /// **'网页插件加载进度长时间没有变化。可以继续等待或重试。'**
+  String get webPluginBootSlow;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

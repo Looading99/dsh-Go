@@ -62,7 +62,7 @@ Future<RouteGuard> probeRouteGuard(
     final request = await http.getUrl(url).timeout(timeout);
     request.followRedirects = false;
     final response = await request.close().timeout(timeout);
-    await response.drain<void>().catchError((_) {});
+    await response.drain<void>().timeout(timeout);
     return switch (response.statusCode) {
       401 || 403 => RouteGuard.present,
       >= 200 && < 300 => RouteGuard.absent,

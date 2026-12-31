@@ -20241,4 +20241,36 @@ class L10nEn extends L10n {
 
   @override
   String get webTargetTabMissing => 'Couldn’t find this tab. Its plugin may be off.';
+
+  @override
+  String get webLegacyEngine =>
+      'This browser engine may be too old for DSH Web. Update Android System WebView or switch to the native interface.';
+
+  @override
+  String get webMissingStructuredClone =>
+      'Plugins could not load because structuredClone is missing. Update Android System WebView and reopen this page.';
+
+  @override
+  String get webSshUnauthorized =>
+      'SSH is connected, but web sign-in failed. Check the DSH Web token for this instance. A desktop SSH token may work only in the native app.';
+
+  @override
+  String get webPageBlank => 'The page is still blank. Retry or switch back to the native interface.';
+
+  @override
+  String get webMicrophoneUnsupported =>
+      'This page can’t use the microphone directly. Use voice input in the native chat.';
+
+  @override
+  String get webPluginImportFailed =>
+      'A web plugin failed to load. Retry or check for plugin updates in the native app.';
+
+  @override
+  String get webReopenPage => 'Reopen web page';
+
+  @override
+  String get webReopenConfirm => 'Unsent text and attachments may be lost. Reopen this page?';
+
+  @override
+  String get webPluginBootSlow => 'Web plugins haven’t made progress in a while. You can keep waiting or retry.';
 }
