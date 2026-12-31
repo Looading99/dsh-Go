@@ -76,7 +76,15 @@ class SessionDeletionOwner {
     final active = container.listen(activeConnectionProvider, (_, next) {
       if (next.isLoading || next.hasError || !identical(next.value, connection)) owner._retired = true;
     });
+    // The client object may survive an account switch. Missing identity
+    // during a reconnect is not evidence of a different inventory.
+    final inventory = container.listen(
+      readListIdentityProvider,
+      (_, next) => owner._observeIdentity(next),
+      fireImmediately: true,
+    );
     owner._close = () {
+      inventory.close();
       host.close();
       active.close();
     };
@@ -90,11 +98,20 @@ class SessionDeletionOwner {
   bool _closed = false;
   late final void Function() _close;
 
+  ReadListIdentity? _identity;
+
+  void _observeIdentity(ReadListIdentity? next) {
+    _identity ??= next;
+    if (next != null && next != _identity) _retired = true;
+  }
+
   bool get current {
     if (_retired || _closed) return false;
     try {
       final active = container.read(activeConnectionProvider);
-      return !active.isLoading &&
+      _observeIdentity(container.read(readListIdentityProvider));
+      return !_retired &&
+          !active.isLoading &&
           !active.hasError &&
           identical(active.value, connection) &&
           container.read(activeHostProvider) == host;
@@ -117,11 +134,20 @@ SessionDeletionOwner? captureSessionDeletionOwner(WidgetRef ref) =>
     SessionDeletionOwner.capture(ProviderScope.containerOf(ref.context, listen: false));
 
 class SessionDeletionResult {
-  const SessionDeletionResult({this.deleted = const [], this.failures = const {}, this.retired = false});
+  const SessionDeletionResult({
+    this.deleted = const [],
+    this.failures = const {},
+    this.blockers = const {},
+    this.retired = false,
+  });
   final List<String> deleted;
 
   /// Session id -> stable, localizable reason; never raw Host messages/paths.
   final Map<String, String> failures;
+
+  /// Session id -> the Host's structured blocker (schedule, subagent, goal),
+  /// kept separate from the stable failure code the UI localizes.
+  final Map<String, String> blockers;
   final bool retired;
 }
 
@@ -137,6 +163,7 @@ class SessionDeletionController extends Notifier<bool> {
     if (ids.isEmpty) return const SessionDeletionResult();
     final deleted = <String>[];
     final failures = <String, String>{};
+    final blockers = <String, String>{};
     final backend = ref.read(sessionDeletionBackendProvider);
     final client = owner.connection.client;
     final identity = ref.read(readListIdentityProvider);
@@ -189,6 +216,9 @@ class SessionDeletionController extends Notifier<bool> {
           if (!deleted.contains(id)) {
             final code = _failureCode(error);
             failures[id] = code;
+            if (error case DshRemoteException(details: {'blocker': final String blocker})) {
+              blockers[id] = blocker;
+            }
             if (code == 'connection-lost' || code == 'protocol-error') {
               // The server may have committed before its reply was lost. Stop
               // the batch; further deletes require another explicit intent.
@@ -205,6 +235,7 @@ class SessionDeletionController extends Notifier<bool> {
       return SessionDeletionResult(
         deleted: List.unmodifiable(deleted),
         failures: Map.unmodifiable(failures),
+        blockers: Map.unmodifiable(blockers),
         retired: !owned(),
       );
     } finally {
@@ -215,7 +246,16 @@ class SessionDeletionController extends Notifier<bool> {
 
 String _failureCode(Object error) => switch (error) {
   DshRemoteException(:final code) =>
-    const {'session-active', 'session-related', 'writer-held', 'not-found', 'unavailable', 'busy'}.contains(code)
+    const {
+          'session-active',
+          'session-related',
+          'writer-held',
+          'not-found',
+          'storage-full',
+          'storage-denied',
+          'unavailable',
+          'busy',
+        }.contains(code)
         ? code
         : 'failed',
   DshProtocolException() => 'protocol-error',

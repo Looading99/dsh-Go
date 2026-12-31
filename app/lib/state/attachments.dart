@@ -12,6 +12,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../l10n/l10n.dart';
 import 'connection_state.dart';
+import 'draft_store.dart' show ChatDraftOwner, chatDraftOwnerProvider;
 
 /// Something picked in the composer and not sent yet.
 ///
@@ -481,8 +482,20 @@ void _evictSessionThumbnails(Uint8List bytes) {
 
 /// Bytes of an image a session's log refers to (`session/attachment`), for
 /// thumbnails of sent messages. Dropped once no bubble shows it.
-final sessionImageProvider = FutureProvider.autoDispose.family<Uint8List, (String, ImageAttachment)>((ref, key) async {
-  final (sessionId, attachment) = key;
+final sessionImageProvider = FutureProvider.autoDispose.family<Uint8List, (String, ImageAttachment)>(
+  (ref, key) => _sessionImage(ref, key.$1, key.$2),
+);
+
+// The image viewer may outlive the room that opened it. Session and
+// attachment IDs can both recur on a different host or a retargeted SSH entry.
+final ownedSessionImageProvider = FutureProvider.autoDispose
+    .family<Uint8List, (ChatDraftOwner, String, ImageAttachment)>((ref, key) {
+      final (owner, sessionId, image) = key;
+      if (ref.watch(chatDraftOwnerProvider) != owner) throw StateError(appL10n.pluginsOperationHostChanged);
+      return _sessionImage(ref, sessionId, image);
+    });
+
+Future<Uint8List> _sessionImage(Ref ref, String sessionId, ImageAttachment attachment) async {
   final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));
   if (client == null) throw StateError(appL10n.commonNotConnected);
   // Scrolling a bubble out and back shouldn't refetch; let it go a bit later.
@@ -494,4 +507,4 @@ final sessionImageProvider = FutureProvider.autoDispose.family<Uint8List, (Strin
   final bytes = (await client.attachment(sessionId, attachment)).bytes;
   if (ref.mounted) ref.onDispose(() => _evictSessionThumbnails(bytes));
   return bytes;
-});
+}

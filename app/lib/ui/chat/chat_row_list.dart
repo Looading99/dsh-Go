@@ -69,7 +69,8 @@ class ChatRowList extends ConsumerStatefulWidget {
   ConsumerState<ChatRowList> createState() => _ChatRowListState();
 }
 
-class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderStateMixin, _Following<ChatRowList> {
+class _ChatRowListState extends ConsumerState<ChatRowList>
+    with TickerProviderStateMixin, WidgetsBindingObserver, _Following<ChatRowList> {
   @override
   late final _scroll = _TopBoundedScrollController(_leadingBoundary, () => 0);
   @override
@@ -89,10 +90,6 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
   String? _splitKey;
   bool _splitChosen = false;
   int _lastPendingCount = 0;
-
-  /// As [ChatList]'s: fold rows to settle, rows to fade in (by their order).
-  final Set<String> _settling = {};
-  final Map<String, int> _fresh = {};
 
   @override
   double get _topInset => widget.topInset;

@@ -4493,6 +4493,42 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get chatErrAttachmentGone => '原附件已失效，请重新添加';
+
+  @override
+  String get chatErrModelDns => '无法解析模型服务的域名，请检查服务地址和 DNS';
+
+  @override
+  String get chatErrModelRefused => '模型服务拒绝连接，请检查服务地址和端口';
+
+  @override
+  String get chatErrModelRoute => '当前主机的网络无法到达模型服务';
+
+  @override
+  String get chatErrModelDisconnected => '与模型服务的连接中断了';
+
+  @override
+  String get chatErrModelCertificate => '无法验证模型服务的证书，请检查域名和主机时间';
+
+  @override
+  String get chatErrRequestTooLarge => '请求太大，请缩短内容或减少附件后重试';
+
+  @override
+  String get chatErrInvalidMessages => '服务商拒绝了消息格式。可换模型，或用新对话检查是否与历史消息有关';
+
+  @override
+  String get chatErrTooManyTools => '工具数量超过了渠道上限。可将 MCP 工具改为「用到时再加载」，或停用闲置工具';
+
+  @override
+  String get chatDiscardSubmission => '丢弃';
+
+  @override
+  String get chatDiscardSubmissionTitle => '丢弃这条未送达的消息？';
+
+  @override
+  String get chatDiscardSubmissionBody => '只会移除本机保留的副本，不会撤回主机已收到的消息。';
+
+  @override
   String get chatResumeQueue => '继续发送队列';
 
   @override
@@ -14094,6 +14130,21 @@ class L10nZh extends L10n {
   String get shellDeleteFailed => '主机没确认删没删成，先刷新看看再决定。';
 
   @override
+  String get shellDeleteStorageFull => '主机存储空间不足。请清理空间后刷新对话列表，确认删除结果。';
+
+  @override
+  String get shellDeleteStorageDenied => '主机存储只读或权限不足。请检查写入权限后刷新对话列表，确认删除结果。';
+
+  @override
+  String get shellDeleteSchedule => '请先移除关联的定时任务，再重试删除。';
+
+  @override
+  String get shellDeleteSubagent => '这是子代理对话，会随主对话一起删除。';
+
+  @override
+  String get shellDeleteGoal => '对话树中还有进行中的目标。请先结束目标，再重试删除。';
+
+  @override
   String get shellApiKeyPrefixWarning => 'DeepSeek Key 通常以 sk- 开头，请确认没复制错';
 
   @override
@@ -16114,6 +16165,27 @@ class L10nZh extends L10n {
 
   @override
   String get statePasteFailed => '读不到剪贴板，请重试或手动输入';
+
+  @override
+  String get stateChatSubagentOwned => '此会话由子代理管理，请在父会话中操作。';
+
+  @override
+  String get stateChatSubagentModelUnavailable => '子代理暂时不能切换模型';
+
+  @override
+  String get stateChatSubagentModelUnconfirmed => '模型可能已切换，请重新打开子对话确认';
+
+  @override
+  String get stateAttachmentWriteFailed => '引擎未能保存附件，请检查主机的可用空间和写入权限';
+
+  @override
+  String get stateAttachmentCodecUnavailable => '引擎的图片编解码器不可用';
+
+  @override
+  String get stateSignInExpired => '登录已失效，请重新登录';
+
+  @override
+  String get stateChatSendUnconfirmed => '等待回复超时，主机可能已收到消息。请查看对话后再决定是否重试。';
 
   @override
   String get systemActionsOpenedUi => '已打开界面';

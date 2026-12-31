@@ -35,6 +35,7 @@ class ComposeRequest {
     this.problems = const [],
     this.voice = false,
     this.note,
+    this.targetDraftKey,
   });
 
   /// 新对话 from the launcher or the tile: an empty composer, focused — or
@@ -43,8 +44,12 @@ class ComposeRequest {
     : text = '',
       attachments = const [],
       problems = const [],
-      note = null;
+      note = null,
+      targetDraftKey = null;
 
+  /// The conversation draft this fill belongs to, or null for a new chat.
+  /// If the destination changed during intake, use a new draft.
+  final String? targetDraftKey;
   final String text;
   final List<DraftAttachment> attachments;
 
@@ -58,6 +63,15 @@ class ComposeRequest {
   /// Start dictation instead of showing the keyboard.
   final bool voice;
 
+  ComposeRequest forDraft(String? key) => ComposeRequest(
+    text: text,
+    attachments: attachments,
+    problems: problems,
+    voice: voice,
+    note: note,
+    targetDraftKey: key,
+  );
+
   /// Reads a share's files (copied into the app cache by the native side)
   /// into attachments, then deletes the copies: the bytes live in the draft.
   ///
@@ -68,6 +82,7 @@ class ComposeRequest {
   static Future<ComposeRequest> fromShare(
     IncomingShare share, {
     Future<Uint8List> Function(String path)? read,
+    String? targetDraftKey,
     int heldBytes = 0,
     int maxBytes = maxMessageBytes,
   }) async {
@@ -103,7 +118,12 @@ class ComposeRequest {
           used += attachment.size;
         }
       }
-      return ComposeRequest(text: share.composedText, attachments: attachments, problems: problems);
+      return ComposeRequest(
+        text: share.composedText,
+        attachments: attachments,
+        problems: problems,
+        targetDraftKey: targetDraftKey,
+      );
     } finally {
       final consumption = share.consumption;
       if (consumption != null) unawaited(consumption.finish());

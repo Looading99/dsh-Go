@@ -24,6 +24,7 @@ import '../../state/attachments.dart' show DraftAttachment;
 import '../../state/chat_reveal.dart';
 import '../../state/chat_state.dart';
 import '../../state/connection_state.dart';
+import '../../state/draft_store.dart' show chatDraftOwnerProvider;
 import '../../state/fork_prompt_receipt.dart' show firstOwnForkPrompt;
 import '../../state/hosts_state.dart' show HostKind, HostRef, activeHostProvider;
 import '../../state/models_state.dart'
@@ -168,7 +169,8 @@ class ChatList extends ConsumerStatefulWidget {
   ConsumerState<ChatList> createState() => _ChatListState();
 }
 
-class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMixin, _Landing, _Following<ChatList> {
+class _ChatListState extends ConsumerState<ChatList>
+    with TickerProviderStateMixin, WidgetsBindingObserver, _Landing, _Following<ChatList> {
   /// A failed turn is being run again (see [_noticeAction]).
   bool _rerunning = false;
 
@@ -215,6 +217,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   String? _splitKey;
   bool _splitChosen = false;
   int? _oldestRowSeq;
+  (String, int?)? _prefetchedHead;
   ({String key, double offset})? _prependAnchor;
   String? _snapPaddingKey;
 
@@ -261,7 +264,6 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   bool _draftSays = false;
 
   double? _lastViewport;
-  int _lastPendingCount = 0;
 
   /// The turn is running (queued bubbles can still be moved into it).
   bool _running = false;
@@ -276,13 +278,6 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
 
   /// 正在准备重新回答的那条回复(读原图、分叉;挡连点)。
   String? _regeneratingId;
-
-  /// 要播收起动画的过程行;第一次建出来就拿掉(同 [_fresh])。
-  final Set<String> _settling = {};
-
-  /// 刚出现、还没画过的行 → 它在这一批里的序号(淡入上移的错开)。
-  /// 第一次建出来就从这里拿掉:滚出去再滚回来不会重播。
-  final Map<String, int> _fresh = {};
 
   // 方法 tear-off 对同一个 State 恒等:子行的回调不会每帧都"变"。
   Future<void> _respond(ApprovalRequest request, ApprovalDecision decision) =>
@@ -397,15 +392,37 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
 
   @override
   void _maybeLoadOlder(ScrollMetrics metrics) {
-    if (_openingVersion != null || metrics.pixels - metrics.minScrollExtent > 800) return;
-    final state = ref.read(chatProvider(widget.sessionId));
-    if (state.hasMoreHistory && !state.loadingOlder && !state.loading) {
-      ref.read(chatProvider(widget.sessionId).notifier).loadOlder();
-    }
+    // Fill a short first screen. The larger prefetch margin is for reading back,
+    // not for the automatic jump to the latest message.
+    if (_pinned && metrics.maxScrollExtent > metrics.minScrollExtent) return;
+    if (metrics.pixels - metrics.minScrollExtent > 800 || _prefetchedHead == (widget.sessionId, _oldestRowSeq)) return;
+    _loadEarlier();
+  }
+
+  void _loadEarlier() {
+    if (_openingVersion != null) return;
+    final provider = chatProvider(widget.sessionId);
+    final state = ref.read(provider);
+    if (!state.hasMoreHistory || state.loadingOlder || state.loading) return;
+    // Compaction copies can advance the journal without adding a single row.
+    // Let the reader ask for the next page instead of draining the whole log.
+    _prefetchedHead = (widget.sessionId, _oldestRowSeq);
+    unawaited(ref.read(provider.notifier).loadOlder());
   }
 
   // ---------------------------------------------------------------------------
   // 行与分界
+
+  /// Only a new local send asks for the bottom. A restored inbox, a
+  /// background notice or an unsent draft can also add a pending row.
+  static bool _sentHere(List<PendingPrompt> before, List<PendingPrompt> after) {
+    if (after.isEmpty || identical(before, after)) return false;
+    final known = {
+      for (final prompt in before)
+        if (!prompt.failed) prompt.requestId,
+    };
+    return after.any((p) => p.inboxId == null && !p.failed && !p.isAutomatic && !known.contains(p.requestId));
+  }
 
   void _deriveRows(
     ChatState s, {
@@ -414,6 +431,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     bool compactTools = false,
   }) {
     final previous = _builtState;
+    if (s.loading) _prefetchedHead = null;
     if (s.loading || !foldTurns) {
       _settling.clear();
     } else if (_pinned && previous != null && !previous.loading && !identical(previous.turns, s.turns)) {
@@ -494,8 +512,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       _markFresh(previousKeys, hadPending: hadPending, loading: s.loading);
     }
 
-    if (s.pending.length > _lastPendingCount) {
-      // 自己刚发了消息:无论之前翻到哪,都回到底部。
+    if (previous != null && _sentHere(previous.pending, s.pending)) {
       _pinned = true;
       _goingUp = false;
       _followNow = true;
@@ -504,7 +521,6 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         _newCount.value = 0;
       });
     }
-    _lastPendingCount = s.pending.length;
 
     if (!s.loading && _splitChosen && prepended) {
       // Restoring turn metadata can also change rows after a valid center.
@@ -561,7 +577,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     if (s.hasMoreHistory && _openingVersion == null) {
       // 内容不满一屏时没有滚动事件可等:帧后看一眼是否已经在顶端。
       _afterFrame(() {
-        if (_scroll.hasClients) _maybeLoadOlder(_scroll.position);
+        if (!_scroll.hasClients) return;
+        final position = _scroll.position;
+        if (position.maxScrollExtent == position.minScrollExtent) _maybeLoadOlder(position);
       });
     }
 
@@ -700,7 +718,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   /// 不播;回显的用户消息替换的是刚才的乐观气泡,也不播。
   void _markFresh(Map<String, int> previous, {required bool hadPending, required bool loading}) {
     _fresh.removeWhere((key, _) => !_index.containsKey(key));
-    if (!_splitChosen || loading) return;
+    if (!_splitChosen || loading || _restoringSnapshot) return;
     _markFreshRows(_fresh, _rows, _split, previous, hadPending: hadPending);
   }
 
@@ -1060,6 +1078,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
                             child: _HistoryHeader(
                               loading: s.loadingOlder || (s.loading && rows.isEmpty),
                               hasMore: s.hasMoreHistory,
+                              onLoad: _prefetchedHead == (widget.sessionId, _oldestRowSeq) ? _loadEarlier : null,
                             ),
                           ),
                           _historySliver ??= SliverList(
@@ -1213,6 +1232,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       pendingIcon: prompt.failed ? AppIcons.error : icon,
       pendingActions: [
         if (prompt.failed && prompt.resendable) (appL10n.chatEditFailedSubmission, () => _editFailedSubmission(prompt)),
+        if (prompt.failed) (appL10n.chatDiscardSubmission, () => _discardFailedSubmission(prompt)),
         if (canAct && prompt.resendable && widget.onSendNow != null)
           (_running ? appL10n.chatSendNow : appL10n.commonSend, () => widget.onSendNow!(prompt)),
         if (canAct && _running && prompt.slot == InboxSlot.nextTurn)
@@ -1220,6 +1240,24 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         if (canAct && widget.onWithdraw != null) (appL10n.chatWithdraw, () => widget.onWithdraw!(prompt)),
       ],
     );
+  }
+
+  Future<void> _discardFailedSubmission(PendingPrompt prompt) async {
+    final sessionId = widget.sessionId;
+    final discard = await showAppDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(appL10n.chatDiscardSubmissionTitle),
+        content: Text(appL10n.chatDiscardSubmissionBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(appL10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(appL10n.chatDiscardSubmission)),
+        ],
+      ),
+    );
+    if (discard == true && mounted && widget.sessionId == sessionId) {
+      ref.read(chatProvider(sessionId).notifier).discardFailed(prompt);
+    }
   }
 
   Future<void> _editFailedSubmission(PendingPrompt prompt) async {
@@ -1323,7 +1361,10 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
                 items: s.items,
                 messageId: item.id,
                 running: s.running,
-                pending: [for (final p in s.pending) p.text],
+                pending: [
+                  for (final p in s.pending)
+                    if (!p.failed) p.text,
+                ],
               ),
         onReply: chat.send,
         onAskResend: chat.send,
@@ -1612,7 +1653,12 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       text: withoutAppNotes(item.text),
       attachments: item.images.isEmpty && item.files.isEmpty
           ? null
-          : SentAttachments.echoed(sessionId: widget.sessionId, images: item.images, files: item.files),
+          : SentAttachments.echoed(
+              sessionId: widget.sessionId,
+              owner: ref.read(chatDraftOwnerProvider),
+              images: item.images,
+              files: item.files,
+            ),
       onEdit: widget.onEditPrompt == null ? null : () => _editPrompt(item),
       onQuote: widget.onQuote == null ? null : _quote,
       onTap: () => _toggleStamp(key),
@@ -2008,10 +2054,11 @@ class _ForwardRowDelegate extends SliverChildBuilderDelegate {
 
 /// 列表顶端:加载更早历史时的小环;没有更多时什么也不画。
 class _HistoryHeader extends StatelessWidget {
-  const _HistoryHeader({required this.loading, required this.hasMore});
+  const _HistoryHeader({required this.loading, required this.hasMore, required this.onLoad});
 
   final bool loading;
   final bool hasMore;
+  final VoidCallback? onLoad;
 
   @override
   Widget build(BuildContext context) {
@@ -2035,6 +2082,8 @@ class _HistoryHeader extends StatelessWidget {
                                 dimension: 16,
                                 child: CircularProgressIndicator(strokeWidth: 1.8, color: primary),
                               )
+                      : onLoad != null
+                      ? TextButton(onPressed: onLoad, child: Text(context.l10n.hubSessionLoadEarlier))
                       : const SizedBox.shrink(key: ValueKey('idle')),
                 ),
               ),

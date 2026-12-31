@@ -603,5 +603,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatErrAttachmentGone": "Original attachment unavailable. Attach it again.",
+  "chatErrModelDns": "Couldn't resolve the model service hostname. Check the service URL and DNS.",
+  "chatErrModelRefused": "Connection refused. Check the model service URL and port.",
+  "chatErrModelRoute": "This host's network can't reach the model service.",
+  "chatErrModelDisconnected": "The connection to the model service was interrupted.",
+  "chatErrModelCertificate": "Couldn't verify the model service certificate. Check the hostname and the host clock.",
+  "chatErrRequestTooLarge": "The request is too large. Shorten the message or remove some attachments and try again.",
+  "chatErrInvalidMessages": "The provider rejected the message format. Switch models or try a new chat to check whether the history is involved.",
+  "chatErrTooManyTools": "This provider rejected the number of tools. Set MCP tool loading to “When needed” or disable unused tools.",
+  "chatDiscardSubmission": "Discard",
+  "chatDiscardSubmissionTitle": "Discard this undelivered message?",
+  "chatDiscardSubmissionBody": "Only the copy on this device will be removed. Messages received by the host stay there."
 }

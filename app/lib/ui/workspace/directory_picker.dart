@@ -84,6 +84,22 @@ bool _isPickerUnavailable(Object? error) =>
 bool _canUseSystemPickerFallback(Object? error, HostConnection? conn) =>
     _isPickerUnavailable(error) && (conn?.isThisComputer ?? false);
 
+// Unreadable can also mean denied. Check the parent before offering to create
+// a missing child. Only the host's directory picker can perform that write.
+Future<String?> _missingChildParent(HostConnection conn, String path) async {
+  final parent = parentFolder(path);
+  final name = folderName(path);
+  if (parent == null || folderNameProblem(name) != null) return null;
+  try {
+    final listing = await conn.client.browseDirectory(parent);
+    if (conn.kind == HostKind.relay && !listing.canCreateDirectory) return null;
+    if (listing.truncated || listing.entries.any((entry) => entry.name == name)) return null;
+    return listing.path;
+  } on DshException {
+    return null; // Preserve the typed path's original error and retry action.
+  }
+}
+
 /// The picker's first step (a sheet): places to start, recent places,
 /// 「输入路径」.
 class DirectoryLocationsSheet extends ConsumerStatefulWidget {
@@ -154,7 +170,7 @@ class _DirectoryLocationsSheetState extends ConsumerState<DirectoryLocationsShee
       Navigator.of(context).pop(path);
       return;
     }
-    await _browse(path, initialLevel: level, initialOwner: level == null ? null : client, initialError: error);
+    await _browse(path, initialLevel: level, initialOwner: client, initialError: error);
   }
 
   @override
@@ -334,6 +350,7 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
   DirectoryLevel? _level;
   DshClient? _levelOwner;
   Object? _error;
+  String? _createParent;
   bool _busy = false;
   bool _pickingSystem = false;
   bool _showHidden = false;
@@ -350,7 +367,7 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
       _level = widget.initialLevel;
       _levelOwner = widget.initialOwner;
     } else if (widget.initialError != null) {
-      _error = widget.initialError;
+      unawaited(_showOpenError(widget.initialError!));
     } else {
       unawaited(_open(widget.start, record: false));
     }
@@ -358,10 +375,31 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
 
   void _toast(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
 
+  // A retry can observe a new parent listing or different write permissions.
+  Future<void> _showOpenError(Object error) async {
+    final conn = ref.read(activeConnectionProvider).value;
+    final path = widget.start;
+    String? parent;
+    if (error is DshRemoteException &&
+        error.code == WorkspaceErrors.unreadable &&
+        path != null &&
+        conn != null &&
+        conn.client == widget.initialOwner &&
+        !conn.isLocal &&
+        conn.client.canCreateDirectories) {
+      parent = await _missingChildParent(conn, path);
+    }
+    if (!mounted) return;
+    setState(() {
+      _error = error;
+      _createParent = parent;
+    });
+  }
+
   /// Lists [path]; keeps the current level on screen until it arrives.
   Future<void> _open(String? path, {bool record = true}) async {
     final client = _client;
-    if (client == null) return setState(() => _error = const DshTransportException('not connected'));
+    if (client == null) return _showOpenError(const DshTransportException('not connected'));
     if (_busy) return;
     setState(() => _busy = true);
     var launchSystemPicker = false;
@@ -380,7 +418,7 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
       if (_level == null) {
         final current = ref.read(activeConnectionProvider).value;
         launchSystemPicker = identical(current?.client, client) && _canUseSystemPickerFallback(e, current);
-        setState(() => _error = e);
+        await _showOpenError(e);
       } else {
         _toast(workspaceErrorText(e));
       }
@@ -438,10 +476,14 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
       onRouteChanged: widget.onRouteChanged,
     );
     if (name == null || !mounted || _client != client) return;
+    await _createFolder(client, level.path, name);
+  }
+
+  Future<void> _createFolder(DshClient client, String parent, String name) async {
     setState(() => _busy = true);
     final String created;
     try {
-      created = await client.createDirectory(level.path, name);
+      created = await client.createDirectory(parent, name);
     } catch (e) {
       if (!mounted || _client != client) return;
       final unsupported = client.isOptionalEndpointAbsent(e, 'directoryPicker/createDirectory');
@@ -465,6 +507,9 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
     final level = _level;
     final title = level == null ? l10n.remoteDirectoryPickerTitle : levelTitle(level, local: local);
     final confirmLabel = widget.confirmLabel ?? l10n.remoteDirectoryChoose;
+    final createParent = _createParent;
+    final start = widget.start;
+    final canOfferCreation = level == null && conn?.client == widget.initialOwner;
     final canCreate =
         conn != null &&
         level != null &&
@@ -539,14 +584,25 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
             right: 0,
             bottom: 0,
             child: FormBottomBar(
-              child: FilledButton(
-                onPressed: level == null || _busy ? null : () => Navigator.of(context).pop(level.path),
-                child: Text(
-                  level == null ? confirmLabel : l10n.remoteDirectoryConfirmFolder(confirmLabel, title),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              child: canOfferCreation && createParent != null && start != null && conn != null
+                  ? FilledButton(
+                      onPressed: _busy ? null : () => _createFolder(conn.client, createParent, folderName(start)),
+                      child: Text(
+                        l10n.remoteDirectoryConfirmFolder(l10n.commonCreate, folderName(start)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )
+                  : FilledButton(
+                      onPressed: level == null || _busy || conn?.client != _levelOwner
+                          ? null
+                          : () => Navigator.of(context).pop(level.path),
+                      child: Text(
+                        level == null ? confirmLabel : l10n.remoteDirectoryConfirmFolder(confirmLabel, title),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
             ),
           ),
         ],

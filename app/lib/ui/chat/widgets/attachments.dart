@@ -7,6 +7,7 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../media/gallery.dart' show imageProviderBytes;
 import '../../../state/attachments.dart';
+import '../../../state/draft_store.dart' show ChatDraftOwner, chatDraftOwnerProvider;
 import '../../common/edge_fade.dart';
 import '../../common/pressable.dart';
 import '../../shell/page_frame.dart';
@@ -260,22 +261,30 @@ typedef HeldPicture = ({
 class SentAttachments extends StatelessWidget {
   const SentAttachments.pending(this.drafts, {super.key})
     : sessionId = null,
+      owner = null,
       images = const [],
       files = const [],
       held = const [];
 
-  const SentAttachments.echoed({super.key, required String this.sessionId, required this.images, required this.files})
-    : drafts = const [],
-      held = const [];
+  const SentAttachments.echoed({
+    super.key,
+    required String this.sessionId,
+    this.owner,
+    required this.images,
+    required this.files,
+  }) : drafts = const [],
+       held = const [];
 
   /// Pictures kept elsewhere than a DSH session ([HeldPicture]).
   const SentAttachments.held(this.held, {super.key, this.files = const []})
     : drafts = const [],
       sessionId = null,
+      owner = null,
       images = const [];
 
   final List<DraftAttachment> drafts;
   final String? sessionId;
+  final ChatDraftOwner? owner;
   final List<ImageAttachment> images;
   final List<FileAttachment> files;
   final List<HeldPicture> held;
@@ -296,8 +305,12 @@ class SentAttachments extends StatelessWidget {
           name: image.name,
           width: image.width,
           height: image.height,
-          watch: (ref) => ref.watch(sessionImageProvider((sessionId!, image))),
-          read: (container) => container.read(sessionImageProvider((sessionId!, image)).future),
+          watch: (ref) => owner == null
+              ? ref.watch(sessionImageProvider((sessionId!, image)))
+              : ref.watch(ownedSessionImageProvider((owner!, sessionId!, image))),
+          read: (container) => owner == null
+              ? container.read(sessionImageProvider((sessionId!, image)).future)
+              : container.read(ownedSessionImageProvider((owner!, sessionId!, image)).future),
         ),
     ];
     final children = <Widget>[
@@ -402,12 +415,17 @@ class _HeldImage extends ConsumerWidget {
       // The bubble may unmount while the viewer is open. Its lazy pages must
       // read through the captured container, never a disposed WidgetRef.
       final container = ProviderScope.containerOf(context, listen: false);
+      final owner = container.read(chatDraftOwnerProvider);
+      bool current() => container.read(chatDraftOwnerProvider) == owner;
       final gallery = [
         for (final image in pictures)
           ViewerImage.lazy(
             name: image.name ?? '',
             heroTag: image.tag,
-            load: () async => MemoryImage((await image.read(container))!),
+            load: () async {
+              if (!current()) throw StateError(appL10n.pluginsOperationHostChanged);
+              return MemoryImage((await image.read(container))!);
+            },
           ),
       ];
       openAttachmentGallery(context, gallery, initialPage: index);

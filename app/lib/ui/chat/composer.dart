@@ -180,6 +180,15 @@ class Composer extends StatefulWidget {
   /// and the field's own scrolling). A phone on its side with the keyboard
   /// up, or very large text, would otherwise push the chat to nothing; an
   /// upright phone under a tall keyboard keeps six up to about 1.2× text.
+  /// Scaffold removes viewInsets below the page. Carry its measurements
+  /// to the editor without making the chat rebuild on each keyboard frame.
+  static Widget withPageInsets(Widget child) => Builder(
+    builder: (context) => _ComposerViewport(
+      metrics: (inset: MediaQuery.viewInsetsOf(context).bottom, lines: linesFor(context)),
+      child: child,
+    ),
+  );
+
   static int linesFor(BuildContext pageContext) {
     final available = MediaQuery.sizeOf(pageContext).height - MediaQuery.viewInsetsOf(pageContext).bottom;
     final line = MediaQuery.textScalerOf(pageContext).scale(_fontSize) * _lineHeight;
@@ -195,6 +204,17 @@ class Composer extends StatefulWidget {
 
   @override
   State<Composer> createState() => _ComposerState();
+}
+
+typedef _EditorMetrics = ({double inset, int lines});
+
+class _ComposerViewport extends InheritedWidget {
+  const _ComposerViewport({required this.metrics, required super.child});
+
+  final _EditorMetrics metrics;
+
+  @override
+  bool updateShouldNotify(_ComposerViewport oldWidget) => metrics != oldWidget.metrics;
 }
 
 const double _keySize = 36;
@@ -232,6 +252,9 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
   /// The keyboard went down with the field still focused.
   bool _keyboardDown = false;
   double _keyboardPeak = 0;
+  _EditorMetrics? _page;
+  int get _maxLines => _page?.lines ?? widget.maxLines;
+  double get _keyboardInset => _page?.inset ?? widget.keyboardInset;
 
   /// Width the field would have on one row, between the leading and trailing keys.
   /// Updated by [_RenderComposerRows.performLayout].
@@ -266,7 +289,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
   /// Must run post-frame so `RenderEditable` already holds the latest text and inline chips.
   bool _draftWrapsOnOneRow() {
     final rest = _restWidth;
-    if (rest == null || rest <= 0 || widget.maxLines <= 1) return false;
+    if (rest == null || rest <= 0 || _maxLines <= 1) return false;
     final box = _fieldKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.attached) return false;
     final line = MediaQuery.textScalerOf(context).scale(_fontSize) * _lineHeight;
@@ -315,11 +338,11 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
       return;
     }
     final text = widget.controller.text;
-    if (text.isEmpty || MediaQuery.sizeOf(context).height - widget.keyboardInset < _rowsMinHeight) {
+    if (text.isEmpty || MediaQuery.sizeOf(context).height - _keyboardInset < _rowsMinHeight) {
       _applyOpen(false);
       return;
     }
-    if (widget.maxLines > 1 && text.contains('\n')) {
+    if (_maxLines > 1 && text.contains('\n')) {
       _applyOpen(true);
       return;
     }
@@ -336,7 +359,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
   }
 
   void _keyboardMoved(double before) {
-    final inset = widget.keyboardInset;
+    final inset = _keyboardInset;
     if (inset == before || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     if (inset > before) {
       _keyboardDown = false;
@@ -352,6 +375,9 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final before = _keyboardInset;
+    _page = context.dependOnInheritedWidgetOfExactType<_ComposerViewport>()?.metrics;
+    if (_keyboardInset != before) _keyboardMoved(before);
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncOpen(canMeasure: true));
   }
 
@@ -550,7 +576,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                     },
                     expands: fullscreen,
                     minLines: fullscreen ? null : 1,
-                    maxLines: fullscreen ? null : widget.maxLines,
+                    maxLines: fullscreen ? null : _maxLines,
                     textAlignVertical: fullscreen ? TextAlignVertical.top : null,
                     keyboardType: TextInputType.multiline,
                     textInputAction: TextInputAction.newline,

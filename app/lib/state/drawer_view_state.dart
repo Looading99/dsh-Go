@@ -450,6 +450,13 @@ class DrawerSelectionController extends Notifier<Set<String>?> {
     state = current.contains(id) ? ({...current}..remove(id)) : {...current, id};
   }
 
+  /// Removes [rows] from the selection when their section collapses: they
+  /// cannot be seen, so they must not be part of a bulk deletion.
+  void deselect(Iterable<SessionSummary> rows) {
+    final selected = state;
+    if (selected != null) state = {...selected}..removeAll(rows.map((s) => s.sessionId));
+  }
+
   /// Chooses exactly [ids] (全选 / 取消全选).
   void setAll(Iterable<String> ids) {
     if (state != null) state = ids.toSet();

@@ -47,7 +47,12 @@ void main() {
   test(
     'fresh snapshot permits stop and preserves inbox wake order',
     () => scenario((h) async {
-      await h.chat.cancel();
+      final stop = h.chat.cancel();
+      await waitSync(() => h.methods.contains('session/cancel'), 'stop request');
+      expect(h.methods, ['session/cancel']);
+      final follow = h.follows.last;
+      follow.socket.item(follow.id, syncEvent('turn/end', 1, 1));
+      await stop;
       expect(h.methods, ['session/cancel', 'session/updateQueue', 'session/prompt']);
     }),
   );
@@ -101,7 +106,11 @@ void main() {
       expect(h.observedTurns, [1, 2]);
       expect(h.state.pending.single.inboxId, 'queue-run-2');
       expect(identical(generation, h.client.mux.generation), isTrue);
-      await h.chat.cancel();
+      final stop = h.chat.cancel();
+      await waitSync(() => h.methods.contains('session/cancel'), 'stop after recovery');
+      final follow = h.follows.last;
+      follow.socket.item(follow.id, syncEvent('turn/end', 3, 2));
+      await stop;
       expect((h.boundary[1]['request'] as Map)['itemId'], 'queue-run-2');
     }),
   );
@@ -156,10 +165,10 @@ void main() {
   }
 
   test('history repair must finish before snapshot unlock; retired late repair cannot overwrite recovery', () async {
-    final hold = ReplyHold()..arm('session/events');
+    final hold = ReplyHold()..arm('session/page');
     await scenario((h) async {
       await h.enter('new-mux-ready-snapshot-held');
-      h.host.handlers['session/events'] = (args) => {
+      h.host.handlers['session/page'] = (args) => {
         'ok': true,
         'value': {
           'records': [syncEvent('turn/end', 1, 1), syncEvent('turn/start', 2, 2)],
@@ -175,7 +184,7 @@ void main() {
       await hold.received!.future;
       expect(h.state.controlReady, isFalse);
       await h.chat.cancel();
-      expect(h.methods, ['session/events']);
+      expect(h.methods, ['session/page']);
       // A new explicit attempt supersedes the outstanding repaired snapshot.
       final recovery = h.chat.resync();
       await waitSync(() => h.follows.length == 3, 'replacement follow');

@@ -214,6 +214,14 @@ void main() {
     expect(canStageFiles(null, const HostRef.relay('r')), isFalse);
   });
 
+  test('a fill can name its target draft without losing the rest', () {
+    final request = const ComposeRequest(text: '分享', voice: true).forDraft('dsh:relay.r1:s1');
+    expect(request.targetDraftKey, 'dsh:relay.r1:s1');
+    expect(request.text, '分享');
+    expect(request.voice, isTrue);
+    expect(const ComposeRequest(text: 'new').targetDraftKey, isNull);
+  });
+
   group('inbox', () {
     test('first in, first out', () {
       final container = ProviderContainer();

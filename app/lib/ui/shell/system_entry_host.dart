@@ -108,15 +108,10 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
     if (mounted) ref.read(composeInboxProvider.notifier).push(request);
   }
 
-  /// Bytes the draft this arrival lands in already holds; share loading checks
-  /// the message's whole budget before buffering anything.
-  int get _heldDraftBytes {
-    // iOS shares always merge into the new-chat draft, even when another
-    // conversation is selected. Its attachments own the pre-read budget.
-    final key = ref.read(operatingSystemProvider) == 'ios' ? 'new' : ref.read(currentSessionProvider) ?? 'new';
-    final draft = ref.read(draftStoreProvider).drafts[key];
-    return totalAttachmentBytes(draft?.attachments ?? const []);
-  }
+  // Ordinary shares and opened files always land in a new chat. Its existing
+  // attachments count against intake even when a different chat is open.
+  int get _heldDraftBytes =>
+      totalAttachmentBytes(ref.read(draftStoreProvider).drafts['new']?.attachments ?? const []);
 
   Future<void> _onEntry(LauncherEntry entry) async {
     final generation = ++_entryGeneration;

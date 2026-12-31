@@ -8210,6 +8210,78 @@ abstract class L10n {
   /// **'网页「{title}」运行出错：\n{errors}\n请修复后重新给出完整的 HTML。'**
   String chatHtmlFixMessage(String title, String errors);
 
+  /// No description provided for @chatErrAttachmentGone.
+  ///
+  /// In zh, this message translates to:
+  /// **'原附件已失效，请重新添加'**
+  String get chatErrAttachmentGone;
+
+  /// No description provided for @chatErrModelDns.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法解析模型服务的域名，请检查服务地址和 DNS'**
+  String get chatErrModelDns;
+
+  /// No description provided for @chatErrModelRefused.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型服务拒绝连接，请检查服务地址和端口'**
+  String get chatErrModelRefused;
+
+  /// No description provided for @chatErrModelRoute.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前主机的网络无法到达模型服务'**
+  String get chatErrModelRoute;
+
+  /// No description provided for @chatErrModelDisconnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'与模型服务的连接中断了'**
+  String get chatErrModelDisconnected;
+
+  /// No description provided for @chatErrModelCertificate.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法验证模型服务的证书，请检查域名和主机时间'**
+  String get chatErrModelCertificate;
+
+  /// No description provided for @chatErrRequestTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求太大，请缩短内容或减少附件后重试'**
+  String get chatErrRequestTooLarge;
+
+  /// No description provided for @chatErrInvalidMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务商拒绝了消息格式。可换模型，或用新对话检查是否与历史消息有关'**
+  String get chatErrInvalidMessages;
+
+  /// No description provided for @chatErrTooManyTools.
+  ///
+  /// In zh, this message translates to:
+  /// **'工具数量超过了渠道上限。可将 MCP 工具改为「用到时再加载」，或停用闲置工具'**
+  String get chatErrTooManyTools;
+
+  /// No description provided for @chatDiscardSubmission.
+  ///
+  /// In zh, this message translates to:
+  /// **'丢弃'**
+  String get chatDiscardSubmission;
+
+  /// No description provided for @chatDiscardSubmissionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'丢弃这条未送达的消息？'**
+  String get chatDiscardSubmissionTitle;
+
+  /// No description provided for @chatDiscardSubmissionBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'只会移除本机保留的副本，不会撤回主机已收到的消息。'**
+  String get chatDiscardSubmissionBody;
+
   /// No description provided for @chatResumeQueue.
   ///
   /// In zh, this message translates to:
@@ -25802,6 +25874,36 @@ abstract class L10n {
   /// **'主机没确认删没删成，先刷新看看再决定。'**
   String get shellDeleteFailed;
 
+  /// No description provided for @shellDeleteStorageFull.
+  ///
+  /// In zh, this message translates to:
+  /// **'主机存储空间不足。请清理空间后刷新对话列表，确认删除结果。'**
+  String get shellDeleteStorageFull;
+
+  /// No description provided for @shellDeleteStorageDenied.
+  ///
+  /// In zh, this message translates to:
+  /// **'主机存储只读或权限不足。请检查写入权限后刷新对话列表，确认删除结果。'**
+  String get shellDeleteStorageDenied;
+
+  /// No description provided for @shellDeleteSchedule.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先移除关联的定时任务，再重试删除。'**
+  String get shellDeleteSchedule;
+
+  /// No description provided for @shellDeleteSubagent.
+  ///
+  /// In zh, this message translates to:
+  /// **'这是子代理对话，会随主对话一起删除。'**
+  String get shellDeleteSubagent;
+
+  /// No description provided for @shellDeleteGoal.
+  ///
+  /// In zh, this message translates to:
+  /// **'对话树中还有进行中的目标。请先结束目标，再重试删除。'**
+  String get shellDeleteGoal;
+
   /// No description provided for @shellApiKeyPrefixWarning.
   ///
   /// In zh, this message translates to:
@@ -29473,6 +29575,48 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'读不到剪贴板，请重试或手动输入'**
   String get statePasteFailed;
+
+  /// No description provided for @stateChatSubagentOwned.
+  ///
+  /// In zh, this message translates to:
+  /// **'此会话由子代理管理，请在父会话中操作。'**
+  String get stateChatSubagentOwned;
+
+  /// No description provided for @stateChatSubagentModelUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'子代理暂时不能切换模型'**
+  String get stateChatSubagentModelUnavailable;
+
+  /// No description provided for @stateChatSubagentModelUnconfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型可能已切换，请重新打开子对话确认'**
+  String get stateChatSubagentModelUnconfirmed;
+
+  /// No description provided for @stateAttachmentWriteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'引擎未能保存附件，请检查主机的可用空间和写入权限'**
+  String get stateAttachmentWriteFailed;
+
+  /// No description provided for @stateAttachmentCodecUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'引擎的图片编解码器不可用'**
+  String get stateAttachmentCodecUnavailable;
+
+  /// No description provided for @stateSignInExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录已失效，请重新登录'**
+  String get stateSignInExpired;
+
+  /// No description provided for @stateChatSendUnconfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待回复超时，主机可能已收到消息。请查看对话后再决定是否重试。'**
+  String get stateChatSendUnconfirmed;
 
   /// No description provided for @systemActionsOpenedUi.
   ///

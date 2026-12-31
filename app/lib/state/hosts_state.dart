@@ -150,16 +150,21 @@ class HostsController extends Notifier<HostsState> {
       return;
     }
 
-    var hosts = const <SshHostConfig>[];
+    if (owner.mounted) state = HostsState(ssh: decodeSaved(raw), loaded: true);
+  }
+
+  /// Saved host configs, without reading the secret store. A corrupt or
+  /// unreadable value is an empty list, as it is on load.
+  static List<SshHostConfig> decodeSaved(String? raw) {
     try {
       if (raw != null) {
         final list = jsonDecode(raw);
-        if (list is List) hosts = list.map(SshHostConfig.fromJson).whereType<SshHostConfig>().toList();
+        if (list is List) return list.map(SshHostConfig.fromJson).whereType<SshHostConfig>().toList();
       }
     } catch (_) {
       // Keep the existing fallback for corrupt JSON in a readable store.
     }
-    if (owner.mounted) state = HostsState(ssh: hosts, loaded: true);
+    return const [];
   }
 
   Future<bool> _waitForSnapshot() async {

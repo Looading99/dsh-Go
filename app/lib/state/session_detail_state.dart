@@ -58,7 +58,7 @@ class SessionPanels {
 
   static const empty = SessionPanels();
 
-  factory SessionPanels.fromProjections(Map<String, Object?> values) {
+  factory SessionPanels.fromProjections(Map<String, Object?> values, {TimelineView? keepTimeline}) {
     final plan = values['plan'];
     final todos = values['todos'];
     return SessionPanels(
@@ -67,7 +67,7 @@ class SessionPanels {
       planPending: plan is Map && plan['pending'] == true,
       todos: todos is List ? todos.map(TodoItem.fromJson).toList(growable: false) : null,
       conversationContinuation: SessionProjections(-1, values).conversationContinuation,
-      timeline: TimelineView.fromJson(values['timeline']),
+      timeline: keepTimeline ?? TimelineView.fromJson(values['timeline']),
     );
   }
 
@@ -118,7 +118,7 @@ class SessionPanelsController extends Notifier<SessionPanels> {
       // now, then publish current values only if this cut still owns the reset.
       scheduleMicrotask(() {
         if (owner.mounted && identical(resetScope, hub.resetScope)) {
-          state = SessionPanels.fromProjections(_values);
+          state = SessionPanels.fromProjections(_values, keepTimeline: state.timeline);
         }
       });
     });
@@ -172,7 +172,8 @@ class SessionPanelsController extends Notifier<SessionPanels> {
         if (seq <= (_keySeq[key] ?? -1)) return;
         _keySeq[key] = seq;
         _values = {..._values, key: value};
-        state = SessionPanels.fromProjections(_values);
+        // Goal, plan and todo updates leave the tree and its decoded revisions intact.
+        state = SessionPanels.fromProjections(_values, keepTimeline: key == 'timeline' ? null : state.timeline);
       default:
         break;
     }
@@ -181,7 +182,7 @@ class SessionPanelsController extends Notifier<SessionPanels> {
   void _clearContinuation() {
     if (!_values.containsKey('conversationContinuation')) return;
     _values = {..._values}..remove('conversationContinuation');
-    state = SessionPanels.fromProjections(_values);
+    state = SessionPanels.fromProjections(_values, keepTimeline: state.timeline);
   }
 
   void _replace(SessionProjections projections, {required bool acceptContinuation}) {

@@ -146,6 +146,8 @@ class DrawerConversationList extends ConsumerWidget {
               count: items.length,
               onTap: () {
                 Feel.tick();
+                // Hidden rows must not stay in a bulk deletion selection.
+                if (!folder.collapsed) selectionNotifier.deselect(items);
                 ref.read(drawerViewProvider.notifier).toggleCollapsed(folder.id);
               },
               onLongPress: () {

@@ -4773,6 +4773,47 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get chatErrAttachmentGone => 'Original attachment unavailable. Attach it again.';
+
+  @override
+  String get chatErrModelDns => 'Couldn\'t resolve the model service hostname. Check the service URL and DNS.';
+
+  @override
+  String get chatErrModelRefused => 'Connection refused. Check the model service URL and port.';
+
+  @override
+  String get chatErrModelRoute => 'This host\'s network can\'t reach the model service.';
+
+  @override
+  String get chatErrModelDisconnected => 'The connection to the model service was interrupted.';
+
+  @override
+  String get chatErrModelCertificate =>
+      'Couldn\'t verify the model service certificate. Check the hostname and the host clock.';
+
+  @override
+  String get chatErrRequestTooLarge =>
+      'The request is too large. Shorten the message or remove some attachments and try again.';
+
+  @override
+  String get chatErrInvalidMessages =>
+      'The provider rejected the message format. Switch models or try a new chat to check whether the history is involved.';
+
+  @override
+  String get chatErrTooManyTools =>
+      'This provider rejected the number of tools. Set MCP tool loading to “When needed” or disable unused tools.';
+
+  @override
+  String get chatDiscardSubmission => 'Discard';
+
+  @override
+  String get chatDiscardSubmissionTitle => 'Discard this undelivered message?';
+
+  @override
+  String get chatDiscardSubmissionBody =>
+      'Only the copy on this device will be removed. Messages received by the host stay there.';
+
+  @override
   String get chatResumeQueue => 'Resume queue';
 
   @override
@@ -14833,6 +14874,23 @@ class L10nEn extends L10n {
   String get shellDeleteFailed => 'Host couldn’t confirm deletion. Refresh before retrying.';
 
   @override
+  String get shellDeleteStorageFull =>
+      'Host storage is full. Free up space, then refresh the chat list to check whether the chat was deleted.';
+
+  @override
+  String get shellDeleteStorageDenied =>
+      'Host storage is read-only or access was denied. Check write permissions, then refresh the chat list to verify the result.';
+
+  @override
+  String get shellDeleteSchedule => 'Remove the linked scheduled tasks first, then try deleting again.';
+
+  @override
+  String get shellDeleteSubagent => 'This is a subagent chat. It is deleted with its parent chat.';
+
+  @override
+  String get shellDeleteGoal => 'This chat or a subagent still has an active goal. End the goal and try again.';
+
+  @override
   String get shellApiKeyPrefixWarning => 'DeepSeek keys usually start with sk-. Check it was copied right.';
 
   @override
@@ -16980,6 +17038,29 @@ class L10nEn extends L10n {
 
   @override
   String get statePasteFailed => 'Couldn’t read clipboard. Retry or type it in.';
+
+  @override
+  String get stateChatSubagentOwned => 'A subagent manages this session. Use the parent session instead.';
+
+  @override
+  String get stateChatSubagentModelUnavailable => 'This subagent can’t switch models right now';
+
+  @override
+  String get stateChatSubagentModelUnconfirmed => 'The model may have changed. Reopen the child chat to check.';
+
+  @override
+  String get stateAttachmentWriteFailed =>
+      'The engine couldn’t save the attachment. Check free space and write permissions on the host.';
+
+  @override
+  String get stateAttachmentCodecUnavailable => 'The engine’s image codec is unavailable.';
+
+  @override
+  String get stateSignInExpired => 'Sign-in expired. Sign in again.';
+
+  @override
+  String get stateChatSendUnconfirmed =>
+      'The request timed out. The host may have received the message. Check the chat before retrying.';
 
   @override
   String get systemActionsOpenedUi => 'Page opened';
