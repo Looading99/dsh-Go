@@ -3637,7 +3637,7 @@
   "remoteDshAttached": "Connected to existing DSH",
   "remoteConnectionSettings": "Connection settings",
   "remoteAutoConnectOnStartup": "Connect to the last host",
-  "remoteAutoConnectOnStartupHint": "When off, start on this phone",
+  "remoteAutoConnectOnStartupHint": "When off, stay disconnected on launch",
   "remoteStepConnect": "Connect to server",
   "remoteStepVerifyHostKey": "Verify host fingerprint",
   "remoteStepStartDsh": "Start DSH",

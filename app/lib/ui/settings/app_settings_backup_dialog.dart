@@ -24,7 +24,7 @@ Future<void> showAppSettingsBackup(BuildContext context, WidgetRef ref) async {
         title: Text(l.hubBackupTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.hubBackupInfo),
             CheckboxListTile(
@@ -34,16 +34,20 @@ Future<void> showAppSettingsBackup(BuildContext context, WidgetRef ref) async {
               subtitle: Text(l.hubBackupSshHint),
               onChanged: (v) => update(() => includeSsh = v!),
             ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, includeSsh ? _BackupAction.saveWithSsh : _BackupAction.save),
+              child: Text(l.hubBackupSave),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.tonal(
+              onPressed: () => Navigator.pop(dialog, _BackupAction.open),
+              child: Text(l.hubBackupOpen),
+            ),
+            const SizedBox(height: 4),
+            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l.commonCancel)),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l.commonCancel)),
-          TextButton(onPressed: () => Navigator.pop(dialog, _BackupAction.open), child: Text(l.hubBackupOpen)),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, includeSsh ? _BackupAction.saveWithSsh : _BackupAction.save),
-            child: Text(l.hubBackupSave),
-          ),
-        ],
       ),
     ),
   );

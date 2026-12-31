@@ -24,7 +24,7 @@
   "remoteDshAttached": "已连接既有 DSH",
   "remoteConnectionSettings": "连接设置",
   "remoteAutoConnectOnStartup": "连接上次使用的主机",
-  "remoteAutoConnectOnStartupHint": "关闭后从本机开始",
+  "remoteAutoConnectOnStartupHint": "关闭后启动时不自动连接",
   "remoteStepConnect": "连接服务器",
   "remoteStepVerifyHostKey": "验证主机指纹",
   "remoteStepStartDsh": "启动 DSH",

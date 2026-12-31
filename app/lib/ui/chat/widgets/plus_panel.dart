@@ -164,6 +164,7 @@ class _PlusRoot extends ConsumerWidget {
       (AttachChoice(AttachSource.gallery), AppIcons.gallery, l10n.chatGallery, 0),
       (AttachChoice(AttachSource.camera), AppIcons.camera, l10n.chatTakePhoto, 2),
       if (files) (AttachChoice(AttachSource.files), AppIcons.files, l10n.chatFile, 4),
+      if (pasteImage) (const AttachChoice(AttachSource.clipboard), AppIcons.paste, l10n.chatPasteImage, 6),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -181,20 +182,6 @@ class _PlusRoot extends ConsumerWidget {
             ],
           ),
         ),
-        if (pasteImage)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(PlusPanelMetrics.side, 12, PlusPanelMetrics.side, 0),
-            child: Wrap(
-              spacing: PlusPanelMetrics.gap,
-              children: [
-                ActionChip(
-                  avatar: const Icon(AppIcons.paste, size: 18),
-                  label: Text(l10n.chatPasteImage),
-                  onPressed: () => Navigator.pop(context, const AttachChoice(AttachSource.clipboard)),
-                ),
-              ],
-            ),
-          ),
         _PluginTools(dsh: dsh, backend: backend),
         if (sessionId != null || contextUse.fraction != null) ...[
           const SizedBox(height: 16),

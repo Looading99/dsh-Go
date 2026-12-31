@@ -44,16 +44,10 @@ class MarketDisclaimer extends AsyncNotifier<bool> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l10n.marketDisclaimerBody),
-              const SizedBox(height: 16),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                overflowAlignment: OverflowBarAlignment.end,
-                spacing: 8,
-                children: [
-                  TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(l10n.marketDisclaimerLeave)),
-                  FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(l10n.marketDisclaimerAccept)),
-                ],
-              ),
+              const SizedBox(height: 20),
+              FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(l10n.marketDisclaimerAccept)),
+              const SizedBox(height: 6),
+              TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(l10n.marketDisclaimerLeave)),
             ],
           ),
         );

@@ -21917,7 +21917,7 @@ abstract class L10n {
   /// No description provided for @remoteAutoConnectOnStartupHint.
   ///
   /// In zh, this message translates to:
-  /// **'关闭后从本机开始'**
+  /// **'关闭后启动时不自动连接'**
   String get remoteAutoConnectOnStartupHint;
 
   /// No description provided for @remoteStepConnect.
