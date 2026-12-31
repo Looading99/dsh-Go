@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dsh_client/dsh_client.dart' show DshGoApi;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -146,6 +147,13 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
             ),
           ),
         ),
+        if (host != null && host.kind == HostKind.relay && !host.client.canReachDshGo)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text(l10n.pluginsRemoteNativeHint, style: Theme.of(context).textTheme.bodySmall),
+            ),
+          ),
         switch (_tab) {
           PluginsTab.installed when host == null && ref.watch(pluginListViewProvider).value == null =>
             const SliverToBoxAdapter(child: _NotConnected()),

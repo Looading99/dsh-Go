@@ -23,6 +23,7 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../plugins/native/native_model.dart';
 import '../../../plugins/native/native_state.dart';
+import '../../../state/android_features.dart';
 import '../../../state/chat_state.dart';
 import '../../../state/connection_state.dart';
 import '../../../state/features_state.dart';
@@ -40,7 +41,10 @@ import '../../theme/theme.dart';
 import '../new_chat_options.dart' show effectiveNewChatPermission;
 
 /// Where a picked attachment comes from.
-enum AttachSource { gallery, camera, files }
+enum AttachSource { gallery, camera, files, clipboard }
+
+/// The action is always available on supported phones. Never poll the clipboard to decide.
+bool offersImagePaste(WidgetRef ref) => wordsForIos || ref.watch(operatingSystemProvider) == 'android';
 
 /// What the ＋ panel was closed with.
 sealed class PlusChoice {
@@ -51,6 +55,11 @@ sealed class PlusChoice {
 final class AttachChoice extends PlusChoice {
   const AttachChoice(this.source);
   final AttachSource source;
+}
+
+/// 「带当前上下文另开对话」.
+final class BranchCurrentChoice extends PlusChoice {
+  const BranchCurrentChoice();
 }
 
 /// 「上下文」: what fills this conversation's context.
@@ -88,6 +97,7 @@ typedef ContextUse = ({double? fraction, int? used, int? window});
 Future<PlusChoice?> showPlusPanel(
   BuildContext context, {
   bool files = true,
+  bool branchCurrent = false,
   String? sessionId,
   ContextUse contextUse = (fraction: null, used: null, window: null),
   bool dsh = true,
@@ -102,6 +112,7 @@ Future<PlusChoice?> showPlusPanel(
         child: SheetNavigator(
           root: (_) => _PlusRoot(
             files: files,
+            branchCurrent: branchCurrent,
             sessionId: sessionId,
             contextUse: contextUse,
             dsh: dsh,
@@ -130,6 +141,7 @@ Future<void> showPermissionSheet(BuildContext context, String sessionId) {
 class _PlusRoot extends ConsumerWidget {
   const _PlusRoot({
     required this.files,
+    required this.branchCurrent,
     required this.sessionId,
     required this.contextUse,
     this.dsh = true,
@@ -137,6 +149,7 @@ class _PlusRoot extends ConsumerWidget {
   });
 
   final bool files;
+  final bool branchCurrent;
   final String? sessionId;
   final ContextUse contextUse;
   final bool dsh;
@@ -146,6 +159,7 @@ class _PlusRoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final sessionId = this.sessionId;
+    final pasteImage = offersImagePaste(ref);
     final tiles = [
       (AttachChoice(AttachSource.gallery), AppIcons.gallery, l10n.chatGallery, 0),
       (AttachChoice(AttachSource.camera), AppIcons.camera, l10n.chatTakePhoto, 2),
@@ -167,10 +181,24 @@ class _PlusRoot extends ConsumerWidget {
             ],
           ),
         ),
+        if (pasteImage)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(PlusPanelMetrics.side, 12, PlusPanelMetrics.side, 0),
+            child: Wrap(
+              spacing: PlusPanelMetrics.gap,
+              children: [
+                ActionChip(
+                  avatar: const Icon(AppIcons.paste, size: 18),
+                  label: Text(l10n.chatPasteImage),
+                  onPressed: () => Navigator.pop(context, const AttachChoice(AttachSource.clipboard)),
+                ),
+              ],
+            ),
+          ),
         _PluginTools(dsh: dsh, backend: backend),
         if (sessionId != null || contextUse.fraction != null) ...[
           const SizedBox(height: 16),
-          _ThisChatCard(sessionId: sessionId, contextUse: contextUse),
+          _ThisChatCard(sessionId: sessionId, contextUse: contextUse, branchCurrent: branchCurrent),
         ],
         const SizedBox(height: 20),
       ],
@@ -271,10 +299,11 @@ class PlusTile extends StatelessWidget {
 /// 本对话: how full the context is, and for a DSH session the preset (opens its
 /// page) and plan mode.
 class _ThisChatCard extends ConsumerWidget {
-  const _ThisChatCard({required this.sessionId, required this.contextUse});
+  const _ThisChatCard({required this.sessionId, required this.contextUse, this.branchCurrent = false});
 
   final String? sessionId;
   final ContextUse contextUse;
+  final bool branchCurrent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -296,6 +325,13 @@ class _ThisChatCard extends ConsumerWidget {
             onTap: () => Navigator.pop(context, const ContextChoice()),
           ),
         if (sessionId != null) ...[
+          if (branchCurrent)
+            ListPageRow(
+              title: l10n.chatBranchCurrent,
+              subtitle: l10n.chatBranchCurrentHint,
+              subtitleMaxLines: 5,
+              onTap: () => Navigator.pop(context, const BranchCurrentChoice()),
+            ),
           ListPageRow(
             title: l10n.featuresPermissions,
             value: switch (preset) {

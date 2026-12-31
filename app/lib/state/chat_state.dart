@@ -2707,6 +2707,21 @@ class ChatController extends Notifier<ChatState> {
     return _forkAt(cut);
   }
 
+  /// An exact stored prefix can end in an open turn: DSH closes only the
+  /// fork's copy. Streaming deltas are not log events and stay on the source.
+  bool get canBranchCurrent =>
+      _canControl &&
+      !state.loading &&
+      state.items.isNotEmpty &&
+      header?.origin != 'subagent' &&
+      header?.origin != 'side' &&
+      _transcript.newestSeq != null;
+
+  Future<ForkOutcome?> branchCurrent() async {
+    if (!canBranchCurrent) return null;
+    return _forkAt(_transcript.newestSeq!);
+  }
+
   /// "编辑后重发": a new conversation with everything before [item], so the
   /// prompt can be rewritten and sent again there (「重新回答」 sends it
   /// again as it was). Null on failure; [action] names what failed in the
@@ -2735,11 +2750,17 @@ class ChatController extends Notifier<ChatState> {
     return _forkAt(cut, action: action, operation: operation, bumpTitle: bumpTitle);
   }
 
+  // The reply menu and the composer can request the same branch. A later
+  // intentional fork is independent, as are versions made by editing a prompt.
+  final _branching = <(Object, MuxGeneration?, int)>{};
+
   Future<ForkOutcome?> _forkAt(int cut, {String? action, _ChatOperation? operation, bool bumpTitle = true}) async {
     final client = operation?.client ?? _client;
     if (client == null) return null;
     final owner = operation ?? _ChatOperation(ref, client, _syncScope);
     if (!_currentOperation(owner)) return null;
+    final branch = (owner.syncScope, owner.generation, cut);
+    if (bumpTitle && !_branching.add(branch)) return null;
     try {
       final titles = bumpTitle && ref.exists(sessionsProvider)
           ? ref.read(sessionsProvider.notifier).allSessions.map((row) => row.title).whereType<String>()
@@ -2755,6 +2776,8 @@ class ChatController extends Notifier<ChatState> {
     } catch (e) {
       if (!_currentOperation(owner)) return null;
       _showError(chatError(e, action: action ?? appL10n.stateChatBranchFailed));
+    } finally {
+      if (bumpTitle) _branching.remove(branch);
     }
     return null;
   }
@@ -2866,3 +2889,27 @@ String _requestId() {
 }
 
 final chatProvider = NotifierProvider.autoDispose.family<ChatController, ChatState, String>(ChatController.new);
+
+/// Read the Host's remaining budget once. Consuming just the first frame
+/// cancels the attachment and hands expiration back to the Host. A suspended
+/// phone must neither hold the wait open nor reject a question on a timer.
+final questionWaitProvider = FutureProvider.autoDispose.family<({DateTime since, Duration budget})?, UserQuestionRequest>(
+  (ref, request) async {
+    final call = request.waitCallId;
+    if (!request.timed || call == null) return null;
+    final client = ref.watch(activeConnectionProvider.select(ChatController._liveClient));
+    if (client == null || !ref.watch(chatProvider(request.sessionId).select((s) => s.questions.contains(request)))) {
+      return null;
+    }
+    final attachment = client.claimQuestionWait(request.sessionId, call);
+    ref.onDispose(attachment.cancel);
+    await for (final frame in attachment.items) {
+      if (frame case {'remainingMs': final num ms}) {
+        return (since: clock.now(), budget: Duration(milliseconds: ms.ceil()));
+      }
+      break;
+    }
+    return null;
+  },
+  retry: (_, _) => null,
+);

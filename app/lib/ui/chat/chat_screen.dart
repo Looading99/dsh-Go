@@ -20,6 +20,7 @@ import '../../remote/computer/computer_link.dart' show ComputerLink;
 import '../../remote/computer/unified_computer_link.dart' show UnifiedComputerLink;
 import '../../notify/chat_alerts.dart' show AlertKind, approvalText, questionText;
 import '../../state/agents_state.dart' show sessionModelSelectableProvider, subagentParentProvider;
+import '../../state/artifacts.dart' show FilesChannel;
 import '../../state/attachments.dart';
 import '../../state/balance_state.dart';
 import '../../state/chat_error_text.dart';
@@ -87,6 +88,7 @@ import 'composer_toast.dart';
 import 'reply_feel.dart';
 import 'dock/chat_dock.dart';
 import 'dock/dock_stack.dart';
+import 'dock/question_bar.dart';
 import 'dock/timeline_bar.dart';
 import 'empty_state.dart';
 import 'new_chat_options.dart';
@@ -779,6 +781,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
             current.openApproval == null) {
       ok = await chat.answer(request, [QuestionAnswer(request.questions.single.id, custom: sendText)]);
     } else {
+      if (mode == SendMode.now &&
+          ref.read(chatProvider(sessionId)).running &&
+          ref.read(settingsProvider).queueDuringTurn) {
+        mode = SendMode.queue;
+      }
       ok = await _sendVersionPrompt(chat, sessionId, sendText, client, attachments: drafts, mode: mode);
     }
     // The send sound once it has really gone: not for a slash command, an @ pick, or a failed send.
@@ -1088,7 +1095,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   // ---------------------------------------------------------------------------
   // 附件
 
-  Future<void> _attach() async {
+  bool _branching = false;
+
+  Future<void> _attach({AttachChoice? direct}) async {
     final room = maxAttachments - _drafts.length;
     final client = ref.read(activeConnectionProvider).value?.client;
     // A draft or connection that changes away and back still retires this pick.
@@ -1111,12 +1120,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     try {
       final sessionId = ref.read(currentSessionProvider);
       final usage = sessionId == null ? null : ref.read(sessionUsageProvider(sessionId));
-      final choice = await showPlusPanel(
-        context,
-        files: canStageFiles(ref.read(activeConnectionProvider).value, ref.read(activeHostProvider)),
-        sessionId: sessionId,
-        contextUse: (fraction: usage?.contextFraction, used: usage?.contextTokens, window: usage?.contextWindow),
-      );
+      final choice =
+          direct ??
+          await showPlusPanel(
+            context,
+            files: canStageFiles(ref.read(activeConnectionProvider).value, ref.read(activeHostProvider)),
+            branchCurrent: sessionId != null &&
+                widget.back == null &&
+                !_branching &&
+                ref.read(chatProvider(sessionId).notifier).canBranchCurrent,
+            sessionId: sessionId,
+            contextUse: (fraction: usage?.contextFraction, used: usage?.contextTokens, window: usage?.contextWindow),
+          );
       if (choice is ContextChoice) {
         if (sessionId != null && ownsDraft()) _openUsage(sessionId, ref.read(chatProvider(sessionId)).model);
         return;
@@ -1125,6 +1140,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
         if (ownsDraft() && mounted) {
           final scope = DshGoScope(sessionId: ref.read(currentSessionProvider));
           unawaited(runNativeAction(context, ref, choice.action, scope: scope, composer: _nativeHost));
+        }
+        return;
+      }
+      if (choice is BranchCurrentChoice) {
+        if (_branching || !ownsDraft() || sessionId == null || ref.read(currentSessionProvider) != sessionId) return;
+        final current = ref.read(currentSessionProvider.notifier);
+        final selected = current.selectionRevision;
+        _branching = true;
+        try {
+          final outcome = await ref.read(chatProvider(sessionId).notifier).branchCurrent();
+          if (outcome != null && ownsDraft() && current.selectionRevision == selected) {
+            openChatFork(
+              ref,
+              sessionId,
+              outcome,
+              outcome.queueStateUnknown ? appL10n.chatBranchQueueCheck : appL10n.chatContinuedInNewChat,
+              toast: _composerToast,
+            );
+          }
+        } finally {
+          _branching = false;
         }
         return;
       }
@@ -1138,6 +1174,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       final PickedAttachments picked;
       try {
         picked = switch (source) {
+          AttachSource.clipboard => await _clipboardPicture(),
           AttachSource.gallery => PickedAttachments(await picker.pickImages(limit: room)),
           AttachSource.camera => PickedAttachments([?await picker.takePhoto()]),
           AttachSource.files => await picker.pickFiles(limit: room, heldBytes: totalAttachmentBytes(_drafts)),
@@ -1164,9 +1201,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
 
   /// An image from the keyboard (screenshot, sticker): into the tray, not sent.
   void _pasteContent(KeyboardInsertedContent content) {
-    final picture = keyboardPicture(content);
+    final picture = pastedPicture(content.data);
     if (picture == null) return _toast(appL10n.chatReadImageFailed);
     _addDrafts([picture]);
+  }
+
+  Future<PickedAttachments> _clipboardPicture() async {
+    try {
+      final picture = pastedPicture(await const FilesChannel().pasteImage(maxImageBytes));
+      return picture == null
+          ? PickedAttachments(const [], problem: appL10n.chatReadImageFailed)
+          : PickedAttachments([picture]);
+    } on PlatformException catch (e) {
+      return PickedAttachments(
+        const [],
+        problem: e.code == 'too_large'
+            ? appL10n.stateAttachmentImageLimit(appL10n.fileImageName)
+            : appL10n.statePasteFailed,
+      );
+    }
   }
 
   void _addDrafts(List<DraftAttachment> picked, {String? problem}) {
@@ -1446,6 +1499,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sessionId = ref.watch(currentSessionProvider);
+    final queueDuringTurn = ref.watch(settingsProvider.select((s) => s.queueDuringTurn));
     final connAsync = ref.watch(activeConnectionProvider);
     final conn = connAsync.value;
     final host = ref.watch(activeHostProvider);
@@ -1924,21 +1978,30 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                     aside: typing,
                     child: BackdropGroup(
                       child: DockStack(
+                        requestId: approval?.eventId ?? question?.eventId,
                         cards: [
                           ...nativeDockSlots(sessionId: sessionId, backend: 'dsh', visible: !readOnly),
                           if (sessionId != null) ...[
                             TimelineDockSlot(sessionId: sessionId),
                             TodoDockSlot(sessionId: sessionId),
                             GoalDockSlot(sessionId: sessionId),
-                            ActivityStripSlot(
-                              sessionId: sessionId,
-                              onTap: () => _openRunningTrajectory(sessionId),
-                              // The todo bar shows it, unless it is folded behind the strip.
-                              todoProgress: ref.watch(dockFoldedProvider),
-                            ),
                           ],
                           // It gives the activity strip its place while a reply generates.
                           if (!readOnly) ComposerStripSlot(sessionId: sessionId, visible: !running),
+                          if (!readOnly && sessionId != null) QuestionDockSlot(sessionId: sessionId),
+                          if (sessionId != null) ...[
+                            // While an answer is pending, make the waiting row itself
+                            // lead back to the form instead of stacking two waiting rows.
+                            if (!readOnly && approval == null && question != null)
+                              QuestionDockSlot.waiting(sessionId: sessionId)
+                            else
+                              ActivityStripSlot(
+                                sessionId: sessionId,
+                                onTap: () => _openRunningTrajectory(sessionId),
+                                // The todo bar shows it, unless it is folded behind the strip.
+                                todoProgress: ref.watch(dockFoldedProvider),
+                              ),
+                          ],
                         ],
                         accessory: pillsBesideStrip
                             ? _stripRisk(sessionId, autoApprove: chat?.autoApprove ?? false)
@@ -1974,7 +2037,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                         decoratePanel: false,
                         deferEscapeToFocus: _focus,
                         onDismiss: _dismissSendToolbar,
-                        panel: SendModeToolbar(onPick: _pickSendToolbarMode),
+                        panel: SendModeToolbar(
+                          onPick: _pickSendToolbarMode,
+                          primaryMode: queueDuringTurn ? SendMode.queue : SendMode.steer,
+                        ),
                         bar: Composer(
                           // Same-host reconnects must not detach an active hold or its editor.
                           key: ValueKey((host, sessionId)),
@@ -1988,6 +2054,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           focusNode: _focus,
                           connected: connected,
                           running: chat?.running ?? false,
+                          runningHint: queueDuringTurn ? l10n.agentRunningHintQueue : null,
                           stopping: chat?.stopping ?? false,
                           sessionReady: chat?.controlReady ?? true,
                           busy: _creating != null || _syncWait != null,
@@ -2015,13 +2082,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               : null,
                           onSendOptions: chat?.controlReady ?? true ? _sendOptions : null,
                           onKeyEvent: _composerKey,
-                          onContentInserted: connected ? _pasteContent : null,
+                          // Android negotiates image MIME types on first focus, even during startup.
+                          onContentInserted: _pasteContent,
+                          onPasteImage: offersImagePaste(ref) && connected
+                              ? () => _attach(direct: const AttachChoice(AttachSource.clipboard))
+                              : null,
                           onStop: _stop,
                           hasAttachments: _drafts.isNotEmpty,
                           leading: TextFieldTapRegion(
                             groupId: _composerGroup,
                             child: AttachButton(
-                              onPressed: connected ? _attach : null,
+                              onPressed: connected ? () => _attach() : null,
                               onExpand: _creating == null && _syncWait == null ? () => _setDraftEditor(true) : null,
                               contextFraction: contextFraction,
                             ),

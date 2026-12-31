@@ -309,17 +309,18 @@ class MarkdownBody extends StatefulWidget {
     // workspace really has a file by that name.
     final site = bareDomainLink(url);
     // Detached share/replay text must not borrow an unrelated active session.
-    if (scope == null) {
+    final sessionId = scope?.sessionId;
+    if (sessionId == null) {
       if (site != null) unawaited(openConfirmedLink(context, site));
       return;
     }
-    final path = workspaceLinkPath(url, baseDir: scope.baseDir);
+    final path = workspaceLinkPath(url, baseDir: scope?.baseDir);
     if (path == null) return;
     if (site != null) {
-      unawaited(_openFileOrSite(context, scope.sessionId, path, site));
+      unawaited(_openFileOrSite(context, sessionId, path, site));
       return;
     }
-    _preview(context, scope.sessionId, path);
+    _preview(context, sessionId, path);
   }
 
   static void _preview(BuildContext context, String sessionId, String path) {

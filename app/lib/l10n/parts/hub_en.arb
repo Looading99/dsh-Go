@@ -169,5 +169,13 @@
   "hubBackupHosts": "Only new addresses will be added. Existing hosts are kept. Verify each new host when connecting.",
   "hubBackupSaved": "App settings restored",
   "hubBackupFailed": "Some settings could not be restored. Try again.",
-  "hubBackupInvalid": "Choose a valid DSH Go app settings backup."
+  "hubBackupInvalid": "Choose a valid DSH Go app settings backup.",
+  "hubQueueDuringTurn": "Queue messages while generating",
+  "hubQueueDuringTurnHint": "In DSH chats, wait for the current turn to finish. Turn this off to steer by default. Hold Send to choose for one message.",
+  "hubSessionTurnNotFound": "No prompt found for this turn",
+  "hubSessionJumpByDate": "Jump to a loaded turn by date",
+  "hubSessionJumpByTurn": "Go to turn",
+  "hubSessionSearchLoaded": "Search loaded messages",
+  "hubSessionSearchLoadedEmpty": "No matches in the loaded questions and replies.",
+  "hubSessionQuestionIndex": "Your questions"
 }

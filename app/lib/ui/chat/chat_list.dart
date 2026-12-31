@@ -36,6 +36,7 @@ import '../../state/settings_state.dart';
 import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
 import '../common/app_dialog.dart';
 import '../common/bleed.dart';
+import '../common/brief_notice.dart';
 import '../common/fluid_bits.dart';
 import '../common/smooth_size.dart';
 import '../common/ui_trace.dart';
@@ -76,6 +77,42 @@ part 'chat_row_list.dart';
 
 /// Sends [text] with [images] in conversation [sessionId] (a fork just made).
 typedef ResendPrompt = Future<void> Function(String sessionId, String text, List<DraftAttachment> images, {bool send});
+
+/// Selects the separate chat and offers a way back on the same host.
+void openChatFork(
+  WidgetRef ref,
+  String source,
+  ForkOutcome outcome,
+  String message, {
+  ComposerToast? toast,
+  ScaffoldMessengerState? messenger,
+}) {
+  final container = ProviderScope.containerOf(ref.context, listen: false);
+  final host = ref.read(activeHostProvider);
+  final current = ref.read(currentSessionProvider.notifier);
+  unawaited(ref.read(sessionsProvider.notifier).refresh());
+  current.select(outcome.sessionId);
+  final selected = current.selectionRevision;
+  final left = outcome.leftQueued;
+  final text = outcome.queueStateUnknown || left == 0 ? message : appL10n.chatForkQueuedLeft(message, left);
+  void back() {
+    if (current.selectionRevision == selected && container.read(activeHostProvider) == host) {
+      current.select(source);
+    }
+  }
+
+  if (toast != null) {
+    toast(text, actionLabel: appL10n.chatReturnToOriginal, onAction: back);
+    return;
+  }
+  messenger?.showSnackBar(
+    SnackBar(
+      content: Text(text),
+      persist: false,
+      action: SnackBarAction(label: appL10n.chatReturnToOriginal, onPressed: back),
+    ),
+  );
+}
 
 /// 消息列表:最新在底部,流式时跟随,用户上翻后不打扰。
 ///
@@ -170,7 +207,7 @@ class ChatList extends ConsumerStatefulWidget {
 }
 
 class _ChatListState extends ConsumerState<ChatList>
-    with TickerProviderStateMixin, WidgetsBindingObserver, _Landing, _Following<ChatList> {
+    with TickerProviderStateMixin, WidgetsBindingObserver, _Following<ChatList>, _Landing {
   /// A failed turn is being run again (see [_noticeAction]).
   bool _rerunning = false;
 
@@ -272,6 +309,7 @@ class _ChatListState extends ConsumerState<ChatList>
   bool _readingVersionHistory = false;
   int? _versionReadCursor;
   int? _bindingVersionSeq;
+  int _foldAfterLines = 0;
 
   /// 正在分叉的那条回复(挡连点)。
   String? _forkingId;
@@ -297,7 +335,7 @@ class _ChatListState extends ConsumerState<ChatList>
     super.initState();
     widget.toTop?.onTap = _goToTop;
     final reveal = ref.read(chatRevealProvider);
-    if (reveal != null && reveal.sessionId == widget.sessionId && (reveal.promptSeq != null || reveal.messageId != null)) {
+    if (reveal != null && reveal.sessionId == widget.sessionId && reveal.hasTarget) {
       if (reveal.host == ref.read(activeHostProvider)) _openingVersion = reveal;
       _afterFrame(() => ref.read(chatRevealProvider.notifier).consumeVersion(reveal));
     }
@@ -372,7 +410,10 @@ class _ChatListState extends ConsumerState<ChatList>
   ValueNotifier<double>? get _scrolledUnder => widget.scrolledUnder;
 
   @override
-  void _userTookOver() => _openingVersion = null;
+  void _userTookOver() {
+    _openingVersion = null;
+    _cancelPromptJump();
+  }
 
   @override
   void _leaveBottom() {
@@ -761,7 +802,8 @@ class _ChatListState extends ConsumerState<ChatList>
 
   void _locateOpeningVersion(ChatState s, ChatReveal reveal) {
     if (s.loading || _readingVersionHistory) return;
-    final key = _openingVersionKey(reveal);
+    final target = reveal.turnNumber == null ? null : s.turns.where((t) => t.turn == reveal.turnNumber).firstOrNull;
+    final key = _openingVersionKey(reveal, target);
     if (key != null && reveal.toTurn) {
       _openingVersion = null;
       _afterFrame(() => unawaited(_landOn(key)));
@@ -793,30 +835,31 @@ class _ChatListState extends ConsumerState<ChatList>
     // advance the log. Once it passes the prompt, older pages cannot help.
     final cursor = chat.events.firstOrNull?.seq;
     final previous = _versionReadCursor;
+    final targetSeq = reveal.promptSeq ?? target?.startSeq;
     if (!s.hasMoreHistory ||
         cursor == null ||
-        (reveal.promptSeq != null && cursor <= reveal.promptSeq!) ||
+        (targetSeq != null && cursor <= targetSeq) ||
         previous != null && cursor >= previous) {
       // Leave the ordinary initial split in place and suppress prefetch for
       // this frame too, so a stalled version request is not retried at once.
       _afterFrame(() {
-        if (_ownsVersionOpen(reveal)) _openingVersion = null;
+        if (!_ownsVersionOpen(reveal)) return;
+        _openingVersion = null;
+        if (reveal.turnNumber != null && s.error == null) showBriefNotice(context, appL10n.hubSessionTurnNotFound);
       });
       return;
     }
     _readingVersionHistory = true;
     _versionReadCursor = cursor;
     _afterFrame(() async {
-      if (!_ownsVersionOpen(reveal)) {
-        _readingVersionHistory = false;
-        return;
-      }
-      await chat.loadOlder();
-      if (_ownsVersionOpen(reveal)) setState(() => _readingVersionHistory = false);
+      // A second landing can replace this target while its page is in flight.
+      // The new target still needs to inspect that page when it arrives.
+      if (_ownsVersionOpen(reveal)) await chat.loadOlder();
+      if (mounted) setState(() => _readingVersionHistory = false);
     });
   }
 
-  String? _openingVersionKey(ChatReveal reveal) {
+  String? _openingVersionKey(ChatReveal reveal, TurnTrace? target) {
     if (reveal.messageId case final targetId?) {
       for (final row in _rows) {
         switch (row) {
@@ -838,6 +881,9 @@ class _ChatListState extends ConsumerState<ChatList>
     for (final row in _rows) {
       if (row case UserRow(:final item)) {
         if (key != null) break;
+        if (target != null && item.seq >= target.startSeq && (target.endSeq == null || item.seq <= target.endSeq!)) {
+          return row.key;
+        }
         if (item.seq == reveal.promptSeq) {
           key = row.key;
           if (!reveal.afterReply) break;
@@ -958,6 +1004,11 @@ class _ChatListState extends ConsumerState<ChatList>
       _forgetBuiltRows();
     }
     if (versionFlags?.needsPrompt == true && s.controlReady && !s.loading) _restoreVersionBinding(host);
+    final lines = ref.watch(settingsProvider.select((s) => s.foldAfterLines));
+    if (_foldAfterLines != lines) {
+      _foldAfterLines = lines;
+      _forgetBuiltRows();
+    }
     _deriveRows(
       s,
       foldTurns: ref.watch(settingsProvider.select((s) => s.foldCompletedTurns)),
@@ -1013,9 +1064,13 @@ class _ChatListState extends ConsumerState<ChatList>
     // pages if it must) on the next build, then landed on.
     ref.listen(chatRevealProvider, (_, reveal) {
       if (reveal == null || reveal.sessionId != widget.sessionId) return;
-      if (reveal.promptSeq == null && reveal.messageId == null) return jumpToBottom();
+      if (!reveal.hasTarget) return jumpToBottom();
       if (reveal.toTurn && reveal.host == ref.read(activeHostProvider)) {
-        setState(() => _openingVersion = reveal);
+        _cancelPromptJump();
+        setState(() {
+          _openingVersion = reveal;
+          _versionReadCursor = null;
+        });
         _afterFrame(() => ref.read(chatRevealProvider.notifier).consumeVersion(reveal));
       }
     });
@@ -1041,6 +1096,13 @@ class _ChatListState extends ConsumerState<ChatList>
           }
           _lastViewport = viewport;
           _anchorPixels = anchorPixels;
+          final gutter = math.max(0.0, (constraints.maxWidth - AppSpace.readingWidth) / 2);
+          final right = gutter + AppSpace.floatInset;
+          final bottom = widget.bottomInset + 12;
+          final edge = MediaQuery.paddingOf(context).right + AppSpace.floatInset;
+          final beside = right - edge >= _JumpToBottom._size;
+          final previousBottom = beside ? bottom : bottom + _JumpToBottom._size + 8;
+          final previousFits = viewport - widget.topInset >= previousBottom + _JumpToBottom._size;
 
           return Stack(
             children: [
@@ -1110,13 +1172,14 @@ class _ChatListState extends ConsumerState<ChatList>
                   ),
                 ),
               ),
-              // 浮层与阅读列边缘、与输入条之间都是 12(和顶栏、输入条同一层);
-              // 手机上阅读列就是整屏宽。
-              Positioned(
-                right: math.max(0.0, (constraints.maxWidth - AppSpace.readingWidth) / 2) + AppSpace.floatInset,
-                bottom: widget.bottomInset + 12,
-                child: _jumpButton(s),
-              ),
+              // Keep the previous prompt clear of row actions when the gutter fits it.
+              if (previousFits && s.approvals.isEmpty && s.questions.isEmpty)
+                Positioned(
+                  right: beside ? math.max(edge, gutter - _JumpToBottom._size) : right,
+                  bottom: previousBottom,
+                  child: _previousButton,
+                ),
+              Positioned(right: right, bottom: bottom, child: _jumpButton(s)),
             ],
           );
         },
@@ -1334,8 +1397,9 @@ class _ChatListState extends ConsumerState<ChatList>
     final message = AssistantMessage(
       key: _builtFenceKey.isEmpty ? null : ValueKey('dsh-reply|${item.id}|$_builtFenceKey'),
       item: item,
+      foldAfterLines: _foldAfterLines,
       showActions: showActions,
-      onBranch: branchable ? () => _branch(item) : null,
+      onBranch: branchable ? () => _branch(item.id, (chat) => chat.branchAfter(item)) : null,
       branching: _forkingId == item.id,
       onRegenerate: prompt == null ? null : () => _regenerate(item, prompt),
       regenerating: _regeneratingId == item.id,
@@ -1393,13 +1457,16 @@ class _ChatListState extends ConsumerState<ChatList>
     },
   );
 
-  Future<void> _branch(AssistantChatItem item) async {
+  Future<void> _branch(String id, Future<ForkOutcome?> Function(ChatController) fork) async {
     if (_forkingId != null || _regeneratingId != null) return;
-    _clearBuiltRows(() => _forkingId = item.id);
+    final selected = ref.read(currentSessionProvider.notifier).selectionRevision;
+    _clearBuiltRows(() => _forkingId = id);
     try {
       final messenger = ScaffoldMessenger.maybeOf(context);
-      final outcome = await ref.read(chatProvider(widget.sessionId).notifier).branchAfter(item);
-      if (outcome == null || !mounted) return;
+      final outcome = await fork(ref.read(chatProvider(widget.sessionId).notifier));
+      if (outcome == null || !mounted || ref.read(currentSessionProvider.notifier).selectionRevision != selected) {
+        return;
+      }
       _openFork(outcome, messenger, appL10n.chatContinuedInNewChat);
     } finally {
       if (mounted) _clearBuiltRows(() => _forkingId = null);
@@ -1500,26 +1567,8 @@ class _ChatListState extends ConsumerState<ChatList>
       );
 
   /// Switches to the fork; the toast offers the way back.
-  void _openFork(ForkOutcome outcome, ScaffoldMessengerState? messenger, String message) {
-    final source = widget.sessionId;
-    final current = ref.read(currentSessionProvider.notifier);
-    unawaited(ref.read(sessionsProvider.notifier).refresh());
-    current.select(outcome.sessionId);
-    final left = outcome.leftQueued;
-    final text = outcome.queueStateUnknown || left == 0 ? message : appL10n.chatForkQueuedLeft(message, left);
-    void back() => current.select(source);
-    if (widget.onToast case final toast?) {
-      toast(text, actionLabel: appL10n.chatReturnToOriginal, onAction: back);
-      return;
-    }
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(text),
-        persist: false,
-        action: SnackBarAction(label: appL10n.chatReturnToOriginal, onPressed: back),
-      ),
-    );
-  }
+  void _openFork(ForkOutcome outcome, ScaffoldMessengerState? messenger, String message) =>
+      openChatFork(ref, widget.sessionId, outcome, message, toast: widget.onToast, messenger: messenger);
 
   /// 「子代理 · …」: that child's conversation, once the host lists it.
   bool _openSubagent(String id) {
@@ -1650,6 +1699,7 @@ class _ChatListState extends ConsumerState<ChatList>
   Widget _userBubble(String key, UserChatItem item) {
     final bubble = UserBubble(
       item: item,
+      foldAfterLines: _foldAfterLines,
       text: withoutAppNotes(item.text),
       attachments: item.images.isEmpty && item.files.isEmpty
           ? null
@@ -1660,6 +1710,9 @@ class _ChatListState extends ConsumerState<ChatList>
               files: item.files,
             ),
       onEdit: widget.onEditPrompt == null ? null : () => _editPrompt(item),
+      onBranchBefore: widget.onEditPrompt == null
+          ? null
+          : () => _branch(item.key, (chat) => chat.forkBeforePrompt(item, bumpTitle: true)),
       onQuote: widget.onQuote == null ? null : _quote,
       onTap: () => _toggleStamp(key),
       stamp: MessageStampLine(id: key, open: _stamp, label: () => formatWhen(item.time), end: true),

@@ -681,6 +681,9 @@ class FilesChannel {
 
   final MethodChannel channel;
 
+  /// Android and iOS. Only call in response to an explicit image paste.
+  Future<Uint8List?> pasteImage(int maxBytes) => channel.invokeMethod<Uint8List>('pasteImage', {'maxBytes': maxBytes});
+
   /// Android path of a local-engine file; null when it is not there.
   Future<String?> resolveGuest(String path) => channel.invokeMethod<String>('resolveGuest', {'path': path});
 

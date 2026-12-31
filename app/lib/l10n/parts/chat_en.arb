@@ -615,5 +615,17 @@
   "chatErrTooManyTools": "This provider rejected the number of tools. Set MCP tool loading to “When needed” or disable unused tools.",
   "chatDiscardSubmission": "Discard",
   "chatDiscardSubmissionTitle": "Discard this undelivered message?",
-  "chatDiscardSubmissionBody": "Only the copy on this device will be removed. Messages received by the host stay there."
+  "chatDiscardSubmissionBody": "Only the copy on this device will be removed. Messages received by the host stay there.",
+  "chatPreviousPrompt": "Jump to previous prompt",
+  "chatFoldLongMessages": "Collapse long messages",
+  "chatFoldLongMessagesHint": "Show a preview of long prompts and finished replies. Tap to read the full message.",
+  "chatQuestionContinued": "Still open",
+  "chatQuestionNoLongerPending": "This question is no longer open",
+  "agentRunningHintQueue": "Working · your message will wait",
+  "chatBranchBeforePrompt": "Branch before this message",
+  "chatBranchBeforePromptHint": "The new chat includes only earlier messages. The original stays intact.",
+  "chatPasteImage": "Paste image",
+  "chatBranchCurrent": "Start a new chat with this context",
+  "chatBranchCurrentHint": "Copies saved history only, excluding text still streaming. The new chat appears in the list and the original keeps running.",
+  "chatBranchQueueCheck": "New chat opened. Check for inherited queued messages before sending."
 }

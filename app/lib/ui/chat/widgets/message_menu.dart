@@ -25,7 +25,8 @@ enum MessageAction {
   share(AppIcons.share),
   regenerate(AppIcons.regenerate),
   branch(AppIcons.fork),
-  edit(AppIcons.edit);
+  edit(AppIcons.edit),
+  branchBefore(AppIcons.fork);
 
   const MessageAction(this.icon);
   final IconData icon;
@@ -38,18 +39,20 @@ enum MessageAction {
     MessageAction.regenerate => appL10n.chatRegenerate,
     MessageAction.branch => appL10n.chatBranchFromHere,
     MessageAction.edit => appL10n.chatEditAndResend,
+    MessageAction.branchBefore => appL10n.chatBranchBeforePrompt,
   };
 
   String? get hint => switch (this) {
     MessageAction.regenerate => appL10n.chatRegenerateHint,
     MessageAction.branch => appL10n.chatBranchHint,
     MessageAction.edit => appL10n.chatEditResendHint,
+    MessageAction.branchBefore => appL10n.chatBranchBeforePromptHint,
     _ => null,
   };
 
   /// Opens a new conversation (a fork); the second group.
   bool get forks => switch (this) {
-    MessageAction.regenerate || MessageAction.branch || MessageAction.edit => true,
+    MessageAction.regenerate || MessageAction.branch || MessageAction.edit || MessageAction.branchBefore => true,
     _ => false,
   };
 }

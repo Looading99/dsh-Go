@@ -41,9 +41,11 @@ const _settings = AppSettings(
   phoneStorage: true,
   themeMode: ThemeMode.dark,
   hardwareEnterSends: true,
+  queueDuringTurn: true,
   webPhoneLayout: false,
   chatTextScale: 1.125,
   foldCompletedTurns: false,
+  foldAfterLines: 12,
 );
 
 class _Out extends ShareOut {
@@ -121,12 +123,15 @@ void main() {
     await settings.ready;
     await settings.setFoldCompletedTurns(true);
     await settings.setHardwareEnterSends(false);
+    await settings.setFoldAfterLines(8);
     final data = jsonDecode(backup) as Map<String, dynamic>;
     (data['options'] as Map).remove('foldCompletedTurns');
     (data['options'] as Map).remove('hardwareEnterSends');
+    data.remove('foldAfterLines');
     await AppSettingsBackup.parse(jsonEncode(data)).apply(settings);
     expect(c.read(settingsProvider).foldCompletedTurns, isTrue);
     expect(c.read(settingsProvider).hardwareEnterSends, isFalse);
+    expect(c.read(settingsProvider).foldAfterLines, 8);
   });
 
   test('SSH addresses get fresh ids and no trust, startup commands, credentials or paths', () {
@@ -227,6 +232,11 @@ void main() {
       {
         'options': {'webPhoneLayout': 1},
       },
+      {
+        'options': {'queueDuringTurn': 'true'},
+      },
+      {'foldAfterLines': -1},
+      {'foldAfterLines': 2},
       {'theme': 'unknown'},
       {'textScale': 7},
       {

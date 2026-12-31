@@ -20,6 +20,7 @@ import '../dsh_ui/dsh_ui.dart';
 import '../../plugins/native/message_plugin_menu.dart';
 import '../../share/share_entry.dart' show shareReply;
 import '../render/markdown_body.dart';
+import 'foldable_message.dart';
 import 'message_actions.dart';
 import 'message_selection.dart';
 import 'stream_row.dart';
@@ -53,6 +54,7 @@ class AssistantMessage extends StatefulWidget {
     super.key,
     required this.item,
     this.showActions = false,
+    this.foldAfterLines = 0,
     this.onBranch,
     this.branching = false,
     this.onRegenerate,
@@ -67,6 +69,7 @@ class AssistantMessage extends StatefulWidget {
 
   /// 是否在正文下方显示复制等操作(只给一轮里最后一条助手正文)。
   final bool showActions;
+  final int foldAfterLines;
 
   /// "从这里分叉";null = 这条不是已完成一轮的最后一条回复。
   final VoidCallback? onBranch;
@@ -297,6 +300,9 @@ class _AssistantMessageState extends State<AssistantMessage> {
   }
 
   Widget _wrapAssistantBody(BuildContext context, Widget child) {
+    if (widget.foldAfterLines > 0 && widget.showActions && !widget.item.streaming) {
+      child = FoldableMessage(key: ValueKey(widget.item.id), lines: widget.foldAfterLines, child: child);
+    }
     final themeStyle = DshThemeStyle.of(context);
     if (themeStyle.pack == null) return child;
     final scheme = Theme.of(context).colorScheme;
@@ -410,7 +416,7 @@ class _AssistantMessageState extends State<AssistantMessage> {
         onRegenerate?.call();
       case MessageAction.branch:
         onBranch?.call();
-      case MessageAction.edit:
+      case MessageAction.edit || MessageAction.branchBefore:
         break;
     }
   }

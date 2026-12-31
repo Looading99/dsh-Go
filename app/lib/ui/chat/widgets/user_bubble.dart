@@ -13,6 +13,7 @@ import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../mention/mention_chip.dart';
 import '../secret_mask.dart';
+import 'foldable_message.dart';
 import 'message_actions.dart';
 import 'message_selection.dart';
 import 'quote_chip.dart';
@@ -39,9 +40,11 @@ class UserBubble extends StatelessWidget {
     this.item,
     this.attachments,
     this.pendingLabel,
+    this.foldAfterLines = 0,
     this.pendingIcon = AppIcons.queued,
     this.pendingActions = const [],
     this.onEdit,
+    this.onBranchBefore,
     this.onQuote,
     this.onTap,
     this.stamp,
@@ -58,6 +61,7 @@ class UserBubble extends StatelessWidget {
 
   /// 非空 = 乐观气泡(还没被 DSH 回显),显示在气泡下方("发送中" / "排队中")。
   final String? pendingLabel;
+  final int foldAfterLines;
   final IconData pendingIcon;
 
   /// Small text actions after the pending label ("改为插话", "撤回").
@@ -66,6 +70,9 @@ class UserBubble extends StatelessWidget {
   /// "编辑后重发" in the selection toolbar and the full menu. Optimistic
   /// bubbles leave it out; they have "撤回" instead.
   final VoidCallback? onEdit;
+
+  /// "从这条消息之前分叉" in the full menu; null leaves it out.
+  final VoidCallback? onBranchBefore;
 
   /// "引用" in the long-press menu (and in 选择文字); null leaves it out.
   final ValueChanged<String>? onQuote;
@@ -81,6 +88,7 @@ class UserBubble extends StatelessWidget {
 
   Future<void> _menu(BuildContext context) async {
     final onEdit = this.onEdit;
+    final onBranchBefore = this.onBranchBefore;
     final onQuote = this.onQuote;
     final action = await showMessageMenu(
       context,
@@ -93,6 +101,7 @@ class UserBubble extends StatelessWidget {
         MessageAction.selectText,
         if (onQuote != null) MessageAction.quote,
         if (onEdit != null) MessageAction.edit,
+        if (onBranchBefore != null) MessageAction.branchBefore,
       ],
     );
     if (!context.mounted || action == null) return;
@@ -103,6 +112,8 @@ class UserBubble extends StatelessWidget {
         await showSelectTextSheet(context, _shown, onQuote: onQuote);
       case MessageAction.edit:
         onEdit?.call();
+      case MessageAction.branchBefore:
+        onBranchBefore?.call();
       case MessageAction.quote:
         // The message's own words: an earlier quote it opened with stays out.
         onQuote?.call(splitQuote(_shown).body);
@@ -210,7 +221,9 @@ class UserBubble extends StatelessWidget {
                       selected: selected,
                       clearSelection: clearSelection,
                     ),
-              child: content,
+              child: foldAfterLines == 0
+                  ? content
+                  : FoldableMessage(key: ValueKey(item?.seq), lines: foldAfterLines, color: textColor, child: content),
             ),
           ),
         ),

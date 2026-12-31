@@ -691,5 +691,10 @@
   "stateAttachmentWriteFailed": "引擎未能保存附件，请检查主机的可用空间和写入权限",
   "stateAttachmentCodecUnavailable": "引擎的图片编解码器不可用",
   "stateSignInExpired": "登录已失效，请重新登录",
-  "stateChatSendUnconfirmed": "等待回复超时，主机可能已收到消息。请查看对话后再决定是否重试。"
+  "stateChatSendUnconfirmed": "等待回复超时，主机可能已收到消息。请查看对话后再决定是否重试。",
+  "statePluginStopProfile": "请在详情中停用插件，重启这台主机的引擎后再试。",
+  "statePluginPackageMismatch": "插件依赖不兼容",
+  "statePluginPackageEngine": "当前主机的 Node.js 或 pnpm 版本不符合要求。请查看详情中的版本要求，或选择兼容的插件版本。",
+  "statePluginPackagePlatform": "这个软件包不支持当前主机的系统或处理器架构。请选择兼容的版本或换一台主机。",
+  "statePluginPackagePeers": "主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。"
 }

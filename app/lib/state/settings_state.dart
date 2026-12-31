@@ -21,8 +21,10 @@ class AppSettings {
     this.phoneStorage = false,
     this.webPhoneLayout = true,
     this.hardwareEnterSends = false,
+    this.queueDuringTurn = false,
     this.chatTextScale = 1.0,
     this.foldCompletedTurns = true,
+    this.foldAfterLines = 0,
     this.visualReplies = true,
     this.hiveAcross = true,
     this.hiveSeen = false,
@@ -53,12 +55,18 @@ class AppSettings {
   /// Hardware Enter sends; Shift+Enter and the software keyboard still insert newlines.
   final bool hardwareEnterSends;
 
+  /// Ordinary composer sends in a running DSH chat wait for the next turn.
+  final bool queueDuringTurn;
+
   /// Applied after system scaling to chat content only, not the header or composer.
   final double chatTextScale;
 
   /// A normally finished turn folds its thinking, tool calls and interim
   /// messages into one summary line above the answer (DSH Web's default).
   final bool foldCompletedTurns;
+
+  /// Preview height of long prompts and completed answers. Zero keeps the full body.
+  final int foldAfterLines;
 
   /// Tell the local DSH it may answer with ```dsh-ui views (charts, cards,
   /// options): a section of the managed AGENTS.md, written at engine start.
@@ -92,8 +100,10 @@ class AppSettings {
     bool? phoneStorage,
     bool? webPhoneLayout,
     bool? hardwareEnterSends,
+    bool? queueDuringTurn,
     double? chatTextScale,
     bool? foldCompletedTurns,
+    int? foldAfterLines,
     bool? visualReplies,
     bool? hiveAcross,
     bool? hiveSeen,
@@ -108,8 +118,10 @@ class AppSettings {
     phoneStorage: phoneStorage ?? this.phoneStorage,
     webPhoneLayout: webPhoneLayout ?? this.webPhoneLayout,
     hardwareEnterSends: hardwareEnterSends ?? this.hardwareEnterSends,
+    queueDuringTurn: queueDuringTurn ?? this.queueDuringTurn,
     chatTextScale: chatTextScale ?? this.chatTextScale,
     foldCompletedTurns: foldCompletedTurns ?? this.foldCompletedTurns,
+    foldAfterLines: foldAfterLines ?? this.foldAfterLines,
     visualReplies: visualReplies ?? this.visualReplies,
     hiveAcross: hiveAcross ?? this.hiveAcross,
     hiveSeen: hiveSeen ?? this.hiveSeen,
@@ -137,8 +149,11 @@ class SettingsController extends Notifier<AppSettings> {
   static const _phoneStorageKey = 'phone_storage';
   static const _webPhoneLayoutKey = 'web_phone_layout';
   static const _hardwareEnterKey = 'hardware_enter_sends';
+  static const _queueDuringTurnKey = 'queue_during_turn';
   static const _chatTextScaleKey = 'chat_text_scale';
   static const _foldTurnsKey = 'fold_completed_turns';
+  static const _foldAfterLinesKey = 'chat_fold_after_lines';
+  static const foldLineOptions = [0, 4, 8, 12];
   static const _visualRepliesKey = 'visual_replies';
   static const _hiveAcrossKey = 'hive_across';
   static const _hiveSeenKey = 'hive_seen';
@@ -197,6 +212,7 @@ class SettingsController extends Notifier<AppSettings> {
     final prefs = results[1] as SharedPreferences?;
     final explicitAutoStart = prefs?.containsKey(_autoStartKey) ?? false;
     final scale = prefs?.get(_chatTextScaleKey);
+    final lines = prefs?.get(_foldAfterLinesKey);
     state = AppSettings(
       apiKey: creds.apiKey,
       themeMode: ThemeMode.values.firstWhere(
@@ -209,8 +225,10 @@ class SettingsController extends Notifier<AppSettings> {
       phoneStorage: prefs?.getBool(_phoneStorageKey) ?? false,
       webPhoneLayout: prefs?.getBool(_webPhoneLayoutKey) ?? true,
       hardwareEnterSends: prefs?.getBool(_hardwareEnterKey) ?? false,
+      queueDuringTurn: prefs?.getBool(_queueDuringTurnKey) ?? false,
       chatTextScale: scale is double && ChatTextSize.isValidScale(scale) ? scale : 1.0,
       foldCompletedTurns: prefs?.getBool(_foldTurnsKey) ?? true,
+      foldAfterLines: lines is int && foldLineOptions.contains(lines) ? lines : 0,
       visualReplies: prefs?.getBool(_visualRepliesKey) ?? true,
       hiveAcross: prefs?.getBool(_hiveAcrossKey) ?? true,
       hiveSeen: prefs?.getBool(_hiveSeenKey) ?? false,
@@ -292,6 +310,22 @@ class SettingsController extends Notifier<AppSettings> {
     final saved = await prefs.setBool(_foldTurnsKey, value);
     state = state.copyWith(foldCompletedTurns: value);
     return saved;
+  }
+
+  Future<bool> setFoldAfterLines(int value) async {
+    if (!state.loaded) await _loaded;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = await prefs.setInt(_foldAfterLinesKey, value);
+    if (ref.mounted) state = state.copyWith(foldAfterLines: value);
+    return saved;
+  }
+
+  Future<bool> setQueueDuringTurn(bool value) async {
+    if (!state.loaded) await _loaded;
+    if (!ref.mounted) return false;
+    state = state.copyWith(queueDuringTurn: value);
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.setBool(_queueDuringTurnKey, value);
   }
 
   /// Takes effect at the next engine start (the instructions live in the

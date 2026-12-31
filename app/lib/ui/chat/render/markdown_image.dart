@@ -131,7 +131,8 @@ String imageDisplayName(String url) {
 class MarkdownImageScope extends InheritedWidget {
   const MarkdownImageScope({super.key, required this.sessionId, this.baseDir, this.turn, required super.child});
 
-  final String sessionId;
+  /// An explicit null keeps a detached reply from borrowing the active chat.
+  final String? sessionId;
 
   /// Where relative paths start; null: the session's working directory.
   final String? baseDir;
@@ -505,7 +506,7 @@ class _MarkdownImageState extends ConsumerState<MarkdownImage> {
     _engineUrl = null;
     if (source is! WorkspaceImageSource) return;
     final scope = MarkdownImageScope.maybeOf(context);
-    final sessionId = scope?.sessionId ?? ref.read(currentSessionProvider);
+    final sessionId = scope == null ? ref.read(currentSessionProvider) : scope.sessionId;
     if (sessionId == null) {
       _sessionId = null;
       _path = null;

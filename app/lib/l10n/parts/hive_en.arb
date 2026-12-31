@@ -4,5 +4,7 @@
   "hiveModePlan": "Plan",
   "hiveModeReadOnly": "Read-only",
   "hiveModeBypass": "Bypass",
-  "roomMemberCwdFollowRoom": "Follow room folder"
+  "roomMemberCwdFollowRoom": "Follow room folder",
+  "hiveFilesTooBig": "Those over {size} were left out",
+  "@hiveFilesTooBig": {"placeholders": {"size": {"type": "String"}}}
 }

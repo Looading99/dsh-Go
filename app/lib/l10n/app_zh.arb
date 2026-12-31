@@ -1806,6 +1806,14 @@
   "botsTeamModeDetail": "让多个智能体通过共享任务板协作，可能增加 Token 用量。此开关也会更新新对话的默认设置。",
   "botsTeamModeDisableWarning": "关闭后，当前对话将停用共享任务工具和团队协调指令。已有队友和任务会保留，但可能降低缓存复用率并增加后续 Token 用量。",
   "botsTeamModeDefaultFailed": "当前对话已切换，无法确认新对话的默认设置是否已保存。",
+  "botsBatchTooLarge": "附件合计超过主机上限 {size}，已跳过多出的附件。",
+  "@botsBatchTooLarge": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "brandXiaomi": "小米 / Redmi",
   "brandHuawei": "华为",
   "brandHonor": "荣耀",
@@ -2989,6 +2997,18 @@
   "chatDiscardSubmission": "丢弃",
   "chatDiscardSubmissionTitle": "丢弃这条未送达的消息？",
   "chatDiscardSubmissionBody": "只会移除本机保留的副本，不会撤回主机已收到的消息。",
+  "chatPreviousPrompt": "跳到上一条提问",
+  "chatFoldLongMessages": "长消息折叠",
+  "chatFoldLongMessagesHint": "折叠较长的提问和已完成的回答，点按可展开全文。",
+  "chatQuestionContinued": "仍可补答",
+  "chatQuestionNoLongerPending": "这个问题已结束",
+  "agentRunningHintQueue": "生成中 · 发送后排队",
+  "chatBranchBeforePrompt": "从这条消息之前分叉",
+  "chatBranchBeforePromptHint": "新对话只保留此前的记录，原对话不变",
+  "chatPasteImage": "粘贴图片",
+  "chatBranchCurrent": "带当前上下文另开对话",
+  "chatBranchCurrentHint": "只复制已保存的记录，不含正在输出的文字。新对话会出现在列表里，原对话继续运行。",
+  "chatBranchQueueCheck": "已另开对话，发送前请检查是否带入了排队消息",
   "chatResumeQueue": "继续发送队列",
   "chatQuestionRejectCountdown": "{seconds} 秒后自动拒绝",
   "@chatQuestionRejectCountdown": {
@@ -4994,6 +5014,14 @@
   "hiveModeReadOnly": "只读",
   "hiveModeBypass": "全部放行",
   "roomMemberCwdFollowRoom": "跟随群目录",
+  "hiveFilesTooBig": "超过 {size} 的没有加上",
+  "@hiveFilesTooBig": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "hostDetailsConnectionType": "连接方式",
   "hostDetailsSshNetworkHint": "通过 SSH 隧道连接。此连接不提供 LAN / P2P 路径检测或延迟测量。",
   "hubSessionDetails": "对话详情",
@@ -5322,6 +5350,14 @@
   "hubBackupSaved": "应用设置已恢复",
   "hubBackupFailed": "未能完整恢复设置，请重试。",
   "hubBackupInvalid": "请选择有效的 DSH Go 应用设置备份文件。",
+  "hubQueueDuringTurn": "生成中默认排队发送",
+  "hubQueueDuringTurnHint": "在 DSH 对话中，等本轮结束再发。关闭时默认插话。长按发送键可临时切换。",
+  "hubSessionTurnNotFound": "没有找到这一轮的提问",
+  "hubSessionJumpByDate": "按日期跳转到已加载的轮次",
+  "hubSessionJumpByTurn": "按轮次跳转",
+  "hubSessionSearchLoaded": "查找已加载的消息",
+  "hubSessionSearchLoadedEmpty": "已加载的提问和回复中没有匹配项。",
+  "hubSessionQuestionIndex": "提问目录",
   "iosSaveToFiles": "存到「文件」",
   "iosFilesFolderHint": "文件 App 的 DSH Go 文件夹",
   "iosSavingToFiles": "正在存到「文件」…",
@@ -6091,6 +6127,7 @@
   "pluginConfigNameWorktreeTools": "工作树工具",
   "pluginConfigNameRalphWorkflow": "工作流引擎",
   "pluginConfigNameRalphTools": "Ralph 工具",
+  "pluginConfigRelayHint": "将打开主机网页版首页，请在插件列表里选择此插件。",
   "plugInputRequired": "请填写此项",
   "plugInputInvalidValue": "此处的值无效",
   "plugInputNumber": "请输入有效数字",
@@ -7035,6 +7072,7 @@
   "pluginsRestartHelp": "如何重启",
   "pluginsRemoteRestartHelp": "此 DSH 不由本应用托管，应用不会自动重启它。请先保存工作并确认无人使用。\n\n桌面端请完全退出并重新打开。若从终端启动，请在原终端按 Ctrl+C，等进程退出后重新执行原命令（如 dsh web），保留原参数。若由系统服务管理，请在服务管理器中重启对应服务。\n\n主机恢复后再重新连接。",
   "pluginsRemoteNativeHint": "通过 DSH Remote 连接时，聊天里不显示主机插件的原生按钮和子代理状态。可在主机上打开桌面版查看。",
+  "pluginsRestartPending": "待重启",
   "plugslotsSurfaceComposerTools": "加号面板",
   "plugslotsSurfaceSessionActions": "对话操作",
   "plugslotsSurfaceTurnNote": "回合尾注",
@@ -10399,6 +10437,11 @@
   "stateAttachmentCodecUnavailable": "引擎的图片编解码器不可用",
   "stateSignInExpired": "登录已失效，请重新登录",
   "stateChatSendUnconfirmed": "等待回复超时，主机可能已收到消息。请查看对话后再决定是否重试。",
+  "statePluginStopProfile": "请在详情中停用插件，重启这台主机的引擎后再试。",
+  "statePluginPackageMismatch": "插件依赖不兼容",
+  "statePluginPackageEngine": "当前主机的 Node.js 或 pnpm 版本不符合要求。请查看详情中的版本要求，或选择兼容的插件版本。",
+  "statePluginPackagePlatform": "这个软件包不支持当前主机的系统或处理器架构。请选择兼容的版本或换一台主机。",
+  "statePluginPackagePeers": "主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。",
   "systemActionsOpenedUi": "已打开界面",
   "systemActionsResultUnknown": "结果未知",
   "systemActionsNotSupported": "不支持",

@@ -10,6 +10,7 @@ class ChatReveal {
     this.serial, {
     this.host,
     this.promptSeq,
+    this.turnNumber,
     this.messageId,
     this.afterReply = false,
     this.toTurn = false,
@@ -18,7 +19,9 @@ class ChatReveal {
   final String sessionId;
   final HostRef? host;
   final int? promptSeq;
+  final int? turnNumber;
   final String? messageId;
+  bool get hasTarget => promptSeq != null || turnNumber != null || messageId != null;
   final bool afterReply;
 
   /// The prompt goes to the top of the list, for reading its turn from there
@@ -41,14 +44,16 @@ class ChatRevealController extends Notifier<ChatReveal?> {
   void reveal(
     String sessionId, {
     int? promptSeq,
+    int? turnNumber,
     String? messageId,
     bool afterReply = false,
     bool toTurn = false,
   }) => state = ChatReveal(
     sessionId,
     (state?.serial ?? 0) + 1,
-    host: promptSeq == null && messageId == null ? null : ref.read(activeHostProvider),
+    host: promptSeq == null && turnNumber == null && messageId == null ? null : ref.read(activeHostProvider),
     promptSeq: promptSeq,
+    turnNumber: turnNumber,
     messageId: messageId,
     afterReply: afterReply,
     toTurn: toTurn,

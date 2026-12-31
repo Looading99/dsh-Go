@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../diagnostics/secret_mask.dart';
 import '../l10n/l10n.dart';
 import 'app_info.dart';
+import 'attachments.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
 import 'notify_state.dart';
@@ -84,6 +85,9 @@ class DsBotStatus {
   String? get readOnly => team?.readOnly ?? hello?.readOnly;
 
   bool supports(String capability) => hello?.supports(capability) ?? false;
+
+  // send-files alone does not mean the host has the fileUploads service.
+  bool get canStageFiles => supports('send-files') && supports('stage-file');
 
   DsBotStatus copyWith({
     DsBotAvailability? availability,
@@ -709,9 +713,19 @@ NotifyPost dsBotPost(HostRef host, DsBotNotice notice) {
 /// A message sent from here that the chat does not show yet.
 @immutable
 class DsBotPending {
-  const DsBotPending(this.text, this.at, {this.failed = false});
+  const DsBotPending(
+    this.text,
+    this.at, {
+    this.requestId,
+    this.failed = false,
+    this.images = 0,
+    this.fileNames = const [],
+  });
   final String text;
+  final int images;
+  final List<String> fileNames;
   final DateTime at;
+  final String? requestId;
   final bool failed;
 }
 
@@ -762,17 +776,32 @@ class BotChatState {
   );
 }
 
-/// Drops pending sends the chat now shows (the same text, from the user).
-List<DsBotPending> settlePending(List<DsBotPending> pending, Iterable<DsBotItem> shown) {
-  final texts = [
+// DS Bot's stage-file and chunked uploads echo the cleaned basename.
+String _stagedName(String raw) {
+  final name = raw.split(RegExp(r'[/\\]')).last.replaceAll(RegExp(r'[\x00-\x1f\x7f]'), '').trim();
+  return name.length > 255 ? name.substring(0, 255) : name;
+}
+
+/// Prefer the host's request ID. On older hosts, only new rows can settle a send.
+List<DsBotPending> settlePending(
+  List<DsBotPending> pending,
+  Iterable<DsBotItem> shown, {
+  List<DsBotItem> previous = const [],
+}) {
+  if (pending.isEmpty) return pending;
+  final echoes = [
     for (final item in shown)
-      if (item.kind == DsBotItemKind.user) item.text.trim(),
+      if (item.kind == DsBotItemKind.user && !previous.any(item.sameAs)) item,
   ];
   final left = <DsBotPending>[];
   for (final entry in pending) {
-    final at = texts.indexOf(entry.text.trim());
+    final names = entry.fileNames.isEmpty ? entry.fileNames : entry.fileNames.map(_stagedName).toList();
+    final at = echoes.indexWhere((echo) {
+      if (entry.requestId != null && echo.requestId != null) return echo.requestId == entry.requestId;
+      return echo.text.trim() == entry.text.trim() && echo.images == entry.images && listEquals(echo.fileNames, names);
+    });
     if (at >= 0 && !entry.failed) {
-      texts.removeAt(at);
+      echoes.removeAt(at);
     } else {
       left.add(entry);
     }
@@ -844,7 +873,7 @@ class BotChatController extends Notifier<BotChatState> {
         loading: false,
         error: () => null,
         sessionId: page.sessionId,
-        pending: settlePending(state.pending, items),
+        pending: settlePending(state.pending, items, previous: state.items),
       );
     } catch (error) {
       if (!_current(generation) || load != _load) return;
@@ -913,15 +942,59 @@ class BotChatController extends Notifier<BotChatState> {
 
   /// Sends [text]; it shows at once and leaves the pending list when the
   /// chat echoes it.
-  Future<bool> send(String text) async {
+  Future<bool> send(String text, {List<DraftAttachment> attachments = const []}) async {
     final api = _api;
     final trimmed = text.trim();
-    if (api == null || trimmed.isEmpty) return false;
+    if (api == null || (trimmed.isEmpty && attachments.isEmpty)) return false;
     final generation = _generation;
-    final entry = DsBotPending(trimmed, DateTime.now());
+    final names = [
+      for (final file in attachments)
+        if (!file.isImage) file.name,
+    ];
+    final imageCount = attachments.length - names.length;
+    bool canStage() {
+      if (!_current(generation) || !identical(_api, api)) return false;
+      final status = ref.read(dsBotProvider);
+      return status.ready &&
+          status.readOnly == null &&
+          (imageCount == 0 || status.supports('send-images')) &&
+          (names.isEmpty || status.canStageFiles);
+    }
+
+    if (attachments.isNotEmpty && !canStage()) return false;
+    final entry = DsBotPending(
+      trimmed,
+      DateTime.now(),
+      requestId: DsBotApi.newRequestId(),
+      images: imageCount,
+      fileNames: names,
+    );
     state = state.copyWith(pending: [...state.pending, entry], error: () => null);
     try {
-      await api.send(botId, trimmed);
+      // References are single-use. Stage afresh on a manual retry, and never
+      // transfer a reference across a host, boot or conversation change.
+      final images = <String>[];
+      final files = <String>[];
+      for (final item in attachments) {
+        final ids = item.isImage ? images : files;
+        if (item.size > DsBotUploads.chunkBytes && ref.read(dsBotProvider).supports('stage-upload-chunks')) {
+          ids.add(
+            await api.stageChunks(name: item.name, mediaType: item.mediaType, bytes: item.bytes, current: canStage),
+          );
+        } else {
+          final data = item.size > DsBotUploads.chunkBytes
+              ? await compute(base64Encode, item.bytes)
+              : base64Encode(item.bytes);
+          if (!canStage()) throw const DshClosedException('Bot attachment target changed');
+          ids.add(
+            item.isImage
+                ? await api.stageImage(mediaType: item.mediaType!, data: data, name: item.name)
+                : await api.stageFile(name: item.name, data: data),
+          );
+        }
+        if (!canStage()) throw const DshClosedException('Bot attachment target changed');
+      }
+      await api.send(botId, trimmed, images: images, files: files, requestId: entry.requestId);
       return true;
     } catch (error) {
       if (!_current(generation)) return false;
@@ -1082,7 +1155,7 @@ class RoomChatController extends Notifier<RoomChatState> {
         running: page.running,
         speaking: () => page.speaking,
         error: () => null,
-        pending: settlePending(state.pending, page.items),
+        pending: settlePending(state.pending, page.items, previous: state.items),
       );
       _armPoll(page.running);
     } catch (error) {
@@ -1133,10 +1206,10 @@ class RoomChatController extends Notifier<RoomChatState> {
     final trimmed = text.trim();
     if (api == null || trimmed.isEmpty) return false;
     final generation = _generation;
-    final entry = DsBotPending(trimmed, DateTime.now());
+    final entry = DsBotPending(trimmed, DateTime.now(), requestId: DsBotApi.newRequestId());
     state = state.copyWith(pending: [...state.pending, entry], error: () => null);
     try {
-      await api.send(roomId, trimmed);
+      await api.send(roomId, trimmed, requestId: entry.requestId);
       return true;
     } catch (error) {
       if (!_current(generation)) return false;

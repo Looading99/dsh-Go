@@ -96,6 +96,22 @@ class InterfacePage extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubSettingsChat,
           children: [
+            SettingsSegmentTile<int>(
+              spot: Spots.foldAfterLines,
+              subtitle: l10n.chatFoldLongMessagesHint,
+              segments: [
+                for (final lines in SettingsController.foldLineOptions)
+                  PillSegment(lines, lines == 0 ? l10n.pluginsOffValue : l10n.pluginsLineCount(lines)),
+              ],
+              selected: settings.foldAfterLines,
+              onChanged: (lines) => unawaited(ref.read(settingsProvider.notifier).setFoldAfterLines(lines)),
+            ),
+            SettingsSwitchTile(
+              spot: Spots.queueDuringTurn,
+              subtitle: l10n.hubQueueDuringTurnHint,
+              value: settings.queueDuringTurn,
+              onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setQueueDuringTurn(v)),
+            ),
             SettingsSwitchTile(
               spot: Spots.hardwareEnterSends,
               subtitle: l10n.hubHardwareEnterSendsHint,

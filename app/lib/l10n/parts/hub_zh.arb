@@ -324,5 +324,13 @@
   "hubBackupHosts": "下列地址只会添加一次，不会覆盖已有主机。连接新主机时需要重新验证。",
   "hubBackupSaved": "应用设置已恢复",
   "hubBackupFailed": "未能完整恢复设置，请重试。",
-  "hubBackupInvalid": "请选择有效的 DSH Go 应用设置备份文件。"
+  "hubBackupInvalid": "请选择有效的 DSH Go 应用设置备份文件。",
+  "hubQueueDuringTurn": "生成中默认排队发送",
+  "hubQueueDuringTurnHint": "在 DSH 对话中，等本轮结束再发。关闭时默认插话。长按发送键可临时切换。",
+  "hubSessionTurnNotFound": "没有找到这一轮的提问",
+  "hubSessionJumpByDate": "按日期跳转到已加载的轮次",
+  "hubSessionJumpByTurn": "按轮次跳转",
+  "hubSessionSearchLoaded": "查找已加载的消息",
+  "hubSessionSearchLoadedEmpty": "已加载的提问和回复中没有匹配项。",
+  "hubSessionQuestionIndex": "提问目录"
 }

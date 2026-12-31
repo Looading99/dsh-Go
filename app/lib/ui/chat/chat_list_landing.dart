@@ -11,9 +11,12 @@ part of 'chat_list.dart';
 ///   offset to them is exact. The list fades a little toward where it is going,
 ///   makes the prompt the first row after the center (where offsets are exact),
 ///   and fades back in, arriving from that side.
-mixin _Landing on ConsumerState<ChatList>, TickerProvider {
+mixin _Landing on ConsumerState<ChatList>, TickerProvider, _Following<ChatList> {
   /// The message whose time line is open; one at a time.
   final _stamp = ValueNotifier<String?>(null);
+
+  final _showPrevious = ValueNotifier<bool>(false);
+  String? _promptInFlight;
 
   /// The prompt just landed on.
   final _glow = ValueNotifier<String?>(null);
@@ -27,13 +30,10 @@ mixin _Landing on ConsumerState<ChatList>, TickerProvider {
   int _landings = 0;
 
   // The list's own.
-  _TopBoundedScrollController get _scroll;
   List<ChatRow> get _rows;
   Map<String, int> get _index;
   int get _split;
-  double get _anchorPixels;
   GlobalKey get _beforeKey;
-  GlobalKey get _centerKey;
 
   /// Stops following the bottom: the landing moves the list.
   void _leaveBottom();
@@ -42,6 +42,7 @@ mixin _Landing on ConsumerState<ChatList>, TickerProvider {
   void _startAt(int index);
 
   void _disposeLanding() {
+    _showPrevious.dispose();
     _stamp.dispose();
     _glow.dispose();
     _veil.dispose();
@@ -75,6 +76,83 @@ mixin _Landing on ConsumerState<ChatList>, TickerProvider {
         yield (index: index, top: child.localToGlobal(Offset.zero, ancestor: viewport).dy);
       }
     }
+  }
+
+  @override
+  void _applyMetrics(ScrollMetrics metrics) {
+    super._applyMetrics(metrics);
+    _updatePrevious();
+  }
+
+  @override
+  void _applyScroll(ScrollNotification n, ScrollMetrics metrics) {
+    super._applyScroll(n, metrics);
+    if (n is ScrollEndNotification) _updatePrevious();
+  }
+
+  Future<void> _jumpToPrevious() async {
+    final key = _previousPrompt();
+    if (key != null) await _jumpToRow(key);
+  }
+
+  Future<void> _jumpToRow(String key) async {
+    _userTookOver();
+    _promptInFlight = key;
+    await _landOn(key);
+    if (!mounted || _promptInFlight != key) return;
+    _promptInFlight = null;
+    _showJump.value = !_atBottom();
+    _updatePrevious();
+  }
+
+  late final _previousButton = ValueListenableBuilder<bool>(
+    valueListenable: _showPrevious,
+    builder: (context, visible, _) {
+      if (!visible) return const SizedBox.shrink();
+      return Semantics(
+        label: context.l10n.chatPreviousPrompt,
+        button: true,
+        excludeSemantics: true,
+        onTap: _jumpToPrevious,
+        child: GlassSurface(
+          tier: GlassTier.chrome,
+          circle: true,
+          blur: false,
+          onTap: _jumpToPrevious,
+          child: const SizedBox.square(dimension: _JumpToBottom._size, child: Icon(AppIcons.keyUp, size: 22)),
+        ),
+      );
+    },
+  );
+
+  // A prompt already fully on screen would not scroll up. Start just
+  // above the header instead, or at the last target on rapid repeated taps.
+  String? _previousPrompt() {
+    final pending = _index[_promptInFlight];
+    var index = (pending ?? 0) - 1;
+    if (pending == null) {
+      for (final row in _laidOutRows()) {
+        if (row.top < widget.topInset - 1) {
+          index = math.max(index, row.index);
+        } else if (_rows[row.index] is UserRow && _atBottom()) {
+          // No shortcut over a short reply whose prompt is already visible.
+          return null;
+        }
+      }
+    }
+    for (; index >= 0; index--) {
+      if (_rows[index] case UserRow(:final key)) return key;
+    }
+    return null;
+  }
+
+  void _updatePrevious() => _showPrevious.value = _previousPrompt() != null;
+
+  void _cancelPromptJump() {
+    if (_promptInFlight == null) return;
+    _promptInFlight = null;
+    _landings++;
+    _veil.value = 1;
   }
 
   Future<void> _frame() {

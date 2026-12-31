@@ -2808,6 +2808,11 @@ class L10nZh extends L10n {
   String get botsTeamModeDefaultFailed => '当前对话已切换，无法确认新对话的默认设置是否已保存。';
 
   @override
+  String botsBatchTooLarge(String size) {
+    return '附件合计超过主机上限 $size，已跳过多出的附件。';
+  }
+
+  @override
   String get brandXiaomi => '小米 / Redmi';
 
   @override
@@ -4527,6 +4532,42 @@ class L10nZh extends L10n {
 
   @override
   String get chatDiscardSubmissionBody => '只会移除本机保留的副本，不会撤回主机已收到的消息。';
+
+  @override
+  String get chatPreviousPrompt => '跳到上一条提问';
+
+  @override
+  String get chatFoldLongMessages => '长消息折叠';
+
+  @override
+  String get chatFoldLongMessagesHint => '折叠较长的提问和已完成的回答，点按可展开全文。';
+
+  @override
+  String get chatQuestionContinued => '仍可补答';
+
+  @override
+  String get chatQuestionNoLongerPending => '这个问题已结束';
+
+  @override
+  String get agentRunningHintQueue => '生成中 · 发送后排队';
+
+  @override
+  String get chatBranchBeforePrompt => '从这条消息之前分叉';
+
+  @override
+  String get chatBranchBeforePromptHint => '新对话只保留此前的记录，原对话不变';
+
+  @override
+  String get chatPasteImage => '粘贴图片';
+
+  @override
+  String get chatBranchCurrent => '带当前上下文另开对话';
+
+  @override
+  String get chatBranchCurrentHint => '只复制已保存的记录，不含正在输出的文字。新对话会出现在列表里，原对话继续运行。';
+
+  @override
+  String get chatBranchQueueCheck => '已另开对话，发送前请检查是否带入了排队消息';
 
   @override
   String get chatResumeQueue => '继续发送队列';
@@ -7777,6 +7818,11 @@ class L10nZh extends L10n {
   String get roomMemberCwdFollowRoom => '跟随群目录';
 
   @override
+  String hiveFilesTooBig(String size) {
+    return '超过 $size 的没有加上';
+  }
+
+  @override
   String get hostDetailsConnectionType => '连接方式';
 
   @override
@@ -8296,6 +8342,30 @@ class L10nZh extends L10n {
 
   @override
   String get hubBackupInvalid => '请选择有效的 DSH Go 应用设置备份文件。';
+
+  @override
+  String get hubQueueDuringTurn => '生成中默认排队发送';
+
+  @override
+  String get hubQueueDuringTurnHint => '在 DSH 对话中，等本轮结束再发。关闭时默认插话。长按发送键可临时切换。';
+
+  @override
+  String get hubSessionTurnNotFound => '没有找到这一轮的提问';
+
+  @override
+  String get hubSessionJumpByDate => '按日期跳转到已加载的轮次';
+
+  @override
+  String get hubSessionJumpByTurn => '按轮次跳转';
+
+  @override
+  String get hubSessionSearchLoaded => '查找已加载的消息';
+
+  @override
+  String get hubSessionSearchLoadedEmpty => '已加载的提问和回复中没有匹配项。';
+
+  @override
+  String get hubSessionQuestionIndex => '提问目录';
 
   @override
   String get iosSaveToFiles => '存到「文件」';
@@ -9821,6 +9891,9 @@ class L10nZh extends L10n {
   String get pluginConfigNameRalphTools => 'Ralph 工具';
 
   @override
+  String get pluginConfigRelayHint => '将打开主机网页版首页，请在插件列表里选择此插件。';
+
+  @override
   String get plugInputRequired => '请填写此项';
 
   @override
@@ -11178,6 +11251,9 @@ class L10nZh extends L10n {
 
   @override
   String get pluginsRemoteNativeHint => '通过 DSH Remote 连接时，聊天里不显示主机插件的原生按钮和子代理状态。可在主机上打开桌面版查看。';
+
+  @override
+  String get pluginsRestartPending => '待重启';
 
   @override
   String get plugslotsSurfaceComposerTools => '加号面板';
@@ -16484,6 +16560,21 @@ class L10nZh extends L10n {
 
   @override
   String get stateChatSendUnconfirmed => '等待回复超时，主机可能已收到消息。请查看对话后再决定是否重试。';
+
+  @override
+  String get statePluginStopProfile => '请在详情中停用插件，重启这台主机的引擎后再试。';
+
+  @override
+  String get statePluginPackageMismatch => '插件依赖不兼容';
+
+  @override
+  String get statePluginPackageEngine => '当前主机的 Node.js 或 pnpm 版本不符合要求。请查看详情中的版本要求，或选择兼容的插件版本。';
+
+  @override
+  String get statePluginPackagePlatform => '这个软件包不支持当前主机的系统或处理器架构。请选择兼容的版本或换一台主机。';
+
+  @override
+  String get statePluginPackagePeers => '主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。';
 
   @override
   String get systemActionsOpenedUi => '已打开界面';

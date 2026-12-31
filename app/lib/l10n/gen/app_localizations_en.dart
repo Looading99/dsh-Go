@@ -2946,6 +2946,11 @@ class L10nEn extends L10n {
   String get botsTeamModeDefaultFailed => 'This chat was updated. The default for new chats could not be confirmed.';
 
   @override
+  String botsBatchTooLarge(String size) {
+    return 'The host accepts up to $size per message. Extra attachments were skipped.';
+  }
+
+  @override
   String get brandXiaomi => 'Xiaomi / Redmi';
 
   @override
@@ -4812,6 +4817,44 @@ class L10nEn extends L10n {
   @override
   String get chatDiscardSubmissionBody =>
       'Only the copy on this device will be removed. Messages received by the host stay there.';
+
+  @override
+  String get chatPreviousPrompt => 'Jump to previous prompt';
+
+  @override
+  String get chatFoldLongMessages => 'Collapse long messages';
+
+  @override
+  String get chatFoldLongMessagesHint =>
+      'Show a preview of long prompts and finished replies. Tap to read the full message.';
+
+  @override
+  String get chatQuestionContinued => 'Still open';
+
+  @override
+  String get chatQuestionNoLongerPending => 'This question is no longer open';
+
+  @override
+  String get agentRunningHintQueue => 'Working · your message will wait';
+
+  @override
+  String get chatBranchBeforePrompt => 'Branch before this message';
+
+  @override
+  String get chatBranchBeforePromptHint => 'The new chat includes only earlier messages. The original stays intact.';
+
+  @override
+  String get chatPasteImage => 'Paste image';
+
+  @override
+  String get chatBranchCurrent => 'Start a new chat with this context';
+
+  @override
+  String get chatBranchCurrentHint =>
+      'Copies saved history only, excluding text still streaming. The new chat appears in the list and the original keeps running.';
+
+  @override
+  String get chatBranchQueueCheck => 'New chat opened. Check for inherited queued messages before sending.';
 
   @override
   String get chatResumeQueue => 'Resume queue';
@@ -8211,6 +8254,11 @@ class L10nEn extends L10n {
   String get roomMemberCwdFollowRoom => 'Follow room folder';
 
   @override
+  String hiveFilesTooBig(String size) {
+    return 'Those over $size were left out';
+  }
+
+  @override
   String get hostDetailsConnectionType => 'Connection type';
 
   @override
@@ -8770,6 +8818,31 @@ class L10nEn extends L10n {
 
   @override
   String get hubBackupInvalid => 'Choose a valid DSH Go app settings backup.';
+
+  @override
+  String get hubQueueDuringTurn => 'Queue messages while generating';
+
+  @override
+  String get hubQueueDuringTurnHint =>
+      'In DSH chats, wait for the current turn to finish. Turn this off to steer by default. Hold Send to choose for one message.';
+
+  @override
+  String get hubSessionTurnNotFound => 'No prompt found for this turn';
+
+  @override
+  String get hubSessionJumpByDate => 'Jump to a loaded turn by date';
+
+  @override
+  String get hubSessionJumpByTurn => 'Go to turn';
+
+  @override
+  String get hubSessionSearchLoaded => 'Search loaded messages';
+
+  @override
+  String get hubSessionSearchLoadedEmpty => 'No matches in the loaded questions and replies.';
+
+  @override
+  String get hubSessionQuestionIndex => 'Your questions';
 
   @override
   String get iosSaveToFiles => 'Save to Files';
@@ -10331,6 +10404,9 @@ class L10nEn extends L10n {
   String get pluginConfigNameRalphTools => 'Ralph tools';
 
   @override
+  String get pluginConfigRelayHint => 'The host’s web home page opens. Find this plugin in the plugin list.';
+
+  @override
   String get plugInputRequired => 'Complete this field';
 
   @override
@@ -11753,6 +11829,9 @@ class L10nEn extends L10n {
   @override
   String get pluginsRemoteNativeHint =>
       'DSH Remote does not show native plugin buttons or subagent status in chat. View them in the desktop app on the host.';
+
+  @override
+  String get pluginsRestartPending => 'Restart pending';
 
   @override
   String get plugslotsSurfaceComposerTools => 'Plus panel tools';
@@ -17384,6 +17463,25 @@ class L10nEn extends L10n {
   @override
   String get stateChatSendUnconfirmed =>
       'The request timed out. The host may have received the message. Check the chat before retrying.';
+
+  @override
+  String get statePluginStopProfile =>
+      'Disable the plugin in its details, restart the engine on this host, then try again.';
+
+  @override
+  String get statePluginPackageMismatch => 'Incompatible plugin dependencies';
+
+  @override
+  String get statePluginPackageEngine =>
+      'The host’s Node.js or pnpm version does not meet the requirements. Check the required versions in Details or choose a compatible plugin version.';
+
+  @override
+  String get statePluginPackagePlatform =>
+      'This package does not support the host’s operating system or processor architecture. Choose a compatible version or another host.';
+
+  @override
+  String get statePluginPackagePeers =>
+      'The host is missing a peer dependency or has an incompatible version. Check Details for the packages and versions required.';
 
   @override
   String get systemActionsOpenedUi => 'Page opened';

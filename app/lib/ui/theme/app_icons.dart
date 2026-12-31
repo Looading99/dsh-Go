@@ -133,6 +133,7 @@ abstract final class AppIcons {
   static const paste = DshGlyphs.clipboard;
   static const download = DshGlyphs.downloadSimple;
   static const refresh = DshGlyphs.arrowClockwise;
+  static const restoreDefault = DshGlyphs.arrowCounterClockwise;
   static const retry = DshGlyphs.arrowClockwise;
   static const restart = DshGlyphs.arrowCounterClockwise;
   static const search = DshGlyphs.magnifyingGlass;

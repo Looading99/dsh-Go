@@ -678,6 +678,18 @@ abstract final class Spots {
     title: (l) => l.hubHardwareEnterSends,
     keywords: (l) => l.hubHardwareEnterSendsHint,
   );
+  static final foldAfterLines = SettingSpot(
+    'fold-after-lines',
+    page: SettingsPageId.interface,
+    title: (l) => l.chatFoldLongMessages,
+    keywords: (l) => l.chatFoldLongMessagesHint,
+  );
+  static final queueDuringTurn = SettingSpot(
+    'queue-during-turn',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubQueueDuringTurn,
+    keywords: (l) => l.hubQueueDuringTurnHint,
+  );
   static final feelHaptics = SettingSpot(
     'feel-haptics',
     page: SettingsPageId.interface,
@@ -1023,6 +1035,8 @@ final _rows = <SettingSpot>[
   Spots.wallpaper,
   Spots.uiMode,
   Spots.hardwareEnterSends,
+  Spots.foldAfterLines,
+  Spots.queueDuringTurn,
   Spots.feelHaptics,
   Spots.feelStreamHaptics,
   Spots.feelSounds,

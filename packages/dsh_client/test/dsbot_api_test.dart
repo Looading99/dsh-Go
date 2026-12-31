@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:test/test.dart';
@@ -590,6 +591,78 @@ void main() {
       expect(withFile('a.txt').sameAs(withFile('a.txt')), isTrue);
       expect(withFile('a.txt').sameAs(withFile('b.txt')), isFalse);
     });
+
+    test('DS Bot sends files as references and honors the host chunk size on a relay', () async {
+      final api = DsBotApi.of(client)!;
+      final sent = Uint8List(DsBotUploads.chunkBytes + 5)..last = 7;
+      final received = BytesBuilder();
+      final offsets = <int>[];
+      relay.handlers['dsBot/call'] = (args) {
+        final body = args['payload'] as Map;
+        switch (args['endpoint']) {
+          case 'stage-upload-start':
+            expect(body, containsPair('kind', 'file'));
+            expect(body['size'], sent.length);
+            expect(body['final'], false);
+            expect(body['name'], 'log.csv');
+            received.add(base64Decode(body['data'] as String));
+            return RpcOk({
+              'ok': true,
+              'value': {'uploadId': 'active', 'offset': received.length, 'chunkBytes': 3},
+            });
+          case 'stage-upload-chunk':
+            expect(body['uploadId'], 'active');
+            offsets.add(body['offset'] as int);
+            received.add(base64Decode(body['data'] as String));
+            return RpcOk({
+              'ok': true,
+              'value': {'offset': received.length, 'done': body['final'], if (body['final'] == true) 'id': 'staged'},
+            });
+          case 'send':
+            expect(body, {
+              'sessionId': 'bot',
+              'text': '',
+              'files': ['staged'],
+            });
+            return const RpcOk({'ok': true, 'value': true});
+        }
+        throw StateError('unexpected endpoint');
+      };
+      final id = await api.stageChunks(name: 'log.csv', bytes: sent, current: () => true);
+      expect(offsets, [DsBotUploads.chunkBytes, DsBotUploads.chunkBytes + 3]);
+      expect(received.takeBytes(), orderedEquals(sent));
+      await api.send('bot', '', files: [id]);
+    });
+
+    for (final moved in [true, false]) {
+      test('DS Bot aborts a partial transfer on ${moved ? 'chat change' : 'wrong offset'}', () async {
+        final api = DsBotApi.of(client)!;
+        final endpoints = <String>[];
+        relay.handlers['dsBot/call'] = (args) {
+          final name = args['endpoint'] as String;
+          endpoints.add(name);
+          return RpcOk({
+            'ok': true,
+            'value': switch (name) {
+              'stage-upload-start' => {'uploadId': 'u', 'offset': DsBotUploads.chunkBytes},
+              'stage-upload-chunk' => {'offset': 0},
+              'stage-upload-abort' => true,
+              _ => throw StateError(name),
+            },
+          });
+        };
+        await expectLater(
+          api.stageChunks(
+            name: 'photo.png',
+            mediaType: 'image/png',
+            bytes: Uint8List(DsBotUploads.chunkBytes + 1),
+            current: () => !moved,
+          ),
+          throwsA(moved ? isA<DshClosedException>() : isA<DshProtocolException>()),
+        );
+        expect(endpoints, ['stage-upload-start', if (!moved) 'stage-upload-chunk', 'stage-upload-abort']);
+      });
+    }
 
     test('RPC stages each picture through dsBot/call and sends the returned reference', () async {
       final api = DsBotApi.of(client)!;

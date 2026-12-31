@@ -24,6 +24,7 @@ import '../engine_settings/field_sheets.dart' show FieldSheetFrame, showFieldShe
 import '../engine_settings/schema_documentation.dart';
 import '../features/feature_format.dart' show featureErrorText;
 import '../providers/auxiliary_models_page.dart';
+import '../remote/managed_ssh_restart.dart';
 import '../share_code/plugin_share_sheet.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -222,6 +223,8 @@ class MarketPluginSheet extends ConsumerWidget {
                   ...marketEntryBadges(context, entry),
                   if (status == MarketInstallStatus.updateAvailable)
                     PluginBadge(l10n.marketUpdateAvailable, tone: PluginBadgeTone.official),
+                  if (status == MarketInstallStatus.installed && job?.phase == PluginInstallPhase.succeeded)
+                    PluginBadge(job!.phaseLabel),
                   if (entry.featured) PluginBadge(l10n.hubPluginFeatured, tone: PluginBadgeTone.featured),
                   if (entry.webOnly) PluginBadge(l10n.hubPluginWebOnly),
                   if (entry.isGitSource) PluginBadge(l10n.marketGitBadge),
@@ -490,6 +493,10 @@ class BundleSheet extends ConsumerWidget {
     final bundle = bundles?.where((b) => b.name == name).firstOrNull ?? initial;
     final gone = bundles != null && !bundles.any((b) => b.name == name && bundleGroup(b) != BundleGroup.hidden);
     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[name]));
+    final restart =
+        !gone && host != null && !host.isLocal && job?.phase == PluginInstallPhase.succeeded && job!.needsRestart
+        ? RemoteDshRestart.capture(context, host.client)
+        : null;
     final summary = bundle.summary(ref.watch(nativeLocaleProvider));
     final error = bundleErrorText(bundle);
     final canSwitch = bundle.readOnlyReason == null && (bundle.installed || bundle.optional) && !gone;
@@ -608,6 +615,17 @@ class BundleSheet extends ConsumerWidget {
               ListPageCard(
                 margin: EdgeInsets.zero,
                 children: [
+                  if (restart != null)
+                    ListPageRow(
+                      icon: AppIcons.restart,
+                      title: l10n.pluginsRestartPending,
+                      value: restart.label,
+                      chevron: true,
+                      onTap: () {
+                        Navigator.pop(context);
+                        unawaited(restart.run());
+                      },
+                    ),
                   if (bundle.version case final version?) ListPageRow(title: l10n.commonVersion, value: version),
                   if (!gone &&
                       host != null &&

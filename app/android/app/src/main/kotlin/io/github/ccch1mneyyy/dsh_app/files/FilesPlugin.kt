@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -40,6 +41,7 @@ import kotlin.concurrent.thread
  * - `listOutputs {depth}` → up to 500 most recently modified `[{path, bytes, modified}]` from
  *   `/sdcard/Download/DSH-Go` and the old `/sdcard/Download/DSH`
  *   (guest paths; empty without phone storage).
+ * - `pasteImage {maxBytes}` → bytes of an explicitly requested clipboard image, or null.
  * - `open {path, mime, name, chooser}` → ACTION_VIEW through this app's FileProvider.
  * - `saveToDownloads {path, name, mime}` → shown location (`Download/DSH-Go/x.pdf`):
  *   MediaStore Downloads on API 29+, the public Downloads directory before
@@ -96,6 +98,7 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                 GuestFiles.resolve(context, call.argument<String>("path") ?: "")?.absolutePath
             }
             "listOutputs" -> background(result) { listOutputs(call.argument<Int>("depth") ?: 3) }
+            "pasteImage" -> pasteImage(call, result)
             "open" -> open(call, result)
             "saveToDownloads" -> save(call, result)
             "pdfInfo" -> pdf(result) { info(call.argument<String>("path") ?: "") }
@@ -108,6 +111,18 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     }
 
     // ---------------------------------------------------------------------------------------------
+    // Capture the clip while the user's paste action still has focus. Only the provider I/O
+    // runs later, so switching apps or copying again cannot replace the requested image.
+    private fun pasteImage(call: MethodCall, result: MethodChannel.Result) {
+        val limit = call.argument<Int>("maxBytes") ?: return result.error("invalid_argument", "missing maxBytes", null)
+        val clip = try {
+            activity?.activity?.getSystemService(ClipboardManager::class.java)?.primaryClip
+        } catch (e: SecurityException) {
+            return fail(result, e)
+        } ?: return result.success(null)
+        background(result) { readClipboardImage(context.contentResolver, clip, limit) }
+    }
+
     // Open
 
     private fun open(call: MethodCall, result: MethodChannel.Result) {
@@ -329,6 +344,7 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     }
 
     private fun fail(result: MethodChannel.Result, e: Throwable) = when (e) {
+        is ClipboardImageTooLarge -> result.error("too_large", e.message, null)
         is FilesError -> result.error(e.code, e.message, null)
         is SecurityException -> result.error("permission", e.message, null)
         else -> result.error("failed", e.message ?: e.javaClass.simpleName, null)

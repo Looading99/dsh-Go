@@ -357,5 +357,10 @@
   "stateAttachmentWriteFailed": "The engine couldn’t save the attachment. Check free space and write permissions on the host.",
   "stateAttachmentCodecUnavailable": "The engine’s image codec is unavailable.",
   "stateSignInExpired": "Sign-in expired. Sign in again.",
-  "stateChatSendUnconfirmed": "The request timed out. The host may have received the message. Check the chat before retrying."
+  "stateChatSendUnconfirmed": "The request timed out. The host may have received the message. Check the chat before retrying.",
+  "statePluginStopProfile": "Disable the plugin in its details, restart the engine on this host, then try again.",
+  "statePluginPackageMismatch": "Incompatible plugin dependencies",
+  "statePluginPackageEngine": "The host’s Node.js or pnpm version does not meet the requirements. Check the required versions in Details or choose a compatible plugin version.",
+  "statePluginPackagePlatform": "This package does not support the host’s operating system or processor architecture. Choose a compatible version or another host.",
+  "statePluginPackagePeers": "The host is missing a peer dependency or has an incompatible version. Check Details for the packages and versions required."
 }

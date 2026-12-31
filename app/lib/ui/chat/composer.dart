@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../clipboard/binary_text.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../common/expand_reveal.dart';
@@ -68,6 +69,7 @@ class Composer extends StatefulWidget {
     this.runningHint,
     this.modeLabel,
     this.onContentInserted,
+    this.onPasteImage,
     this.maxLines = 6,
     this.hardwareEnterSends = false,
     this.sendWhenEmpty = false,
@@ -147,6 +149,9 @@ class Composer extends StatefulWidget {
 
   /// Images from the keyboard (screenshots, stickers); null takes none.
   final ValueChanged<KeyboardInsertedContent>? onContentInserted;
+
+  /// Explicit image paste, independent of normal text paste and keyboard attachments.
+  final VoidCallback? onPasteImage;
 
   /// Visible editor lines. Multiline text remains scrollable when limited.
   final int maxLines;
@@ -564,15 +569,34 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                     groupId: widget.groupId,
                     controller: widget.controller,
                     focusNode: widget.focusNode,
+                    // Some IMEs commit an image as text, bypassing Clipboard.getData.
+                    inputFormatters: [
+                      TextInputFormatter.withFunction((old, next) => looksLikeBytes(next.text) ? old : next),
+                    ],
                     contentInsertionConfiguration: switch (widget.onContentInserted) {
                       final onInserted? => ContentInsertionConfiguration(
                         onContentInserted: onInserted,
-                        allowedMimeTypes: const ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
+                        allowedMimeTypes: const ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'],
                       ),
                       null => null,
                     },
                     contextMenuBuilder: (context, editableTextState) {
-                      return AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState);
+                      ContextMenuButtonItem action(String label, VoidCallback apply) => ContextMenuButtonItem(
+                        label: label,
+                        onPressed: () {
+                          editableTextState.hideToolbar();
+                          apply();
+                        },
+                      );
+                      final editable = !editableTextState.widget.readOnly;
+                      return AdaptiveTextSelectionToolbar.buttonItems(
+                        anchors: editableTextState.contextMenuAnchors,
+                        buttonItems: [
+                          ...editableTextState.contextMenuButtonItems,
+                          if (editable && widget.onPasteImage != null)
+                            action(l10n.chatPasteImage, widget.onPasteImage!),
+                        ],
+                      );
                     },
                     expands: fullscreen,
                     minLines: fullscreen ? null : 1,
