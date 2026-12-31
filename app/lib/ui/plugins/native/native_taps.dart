@@ -1312,8 +1312,8 @@ Future<void> openNativePage(
 }
 
 /// An https page in the browser, after a confirmation that names its host.
-Future<void> openConfirmedLink(BuildContext context, Uri url, {bool Function()? stillCurrent}) async {
-  if (url.scheme != 'https') return;
+Future<bool> confirmBrowserLink(BuildContext context, Uri url) async {
+  if (url.scheme != 'https') return false;
   final l10n = context.l10n;
   final ok = await showAppDialog<bool>(
     context: context,
@@ -1325,7 +1325,11 @@ Future<void> openConfirmedLink(BuildContext context, Uri url, {bool Function()? 
       ],
     ),
   );
-  if (ok == true && stillCurrent?.call() != false) {
+  return ok == true;
+}
+
+Future<void> openConfirmedLink(BuildContext context, Uri url, {bool Function()? stillCurrent}) async {
+  if (await confirmBrowserLink(context, url) && stillCurrent?.call() != false) {
     await launchUrl(url, mode: LaunchMode.externalApplication).catchError((_) => false);
   }
 }

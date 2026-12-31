@@ -364,6 +364,7 @@
   "activityModel": "模型",
   "activityStepTiming": "计时",
   "activityUsage": "用量",
+  "activityHostChanged": "连接已变化，请重新打开。",
   "activityInput": "输入",
   "activityStepCacheHit": "  命中缓存",
   "activityStepCacheMiss": "  未命中",
@@ -12039,6 +12040,8 @@
     }
   },
   "viewUiSubmitAfterEnd": "回复结束后可以提交",
+  "viewUiSelectFirst": "请先选择",
+  "viewUiSelectOrType": "请先选择或填写",
   "viewUiQuizCorrect": "答对了",
   "viewUiQuizWrong": "再想想",
   "viewUiQuizAnswerIs": "正确答案：{value}",

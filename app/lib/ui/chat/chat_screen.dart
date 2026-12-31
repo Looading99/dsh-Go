@@ -1397,7 +1397,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
 
   void _openUsage(String sessionId, ModelSelection? model) {
     final turns = ref.read(chatProvider(sessionId)).turns;
-    showUsageSheet(context, sessionId: sessionId, model: model, speed: speedFigure(tracesTokensPerSecond(turns)));
+    final scope = _draftScope;
+    void compact(String command) {
+      if (mounted && identical(scope, _draftScope)) {
+        unawaited(ref.read(chatProvider(sessionId).notifier).runCommand(command));
+      }
+    }
+
+    showUsageSheet(
+      context,
+      sessionId: sessionId,
+      model: model,
+      speed: speedFigure(tracesTokensPerSecond(turns)),
+      onCompact: compact,
+    );
   }
 
   /// The stop key; what waits in the inbox goes right away (see

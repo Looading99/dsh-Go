@@ -58,6 +58,7 @@ class _Video extends MediaVideoChannel {
   int seeks = 0;
   bool playing = false;
   bool failOpen = false;
+  String? playFailure;
   String failCode = 'failed';
   Completer<MediaVideoHandle>? delayedOpen;
   @override
@@ -76,6 +77,7 @@ class _Video extends MediaVideoChannel {
   @override
   Future<void> play(int texture) async {
     plays++;
+    if (playFailure case final code?) throw PlatformException(code: code);
     playing = true;
   }
 
@@ -128,6 +130,24 @@ void main() {
       throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'unsupported')),
     );
     expect(await video.poster('/phone/movie.mp4'), isNull);
+  });
+
+  test('the idle poster queue releases the previous request scheduling zone', () async {
+    const video = MediaVideoChannel(MethodChannel('dsh/test-unused-video'));
+    var retired = false;
+    var lateCallbacks = 0;
+    final old = Zone.current.fork(
+      specification: ZoneSpecification(
+        scheduleMicrotask: (self, parent, zone, callback) {
+          if (retired) lateCallbacks++;
+          parent.scheduleMicrotask(zone, callback);
+        },
+      ),
+    );
+    await old.run(() => video.poster('/first.mp4'));
+    retired = true;
+    await video.poster('/second.mp4');
+    expect(lateCallbacks, 0);
   });
 
   test('channel rejects URL and relative paths without platform invocation', () async {
@@ -392,6 +412,45 @@ void main() {
     expect(video.playing, isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     expect([playbackBuilds, dragBuilds], [0, 0]);
+  });
+
+  testWidgets('losing foreground during autoplay or replay keeps the prepared video and position', (tester) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final files = _Files();
+    final video = _Video()
+      ..position = 2100
+      ..playFailure = 'background';
+    await _pumpViewer(tester, files, video);
+    expect(video.plays, 1);
+    expect(video.closes, 0);
+    expect(find.byType(Texture), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.mediaPlay));
+    await tester.pump();
+    expect(video.plays, 2);
+    expect(video.closes, 0);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(video.plays, 2, reason: 'coming back must not restart playback');
+    video.playFailure = null;
+    await tester.tap(find.byIcon(AppIcons.mediaPlay));
+    await tester.pump();
+    expect(video.playing, isTrue);
+    expect(video.position, 2100);
+    expect(video.opens, 1);
+    expect(files.reads, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(video.closes, 1);
+  });
+
+  testWidgets('a real play error still closes the failed handle and offers retry', (tester) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final video = _Video()..playFailure = 'playback';
+    await _pumpViewer(tester, _Files(), video);
+    expect(video.closes, 1);
+    expect(find.text(appL10n.mediaVideoCannotPlay), findsOneWidget);
+    expect(find.text(appL10n.commonRetry), findsOneWidget);
   });
 
   testWidgets('background transition pauses and disposal releases playback', (tester) async {

@@ -302,6 +302,7 @@
   "activityModel": "模型",
   "activityStepTiming": "计时",
   "activityUsage": "用量",
+  "activityHostChanged": "连接已变化，请重新打开。",
   "activityInput": "输入",
   "activityStepCacheHit": "  命中缓存",
   "activityStepCacheMiss": "  未命中",

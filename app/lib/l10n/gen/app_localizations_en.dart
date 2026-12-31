@@ -1017,6 +1017,9 @@ class L10nEn extends L10n {
   String get activityUsage => 'Usage';
 
   @override
+  String get activityHostChanged => 'The connection changed. Reopen to continue.';
+
+  @override
   String get activityInput => 'Input';
 
   @override
@@ -19298,6 +19301,12 @@ class L10nEn extends L10n {
 
   @override
   String get viewUiSubmitAfterEnd => 'Submit when the reply is complete';
+
+  @override
+  String get viewUiSelectFirst => 'Select an option';
+
+  @override
+  String get viewUiSelectOrType => 'Select or type an answer';
 
   @override
   String get viewUiQuizCorrect => 'Correct';

@@ -8,13 +8,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/agents_state.dart';
+import '../../state/commands_state.dart';
+import '../../state/format_units.dart' show formatPercent;
+import '../../state/hosts_state.dart';
+import '../../state/sessions_state.dart' show sessionsProvider;
 import '../../state/usage_state.dart';
 import '../../state/subscriptions_state.dart';
 import '../../state/providers_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
+import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'balance_widgets.dart';
+import 'model_sheet.dart' show displayModelName;
+
+export '../../state/format_units.dart' show formatPercent;
 
 /// `999` / `1K` / `43K` / `500K` / `1.05M` / `100M`: K is a thousand and M a
 /// million in every UI language (no 万/亿), the same units model context
@@ -51,12 +60,6 @@ String formatTokens(int n) {
   return '$sign${trimZeros((value / 1000000).toStringAsFixed(2))}M';
 }
 
-/// `12%`;大于 0 但不到 1% 时写 `<1%`。
-String formatPercent(double fraction) {
-  if (fraction > 0 && fraction < 0.01) return '<1%';
-  return '${(fraction * 100).round()}%';
-}
-
 /// 上下文占用的颜色:<60% 主色、60–85% warning、>85% danger。
 Color contextTone(BuildContext context, double fraction) {
   final dsh = DshColors.of(context);
@@ -66,11 +69,23 @@ Color contextTone(BuildContext context, double fraction) {
 }
 
 /// 用量弹层:上下文窗口、本对话的 token、DeepSeek 余额。
-Future<void> showUsageSheet(BuildContext context, {required String sessionId, ModelSelection? model, String? speed}) {
+Future<void> showUsageSheet(
+  BuildContext context, {
+  required String sessionId,
+  ModelSelection? model,
+  String? speed,
+  ValueChanged<String>? onCompact,
+}) {
+  final owner = ProviderScope.containerOf(context, listen: false).read(activeHostProvider);
   return showAppSheet<void>(
     context,
     isScrollControlled: true,
-    builder: (context) => UsageSheet(sessionId: sessionId, model: model, speed: speed),
+    builder: (context) => Consumer(
+      builder: (context, ref, child) => ref.watch(activeHostProvider) == owner
+          ? child!
+          : SafeArea(child: SheetTitleBar(context.l10n.activityHostChanged)),
+      child: UsageSheet(sessionId: sessionId, model: model, speed: speed, onCompact: onCompact),
+    ),
   );
 }
 
@@ -86,7 +101,7 @@ Future<void> showUsageSheet(BuildContext context, {required String sessionId, Mo
 ///     本对话 …          DeepSeek 余额 …
 /// ```
 class UsageSheet extends ConsumerWidget {
-  const UsageSheet({super.key, required this.sessionId, this.model, this.speed});
+  const UsageSheet({super.key, required this.sessionId, this.model, this.speed, this.onCompact});
 
   final String sessionId;
   final ModelSelection? model;
@@ -94,12 +109,18 @@ class UsageSheet extends ConsumerWidget {
   /// This conversation's decoding speed, its figure only (`117`).
   final String? speed;
 
+  final ValueChanged<String>? onCompact;
+
   static const _margin = EdgeInsets.symmetric(horizontal: SheetTitleBar.inset);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final usage = ref.watch(sessionUsageProvider(sessionId));
+    final commands = onCompact != null && usage.contextNearlyFull
+        ? ref.watch(slashCommandsProvider(sessionId))
+        : const <SlashCommand>[];
+    final compact = compactCommandName(commands);
     final pricing = model == null ? null : knownPricing['${model!.provider}/${model!.model}'];
     final subscription = Subscription.fromWire(model?.provider);
     return SafeArea(
@@ -112,7 +133,18 @@ class UsageSheet extends ConsumerWidget {
           children: [
             SheetTitleBar(l10n.activityUsage),
             SessionUsageSections(usage: usage, pricing: pricing, speed: speed, sheet: true, margin: _margin),
+            SubagentUsageSection(sessionId: sessionId, margin: _margin),
             const SizedBox(height: 16),
+            if (compact != null)
+              TextButton.icon(
+                key: const ValueKey('usage-compact'),
+                icon: const Icon(AppIcons.compact),
+                label: Text('${l10n.stateCompactLabel} /$compact'),
+                onPressed: () {
+                  Navigator.pop(context);
+                  onCompact!('/$compact');
+                },
+              ),
             if (subscription == null)
               BalanceCard(title: l10n.activityUsageBalance, margin: _margin)
             else if (subscription != Subscription.chatgptOfficial)
@@ -120,6 +152,54 @@ class UsageSheet extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Reuse the host's session projections. Child usage belongs to that
+/// session, never to the parent's selected route or price estimate.
+class SubagentUsageSection extends ConsumerWidget {
+  const SubagentUsageSection({super.key, required this.sessionId, this.margin});
+
+  final String sessionId;
+  final EdgeInsets? margin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    // Opening a standalone usage view must not start a session list subscription.
+    if (!ref.exists(hostSessionsProvider) && !ref.exists(sessionsProvider)) return const SizedBox.shrink();
+    final self = ref.watch(hostSessionsProvider.select((all) => all[sessionId]));
+    final used = self?.isSubagent == true ? self!.projections.lastUsedModel : null;
+    final model = used == null ? null : displayModelName(used.model, provider: used.provider);
+    final nodes = ref.watch(subagentLineageProvider(sessionId));
+    final rows = [
+      for (final root in nodes)
+        for (final node in root.flattened)
+          if (node.totalTokens != null || node.lastUsedModel != null)
+            ListTile(
+              title: Text(node.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(
+                [
+                  if (node.lastUsedModel case final used?)
+                    '${l10n.activityUsageLastRequest} · ${displayModelName(used.model, provider: used.provider)}',
+                  if (node.totalTokens case final n?) l10n.shellPanelTokensUsed(formatTokens(n)),
+                ].join('\n'),
+              ),
+            ),
+    ];
+    if (model == null && rows.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (model != null)
+          Padding(
+            padding: margin ?? const EdgeInsets.symmetric(horizontal: 16),
+            child: Text('${l10n.activityUsageLastRequest} · $model', style: Theme.of(context).textTheme.bodySmall),
+          ),
+        if (rows.isNotEmpty) SheetGroup(title: l10n.botsSubagents, margin: margin, children: rows),
+      ],
     );
   }
 }
@@ -284,7 +364,7 @@ class SessionUsageSections extends StatelessWidget {
     final l10n = context.l10n;
     final sections = [
       (l10n.activityUsageContext, _ContextSection(usage: usage)),
-      (l10n.activityUsageChat, _TokenSection(usage: usage, pricing: pricing, speed: speed)),
+      (l10n.activityUsageChat, _TokenSection(usage: usage, pricing: pricing, speed: speed, cacheBar: !sheet)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -404,7 +484,7 @@ class _ContextSection extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(color: dsh.textTertiary),
                   ),
                 ],
-                if (fraction > 0.85) ...[
+                if (usage.contextNearlyFull) ...[
                   const SizedBox(height: 6),
                   Text(l10n.activityUsageContextFull, style: theme.textTheme.bodySmall?.copyWith(color: dsh.warning)),
                 ],
@@ -445,7 +525,9 @@ class UsageBar extends StatelessWidget {
 }
 
 class _TokenSection extends StatelessWidget {
-  const _TokenSection({required this.usage, this.pricing, this.speed});
+  const _TokenSection({required this.usage, this.pricing, this.speed, required this.cacheBar});
+
+  final bool cacheBar;
 
   final SessionUsage usage;
   final TokenPricing? pricing;
@@ -457,6 +539,7 @@ class _TokenSection extends StatelessWidget {
     final theme = Theme.of(context);
     final dsh = DshColors.of(context);
     final hit = usage.cacheHitRate;
+    final cache = _Stat(label: l10n.activityCacheHit, value: hit == null ? '—' : formatPercent(hit));
     final pricing = this.pricing;
     final notes = [
       if (usage.turns case final turns? when turns > 0) l10n.activityUsageTurns(turns),
@@ -474,6 +557,18 @@ class _TokenSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (cacheBar && hit != null) ...[
+            Row(
+              children: [
+                cache,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: UsageBar(fraction: hit, color: dsh.success),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             children: [
               Expanded(
@@ -482,9 +577,7 @@ class _TokenSection extends StatelessWidget {
               Expanded(
                 child: _Stat(label: l10n.activityOutput, value: formatTokens(usage.output)),
               ),
-              Expanded(
-                child: _Stat(label: l10n.activityCacheHit, value: hit == null ? '—' : formatPercent(hit)),
-              ),
+              if (!cacheBar || hit == null) Expanded(child: cache),
               if (speed case final speed?)
                 Expanded(
                   child: _Stat(label: l10n.hubSessionTokenSpeed, value: speed),

@@ -302,6 +302,7 @@
   "activityModel": "Model",
   "activityStepTiming": "Timing",
   "activityUsage": "Usage",
+  "activityHostChanged": "The connection changed. Reopen to continue.",
   "activityInput": "Input",
   "activityStepCacheHit": "  Cache hit",
   "activityStepCacheMiss": "  Cache miss",

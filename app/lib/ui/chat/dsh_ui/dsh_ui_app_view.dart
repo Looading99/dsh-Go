@@ -30,13 +30,14 @@ import 'dsh_ui_style.dart';
 
 /// Inline, the chat keeps vertical drags (it scrolls over the card); the app
 /// gets taps and sideways drags, and vertical ones too once its page scrolls
-/// inside the card.
+/// inside the card or an interactive canvas explicitly requests them.
+/// PlatformView compares Factory.type, so keep the two concrete types distinct.
 final _inlineGestures = <Factory<OneSequenceGestureRecognizer>>{
-  Factory<OneSequenceGestureRecognizer>(HorizontalDragGestureRecognizer.new),
+  Factory<HorizontalDragGestureRecognizer>(HorizontalDragGestureRecognizer.new),
 };
 final _scrollingGestures = <Factory<OneSequenceGestureRecognizer>>{
   ..._inlineGestures,
-  Factory<OneSequenceGestureRecognizer>(VerticalDragGestureRecognizer.new),
+  Factory<VerticalDragGestureRecognizer>(VerticalDragGestureRecognizer.new),
 };
 
 class DshAppLive extends StatefulWidget {
@@ -300,6 +301,20 @@ class _DshAppLiveState extends State<DshAppLive> {
   /// it may scroll.
   bool _scrolls = true;
 
+  // The card is keyed by its source. Look for the attribute outside comments
+  // and scripts so an example cannot accidentally take over scrolling the chat.
+  static final _canvasOwner = RegExp(
+    r'''<[a-z][^>]*\bdata-dsh-gesture-owner\s*=\s*(?:"(?:math-plot|canvas)"|'(?:math-plot|canvas)'|(?:math-plot|canvas)(?=[\s/>]))''',
+    caseSensitive: false,
+  );
+  static final _nonMarkup = RegExp(
+    r'<!--.*?-->|<script\b.*?</script\s*>|<style\b.*?</style\s*>',
+    caseSensitive: false,
+    dotAll: true,
+  );
+  late final bool _canvasDrags =
+      !widget.html && _canvasOwner.hasMatch(widget.source.replaceAll(_nonMarkup, ''));
+
   void _onSession() {
     final session = _session;
     if (session == null || !mounted) return;
@@ -384,7 +399,7 @@ class _DshAppLiveState extends State<DshAppLive> {
   }
 
   Widget _webView(DshAppSession session) {
-    final scrolls = _scrolls;
+    final scrolls = _scrolls || _canvasDrags;
     final key = (session.controller, scrolls);
     if (_webFor != key) {
       _webFor = key;

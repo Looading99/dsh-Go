@@ -121,7 +121,10 @@ class _DshAppPageState extends State<DshAppPage> {
       items: chat.items,
       messageId: reply.messageId,
       running: chat.running,
-      pending: [for (final p in chat.pending) p.text],
+      pending: [
+        for (final p in chat.pending)
+          if (!p.failed) p.text,
+      ],
     ).canAnswer;
     _chat = container.listen<ChatState>(provider, (_, chat) {
       final can = canAnswer(chat);

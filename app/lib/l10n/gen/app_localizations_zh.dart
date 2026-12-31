@@ -1017,6 +1017,9 @@ class L10nZh extends L10n {
   String get activityUsage => '用量';
 
   @override
+  String get activityHostChanged => '连接已变化，请重新打开。';
+
+  @override
   String get activityInput => '输入';
 
   @override
@@ -18290,6 +18293,12 @@ class L10nZh extends L10n {
 
   @override
   String get viewUiSubmitAfterEnd => '回复结束后可以提交';
+
+  @override
+  String get viewUiSelectFirst => '请先选择';
+
+  @override
+  String get viewUiSelectOrType => '请先选择或填写';
 
   @override
   String get viewUiQuizCorrect => '答对了';

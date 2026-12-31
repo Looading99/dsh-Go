@@ -376,6 +376,8 @@
   "viewUiSubmitted": "Submitted",
   "viewUiSubmittedValue": "Submitted: {value}",
   "viewUiSubmitAfterEnd": "Submit when the reply is complete",
+  "viewUiSelectFirst": "Select an option",
+  "viewUiSelectOrType": "Select or type an answer",
   "viewUiQuizCorrect": "Correct",
   "viewUiQuizWrong": "Not quite",
   "viewUiQuizAnswerIs": "Answer: {value}",

@@ -4,7 +4,9 @@
 import 'dart:convert';
 
 import 'package:dsh_app/state/attachments.dart';
+import 'package:dsh_app/state/app_info.dart';
 import 'package:dsh_app/state/bots_state.dart';
+import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/notify_state.dart';
 import 'package:dsh_app/ui/bots/bot_chat_kit.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -43,6 +45,64 @@ void main() {
     };
     container = await start(both);
     expect(container.read(dsBotProvider).canStageFiles, isTrue);
+  });
+
+  group('notifications', () {
+    Map<String, Object?> notice(int seq, {String kind = 'message', String? roomId, String text = '初稿写好了'}) => {
+      'seq': seq,
+      'kind': kind,
+      'botId': 'b2',
+      'name': 'Writer',
+      'roomId': roomId,
+      'title': roomId == null ? null : '发布会',
+      'text': text,
+      'time': DateTime.now().millisecondsSinceEpoch,
+    };
+
+    test('Bot notifications mask credentials unless details are hidden', () {
+      const key = 'sk-abcdefghijklmnopqrstuvwxyz0123456789';
+      final notice = DsBotNotice.fromJson({
+        'seq': 1,
+        'kind': 'message',
+        'botId': 'b2',
+        'name': 'Writer',
+        'roomId': 'r1',
+        'title': '群 $key',
+        'text': '结果 $key',
+        'time': 1,
+      });
+      final post = dsBotPost(HostRef.local, notice);
+      expect(post.title, isNot(contains(key)));
+      expect(post.text, isNot(contains(key)));
+      final hidden = dsBotPost(HostRef.local, notice, hideDetails: true);
+      expect(hidden.title, AppInfo.name);
+      expect(hidden.text, hidden.publicText);
+      expect(hidden.fullText, hidden.publicText);
+    });
+
+    test('hidden details keep room content inside the app and keep the tap target', () async {
+      final transport = FakeDsBotTransport();
+      final notify = RecordingNotifyChannel();
+      final container = await start(transport, notify: notify);
+      container.read(appForegroundProvider.notifier).set(false);
+      await container.read(notifyPrefsProvider.notifier).setHideDetails(true);
+      transport.emit('notice', notice(1, roomId: 'r1'));
+      transport.emit('notice', notice(2, kind: 'question', text: '要发布吗？'));
+      await settle();
+
+      expect(notify.shown.map((p) => (p.sessionId, p.kind, p.attention)), [
+        ('r1', dsBotTapRoom, false),
+        ('b2', dsBotTapBot, true),
+      ]);
+      for (final post in notify.shown) {
+        expect(post.title, AppInfo.name);
+        expect(post.text, post.publicText);
+        expect(post.fullText, post.publicText);
+      }
+      final latest = container.read(dsBotInboxProvider).latest;
+      expect(latest['r1']!.title, '发布会');
+      expect(latest['b2']!.text, '要发布吗？');
+    });
   });
 
   group('chats', () {

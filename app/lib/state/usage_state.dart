@@ -89,6 +89,8 @@ class SessionUsage {
   /// Estimated next request, or the most recent provider sample as a fallback.
   int? get contextTokens => projectedTokens ?? pressureTokens;
 
+  bool get contextNearlyFull => (contextFraction ?? 0) > 0.85;
+
   /// Fraction of the context window in use, when both values are available.
   double? get contextFraction {
     final window = contextWindow;

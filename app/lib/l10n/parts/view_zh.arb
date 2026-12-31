@@ -1400,6 +1400,8 @@
     }
   },
   "viewUiSubmitAfterEnd": "回复结束后可以提交",
+  "viewUiSelectFirst": "请先选择",
+  "viewUiSelectOrType": "请先选择或填写",
   "viewUiQuizCorrect": "答对了",
   "viewUiQuizWrong": "再想想",
   "viewUiQuizAnswerIs": "正确答案：{value}",

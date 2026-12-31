@@ -2090,6 +2090,12 @@ abstract class L10n {
   /// **'用量'**
   String get activityUsage;
 
+  /// No description provided for @activityHostChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接已变化，请重新打开。'**
+  String get activityHostChanged;
+
   /// No description provided for @activityInput.
   ///
   /// In zh, this message translates to:
@@ -33223,6 +33229,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'回复结束后可以提交'**
   String get viewUiSubmitAfterEnd;
+
+  /// No description provided for @viewUiSelectFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先选择'**
+  String get viewUiSelectFirst;
+
+  /// No description provided for @viewUiSelectOrType.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先选择或填写'**
+  String get viewUiSelectOrType;
 
   /// No description provided for @viewUiQuizCorrect.
   ///

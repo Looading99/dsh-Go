@@ -623,6 +623,8 @@ class DsBotInboxController extends Notifier<DsBotInbox> {
 
   @override
   DsBotInbox build() {
+    // Start reading notification choices before the first notice arrives.
+    ref.read(notifyPrefsProvider);
     final hub = ref.watch(dsBotProvider.notifier);
     // A new host starts with an empty inbox: watching it rebuilds this.
     ref.watch(dsBotProvider.select((s) => s.host));
@@ -648,7 +650,7 @@ class DsBotInboxController extends Notifier<DsBotInbox> {
     if (foreground) return;
     final prefs = ref.read(notifyPrefsProvider);
     if (!prefs.allows(_alertKind(notice.kind))) return;
-    unawaited(_channel.show(dsBotPost(ref.read(dsBotProvider).host, notice)));
+    unawaited(_channel.show(dsBotPost(ref.read(dsBotProvider).host, notice, hideDetails: prefs.redact)));
   }
 
   /// The person opened [id]: no unread, no notification.
@@ -678,29 +680,29 @@ String dsBotNotifyGroup(HostRef host, String conversationId) => notifyGroup(host
 
 /// The system notification for [notice]: one per Bot or group, the newest
 /// replacing the older.
-NotifyPost dsBotPost(HostRef host, DsBotNotice notice) {
+NotifyPost dsBotPost(HostRef host, DsBotNotice notice, {bool hideDetails = false}) {
   final room = notice.roomId != null;
   final name = notice.name.isEmpty ? 'Bot' : notice.name;
   final failed = notice.kind == 'failed' || notice.kind == 'error';
   final text = switch (notice.kind) {
     DsBotNoticeKind.done => appL10n.stateBotFinished(name),
-    'failed' || 'error' => notice.text.trim().isNotEmpty
-        ? appL10n.stateActionReason(name, notice.text)
-        : appL10n.stateAlertTurnFailed,
+    'failed' || 'error' =>
+      notice.text.trim().isNotEmpty ? appL10n.stateActionReason(name, notice.text) : appL10n.stateAlertTurnFailed,
     DsBotNoticeKind.question || DsBotNoticeKind.view => appL10n.stateBotQuestion(name, notice.text),
     DsBotNoticeKind.approval => appL10n.stateBotApproval(name, notice.text),
     _ when room => appL10n.stateActionReason(name, notice.text),
     _ => notice.text,
   };
-  final maskedText = maskSecrets(text, mark: '•');
+  final publicText = failed ? AlertKind.failed.publicText : appL10n.stateBotNewMessage;
+  final maskedText = hideDetails ? publicText : maskSecrets(text, mark: '•');
   return NotifyPost(
     group: dsBotNotifyGroup(host, notice.conversationId),
     key: 'dsbot',
     attention: DsBotNoticeKind.attention(notice.kind),
-    title: maskSecrets(room ? (notice.title ?? appL10n.stateGroupChat) : name, mark: '•'),
+    title: hideDetails ? AppInfo.name : maskSecrets(room ? (notice.title ?? appL10n.stateGroupChat) : name, mark: '•'),
     text: maskedText,
     fullText: maskedText,
-    publicText: failed ? AlertKind.failed.publicText : appL10n.stateBotNewMessage,
+    publicText: publicText,
     sessionId: notice.conversationId,
     host: host,
     kind: room ? dsBotTapRoom : dsBotTapBot,
