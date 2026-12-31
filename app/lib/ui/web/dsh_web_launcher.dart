@@ -55,6 +55,8 @@ final dshWebAccessProvider = Provider.autoDispose<DshWebAccess>((ref) {
     case HostKind.local:
       // No on-device engine: the default placeholder has nothing to open.
       return NoDshWeb(appL10n.webConnectHostFirst(appL10n.commonRemoteHost));
+    case HostKind.direct:
+      return NoDshWeb(appL10n.remoteDirectNative);
     case HostKind.computer:
       return NoDshWeb(appL10n.webConnectHostFirst(ref.watch(hostNameProvider(host)) ?? appL10n.commonRemoteHost));
     case HostKind.relay:

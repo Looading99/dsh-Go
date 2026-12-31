@@ -8262,6 +8262,42 @@ class L10nZh extends L10n {
   String get hubQuickPanelItemsNone => '没有选择，左滑不会打开';
 
   @override
+  String get hubBackupTitle => '备份与恢复应用设置';
+
+  @override
+  String get hubBackupInfo => '导出主题模式、对话字号和输入、显示偏好。文件不含聊天记录、密钥或密码。';
+
+  @override
+  String get hubBackupSsh => '导出时附带 SSH 主机地址';
+
+  @override
+  String get hubBackupSshHint => '主机名、地址和用户名将以明文保存。不会导出信任记录或启动命令。';
+
+  @override
+  String get hubBackupOpen => '从文件恢复';
+
+  @override
+  String get hubBackupSave => '导出文件';
+
+  @override
+  String get hubBackupRestore => '恢复设置';
+
+  @override
+  String get hubBackupConfirm => '将用备份中的主题模式、字号和对话偏好替换当前设置。';
+
+  @override
+  String get hubBackupHosts => '下列地址只会添加一次，不会覆盖已有主机。连接新主机时需要重新验证。';
+
+  @override
+  String get hubBackupSaved => '应用设置已恢复';
+
+  @override
+  String get hubBackupFailed => '未能完整恢复设置，请重试。';
+
+  @override
+  String get hubBackupInvalid => '请选择有效的 DSH Go 应用设置备份文件。';
+
+  @override
   String get iosSaveToFiles => '存到「文件」';
 
   @override
@@ -12278,7 +12314,7 @@ class L10nZh extends L10n {
   String get remoteSshHosts => 'SSH 主机';
 
   @override
-  String get remoteSshRequirements => '只需远端开启 SSH；支持仅 Agent（免装 DSH）或完整 DSH';
+  String get remoteSshRequirements => '只需远端开启 SSH 并安装 DSH';
 
   @override
   String get remoteAddSshHost => '添加 SSH 主机';
@@ -12839,6 +12875,42 @@ class L10nZh extends L10n {
   String get remoteNetworkAutomatic => '自动依次尝试 LAN → P2P → TURN → Relay，连接全程端到端加密。';
 
   @override
+  String get remoteTransportTitle => 'DSH Remote 连接方式';
+
+  @override
+  String get remoteTransportAuto => '自动';
+
+  @override
+  String get remoteTransportSkipTurn => '跳过 TURN';
+
+  @override
+  String get remoteTransportTurn => 'TURN 优先';
+
+  @override
+  String get remoteTransportRelay => '仅 Relay';
+
+  @override
+  String get remoteTransportAutoHint => '下次连接时自动尝试直连、TURN 和 Relay。';
+
+  @override
+  String get remoteTransportSkipTurnHint => '下次连接先尝试局域网或 P2P 直连，失败直接使用 Relay。';
+
+  @override
+  String get remoteTransportTurnHint => '下次连接跳过直连，按 TURN → Relay 的顺序尝试。';
+
+  @override
+  String get remoteTransportRelayHint => '下次连接只使用 Relay 中继。';
+
+  @override
+  String get remoteCellularRelay => '蜂窝网络仅用 Relay';
+
+  @override
+  String get remoteCellularRelayHint => '下次用蜂窝网络连接时跳过直连和 TURN。Wi-Fi 和以太网沿用所选的连接方式。';
+
+  @override
+  String get remoteNetworkWifiRetry => '回到与主机相同的 Wi-Fi 后，点「重新连接」可再试直连，当前连接会短暂中断。';
+
+  @override
   String get remoteNetworkCurrentPath => '当前路径';
 
   @override
@@ -13328,6 +13400,39 @@ class L10nZh extends L10n {
   String get remoteDshHostHint => '从 SSH 主机到此地址的连接使用 HTTP，登录令牌会发到该地址。仅连接可信网络中的 DSH。';
 
   @override
+  String get remoteDirectServers => '直连服务器';
+
+  @override
+  String get remoteDirectAdd => '添加直连服务器';
+
+  @override
+  String get remoteDirectIntro => '使用已有 DSH Web 的地址和登录令牌，无需 SSH 或中继。';
+
+  @override
+  String get remoteDirectAddress => '输入 HTTPS 地址，不要包含账号、参数或片段。本机回环也可使用 HTTP。';
+
+  @override
+  String get remoteDirectTokenHint => '只向此地址发送登录令牌，设备仅在安全存储中保留会话。请确认服务器可信。';
+
+  @override
+  String get remoteDirectExpired => '直连会话已失效，请在编辑主机里重新输入登录令牌。';
+
+  @override
+  String get remoteDirectRemove => '仅删除此设备上的直连配置和登录会话，服务器上的数据不受影响。';
+
+  @override
+  String get remoteDirectNative => '直连服务器可在原生模式下使用。';
+
+  @override
+  String get remoteDirectSave => '登录并连接';
+
+  @override
+  String get remotePasteDshLink => '粘贴启动链接';
+
+  @override
+  String get remotePasteDshSshError => '请粘贴 DSH Web 输出的 HTTP 启动链接。HTTPS 地址可使用直连服务器。';
+
+  @override
   String get remoteManagedRestartConfirm => '即将停止并重新启动这台主机上由本应用启动的 DSH。其他客户端的对话和文件传输也可能中断。请先确认无人使用。重新连接后会保留当前对话。';
 
   @override
@@ -13422,6 +13527,24 @@ class L10nZh extends L10n {
 
   @override
   String get devicesSignOutBlocked => '当前连接不支持远程退出，请从另一台已登录的设备操作。';
+
+  @override
+  String get remoteAttentionTitle => '远程收件箱';
+
+  @override
+  String get remoteAttentionRead => '标为已读';
+
+  @override
+  String get remoteAttentionEmpty => '当前主机没有待处理的对话';
+
+  @override
+  String get remoteAttentionChanged => '连接已变更，请从对话列表重新打开收件箱。';
+
+  @override
+  String get remoteAttentionPending => '待处理';
+
+  @override
+  String get remoteForumMarkAllRead => '全部已读';
 
   @override
   String get remotePairTitle => '扫码配对电脑';
@@ -14022,6 +14145,9 @@ class L10nZh extends L10n {
   String get searchKwQuickPanel => '左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口';
 
   @override
+  String get searchKwMoveDevice => '换机,换手机,新手机,迁移设备';
+
+  @override
   String get selfUpdateTransport => '安装路线';
 
   @override
@@ -14193,6 +14319,39 @@ class L10nZh extends L10n {
 
   @override
   String get backupDeleteConfirm => '删掉手机上这条备份及恢复记录？主机上的原对话不会受影响。';
+
+  @override
+  String get backupOfflineUpdated => '离线对话已是最新。';
+
+  @override
+  String get backupNoNewMessages => '所选对话的备份已是最新。';
+
+  @override
+  String get backupOfflineSave => '保存或更新离线对话';
+
+  @override
+  String get backupOfflineHint => '选择一条对话，只在本机加密保存提问和回复的文字。电脑关机后也能读，重新连接后可手动更新。';
+
+  @override
+  String get backupOnlyNew => '跳过已备份且没有新消息的对话';
+
+  @override
+  String get backupOfflineTitle => '离线对话';
+
+  @override
+  String get backupOfflineDelete => '删除本机上的离线副本？主机上的对话会保留。';
+
+  @override
+  String get backupOfflineFailed => '无法读取离线副本，请连回原主机更新。';
+
+  @override
+  String get backupOfflineSearch => '搜索提问和回复';
+
+  @override
+  String get backupOfflineNoMatch => '没有匹配的消息';
+
+  @override
+  String get backupOfflineAssistant => '助手';
 
   @override
   String get shellDeletePermanently => '永久删除';

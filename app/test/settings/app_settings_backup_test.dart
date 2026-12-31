@@ -1,0 +1,350 @@
+import 'dart:convert';
+
+import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/state/app_settings_backup.dart';
+import 'package:dsh_app/state/artifacts.dart';
+import 'package:dsh_app/state/attachments.dart';
+import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/ui/settings/app_settings_backup_dialog.dart';
+import 'package:dsh_app/ui/share_code/share_out.dart';
+import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+
+import '../support/test_fonts.dart';
+
+const _host = SshHostConfig(
+  id: 'original-id',
+  name: 'Desktop',
+  host: 'laptop.test',
+  port: 2222,
+  user: 'me',
+  auth: SshAuthMethod.privateKey,
+  dshMode: SshDshMode.attachOnly,
+  remotePort: 4111,
+  compression: false,
+  launchCommand: 'private-command',
+  attachTokenFile: '/private-token',
+  workingDirectory: '/private-dir',
+  hostKeyType: 'type',
+  hostKeyFingerprint: 'private-trust',
+);
+
+const _settings = AppSettings(
+  apiKey: 'private-api-key',
+  autoApproveCommands: true,
+  phoneStorage: true,
+  themeMode: ThemeMode.dark,
+  hardwareEnterSends: true,
+  webPhoneLayout: false,
+  chatTextScale: 1.125,
+  foldCompletedTurns: false,
+);
+
+class _Out extends ShareOut {
+  _Out() : super(files: const FilesChannel());
+
+  String? content, savedName, fileMime;
+
+  @override
+  Future<String> save(String name, String data, {String? mime}) async {
+    savedName = name;
+    fileMime = mime;
+    content = data;
+    return 'Download/$name';
+  }
+}
+
+class _Picker implements AttachmentPicker {
+  String? text;
+
+  @override
+  Future<String?> pickTextFile({int maxBytes = 64 * 1024}) async => text;
+
+  @override
+  Future<List<DraftAttachment>> pickImages({required int limit}) async => const [];
+
+  @override
+  Future<DraftAttachment?> takePhoto() async => null;
+
+  @override
+  Future<PickedAttachments> pickFiles({int limit = maxAttachments, int heldBytes = 0}) async =>
+      const PickedAttachments([]);
+}
+
+class _Preferences extends InMemorySharedPreferencesStore {
+  _Preferences() : super.empty();
+
+  String? refused;
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) =>
+      key == refused ? Future.value(false) : super.setValue(type, key, value);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final l = lookupL10n(AppLocale.zhCN);
+  final backup = AppSettingsBackup.encode(_settings, hosts: const [_host]);
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+  });
+
+  test('portable settings survive restart without changing device permissions', () async {
+    final c = ProviderContainer.test();
+    final data = jsonDecode(backup);
+    data['options']['autoApproveCommands'] = true;
+    data['options']['futureSetting'] = 'unrelated';
+    data['foldAfterLines'] = 12;
+    data['assistantStyle'] = 'future';
+    final restored = AppSettingsBackup.parse(jsonEncode(data));
+    await restored.apply(c.read(settingsProvider.notifier));
+    final fresh = ProviderContainer.test();
+    await fresh.read(settingsProvider.notifier).ready;
+    final settings = fresh.read(settingsProvider);
+    expect(AppSettingsBackup.encode(settings), AppSettingsBackup.encode(_settings));
+    expect(settings.apiKey, isEmpty);
+    expect(settings.webPhoneLayout, isFalse);
+    expect(settings.autoApproveCommands, isFalse);
+    expect(settings.phoneStorage, isFalse);
+  });
+
+  test('missing options leave the current preference alone', () async {
+    final c = ProviderContainer.test();
+    final settings = c.read(settingsProvider.notifier);
+    await settings.ready;
+    await settings.setFoldCompletedTurns(true);
+    await settings.setHardwareEnterSends(false);
+    final data = jsonDecode(backup) as Map<String, dynamic>;
+    (data['options'] as Map).remove('foldCompletedTurns');
+    (data['options'] as Map).remove('hardwareEnterSends');
+    await AppSettingsBackup.parse(jsonEncode(data)).apply(settings);
+    expect(c.read(settingsProvider).foldCompletedTurns, isTrue);
+    expect(c.read(settingsProvider).hardwareEnterSends, isFalse);
+  });
+
+  test('SSH addresses get fresh ids and no trust, startup commands, credentials or paths', () {
+    expect(backup, isNot(contains('private-')));
+    expect(backup, isNot(contains(_host.id)));
+    final data = jsonDecode(backup);
+    data['ssh'][0].addAll(_host.toJson());
+    final h = AppSettingsBackup.parse(jsonEncode(data)).hosts.single;
+    expect(h.id, isNot(_host.id));
+    expect(h.address, _host.address);
+    expect(h.auth, _host.auth);
+    expect(h.dshMode, _host.dshMode);
+    expect(h.compression, isFalse);
+    expect(h.remotePort, 4111);
+    expect(h.usesDefaultCommand, isTrue);
+    expect(h.attachTokenFile, isNull);
+    expect(h.workingDirectory, isNull);
+    expect(h.hostKeyFingerprint, isNull);
+    expect(h.hostKeyType, isNull);
+  });
+
+  test('all four SSH auth methods survive export and import', () {
+    for (final auth in SshAuthMethod.values) {
+      final file = AppSettingsBackup.encode(_settings, hosts: [_host.copyWith(auth: auth)]);
+      expect(file, isNot(contains('private-')));
+      final parsed = AppSettingsBackup.parse(file).hosts.single;
+      expect(parsed.auth, auth);
+      expect(parsed.address, _host.address);
+    }
+    expect(
+      AppSettingsBackup.parse(
+        AppSettingsBackup.encode(_settings, hosts: [_host.copyWith(auth: SshAuthMethod.generatedKey)]),
+      ).hosts.single.auth,
+      SshAuthMethod.generatedKey,
+    );
+  });
+
+  test('only an attached DSH requires a valid remote port in an address backup', () {
+    for (final port in [0, 70000]) {
+      String backupFor(SshDshMode mode) => AppSettingsBackup.encode(
+        _settings,
+        hosts: [_host.copyWith(dshMode: mode, remotePort: port)],
+      );
+      for (final mode in [SshDshMode.none, SshDshMode.managed]) {
+        expect(AppSettingsBackup.parse(backupFor(mode)).hosts.single.remotePort, 3080);
+      }
+      expect(() => AppSettingsBackup.parse(backupFor(SshDshMode.attachOnly)), throwsFormatException);
+    }
+  });
+
+  test('attached DSH accepts a bare address and a separate port, with a loopback default', () {
+    SshHostConfig parse(String address) => AppSettingsBackup.parse(
+      AppSettingsBackup.encode(_settings, hosts: [_host.copyWith(remoteHost: address)]),
+    ).hosts.single;
+    expect(parse('').remoteHost, '127.0.0.1');
+    expect(parse('[2001:db8::7]').remoteHost, '2001:db8::7');
+    expect(parse('DSH.lan').remoteHost, 'dsh.lan');
+    for (final invalid in ['https://dsh.lan/', 'host:4111', 'user@host', 'bad host']) {
+      expect(() => parse(invalid), throwsFormatException);
+    }
+  });
+
+  test('repeated imports merge with existing SSH entries, keeping pins and distinct remote ports', () async {
+    SharedPreferences.setMockInitialValues({
+      HostsController.prefsKey: jsonEncode([_host.toJson()]),
+    });
+    final c = ProviderContainer.test();
+    final file = AppSettingsBackup.encode(
+      _settings,
+      hosts: [
+        _host.copyWith(host: 'LAPTOP.test', name: 'Duplicate'),
+        _host.copyWith(remoteHost: 'dsh.lan'),
+        _host.copyWith(remotePort: 4222),
+      ],
+    );
+    for (var i = 0; i < 2; i++) {
+      expect(await c.read(hostsProvider.notifier).addSshAddresses(AppSettingsBackup.parse(file).hosts), isTrue);
+    }
+    final fresh = ProviderContainer.test();
+    await fresh.read(hostsProvider.notifier).ready;
+    final hosts = fresh.read(hostsProvider).ssh;
+    expect(hosts, hasLength(3));
+    expect(hosts[1].remoteHost, 'dsh.lan');
+    expect(hosts[1].remotePort, _host.remotePort);
+    expect(hosts.first.toJson(), _host.toJson());
+    expect(hosts.last.remotePort, 4222);
+    expect(hosts.last.id, isNot(_host.id));
+    expect(hosts.last.hostKeyFingerprint, isNull);
+  });
+
+  test('wrong format, unsupported version and malformed last host reject the whole file', () {
+    for (final change in [
+      {'kind': 'profile'},
+      {'version': 2},
+      {
+        'options': {'hardwareEnterSends': 'true'},
+      },
+      {
+        'options': {'webPhoneLayout': 1},
+      },
+      {'theme': 'unknown'},
+      {'textScale': 7},
+      {
+        'ssh': [
+          _host.toJson(),
+          {'host': 'missing'},
+        ],
+      },
+    ]) {
+      final data = jsonDecode(backup)..addAll(change);
+      expect(() => AppSettingsBackup.parse(jsonEncode(data)), throwsFormatException);
+    }
+  });
+
+  Future<ProviderContainer> pump(WidgetTester tester, _Out out, _Picker picker) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [shareOutProvider.overrideWithValue(out), attachmentPickerProvider.overrideWithValue(picker)],
+        child: MaterialApp(
+          locale: AppLocale.zhCN,
+          localizationsDelegates: L10n.localizationsDelegates,
+          supportedLocales: AppLocale.supported,
+          theme: withTestFonts(buildLightTheme()),
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) =>
+                  TextButton(onPressed: () => showAppSettingsBackup(context, ref), child: const Text('Open')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return ProviderScope.containerOf(tester.element(find.text('Open')), listen: false);
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('export defaults to preferences only and includes addresses only by explicit choice', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      HostsController.prefsKey: jsonEncode([_host.toJson()]),
+    });
+    final out = _Out();
+    await pump(tester, out, _Picker());
+    await tap(tester, find.text('Open'));
+    await tap(tester, find.text(l.hubBackupSave));
+    expect(out.savedName, endsWith('.json'));
+    expect(out.fileMime, 'application/json');
+    expect(AppSettingsBackup.parse(out.content!).hosts, isEmpty);
+    await tap(tester, find.text('Open'));
+    await tap(tester, find.byType(CheckboxListTile));
+    await tap(tester, find.text(l.hubBackupSave));
+    expect(AppSettingsBackup.parse(out.content!).hosts.single.address, _host.address);
+    expect(out.content, isNot(contains('private-')));
+  });
+
+  testWidgets('a refused preference write reports failure and retry saves the value already on screen', (tester) async {
+    final previous = SharedPreferencesStorePlatform.instance;
+    final store = _Preferences();
+    SharedPreferencesStorePlatform.instance = store;
+    addTearDown(() {
+      SharedPreferences.resetStatic();
+      SharedPreferencesStorePlatform.instance = previous;
+    });
+    final c = await pump(tester, _Out(), _Picker()..text = backup);
+    Future<void> restore() async {
+      await tap(tester, find.text('Open'));
+      await tap(tester, find.text(l.hubBackupOpen));
+      await tap(tester, find.widgetWithText(FilledButton, l.hubBackupRestore));
+    }
+
+    store.refused = 'flutter.chat_text_scale';
+    await restore();
+    expect(find.text(l.hubBackupFailed), findsOneWidget);
+    expect(c.read(hostsProvider).ssh, isEmpty);
+    store.refused = 'flutter.hardware_enter_sends';
+    await restore();
+    expect(find.text(l.hubBackupFailed), findsOneWidget);
+    expect((await store.getAll())['flutter.chat_text_scale'], _settings.chatTextScale);
+    store.refused = null;
+    await restore();
+    expect(find.text(l.hubBackupSaved), findsOneWidget);
+    expect((await store.getAll())['flutter.hardware_enter_sends'], _settings.hardwareEnterSends);
+    expect((await store.getAll())['flutter.web_phone_layout'], _settings.webPhoneLayout);
+    expect(c.read(hostsProvider).ssh.single.address, _host.address);
+  });
+
+  testWidgets('file picker cancellation, invalid input and declining confirmation leave settings untouched', (
+    tester,
+  ) async {
+    final picker = _Picker();
+    final c = await pump(tester, _Out(), picker);
+    Future<void> open(String? text) async {
+      picker.text = text;
+      await tap(tester, find.text('Open'));
+      await tap(tester, find.text(l.hubBackupOpen));
+    }
+
+    await open(null);
+    expect(find.byType(AlertDialog), findsNothing);
+    await open('private-invalid-input');
+    expect(find.text(l.hubBackupInvalid), findsOneWidget);
+    expect(find.textContaining('private-invalid-input'), findsNothing);
+    await open(AppSettingsBackup.encode(_settings, hosts: [_host, _host.copyWith(remotePort: 4222)]));
+    expect(find.textContaining(_host.address), findsOneWidget);
+    expect(find.textContaining('${l.remoteDshPort} 4111'), findsOneWidget);
+    expect(find.textContaining('${l.remoteDshPort} 4222'), findsOneWidget);
+    await tap(tester, find.text(l.commonCancel));
+    expect(c.read(settingsProvider).themeMode, ThemeMode.system);
+    expect(c.read(hostsProvider).ssh, isEmpty);
+    await open(backup);
+    await tap(tester, find.widgetWithText(FilledButton, l.hubBackupRestore));
+    expect(c.read(settingsProvider).themeMode, ThemeMode.dark);
+    expect(c.read(hostsProvider).ssh.single.address, _host.address);
+    expect(find.text(l.hubBackupSaved), findsOneWidget);
+  });
+}

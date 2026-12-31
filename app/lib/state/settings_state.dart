@@ -145,6 +145,8 @@ class SettingsController extends Notifier<AppSettings> {
   static const _secure = AppSecureStorage();
   late Future<void> _loaded;
 
+  Future<void> get ready => _loaded;
+
   @override
   AppSettings build() {
     ref.listen(performanceDefaultsProvider.select((p) => p.autoStartLocal), (_, next) {
@@ -257,10 +259,11 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(apiKey: trimmed);
   }
 
-  Future<void> setThemeMode(ThemeMode mode) async {
+  Future<bool> setThemeMode(ThemeMode mode) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_themeKey, mode.name);
+    final saved = await prefs.setString(_themeKey, mode.name);
     state = state.copyWith(themeMode: mode);
+    return saved;
   }
 
   Future<void> setAutoApproveCommands(bool value) async {
@@ -275,18 +278,20 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(phoneStorage: value);
   }
 
-  Future<void> setChatTextScale(double value) async {
-    if (!ChatTextSize.isValidScale(value)) return;
+  Future<bool> setChatTextScale(double value) async {
+    if (!ChatTextSize.isValidScale(value)) return false;
     if (!state.loaded) await _loaded;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_chatTextScaleKey, value);
+    final saved = await prefs.setDouble(_chatTextScaleKey, value);
     if (ref.mounted) state = state.copyWith(chatTextScale: value);
+    return saved;
   }
 
-  Future<void> setFoldCompletedTurns(bool value) async {
+  Future<bool> setFoldCompletedTurns(bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_foldTurnsKey, value);
+    final saved = await prefs.setBool(_foldTurnsKey, value);
     state = state.copyWith(foldCompletedTurns: value);
+    return saved;
   }
 
   /// Takes effect at the next engine start (the instructions live in the
@@ -309,18 +314,19 @@ class SettingsController extends Notifier<AppSettings> {
     await (await SharedPreferences.getInstance()).setBool(_hiveSeenKey, true);
   }
 
-  Future<void> setWebPhoneLayout(bool value) async {
+  Future<bool> setWebPhoneLayout(bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_webPhoneLayoutKey, value);
+    final saved = await prefs.setBool(_webPhoneLayoutKey, value);
     state = state.copyWith(webPhoneLayout: value);
+    return saved;
   }
 
-  Future<void> setHardwareEnterSends(bool value) async {
+  Future<bool> setHardwareEnterSends(bool value) async {
     await _loaded;
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
     state = state.copyWith(hardwareEnterSends: value);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_hardwareEnterKey, value);
+    return prefs.setBool(_hardwareEnterKey, value);
   }
 
   Future<void> setAutoStartLocal(bool value) async {

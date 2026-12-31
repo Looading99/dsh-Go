@@ -11,6 +11,7 @@ import '../l10n/l10n.dart';
 import '../remote/computer/computer_link.dart';
 import '../remote/computer/computer_road.dart';
 import '../remote/computer/unified_computer_link.dart';
+import '../remote/direct/direct_link.dart';
 import '../remote/link_status.dart';
 import '../remote/network_watch.dart';
 import '../remote/relay/relay_backend.dart';
@@ -18,6 +19,7 @@ import '../remote/ssh/isolated_ssh_transport.dart';
 import '../remote/ssh/ssh_link.dart';
 import '../remote/ssh/ssh_transport.dart';
 import 'computers_state.dart';
+import 'direct_hosts_state.dart';
 import 'hosts_state.dart';
 import 'settings_state.dart';
 import 'ssh_retention.dart';
@@ -136,6 +138,13 @@ final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, h
   switch (host.kind) {
     case HostKind.local:
       return null;
+    case HostKind.direct:
+      final config = ref.watch(directHostProvider(host.id));
+      if (config == null) return null;
+      final hosts = ref.read(directHostsProvider.notifier);
+      final link = DirectHostLink(() => hosts.connect(config), kicks: ref.read(networkKicksProvider));
+      ref.onDispose(() => unawaited(link.close()));
+      return link;
     case HostKind.ssh:
       // Reconnect only for changes that matter to the session (not a rename
       // or a freshly pinned key).
@@ -288,6 +297,7 @@ final hostNameProvider = Provider.autoDispose.family<String?, HostRef>((ref, hos
 final _connectionNameProvider = Provider.autoDispose.family<String?, HostRef>((ref, host) {
   return switch (host.kind) {
     HostKind.local => appL10n.commonThisPhone,
+    HostKind.direct => ref.watch(directHostProvider(host.id))?.name,
     HostKind.ssh => ref.watch(hostsProvider.select((s) => s.sshById(host.id)?.name)),
     HostKind.relay => ref.watch(relayAccountProvider.select((a) => a.value?.hostById(host.id)?.name)) ?? host.name,
     HostKind.computer =>
@@ -440,6 +450,10 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
 
   /// Gives up any backoff and connects again now.
   void retry() {
+    if (host.kind == HostKind.direct && ref.read(directHostsProvider).hasError) {
+      ref.invalidate(directHostsProvider);
+      return;
+    }
     if (host.kind == HostKind.ssh && !ref.read(hostsProvider).loaded) {
       // Loading the config makes the current observer build the matching link.
       unawaited(ref.read(hostsProvider.notifier).ready);
@@ -717,6 +731,12 @@ AsyncValue<HostConnection?> _connectionForHost(Ref ref, HostRef host) {
       if (!known) return missingHost();
       final loaded = ref.watch(hostsProvider.select((s) => s.loaded));
       if (!loaded) return ref.watch(hostsProvider.select((s) => s.readError)) ?? const AsyncLoading();
+      return ref.watch(remoteConnectionProvider(host));
+    case HostKind.direct:
+      final hosts = ref.watch(directHostsProvider);
+      if (hosts.hasError) return AsyncError(hosts.error!, hosts.stackTrace!);
+      if (!hosts.hasValue) return const AsyncLoading();
+      if (ref.watch(directHostProvider(host.id)) == null) return missingHost();
       return ref.watch(remoteConnectionProvider(host));
     case HostKind.relay:
       return ref.watch(remoteConnectionProvider(host));

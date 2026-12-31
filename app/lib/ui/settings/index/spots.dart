@@ -867,6 +867,13 @@ abstract final class Spots {
   );
 
   // 隐私与分享.
+  static final appSettingsBackup = SettingSpot(
+    'app-settings-backup',
+    page: SettingsPageId.privacy,
+    title: (l) => l.hubBackupTitle,
+    keywords: (l) => '${l.hubBackupOpen},${l.hubBackupSave},${l.hubBackupSsh},JSON,${l.searchKwMoveDevice}',
+  );
+
   static final shareConfig = SettingSpot(
     'share-config',
     page: SettingsPageId.privacy,
@@ -900,6 +907,28 @@ abstract final class Spots {
     page: SettingsPageId.remote,
     title: (l) => l.remoteAutoConnectOnStartup,
     keywords: (l) => l.searchKwRemoteAutoConnect,
+  );
+  static final addDirectHost = SettingSpot(
+    'add-direct-host',
+    page: SettingsPageId.remote,
+    title: (l) => l.remoteDirectAdd,
+    keywords: (l) => 'HTTPS,DSH Web,${l.remoteDirectAddress}',
+  );
+  static final remoteTransport = SettingSpot(
+    'remote-transport',
+    page: SettingsPageId.remote,
+    title: (l) => l.remoteTransportTitle,
+    keywords: (l) => 'LAN,P2P,WebRTC,TURN,Relay,${l.remoteTransportTurn},${l.remoteTransportRelay}',
+    androidOnly: true,
+    iosToo: true,
+  );
+  static final remoteCellularRelay = SettingSpot(
+    'remote-cellular-relay',
+    page: SettingsPageId.remote,
+    title: (l) => l.remoteCellularRelay,
+    keywords: (l) => 'Wi-Fi,5G,4G,LTE,${l.remoteTransportAuto}',
+    androidOnly: true,
+    iosToo: true,
   );
   static final remoteRetainSsh = SettingSpot(
     'remote-retain-ssh',
@@ -1022,10 +1051,14 @@ final _rows = <SettingSpot>[
   Spots.notifyLive,
   Spots.notifySystem,
   Spots.shareConfig,
+  Spots.appSettingsBackup,
   Spots.chatLogUpload,
   Spots.pairComputer,
   Spots.addSshHost,
+  Spots.addDirectHost,
   Spots.remoteAutoConnect,
+  Spots.remoteTransport,
+  Spots.remoteCellularRelay,
   Spots.remoteRetainSsh,
   Spots.remoteCompactHistory,
   Spots.remoteSessionBackup,

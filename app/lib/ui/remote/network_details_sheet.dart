@@ -7,9 +7,17 @@ import '../../remote/link_status.dart';
 import '../../state/android_features.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/remote_transport.dart';
 import '../common/app_sheet.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+
+String transportHint(L10n l10n, RemoteTransportPreference? preference, {bool details = false}) => switch (preference) {
+  RemoteTransportPreference.skipTurn => l10n.remoteTransportSkipTurnHint,
+  RemoteTransportPreference.turnFirst => l10n.remoteTransportTurnHint,
+  RemoteTransportPreference.relayOnly => l10n.remoteTransportRelayHint,
+  _ => details ? l10n.remoteNetworkAutomatic : l10n.remoteTransportAutoHint,
+};
 
 Future<void> showRemoteNetworkDetails(BuildContext context, HostRef host) => showAppSheet<void>(
   context,
@@ -69,9 +77,22 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
         : null;
     // No WebRTC there (hostsProvider's peer connector): the relay isn't a fallback.
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';
+    final policy = relay && !ohos ? ref.watch(remoteTransportProvider).value : null;
+    final routeHint = ohos
+        ? l10n.harmonyNetworkRelayOnly
+        : [
+            transportHint(l10n, policy?.mode, details: true),
+            if (policy?.cellularRelay == true) l10n.remoteCellularRelayHint,
+          ].join(' ');
     final connected = status.isConnected;
     final network = connected && relay ? status.network : null;
     final path = connected && relay ? network?.path ?? status.path : null;
+    final canRetryDirect =
+        relay &&
+        !ohos &&
+        (path == RelayPath.turn || path == RelayPath.relay) &&
+        (policy?.mode == RemoteTransportPreference.automatic || policy?.mode == RemoteTransportPreference.skipTurn) &&
+        network?.fallbackReason != 'webrtcUnavailable';
     final observedAt = network?.observedAt?.toLocal();
     final material = MaterialLocalizations.of(context);
     final observedLabel = observedAt == null
@@ -106,7 +127,7 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
               Padding(
                 padding: const EdgeInsets.fromLTRB(kSheetGutter, 0, kSheetGutter, 12),
                 child: Text(
-                  '${ohos ? l10n.harmonyNetworkRelayOnly : l10n.remoteNetworkAutomatic}\n${l10n.remoteNetworkSnapshotHint}',
+                  '$routeHint\n${l10n.remoteNetworkSnapshotHint}',
                   style: TextStyle(color: colors.textTertiary),
                 ),
               ),
@@ -179,6 +200,11 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
                       label: Text(_measuring ? l10n.remoteNetworkMeasuring : l10n.remoteNetworkMeasure),
                     ),
                     if (connected) ...[
+                      if (canRetryDirect)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(l10n.remoteNetworkWifiRetry, style: TextStyle(color: colors.textTertiary)),
+                        ),
                       TextButton.icon(
                         onPressed: () => ref.read(hostLinkProvider(widget.host))?.retry(),
                         icon: const Icon(AppIcons.reconnecting, size: 18),

@@ -89,5 +89,6 @@
   "searchKwWebCollapse": "工作步骤,收起,折叠,网页版",
   "searchKwWebBusySend": "发送,排队,插话,AI 工作时",
   "searchKwPluginsMarket": "插件市场,安装插件,市场,获取插件",
-  "searchKwQuickPanel": "左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口"
+  "searchKwQuickPanel": "左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口",
+  "searchKwMoveDevice": "换机,换手机,新手机,迁移设备"
 }

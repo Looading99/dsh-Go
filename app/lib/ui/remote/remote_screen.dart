@@ -6,14 +6,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../remote/direct/direct_host.dart';
 import '../../remote/relay/relay_backend.dart';
 import '../../remote/ssh/ssh_link.dart';
 import '../../state/account_api.dart' show AccountProfile;
+import '../../state/android_features.dart';
 import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
+import '../../state/direct_hosts_state.dart';
 import '../../state/device_hub_state.dart';
 import '../../state/computers_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/remote_transport.dart';
 import '../../state/ssh_retention.dart';
 import '../../state/unified_hosts.dart';
 import '../account/account_widgets.dart' show AccountAvatar;
@@ -27,6 +31,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../web/web_view_page.dart';
 import 'devices_page.dart';
+import 'direct_host_form.dart';
 import 'host_key_dialog.dart';
 import 'host_removal.dart';
 import 'host_status.dart';
@@ -149,10 +154,20 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     if (ref.read(activeHostProvider).isLocal) await _use(HostRef.ssh(saved.id));
   }
 
+  Future<void> _direct([DirectHost? existing]) async {
+    final saved = await Navigator.of(context)
+        .push<DirectHost>(MaterialPageRoute(builder: (_) => DirectHostFormPage(existing: existing)));
+    if (saved != null && mounted) await _use(HostRef.direct(saved.id));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
+    final direct = ref.watch(directHostsProvider);
+    final transport = ref.watch(webRtcAvailableProvider)
+        ? ref.watch(remoteTransportProvider).value ?? automaticRemoteTransport
+        : null;
     final readFailed = ref.watch(hostsProvider.select((s) => s.readError != null));
     watchRelayPresence(context, ref);
     final active = ref.watch(activeHostProvider);
@@ -223,16 +238,78 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           ],
         ),
         SettingsSection(
+          title: l10n.remoteDirectServers,
+          children: [
+            if (direct.hasError)
+              SettingsTile(
+                icon: AppIcons.refresh,
+                title: l10n.commonRetry,
+                subtitle: l10n.commonFailedTryAgain,
+                onTap: () => ref.invalidate(directHostsProvider),
+              )
+            else ...[
+              for (final host in direct.value ?? const <DirectHost>[])
+                Semantics(
+                  selected: active == HostRef.direct(host.id),
+                  inMutuallyExclusiveGroup: true,
+                  child: SettingsTile(
+                    icon: hostKindIcon(HostKind.direct),
+                    tinted: false,
+                    title: host.name,
+                    subtitle: host.url.toString(),
+                    value: active == HostRef.direct(host.id) ? _HostState(watchHostStatus(ref, active)) : null,
+                    onTap: () => unawaited(_use(HostRef.direct(host.id))),
+                    trailing: _EdgeIconButton(
+                      icon: const Icon(AppIcons.configure, size: 20),
+                      tooltip: l10n.commonEdit,
+                      onPressed: () => unawaited(_direct(host)),
+                    ),
+                  ),
+                ),
+              SettingsTile(
+                key: const ValueKey('add-direct-host'),
+                icon: AppIcons.add,
+                tinted: false,
+                spot: Spots.addDirectHost,
+                subtitle: direct.value?.isNotEmpty == true ? null : l10n.remoteDirectIntro,
+                onTap: () => unawaited(_direct()),
+              ),
+            ],
+          ],
+        ),
+        SettingsSection(
           title: l10n.remoteConnectionSettings,
           children: [
             // Only meaningful once there is a host to come back to.
-            if (ssh.isNotEmpty || signedIn)
+            if (ssh.isNotEmpty || direct.value?.isNotEmpty == true || signedIn)
               SettingsSwitchTile(
                 key: const ValueKey('remote-auto-connect'),
                 spot: Spots.remoteAutoConnect,
                 subtitle: l10n.remoteAutoConnectOnStartupHint,
                 value: ref.watch(remoteAutoConnectProvider),
                 onChanged: (value) => unawaited(ref.read(remoteAutoConnectProvider.notifier).set(value)),
+              ),
+            if (transport != null)
+              SettingsSegmentTile<RemoteTransportPreference>(
+                key: const ValueKey('remote-transport'),
+                spot: Spots.remoteTransport,
+                selected: transport.mode,
+                segments: [
+                  PillSegment(RemoteTransportPreference.automatic, l10n.remoteTransportAuto),
+                  PillSegment(RemoteTransportPreference.skipTurn, l10n.remoteTransportSkipTurn),
+                  PillSegment(RemoteTransportPreference.turnFirst, l10n.remoteTransportTurn),
+                  PillSegment(RemoteTransportPreference.relayOnly, l10n.remoteTransportRelay),
+                ],
+                subtitle: transportHint(l10n, transport.mode),
+                onChanged: (value) => unawaited(ref.read(remoteTransportProvider.notifier).set(mode: value)),
+              ),
+            if (transport != null)
+              SettingsSwitchTile(
+                key: const ValueKey('remote-cellular-relay'),
+                spot: Spots.remoteCellularRelay,
+                subtitle: transport.cellularRelay ? l10n.remoteCellularRelayHint : null,
+                value: transport.cellularRelay,
+                onChanged: (value) => unawaited(ref.read(remoteTransportProvider.notifier).set(cellularRelay: value)),
               ),
             SettingsSwitchTile(
               key: const ValueKey('remote-retain-ssh'),
@@ -371,6 +448,7 @@ class _ActiveCard extends ConsumerWidget {
     final status = ref.watch(hostLinkStatusProvider(active)).value ?? HostLinkStatus.idle;
     final view = HostStatusView.ofLink(status);
     final name = ref.watch(hostNameProvider(active)) ?? l10n.commonRemoteHost;
+    final direct = active.kind == HostKind.direct ? ref.watch(directHostProvider(active.id)) : null;
     final ssh = active.kind == HostKind.ssh ? ref.watch(hostsProvider).sshById(active.id) : null;
     final computer = active.kind == HostKind.computer
         ? ref.watch(computersProvider.select((s) => s.byId(active.id)))
@@ -458,6 +536,15 @@ class _ActiveCard extends ConsumerWidget {
                           }
                           await ref.read(relayAccountProvider.notifier).login();
                           if (context.mounted && (ref.read(relayAccountProvider).value?.signedIn ?? false)) reconnect();
+                        },
+                      )
+                    : direct != null && error.kind == HostLinkErrorKind.loginFailed
+                    ? (
+                        l10n.remoteSignInAgain,
+                        () async {
+                          await Navigator.of(
+                            context,
+                          ).push<DirectHost>(MaterialPageRoute(builder: (_) => DirectHostFormPage(existing: direct)));
                         },
                       )
                     : needsSettings

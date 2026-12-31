@@ -312,5 +312,17 @@
   "hubQuickPanelSwipe": "左滑打开",
   "hubQuickPanelSwipeHint": "在对话里从右向左滑。代码块、表格这些能横向滚动的内容不受影响。",
   "hubQuickPanelItems": "显示的入口",
-  "hubQuickPanelItemsNone": "没有选择，左滑不会打开"
+  "hubQuickPanelItemsNone": "没有选择，左滑不会打开",
+  "hubBackupTitle": "备份与恢复应用设置",
+  "hubBackupInfo": "导出主题模式、对话字号和输入、显示偏好。文件不含聊天记录、密钥或密码。",
+  "hubBackupSsh": "导出时附带 SSH 主机地址",
+  "hubBackupSshHint": "主机名、地址和用户名将以明文保存。不会导出信任记录或启动命令。",
+  "hubBackupOpen": "从文件恢复",
+  "hubBackupSave": "导出文件",
+  "hubBackupRestore": "恢复设置",
+  "hubBackupConfirm": "将用备份中的主题模式、字号和对话偏好替换当前设置。",
+  "hubBackupHosts": "下列地址只会添加一次，不会覆盖已有主机。连接新主机时需要重新验证。",
+  "hubBackupSaved": "应用设置已恢复",
+  "hubBackupFailed": "未能完整恢复设置，请重试。",
+  "hubBackupInvalid": "请选择有效的 DSH Go 应用设置备份文件。"
 }

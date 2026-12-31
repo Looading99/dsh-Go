@@ -68,12 +68,18 @@ MuxGeneration? watchReadListGeneration(Ref ref, DshClient client) {
 /// A previous connection carried through AsyncLoading is not a live source.
 /// In particular, an unknown SSH selection can fall back to the local engine
 /// in activeConnectionProvider; that fallback never qualifies for this cache.
-HostConnection? readListConnection(AsyncValue<HostConnection?> value, HostRef selected) {
+/// Host identity must match the selection even if both views share a client.
+HostConnection? selectedHostConnection(AsyncValue<HostConnection?> value, HostRef selected) {
   if (value.isLoading || value.hasError) return null;
   final connection = value.value;
-  if (connection == null || !connection.hasDsh || connection.kind != selected.kind) return null;
-  if (connection.hostId != selected.id) return null;
+  if (connection == null || connection.kind != selected.kind) return null;
+  if (!selected.isLocal && connection.hostId != selected.id) return null;
   return connection;
+}
+
+HostConnection? readListConnection(AsyncValue<HostConnection?> value, HostRef selected) {
+  final connection = selectedHostConnection(value, selected);
+  return connection != null && connection.hasDsh ? connection : null;
 }
 
 /// RemoteConnectionController can retain its last client during reconnect.
@@ -118,6 +124,10 @@ final readListIdentityProvider = Provider<ReadListIdentity?>((ref) {
     case HostKind.computer:
       // Nothing here vouches for who the lists belong to; they are read afresh.
       return null;
+    case HostKind.direct:
+      // A direct host's id identifies an immutable base URL, including the mount path.
+      if (connection == null) return null;
+      return ReadListIdentity.of(['direct', selected.id, epoch, connection.client.mux.generation?.home]);
     case HostKind.ssh:
       final hosts = ref.watch(hostsProvider);
       final host = hosts.sshById(selected.id);

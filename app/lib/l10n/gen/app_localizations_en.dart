@@ -8732,6 +8732,46 @@ class L10nEn extends L10n {
   String get hubQuickPanelItemsNone => 'Nothing chosen: a left swipe won\'t open it';
 
   @override
+  String get hubBackupTitle => 'Back up and restore app settings';
+
+  @override
+  String get hubBackupInfo =>
+      'Export theme mode, chat text size, input and display preferences. Chats, keys and passwords are left out.';
+
+  @override
+  String get hubBackupSsh => 'Include SSH addresses in export';
+
+  @override
+  String get hubBackupSshHint =>
+      'Host names, addresses and usernames are saved as plain text. Trust records and startup commands are left out.';
+
+  @override
+  String get hubBackupOpen => 'Restore from file';
+
+  @override
+  String get hubBackupSave => 'Export file';
+
+  @override
+  String get hubBackupRestore => 'Restore settings';
+
+  @override
+  String get hubBackupConfirm =>
+      'Replace your current theme mode, text size and chat preferences with those in this backup.';
+
+  @override
+  String get hubBackupHosts =>
+      'Only new addresses will be added. Existing hosts are kept. Verify each new host when connecting.';
+
+  @override
+  String get hubBackupSaved => 'App settings restored';
+
+  @override
+  String get hubBackupFailed => 'Some settings could not be restored. Try again.';
+
+  @override
+  String get hubBackupInvalid => 'Choose a valid DSH Go app settings backup.';
+
+  @override
   String get iosSaveToFiles => 'Save to Files';
 
   @override
@@ -12884,7 +12924,7 @@ class L10nEn extends L10n {
   String get remoteSshHosts => 'SSH hosts';
 
   @override
-  String get remoteSshRequirements => 'Requires SSH on the host — supports Agent-only (no DSH) or full DSH';
+  String get remoteSshRequirements => 'Requires SSH and DSH on the remote host';
 
   @override
   String get remoteAddSshHost => 'Add SSH host';
@@ -13504,6 +13544,44 @@ class L10nEn extends L10n {
       'Automatically tries LAN → P2P → TURN → Relay, with end-to-end encryption throughout.';
 
   @override
+  String get remoteTransportTitle => 'DSH Remote transport';
+
+  @override
+  String get remoteTransportAuto => 'Auto';
+
+  @override
+  String get remoteTransportSkipTurn => 'Skip TURN';
+
+  @override
+  String get remoteTransportTurn => 'TURN first';
+
+  @override
+  String get remoteTransportRelay => 'Relay only';
+
+  @override
+  String get remoteTransportAutoHint => 'The next connection will try direct, TURN, then Relay.';
+
+  @override
+  String get remoteTransportSkipTurnHint => 'Try LAN or P2P first on the next connection, then fall back to Relay.';
+
+  @override
+  String get remoteTransportTurnHint => 'The next connection skips direct links and tries TURN → Relay.';
+
+  @override
+  String get remoteTransportRelayHint => 'The next connection will use Relay only.';
+
+  @override
+  String get remoteCellularRelay => 'Relay only on mobile data';
+
+  @override
+  String get remoteCellularRelayHint =>
+      'Skip direct and TURN connections on mobile data next time. Wi-Fi and Ethernet keep the selected connection mode.';
+
+  @override
+  String get remoteNetworkWifiRetry =>
+      'Back on the same Wi-Fi as the host? Tap Reconnect to try a direct connection again. This briefly interrupts the current connection.';
+
+  @override
   String get remoteNetworkCurrentPath => 'Current path';
 
   @override
@@ -14027,6 +14105,42 @@ class L10nEn extends L10n {
       'The SSH host sends the login token to this address over HTTP. Only use DSH on a trusted network.';
 
   @override
+  String get remoteDirectServers => 'Direct servers';
+
+  @override
+  String get remoteDirectAdd => 'Add a direct server';
+
+  @override
+  String get remoteDirectIntro => 'Use an existing DSH Web address and login token without SSH or a relay.';
+
+  @override
+  String get remoteDirectAddress =>
+      'Enter an HTTPS URL without credentials, query or fragment. HTTP is also supported on loopback.';
+
+  @override
+  String get remoteDirectTokenHint =>
+      'The token goes to this address. Only the session is kept in secure storage. Use a trusted server.';
+
+  @override
+  String get remoteDirectExpired => 'Direct session expired. Edit the host and enter a new login token.';
+
+  @override
+  String get remoteDirectRemove =>
+      'Remove this connection and its saved session from this device. Server data stays intact.';
+
+  @override
+  String get remoteDirectNative => 'Use native mode for direct servers.';
+
+  @override
+  String get remoteDirectSave => 'Sign in and connect';
+
+  @override
+  String get remotePasteDshLink => 'Paste launch URL';
+
+  @override
+  String get remotePasteDshSshError => 'Paste the HTTP launch URL from DSH Web. Use a direct server for HTTPS.';
+
+  @override
   String get remoteManagedRestartConfirm =>
       'This will stop and start the DSH server the app launched on this host. Other clients’ chats and file transfers may be interrupted. Make sure nobody is using it. Your current chat will stay selected when you reconnect.';
 
@@ -14131,6 +14245,24 @@ class L10nEn extends L10n {
 
   @override
   String get devicesSignOutBlocked => 'This connection doesn’t support remote sign-out. Use another signed-in device.';
+
+  @override
+  String get remoteAttentionTitle => 'Remote inbox';
+
+  @override
+  String get remoteAttentionRead => 'Mark as read';
+
+  @override
+  String get remoteAttentionEmpty => 'No pending sessions on this host';
+
+  @override
+  String get remoteAttentionChanged => 'The connection changed. Reopen the inbox from the chat list.';
+
+  @override
+  String get remoteAttentionPending => 'Waiting';
+
+  @override
+  String get remoteForumMarkAllRead => 'Mark all read';
 
   @override
   String get remotePairTitle => 'Pair a computer';
@@ -14749,6 +14881,9 @@ class L10nEn extends L10n {
   String get searchKwQuickPanel => 'swipe,left swipe,shortcuts,gesture,quick panel,quick access';
 
   @override
+  String get searchKwMoveDevice => 'new phone,transfer settings,device migration,change phones';
+
+  @override
   String get selfUpdateTransport => 'Installation route';
 
   @override
@@ -14931,6 +15066,40 @@ class L10nEn extends L10n {
   @override
   String get backupDeleteConfirm =>
       'Delete this local backup and its restore records? The chat on your host stays safe.';
+
+  @override
+  String get backupOfflineUpdated => 'The offline chat is up to date.';
+
+  @override
+  String get backupNoNewMessages => 'The selected chat backups are up to date.';
+
+  @override
+  String get backupOfflineSave => 'Save or update offline chat';
+
+  @override
+  String get backupOfflineHint =>
+      'Choose one chat to save just the text of your questions and replies, encrypted on this device. Read it with your computer off and update it manually after reconnecting.';
+
+  @override
+  String get backupOnlyNew => 'Skip backed-up chats with no new messages';
+
+  @override
+  String get backupOfflineTitle => 'Offline chats';
+
+  @override
+  String get backupOfflineDelete => 'Delete the offline copy from this device? The original chat stays on the host.';
+
+  @override
+  String get backupOfflineFailed => 'Can’t read this offline copy. Reconnect to the original host and update it.';
+
+  @override
+  String get backupOfflineSearch => 'Search questions and replies';
+
+  @override
+  String get backupOfflineNoMatch => 'No matching messages';
+
+  @override
+  String get backupOfflineAssistant => 'Assistant';
 
   @override
   String get shellDeletePermanently => 'Delete permanently';

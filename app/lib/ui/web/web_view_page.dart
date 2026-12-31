@@ -12,6 +12,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../l10n/l10n.dart';
 import '../common/empty_view.dart';
 import '../common/expand_reveal.dart';
+import '../plugins/islands/island_platform.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -681,6 +682,7 @@ class _WebViewPageState extends State<WebViewPage> {
   }
 
   Future<void> _setUp(WebViewController controller) async {
+    var pendingLogin = widget.dshWeb && widget.url.queryParameters.containsKey('token');
     await Future.wait(
       [
         controller.setJavaScriptMode(JavaScriptMode.unrestricted),
@@ -704,6 +706,12 @@ class _WebViewPageState extends State<WebViewPage> {
             onPageFinished: (_) {
               if (!mounted || _gone || controller != _controller) return;
               _set(() => _loading = false);
+              // A new DSH login is recorded on the host if Android stops the
+              // process before WebView has saved the session cookie.
+              if (pendingLogin) {
+                pendingLogin = false;
+                unawaited(IslandPlatform.instance.flushCookies());
+              }
               _appliedInsets = null;
               _applyInsets();
               if (widget._adapt) unawaited(_injectPhoneLayout());

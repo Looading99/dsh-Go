@@ -20,15 +20,16 @@ import 'draft_store.dart' show draftStoreProvider, sshDraftTarget;
 import 'new_chat_modes.dart' show owedSetupsProvider;
 import 'sessions_state.dart';
 import 'read_list_epoch.dart';
+import 'remote_transport.dart';
 
 export '../remote/link_status.dart' show HostLinkStatus, HostLinkPhase, HostLinkStep, HostLinkError, HostLinkErrorKind;
 export '../remote/ssh/ssh_transport.dart' show PresentedHostKey;
 export '../remote/relay/relay_backend.dart' show RelayHost, RelayTrust, RelayUser;
 export '../remote/ssh/ssh_host_config.dart';
 
-/// The kinds of host the app can talk to: this phone's engine, an SSH or relay (DSH Remote) computer, or
+/// The kinds of host the app can talk to: this phone's engine, an SSH or relay (DSH Remote) computer, a DSH Web server, or
 /// a computer with an agent host of its own, this one or one paired through its gateway.
-enum HostKind { local, ssh, relay, computer }
+enum HostKind { local, ssh, relay, computer, direct }
 
 /// Identifies a host: the on-device engine, a saved SSH host, a relay
 /// (ds-harness-remote) device, or a computer (`this`, or a paired one by its key hash). Equality is by kind + id; [name] is only a
@@ -39,6 +40,8 @@ class HostRef {
   static const local = HostRef._(HostKind.local, 'local');
 
   const HostRef.ssh(String id) : this._(HostKind.ssh, id);
+
+  const HostRef.direct(String id) : this._(HostKind.direct, id);
 
   const HostRef.relay(String id, {String? name}) : this._(HostKind.relay, id, name);
 
@@ -68,6 +71,7 @@ class HostRef {
       return switch (map['kind']) {
         'local' => local,
         'ssh' => HostRef.ssh(id),
+        'direct' => HostRef.direct(id),
         'relay' => HostRef.relay(id, name: name is String ? name : null),
         'computer' => HostRef.computer(id),
         _ => fallback,
@@ -91,6 +95,7 @@ class HostRef {
 String hostLabel(HostKind kind, String? name) => switch (kind) {
   HostKind.local => appL10n.commonThisPhone,
   HostKind.ssh => '${_short(name ?? appL10n.stateSshHost)} · SSH',
+  HostKind.direct => '${_short(name ?? appL10n.commonRemoteHost)} · DSH Web',
   HostKind.relay => appL10n.stateHostRemoteLabel(_short(name ?? appL10n.commonRemoteHost)),
   HostKind.computer => _short(name ?? appL10n.commonRemoteHost),
 };
@@ -730,6 +735,7 @@ final relayBackendProvider = Provider<RelayBackend>((ref) {
     // flutter_webrtc has no HarmonyOS implementation: straight to the relay,
     // not two handshakes that fail on the way there.
     peerConnector: ref.watch(webRtcAvailableProvider) ? flutterPeerConnector : null,
+    loadTransportPreference: () => ref.read(remoteTransportProvider.future),
     loadCompactHistory: () async {
       await history.ready;
       return ref.read(remoteCompactHistoryProvider);

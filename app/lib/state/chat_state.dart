@@ -10,11 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../diagnostics/app_error_log.dart';
 import '../l10n/l10n.dart';
+import '../remote/direct/direct_host.dart';
 import 'agents_state.dart' show hostSessionsProvider, sessionModelRouteProvider;
 import 'attachments.dart';
 import 'chat_error_text.dart';
 import 'connection_state.dart';
 import 'draft_store.dart';
+import 'direct_hosts_state.dart';
 import 'hosts_state.dart';
 import 'models_state.dart';
 import 'notify_state.dart' show appForegroundProvider, callChatProvider, chatAlertsProvider;
@@ -566,7 +568,7 @@ class ChatController extends Notifier<ChatState> {
   Object? _resyncOwner;
   bool _autoApprove = false;
   Set<String> _autoAnswered = const {};
-  ({HostRef host, String? ssh})? _approvalHost;
+  ({HostRef host, String? ssh, DirectHost? direct})? _approvalHost;
   Object _approvalScope = Object();
   late CommandLog _commands = CommandLog();
   _RemoteCompaction? _compaction;
@@ -587,9 +589,9 @@ class ChatController extends Notifier<ChatState> {
 
   static DshClient? _liveClient(AsyncValue<HostConnection?> connection) {
     final conn = connection.value;
-    // While a changed SSH or computer host connects, Riverpod can retain the
+    // While a changed SSH or computer or direct host connects, Riverpod can retain the
     // previous client. Do not replay its pending cards or answer through it.
-    if ((conn?.kind == HostKind.ssh || conn?.kind == HostKind.computer) &&
+    if ((conn?.kind == HostKind.ssh || conn?.kind == HostKind.computer || conn?.kind == HostKind.direct) &&
         (connection.isLoading || connection.hasError)) {
       return null;
     }
@@ -660,7 +662,10 @@ class ChatController extends Notifier<ChatState> {
             }),
           )
         : null;
-    final target = (host: host, ssh: ssh);
+    // A fresh direct sign-in replaces that saved entry, even at the same
+    // URL. A network reconnect keeps it, just as it does for the Host link.
+    final direct = host.kind == HostKind.direct ? ref.watch(directHostProvider(host.id)) : null;
+    final target = (host: host, ssh: ssh, direct: direct);
     if (_approvalHost != target) {
       // A copied session can share its ID and sequence numbers with the old
       // Host. Never merge those logs or offer its prompts for retry here.

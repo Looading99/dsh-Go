@@ -16,6 +16,7 @@ import '../engine_settings/schema_form.dart';
 import '../share_code/profile_share_sheet.dart';
 import '../share_hosted/hosted_links_tile.dart';
 import '../shell/page_frame.dart';
+import 'app_settings_backup_dialog.dart';
 import 'credential_recovery_dialog.dart';
 import 'settings_widgets.dart';
 
@@ -36,6 +37,7 @@ class PrivacyPage extends ConsumerWidget {
           children: [
             const HostedLinksSettingsTile(icon: false),
             SettingsTile(spot: Spots.shareConfig, onTap: () => unawaited(showShareProfileSheet(context))),
+            SettingsTile(spot: Spots.appSettingsBackup, onTap: () => unawaited(showAppSettingsBackup(context, ref))),
           ],
         ),
         if (ref.watch(credentialsUnreadableProvider).value ?? false)

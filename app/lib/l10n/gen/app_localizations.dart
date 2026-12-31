@@ -15134,6 +15134,78 @@ abstract class L10n {
   /// **'没有选择，左滑不会打开'**
   String get hubQuickPanelItemsNone;
 
+  /// No description provided for @hubBackupTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份与恢复应用设置'**
+  String get hubBackupTitle;
+
+  /// No description provided for @hubBackupInfo.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出主题模式、对话字号和输入、显示偏好。文件不含聊天记录、密钥或密码。'**
+  String get hubBackupInfo;
+
+  /// No description provided for @hubBackupSsh.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出时附带 SSH 主机地址'**
+  String get hubBackupSsh;
+
+  /// No description provided for @hubBackupSshHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'主机名、地址和用户名将以明文保存。不会导出信任记录或启动命令。'**
+  String get hubBackupSshHint;
+
+  /// No description provided for @hubBackupOpen.
+  ///
+  /// In zh, this message translates to:
+  /// **'从文件恢复'**
+  String get hubBackupOpen;
+
+  /// No description provided for @hubBackupSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出文件'**
+  String get hubBackupSave;
+
+  /// No description provided for @hubBackupRestore.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复设置'**
+  String get hubBackupRestore;
+
+  /// No description provided for @hubBackupConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'将用备份中的主题模式、字号和对话偏好替换当前设置。'**
+  String get hubBackupConfirm;
+
+  /// No description provided for @hubBackupHosts.
+  ///
+  /// In zh, this message translates to:
+  /// **'下列地址只会添加一次，不会覆盖已有主机。连接新主机时需要重新验证。'**
+  String get hubBackupHosts;
+
+  /// No description provided for @hubBackupSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用设置已恢复'**
+  String get hubBackupSaved;
+
+  /// No description provided for @hubBackupFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能完整恢复设置，请重试。'**
+  String get hubBackupFailed;
+
+  /// No description provided for @hubBackupInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请选择有效的 DSH Go 应用设置备份文件。'**
+  String get hubBackupInvalid;
+
   /// No description provided for @iosSaveToFiles.
   ///
   /// In zh, this message translates to:
@@ -22469,7 +22541,7 @@ abstract class L10n {
   /// No description provided for @remoteSshRequirements.
   ///
   /// In zh, this message translates to:
-  /// **'只需远端开启 SSH；支持仅 Agent（免装 DSH）或完整 DSH'**
+  /// **'只需远端开启 SSH 并安装 DSH'**
   String get remoteSshRequirements;
 
   /// No description provided for @remoteAddSshHost.
@@ -23468,6 +23540,78 @@ abstract class L10n {
   /// **'自动依次尝试 LAN → P2P → TURN → Relay，连接全程端到端加密。'**
   String get remoteNetworkAutomatic;
 
+  /// No description provided for @remoteTransportTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'DSH Remote 连接方式'**
+  String get remoteTransportTitle;
+
+  /// No description provided for @remoteTransportAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动'**
+  String get remoteTransportAuto;
+
+  /// No description provided for @remoteTransportSkipTurn.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过 TURN'**
+  String get remoteTransportSkipTurn;
+
+  /// No description provided for @remoteTransportTurn.
+  ///
+  /// In zh, this message translates to:
+  /// **'TURN 优先'**
+  String get remoteTransportTurn;
+
+  /// No description provided for @remoteTransportRelay.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅 Relay'**
+  String get remoteTransportRelay;
+
+  /// No description provided for @remoteTransportAutoHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'下次连接时自动尝试直连、TURN 和 Relay。'**
+  String get remoteTransportAutoHint;
+
+  /// No description provided for @remoteTransportSkipTurnHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'下次连接先尝试局域网或 P2P 直连，失败直接使用 Relay。'**
+  String get remoteTransportSkipTurnHint;
+
+  /// No description provided for @remoteTransportTurnHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'下次连接跳过直连，按 TURN → Relay 的顺序尝试。'**
+  String get remoteTransportTurnHint;
+
+  /// No description provided for @remoteTransportRelayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'下次连接只使用 Relay 中继。'**
+  String get remoteTransportRelayHint;
+
+  /// No description provided for @remoteCellularRelay.
+  ///
+  /// In zh, this message translates to:
+  /// **'蜂窝网络仅用 Relay'**
+  String get remoteCellularRelay;
+
+  /// No description provided for @remoteCellularRelayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'下次用蜂窝网络连接时跳过直连和 TURN。Wi-Fi 和以太网沿用所选的连接方式。'**
+  String get remoteCellularRelayHint;
+
+  /// No description provided for @remoteNetworkWifiRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'回到与主机相同的 Wi-Fi 后，点「重新连接」可再试直连，当前连接会短暂中断。'**
+  String get remoteNetworkWifiRetry;
+
   /// No description provided for @remoteNetworkCurrentPath.
   ///
   /// In zh, this message translates to:
@@ -24368,6 +24512,72 @@ abstract class L10n {
   /// **'从 SSH 主机到此地址的连接使用 HTTP，登录令牌会发到该地址。仅连接可信网络中的 DSH。'**
   String get remoteDshHostHint;
 
+  /// No description provided for @remoteDirectServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连服务器'**
+  String get remoteDirectServers;
+
+  /// No description provided for @remoteDirectAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加直连服务器'**
+  String get remoteDirectAdd;
+
+  /// No description provided for @remoteDirectIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用已有 DSH Web 的地址和登录令牌，无需 SSH 或中继。'**
+  String get remoteDirectIntro;
+
+  /// No description provided for @remoteDirectAddress.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入 HTTPS 地址，不要包含账号、参数或片段。本机回环也可使用 HTTP。'**
+  String get remoteDirectAddress;
+
+  /// No description provided for @remoteDirectTokenHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只向此地址发送登录令牌，设备仅在安全存储中保留会话。请确认服务器可信。'**
+  String get remoteDirectTokenHint;
+
+  /// No description provided for @remoteDirectExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连会话已失效，请在编辑主机里重新输入登录令牌。'**
+  String get remoteDirectExpired;
+
+  /// No description provided for @remoteDirectRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅删除此设备上的直连配置和登录会话，服务器上的数据不受影响。'**
+  String get remoteDirectRemove;
+
+  /// No description provided for @remoteDirectNative.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连服务器可在原生模式下使用。'**
+  String get remoteDirectNative;
+
+  /// No description provided for @remoteDirectSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录并连接'**
+  String get remoteDirectSave;
+
+  /// No description provided for @remotePasteDshLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'粘贴启动链接'**
+  String get remotePasteDshLink;
+
+  /// No description provided for @remotePasteDshSshError.
+  ///
+  /// In zh, this message translates to:
+  /// **'请粘贴 DSH Web 输出的 HTTP 启动链接。HTTPS 地址可使用直连服务器。'**
+  String get remotePasteDshSshError;
+
   /// No description provided for @remoteManagedRestartConfirm.
   ///
   /// In zh, this message translates to:
@@ -24559,6 +24769,42 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'当前连接不支持远程退出，请从另一台已登录的设备操作。'**
   String get devicesSignOutBlocked;
+
+  /// No description provided for @remoteAttentionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程收件箱'**
+  String get remoteAttentionTitle;
+
+  /// No description provided for @remoteAttentionRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'标为已读'**
+  String get remoteAttentionRead;
+
+  /// No description provided for @remoteAttentionEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前主机没有待处理的对话'**
+  String get remoteAttentionEmpty;
+
+  /// No description provided for @remoteAttentionChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接已变更，请从对话列表重新打开收件箱。'**
+  String get remoteAttentionChanged;
+
+  /// No description provided for @remoteAttentionPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'待处理'**
+  String get remoteAttentionPending;
+
+  /// No description provided for @remoteForumMarkAllRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部已读'**
+  String get remoteForumMarkAllRead;
 
   /// No description provided for @remotePairTitle.
   ///
@@ -25712,6 +25958,12 @@ abstract class L10n {
   /// **'左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口'**
   String get searchKwQuickPanel;
 
+  /// No description provided for @searchKwMoveDevice.
+  ///
+  /// In zh, this message translates to:
+  /// **'换机,换手机,新手机,迁移设备'**
+  String get searchKwMoveDevice;
+
   /// No description provided for @selfUpdateTransport.
   ///
   /// In zh, this message translates to:
@@ -26017,6 +26269,72 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'删掉手机上这条备份及恢复记录？主机上的原对话不会受影响。'**
   String get backupDeleteConfirm;
+
+  /// No description provided for @backupOfflineUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线对话已是最新。'**
+  String get backupOfflineUpdated;
+
+  /// No description provided for @backupNoNewMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选对话的备份已是最新。'**
+  String get backupNoNewMessages;
+
+  /// No description provided for @backupOfflineSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存或更新离线对话'**
+  String get backupOfflineSave;
+
+  /// No description provided for @backupOfflineHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择一条对话，只在本机加密保存提问和回复的文字。电脑关机后也能读，重新连接后可手动更新。'**
+  String get backupOfflineHint;
+
+  /// No description provided for @backupOnlyNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过已备份且没有新消息的对话'**
+  String get backupOnlyNew;
+
+  /// No description provided for @backupOfflineTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线对话'**
+  String get backupOfflineTitle;
+
+  /// No description provided for @backupOfflineDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除本机上的离线副本？主机上的对话会保留。'**
+  String get backupOfflineDelete;
+
+  /// No description provided for @backupOfflineFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取离线副本，请连回原主机更新。'**
+  String get backupOfflineFailed;
+
+  /// No description provided for @backupOfflineSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索提问和回复'**
+  String get backupOfflineSearch;
+
+  /// No description provided for @backupOfflineNoMatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的消息'**
+  String get backupOfflineNoMatch;
+
+  /// No description provided for @backupOfflineAssistant.
+  ///
+  /// In zh, this message translates to:
+  /// **'助手'**
+  String get backupOfflineAssistant;
 
   /// No description provided for @shellDeletePermanently.
   ///

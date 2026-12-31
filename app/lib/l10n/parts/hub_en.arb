@@ -157,5 +157,17 @@
   "hubQuickPanelSwipe": "Open with a left swipe",
   "hubQuickPanelSwipeHint": "Swipe right to left over the chat. Code blocks, tables and other content that scrolls sideways aren’t affected.",
   "hubQuickPanelItems": "What it lists",
-  "hubQuickPanelItemsNone": "Nothing chosen: a left swipe won't open it"
+  "hubQuickPanelItemsNone": "Nothing chosen: a left swipe won't open it",
+  "hubBackupTitle": "Back up and restore app settings",
+  "hubBackupInfo": "Export theme mode, chat text size, input and display preferences. Chats, keys and passwords are left out.",
+  "hubBackupSsh": "Include SSH addresses in export",
+  "hubBackupSshHint": "Host names, addresses and usernames are saved as plain text. Trust records and startup commands are left out.",
+  "hubBackupOpen": "Restore from file",
+  "hubBackupSave": "Export file",
+  "hubBackupRestore": "Restore settings",
+  "hubBackupConfirm": "Replace your current theme mode, text size and chat preferences with those in this backup.",
+  "hubBackupHosts": "Only new addresses will be added. Existing hosts are kept. Verify each new host when connecting.",
+  "hubBackupSaved": "App settings restored",
+  "hubBackupFailed": "Some settings could not be restored. Try again.",
+  "hubBackupInvalid": "Choose a valid DSH Go app settings backup."
 }

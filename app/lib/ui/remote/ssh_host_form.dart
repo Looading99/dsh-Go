@@ -24,6 +24,7 @@ import '../theme/theme.dart';
 import 'host_key_dialog.dart';
 import 'host_removal.dart';
 import 'link_progress.dart';
+import 'paste_dsh_link.dart';
 import '../common/discard_guard.dart';
 import '../common/smooth_size.dart';
 import '../common/brief_notice.dart';
@@ -87,6 +88,7 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   String? _savedPrivateKey;
   String? _savedPassphrase;
   String? _savedAttachToken;
+  _AttachDestination? _pastedFor;
   bool _clearSavedPrivateKey = false;
   bool _clearSavedPassphrase = false;
 
@@ -212,6 +214,8 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
     // The pinned key only shows while the address it belongs to is entered.
     _host.addListener(_onAddress);
     _port.addListener(_onAddress);
+    _remoteHost.addListener(_onAddress);
+    _remotePort.addListener(_onAddress);
   }
 
   bool get _keyMatches => _keyFingerprint != null && _keyFor == '${_host.text.trim()}:${_port.text.trim()}';
@@ -219,6 +223,14 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
 
   void _onAddress() {
     if (_keyMatches != _lastKeyMatches) setState(() => _lastKeyMatches = _keyMatches);
+    final pasted = _pastedFor;
+    if (pasted == null) return;
+    final current = _attachDestination;
+    if (pasted.host != current.host || pasted.port != current.port || pasted.ssh != null && pasted.ssh != current.ssh) {
+      _pastedFor = null;
+      _attachToken.clear();
+      setState(() => _testStatus = null);
+    }
   }
 
   Future<void> _reenterSecrets() async {
@@ -347,6 +359,9 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
       });
       return null;
     }
+    // A link can be pasted before filling in SSH. Bind that first destination
+    // once the completed form is used, not on the first character typed.
+    if (_pastedFor != null) _pastedFor = _attachDestination;
     final keyValid = _keyFor == '$host:$port';
     return SshHostConfig(
       id: _id,
@@ -1018,6 +1033,32 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                         key: _fieldKeys[_F.attachToken],
                         error: _errors[_F.attachToken],
                         label: l10n.remoteDshToken,
+                        trailing: _useTokenFile
+                            ? null
+                            : PasteDshLink(
+                                onPaste: (link) {
+                                  final url = link?.baseUri;
+                                  if (link == null ||
+                                      url == null ||
+                                      url.scheme != 'http' ||
+                                      url.host.isEmpty ||
+                                      url.path.isNotEmpty) {
+                                    setState(() => _errors = {..._errors, _F.attachToken: l10n.remotePasteDshSshError});
+                                    return;
+                                  }
+                                  setState(() {
+                                    _remoteHost.text = url.host;
+                                    _remotePort.text = url.port.toString();
+                                    _attachToken.text = link.token;
+                                    _pastedFor = _attachDestination;
+                                    _testStatus = null;
+                                    _errors = {..._errors}
+                                      ..remove(_F.remoteHost)
+                                      ..remove(_F.remotePort)
+                                      ..remove(_F.attachToken);
+                                  });
+                                },
+                              ),
                         helper: _useTokenFile
                             ? l10n.remoteTokenFileHelp
                             : _hasSavedAttachToken && _attachToken.text.trim().isEmpty
@@ -1056,7 +1097,10 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                                 autocorrect: false,
                                 enableSuggestions: false,
                                 enableIMEPersonalizedLearning: false,
-                                onChanged: (_) => _editedSecret(_F.attachToken, _hasSavedAttachToken),
+                                onChanged: (_) {
+                                  _pastedFor = null;
+                                  _editedSecret(_F.attachToken, _hasSavedAttachToken);
+                                },
                               ),
                           ],
                         ),

@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../remote/direct/direct_host.dart';
 import '../../remote/relay/relay_backend.dart' show RelayHostRemovalBackend;
 import '../../state/computers_state.dart';
 import '../../state/connection_state.dart';
+import '../../state/direct_hosts_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/unified_hosts.dart';
 import '../common/app_dialog.dart';
@@ -88,12 +90,13 @@ class HostSheet extends ConsumerWidget {
     final canRetry = watchHostRetry(ref, active);
     watchRelayPresence(context, ref);
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
+    final direct = ref.watch(directHostsProvider).value ?? const <DirectHost>[];
     final computers = ref.watch(computersProvider.select((s) => s.computers));
     final onThisComputer = ref.watch(thisHostPlaceProvider) != null;
     final account = ref.watch(relayAccountProvider).value;
     final relayHosts = account?.signedIn == true ? account!.hosts : const <RelayHost>[];
     final unmergedRelays = unmergedRelayHosts(relayHosts, computers);
-    final noHosts = ssh.isEmpty && unmergedRelays.isEmpty && computers.isEmpty;
+    final noHosts = ssh.isEmpty && direct.isEmpty && unmergedRelays.isEmpty && computers.isEmpty;
     final canRemove = ref.watch(relayBackendProvider) is RelayHostRemovalBackend;
 
     Future<void> pick(HostRef host) async {
@@ -178,6 +181,14 @@ class HostSheet extends ConsumerWidget {
                       active: active == HostRef.ssh(h.id),
                       onTap: () => pick(HostRef.ssh(h.id)),
                       onLongPress: () => deleteSsh(h),
+                    ),
+                  for (final h in direct)
+                    _HostRow(
+                      host: HostRef.direct(h.id),
+                      title: h.name,
+                      subtitle: h.url.toString(),
+                      active: active == HostRef.direct(h.id),
+                      onTap: () => pick(HostRef.direct(h.id)),
                     ),
                   for (final h in unmergedRelays)
                     _HostRow(
