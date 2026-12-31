@@ -194,5 +194,6 @@
   "plugslotsPlaceElsewhere": "Elsewhere",
   "plugslotsPlaceUnknown": "Its web interface",
   "plugslotsChatEntry": "Plugins",
-  "plugslotsChatWebFrom": "Web plugins · {names}"
+  "plugslotsChatWebFrom": "Web plugins · {names}",
+  "plugslotsDraftPreserved": "Kept your current draft without replacing it."
 }

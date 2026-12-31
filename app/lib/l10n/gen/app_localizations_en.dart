@@ -12123,6 +12123,9 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get plugslotsDraftPreserved => 'Kept your current draft without replacing it.';
+
+  @override
   String get plugViewInvalid => 'Plugin view has an error';
 
   @override

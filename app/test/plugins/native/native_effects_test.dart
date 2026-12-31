@@ -105,6 +105,41 @@ void main() {
     });
   });
 
+  test('replace needs the whole draft and refuses to truncate it', () {
+    final issues = <NativeIssue>[];
+    final effects = parse([
+      {'replace': 'new draft'},
+      {'type': 'replace', 'text': 'typed'},
+      {'replace': 'x' * 2001},
+      {'replace': '   '},
+    ], issues);
+    expect(effects.map((e) => e.runtimeType), [ReplaceEffect, ReplaceEffect]);
+    expect((effects.first as ReplaceEffect).text, 'new draft');
+    expect(issues.map((i) => i.pointer), ['/effects/2/text', '/effects/3/text']);
+  });
+
+  test('open(session) accepts a positive turn instead of a messageId', () {
+    Map<String, Object?> session(Object? turn, {Object? messageId = 'absent'}) => {
+      'type': 'open',
+      'page': 'session',
+      'params': {
+        'sessionId': 's1',
+        'turn': ?turn,
+        if (messageId != 'absent') 'messageId': messageId,
+      },
+    };
+    final issues = <NativeIssue>[];
+    final effects = parse([session(3)], issues);
+    expect(effects.single, isA<OpenEffect>());
+    expect((effects.single as OpenEffect).params, {'sessionId': 's1', 'turn': 3});
+    expect(issues, isEmpty);
+    for (final raw in [session(0), session(-1), session(1.5), session('3'), session(3, messageId: 'm1')]) {
+      final bad = <NativeIssue>[];
+      expect(parse([raw], bad), isEmpty);
+      expect(bad.single.code, 'bad-effect');
+    }
+  });
+
   group('3 s window', () {
     final tap = DateTime(2026, 10, 25, 12);
     final all = <NativeEffect>[

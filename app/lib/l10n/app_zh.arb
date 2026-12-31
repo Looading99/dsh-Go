@@ -7276,6 +7276,7 @@
       }
     }
   },
+  "plugslotsDraftPreserved": "草稿未替换，已保留当前文字。",
   "plugViewInvalid": "插件界面有误",
   "plugViewEmpty": "暂无数据",
   "plugViewImageUnavailable": "图片无法显示",

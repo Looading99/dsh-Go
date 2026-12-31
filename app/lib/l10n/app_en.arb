@@ -3514,6 +3514,7 @@
   "plugslotsPlaceUnknown": "Its web interface",
   "plugslotsChatEntry": "Plugins",
   "plugslotsChatWebFrom": "Web plugins · {names}",
+  "plugslotsDraftPreserved": "Kept your current draft without replacing it.",
   "plugViewInvalid": "Plugin view has an error",
   "plugViewEmpty": "No data yet",
   "plugViewImageUnavailable": "Can’t display image",

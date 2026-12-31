@@ -21176,6 +21176,12 @@ abstract class L10n {
   /// **'网页插件 · {names}'**
   String plugslotsChatWebFrom(String names);
 
+  /// No description provided for @plugslotsDraftPreserved.
+  ///
+  /// In zh, this message translates to:
+  /// **'草稿未替换，已保留当前文字。'**
+  String get plugslotsDraftPreserved;
+
   /// No description provided for @plugViewInvalid.
   ///
   /// In zh, this message translates to:

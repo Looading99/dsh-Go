@@ -34,6 +34,39 @@ void main() {
     expect(usage.declared, {NativeSurface.composerStrip, NativeSurface.panel});
   });
 
+  test('status lines keep their segments, ring progress and tone', () {
+    final c = nativeContributionsFrom(
+      contributions([
+        plugin(
+          'ring',
+          strip: [
+            {'id': 'cost', 'shape': 'ring', 'progress': 0.62, 'tone': 'good', 'text': '¥0.66'},
+          ],
+        ),
+        plugin(
+          'split',
+          strip: [
+            {
+              'id': 'line',
+              'text': '余额 · 22:30',
+              'segments': [
+                {'text': '余额'},
+                {'text': '22:30', 'align': 'right', 'tone': 'warn'},
+              ],
+            },
+          ],
+        ),
+      ]),
+    );
+    final ring = c.plugin('ring')!.strips.single;
+    expect(ring.ringProgress, 0.62);
+    expect(ring.tone, 'good');
+    expect(ring.text, '¥0.66');
+    final split = c.plugin('split')!.strips.single;
+    expect(split.segments.map((s) => (s.text, s.align, s.tone)), [('余额', null, null), ('22:30', 'right', 'warn')]);
+    expect(NativeLimits.stripTextMax, 60);
+  });
+
   test('entries that are not ready, over the limits, or nowhere to go are left out', () {
     final c = nativeContributionsFrom(
       contributions([

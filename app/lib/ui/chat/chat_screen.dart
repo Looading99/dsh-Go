@@ -2241,7 +2241,17 @@ class _ChatComposerHost implements NativeAttachmentComposerHost, NativeBackendCo
   String get draft => _state._input.text;
 
   @override
+  bool get draftIsCurrent =>
+      _state.mounted && _state._draftStore.matches(_state._draftKey, _state._input.text, _state._drafts);
+
+  @override
   void insert(String text) => _state._insertText(text);
+
+  @override
+  void replaceDraft(String text) {
+    _state._input.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    _state._focus.requestFocus();
+  }
 
   @override
   void attach(List<DraftAttachment> drafts) => _state._addPluginDrafts(drafts);

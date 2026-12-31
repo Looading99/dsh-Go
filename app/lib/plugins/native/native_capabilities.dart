@@ -643,6 +643,7 @@ final nativeCapabilityDiscoveryProvider = FutureProvider.autoDispose<void>((ref)
     if (isV15Bridge || declarations.contains('before-send')) 'before-send',
     if (isV15Bridge || declarations.contains('attach')) 'attach',
     if (isV15Bridge || hasV15Decl || hasV15Surface) ...const ['prompt', 'open-params'],
+    if (plugins.any((p) => p.wantsDraft)) 'draft.replace',
   };
   ref.read(nativeFeatureStateProvider.notifier).setFeatures(features);
 });

@@ -11542,6 +11542,9 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get plugslotsDraftPreserved => '草稿未替换，已保留当前文字。';
+
+  @override
   String get plugViewInvalid => '插件界面有误';
 
   @override

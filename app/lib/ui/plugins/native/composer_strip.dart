@@ -5,7 +5,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show DshGoScope;
+import 'package:dsh_client/dsh_client.dart' show DshGoScope, DshGoStrip, DshGoStripSegment;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,9 +53,11 @@ class ComposerStrip extends ConsumerWidget {
     required this.package,
     required this.title,
     required this.text,
+    this.segments = const [],
     this.icon,
     this.avatar,
     this.tone,
+    this.ringProgress,
     this.onTap,
   });
 
@@ -64,6 +66,7 @@ class ComposerStrip extends ConsumerWidget {
   /// The plugin's name (read out, and the mark's letter).
   final String title;
   final String text;
+  final List<DshGoStripSegment> segments;
 
   /// An IconName (the line's, else the plugin's); unknown or none draws the
   /// plugin's own avatar.
@@ -74,6 +77,7 @@ class ComposerStrip extends ConsumerWidget {
 
   /// `good` · `warn` · `bad` · `info` · `muted` (the default).
   final String? tone;
+  final double? ringProgress;
   final VoidCallback? onTap;
 
   @override
@@ -81,10 +85,110 @@ class ComposerStrip extends ConsumerWidget {
     final theme = Theme.of(context);
     final dsh = DshColors.of(context);
     final glyph = nativeIcon(icon);
-    final color = nativeToneColor(dsh, tone) ?? theme.colorScheme.onSurface;
+    final style = AppType.tabular(theme.textTheme.labelMedium!.copyWith(fontWeight: FontWeight.w500));
+    Widget label(String value, {String? partTone, TextAlign? align}) => Text(
+      value,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      textAlign: align,
+      style: style.copyWith(color: nativeToneColor(dsh, partTone ?? tone) ?? theme.colorScheme.onSurface),
+    );
+    Widget segment(int index, TextAlign fallback) {
+      final part = segments[index];
+      return label(
+        part.text,
+        partTone: part.tone,
+        align: switch (part.align) {
+          'left' => TextAlign.left,
+          'center' => TextAlign.center,
+          'right' => TextAlign.right,
+          _ => fallback,
+        },
+      );
+    }
+
+    Widget split(BuildContext context, BoxConstraints size) {
+      final three = segments.length == 3;
+      // Reserve the trailing value's natural width first. Even a very long
+      // value leaves room for a label, without measuring text twice.
+      return Row(
+        children: [
+          Expanded(
+            child: Padding(padding: const EdgeInsets.only(right: 6), child: segment(0, TextAlign.left)),
+          ),
+          if (three)
+            Expanded(
+              child: Padding(padding: const EdgeInsets.only(right: 6), child: segment(1, TextAlign.center)),
+            ),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: size.maxWidth * (three ? 0.45 : 0.6)),
+            child: segment(segments.length - 1, TextAlign.right),
+          ),
+        ],
+      );
+    }
+
+    if (ringProgress case final progress?) {
+      final ink = nativeToneColor(dsh, tone) ?? theme.colorScheme.primary;
+      final percent = '${(progress * 100).round()}%';
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: 1,
+        child: Tooltip(
+          message: '$title · $text · $percent',
+          excludeFromSemantics: true,
+          child: Semantics(
+            label: '$title $text',
+            value: percent,
+            button: onTap != null,
+            onTap: onTap,
+            excludeSemantics: true,
+            child: GlassSurface(
+              tier: GlassTier.chrome,
+              stadium: true,
+              style: ref.watch(operatingSystemProvider) == 'android'
+                  ? DshSurfaces.of(context).chrome.copyWith(blurSigma: 0)
+                  : null,
+              onTap: onTap,
+              child: SizedBox.square(
+                key: const ValueKey('strip-ring'),
+                dimension: 52,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 3,
+                          color: ink,
+                          backgroundColor: ink.withValues(alpha: .15),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppType.tabular(theme.textTheme.labelSmall!.copyWith(color: ink)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: onTap != null,
       label: '$title $text',
+      onTap: onTap,
       excludeSemantics: true,
       child: GlassSurface(
         tier: GlassTier.chrome,
@@ -109,20 +213,11 @@ class ComposerStrip extends ConsumerWidget {
                 ),
                 const SizedBox(width: StripMetrics.iconGap),
                 Expanded(
-                  child: AnimatedSwitcher(
-                    duration: AppMotion.of(context, AppMotion.quick),
-                    layoutBuilder: (current, previous) =>
-                        Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
-                    child: Text(
-                      text,
-                      key: ValueKey(text),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppType.tabular(
-                        theme.textTheme.labelMedium!.copyWith(color: color, fontWeight: FontWeight.w500),
-                      ),
-                    ),
+                  child: Tooltip(
+                    message: text,
+                    excludeFromSemantics: true,
+                    // Refresh live counts in place.
+                    child: segments.isEmpty ? label(text) : LayoutBuilder(builder: split),
                   ),
                 ),
               ],
@@ -134,22 +229,38 @@ class ComposerStrip extends ConsumerWidget {
   }
 }
 
-/// What [strip] shows now: the plugin's data (`{text, icon, tone}`), else
-/// its static text; the text cut to 24 characters, empty when there is
-/// nothing to say.
-({String text, String? icon, String? tone}) nativeStripLine(NativeStrip strip, NativeSurfaceState state) {
+typedef NativeStripLine = ({
+  NativeStrip strip,
+  String text,
+  List<DshGoStripSegment> segments,
+  String? icon,
+  String? tone,
+  double? ringProgress,
+});
+
+/// A live frame replaces the entire static line, even if it switches from
+/// multiple segments to plain text. Keep the combined label accessible.
+NativeStripLine nativeStripLine(NativeStrip strip, NativeSurfaceState state) {
   final data = state.data;
   final map = data is Map ? data : null;
+  final progress = map?['progress'];
   final raw = map == null ? strip.text : (map['text'] is String ? map['text'] as String : null);
-  final text = (raw ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
-  final runes = text.runes.toList();
-  final cut = runes.length <= NativeLimits.stripTextMax
-      ? text
-      : '${String.fromCharCodes(runes.take(NativeLimits.stripTextMax - 1))}…';
+  final parts = map == null ? strip.segments : DshGoStrip.parseSegments(map['segments']);
+  final split = parts.isNotEmpty && parts.fold<int>(0, (n, p) => n + p.text.runes.length) <= NativeLimits.stripTextMax;
+  final value = split || raw == null ? parts.map((p) => p.text).join(' · ') : raw;
+  var text = value.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (!split && text.runes.length > NativeLimits.stripTextMax) {
+    text = '${String.fromCharCodes(text.runes.take(NativeLimits.stripTextMax - 1))}…';
+  }
   return (
-    text: cut,
+    strip: strip,
+    text: text,
+    segments: split ? parts : const <DshGoStripSegment>[],
     icon: map?['icon'] is String ? map!['icon'] as String : strip.icon,
-    tone: map?['tone'] is String ? map!['tone'] as String : null,
+    tone: map?['tone'] is String ? map!['tone'] as String : strip.tone,
+    ringProgress: strip.ringProgress != null && progress is num && progress >= 0 && progress <= 1
+        ? progress.toDouble()
+        : strip.ringProgress,
   );
 }
 
@@ -181,7 +292,7 @@ class _ComposerStripSlotState extends ConsumerState<ComposerStripSlot> with Widg
   }
 
   /// The last line shown: it stays while the strip sinks.
-  ({NativeStrip strip, String text, String? icon, String? tone})? _last;
+  NativeStripLine? _last;
 
   @override
   void initState() {
@@ -250,7 +361,7 @@ class _ComposerStripSlotState extends ConsumerState<ComposerStripSlot> with Widg
     final scope = DshGoScope(sessionId: widget.sessionId);
     // Every line is live (one subscription each); the ones with something
     // to say take turns.
-    final ready = <({NativeStrip strip, String text, String? icon, String? tone})>[];
+    final ready = <NativeStripLine>[];
     for (final strip in strips) {
       final state = ref.watch(
         nativeSurfaceProvider(
@@ -264,7 +375,7 @@ class _ComposerStripSlotState extends ConsumerState<ComposerStripSlot> with Widg
         ),
       );
       final line = nativeStripLine(strip, state);
-      if (line.text.isNotEmpty) ready.add((strip: strip, text: line.text, icon: line.icon, tone: line.tone));
+      if (line.text.isNotEmpty) ready.add(line);
     }
     _schedule(ready.length);
     final shown = ready.isEmpty ? null : ready[_index % ready.length];
@@ -289,7 +400,9 @@ class _ComposerStripSlotState extends ConsumerState<ComposerStripSlot> with Widg
               icon: last.icon ?? plugin?.icon,
               avatar: bundle?.meta?.icon,
               tone: last.tone,
+              ringProgress: last.ringProgress,
               text: last.text,
+              segments: last.segments,
               onTap: opens || last.strip.tappable ? () => _tap(last.strip) : null,
             ),
           ),
