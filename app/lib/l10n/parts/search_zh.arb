@@ -90,5 +90,9 @@
   "searchKwWebBusySend": "发送,排队,插话,AI 工作时",
   "searchKwPluginsMarket": "插件市场,安装插件,市场,获取插件",
   "searchKwQuickPanel": "左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口",
-  "searchKwMoveDevice": "换机,换手机,新手机,迁移设备"
+  "searchKwMoveDevice": "换机,换手机,新手机,迁移设备",
+  "searchKwHideReplyFork": "隐藏分叉,分支对话,回复按钮,更多菜单,fork",
+  "searchKwHideReplyRegenerate": "隐藏重新回答,重新生成,重试,回复按钮,更多菜单",
+  "searchKwContributors": "作者,开发者,致谢,GitHub",
+  "searchClearHistory": "清空搜索记录"
 }

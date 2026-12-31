@@ -386,5 +386,11 @@
   "enginePersonaSuffix": "Persona suffix",
   "enginePersonaFooter": "Added at the very start and end of the system prompt, from the next turn. Double braces reference a variable; a misspelt one fails the turn.",
   "engineActionCards": "Personalized recommendations",
-  "engineActionCardsHint": "Cards below answers"
+  "engineActionCardsHint": "Cards below answers",
+  "engineAccountAppearance": "Local profile picture and nickname",
+  "engineAccountNickname": "Nickname",
+  "engineAccountAppearanceHint": "Only shown on this device. Your DeepSeek account stays unchanged. Clear the nickname to restore the original name.",
+  "agentCustomAvatarPick": "Choose avatar (this device only)",
+  "agentCustomAvatarReset": "Restore default avatar",
+  "agentCustomAvatarFailed": "Couldn’t update the avatar. Try again."
 }

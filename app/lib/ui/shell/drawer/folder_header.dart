@@ -2,9 +2,11 @@
 // members it reveals.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../state/drawer_view_state.dart';
+import '../../../state/quick_panel_state.dart';
 import '../../common/expand_reveal.dart';
 import '../../common/pressable.dart';
 import '../../theme/app_icons.dart';
@@ -15,7 +17,7 @@ import 'session_tile.dart';
 /// A folder's row: the mark on the 20 line, the name, the member count and a
 /// chevron that turns as the folder opens. Same 44 height and 10 edges as a
 /// conversation row. Tap: open or close. Long press: the folder's actions.
-class DrawerFolderHeader extends StatelessWidget {
+class DrawerFolderHeader extends ConsumerWidget {
   const DrawerFolderHeader({
     super.key,
     required this.folder,
@@ -36,10 +38,11 @@ class DrawerFolderHeader extends StatelessWidget {
   static const chevronNudge = 4.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
+    final small = ref.watch(quickPanelProvider.select((prefs) => prefs.smallGroupIcons));
     final open = !folder.collapsed;
     return Semantics(
       button: true,
@@ -66,7 +69,10 @@ class DrawerFolderHeader extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
                   children: [
-                    FolderMarkGlyph.of(folder, size: mark),
+                    SizedBox.square(
+                      dimension: mark,
+                      child: Center(child: FolderMarkGlyph.of(folder, size: small ? 16 : mark)),
+                    ),
                     const SizedBox(width: SessionTile.folderIndent - mark),
                     Expanded(
                       child: Text(

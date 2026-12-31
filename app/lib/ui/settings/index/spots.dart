@@ -684,11 +684,41 @@ abstract final class Spots {
     title: (l) => l.chatFoldLongMessages,
     keywords: (l) => l.chatFoldLongMessagesHint,
   );
+  static final showMessageTimes = SettingSpot(
+    'show-message-times',
+    page: SettingsPageId.interface,
+    title: (l) => l.chatShowMessageTimes,
+    keywords: (l) => l.chatShowMessageTimesHint,
+  );
   static final queueDuringTurn = SettingSpot(
     'queue-during-turn',
     page: SettingsPageId.interface,
     title: (l) => l.hubQueueDuringTurn,
     keywords: (l) => l.hubQueueDuringTurnHint,
+  );
+  static final hideReplyFork = SettingSpot(
+    'hide-reply-fork',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubHideReplyFork,
+    keywords: (l) => l.searchKwHideReplyFork,
+  );
+  static final hideReplyRegenerate = SettingSpot(
+    'hide-reply-regenerate',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubHideReplyRegenerate,
+    keywords: (l) => l.searchKwHideReplyRegenerate,
+  );
+  static final compactColumns = SettingSpot(
+    'compact-columns',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubCompactColumns,
+    keywords: (l) => l.hubCompactColumnsHint,
+  );
+  static final detailPanelStart = SettingSpot(
+    'detail-panel-start',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubDetailPanelStart,
+    keywords: (l) => l.hubDetailPanelStartHint,
   );
   static final feelHaptics = SettingSpot(
     'feel-haptics',
@@ -696,11 +726,23 @@ abstract final class Spots {
     title: (l) => l.feelHaptics,
     keywords: (l) => l.searchKwFeelHaptics,
   );
+  static final feelTouchStrength = SettingSpot(
+    'feel-touch-strength',
+    page: SettingsPageId.interface,
+    title: (l) => l.feelTouchStrength,
+    keywords: (l) => l.searchKwFeelHaptics,
+  );
   static final feelStreamHaptics = SettingSpot(
     'feel-stream-haptics',
     page: SettingsPageId.interface,
     title: (l) => l.feelStreamHaptics,
     keywords: (l) => l.searchKwFeelHaptics,
+  );
+  static final feelLaunchHaptics = SettingSpot(
+    'feel-launch-haptics',
+    page: SettingsPageId.interface,
+    title: (l) => l.feelLaunchHaptics,
+    keywords: (l) => l.searchKwFeelLaunchHaptics,
   );
   // HarmonyOS has no player for them yet (lib/feel/feel.dart).
   static final feelSounds = SettingSpot(
@@ -724,6 +766,18 @@ abstract final class Spots {
     page: SettingsPageId.interface,
     title: (l) => l.hubQuickPanel,
     keywords: (l) => l.searchKwQuickPanel,
+  );
+  static final drawerFeaturesButton = SettingSpot(
+    'drawer-features-button',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubDrawerFeaturesButton,
+    keywords: (l) => l.shellChatList,
+  );
+  static final drawerSmallGroupIcons = SettingSpot(
+    'drawer-small-group-icons',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubDrawerSmallGroupIcons,
+    keywords: (l) => '${l.shellChatList} ${l.hubDrawerSmallGroupIconsHint}',
   );
   static final tableTint = SettingSpot(
     'table-tint',
@@ -783,6 +837,13 @@ abstract final class Spots {
     title: (l) => l.performanceRefresh,
     keywords: (l) => l.searchKwRefreshRate,
     iosLacks: true,
+  );
+  static final keepScreenOn = SettingSpot(
+    'keep-screen-on',
+    page: SettingsPageId.performance,
+    title: (l) => l.performanceKeepScreenOn,
+    keywords: (l) => l.performanceKeepScreenOnHint,
+    androidOnly: true,
   );
   static final blur = SettingSpot(
     'blur',
@@ -884,6 +945,20 @@ abstract final class Spots {
     page: SettingsPageId.privacy,
     title: (l) => l.hubBackupTitle,
     keywords: (l) => '${l.hubBackupOpen},${l.hubBackupSave},${l.hubBackupSsh},JSON,${l.searchKwMoveDevice}',
+  );
+  static final recentsTask = SettingSpot(
+    'recents-task',
+    page: SettingsPageId.background,
+    title: (l) => l.hubRecentsTask,
+    keywords: (l) => l.hubRecentsTaskHint,
+    androidOnly: true,
+  );
+  static final recentsPreview = SettingSpot(
+    'recents-preview',
+    page: SettingsPageId.privacy,
+    title: (l) => l.hubRecentsPreview,
+    keywords: (l) => l.hubRecentsPreviewHint,
+    androidOnly: true,
   );
 
   static final shareConfig = SettingSpot(
@@ -1008,6 +1083,18 @@ abstract final class Spots {
     title: (l) => l.updateAutoCheck,
     keywords: (l) => l.searchKwUpdateAuto,
   );
+  static final contributors = SettingSpot(
+    'about-contributors',
+    page: SettingsPageId.about,
+    title: (l) => l.hubAboutContributors,
+    keywords: (l) => l.searchKwContributors,
+  );
+  static final projectLicense = SettingSpot(
+    'about-project-license',
+    page: SettingsPageId.about,
+    title: (l) => l.hubAboutProjectLicense,
+    keywords: (_) => 'AGPL,MIT,SDK',
+  );
   static final licenses = SettingSpot(
     'licenses',
     page: SettingsPageId.about,
@@ -1034,14 +1121,23 @@ final _rows = <SettingSpot>[
   Spots.launchScreen,
   Spots.wallpaper,
   Spots.uiMode,
+  Spots.compactColumns,
+  Spots.detailPanelStart,
   Spots.hardwareEnterSends,
   Spots.foldAfterLines,
+  Spots.showMessageTimes,
   Spots.queueDuringTurn,
+  Spots.hideReplyFork,
+  Spots.hideReplyRegenerate,
   Spots.feelHaptics,
+  Spots.feelTouchStrength,
   Spots.feelStreamHaptics,
+  Spots.feelLaunchHaptics,
   Spots.feelSounds,
   Spots.feelLaunchSound,
   Spots.quickPanel,
+  Spots.drawerFeaturesButton,
+  Spots.drawerSmallGroupIcons,
   Spots.tableTint,
   Spots.webApp,
   Spots.openWeb,
@@ -1050,6 +1146,7 @@ final _rows = <SettingSpot>[
   Spots.webCollapse,
   Spots.webBusySend,
   Spots.refreshRate,
+  Spots.keepScreenOn,
   Spots.blur,
   Spots.animations,
   Spots.fluidMotion,
@@ -1066,6 +1163,8 @@ final _rows = <SettingSpot>[
   Spots.notifySystem,
   Spots.shareConfig,
   Spots.appSettingsBackup,
+  Spots.recentsTask,
+  Spots.recentsPreview,
   Spots.chatLogUpload,
   Spots.pairComputer,
   Spots.addSshHost,
@@ -1082,5 +1181,7 @@ final _rows = <SettingSpot>[
   Spots.version,
   Spots.updateCheck,
   Spots.updateAuto,
+  Spots.contributors,
+  Spots.projectLicense,
   Spots.licenses,
 ];

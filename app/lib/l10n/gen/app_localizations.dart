@@ -8372,6 +8372,18 @@ abstract class L10n {
   /// **'应用补丁'**
   String get chatApplyPatch;
 
+  /// No description provided for @chatShowMessageTimes.
+  ///
+  /// In zh, this message translates to:
+  /// **'始终显示消息时间'**
+  String get chatShowMessageTimes;
+
+  /// No description provided for @chatShowMessageTimesHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。'**
+  String get chatShowMessageTimesHint;
+
   /// No description provided for @chatResumeQueue.
   ///
   /// In zh, this message translates to:
@@ -11612,6 +11624,42 @@ abstract class L10n {
   /// **'回答下方给出推荐卡片'**
   String get engineActionCardsHint;
 
+  /// No description provided for @engineAccountAppearance.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机头像与昵称'**
+  String get engineAccountAppearance;
+
+  /// No description provided for @engineAccountNickname.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称'**
+  String get engineAccountNickname;
+
+  /// No description provided for @engineAccountAppearanceHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅在这台设备上显示，不会同步到 DeepSeek 账号。清空昵称可恢复原名。'**
+  String get engineAccountAppearanceHint;
+
+  /// No description provided for @agentCustomAvatarPick.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择头像（仅本机）'**
+  String get agentCustomAvatarPick;
+
+  /// No description provided for @agentCustomAvatarReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认头像'**
+  String get agentCustomAvatarReset;
+
+  /// No description provided for @agentCustomAvatarFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'没能更新头像，请重试。'**
+  String get agentCustomAvatarFailed;
+
   /// No description provided for @featuresCordisSubtitle.
   ///
   /// In zh, this message translates to:
@@ -13946,6 +13994,54 @@ abstract class L10n {
   /// **'启动音,开机音,启动音效,启动动画,开屏,launch sound'**
   String get searchKwFeelLaunchSound;
 
+  /// No description provided for @feelTouchStrength.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击触感强度'**
+  String get feelTouchStrength;
+
+  /// No description provided for @feelTouchStrengthHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'再次点按已选档位可试震。实际强度取决于设备。'**
+  String get feelTouchStrengthHint;
+
+  /// No description provided for @feelTouchLight.
+  ///
+  /// In zh, this message translates to:
+  /// **'轻'**
+  String get feelTouchLight;
+
+  /// No description provided for @feelTouchStandard.
+  ///
+  /// In zh, this message translates to:
+  /// **'标准'**
+  String get feelTouchStandard;
+
+  /// No description provided for @feelTouchStrong.
+  ///
+  /// In zh, this message translates to:
+  /// **'强'**
+  String get feelTouchStrong;
+
+  /// No description provided for @feelLaunchHaptics.
+  ///
+  /// In zh, this message translates to:
+  /// **'开屏震动'**
+  String get feelLaunchHaptics;
+
+  /// No description provided for @feelLaunchHapticsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认启动动画播放时轻震，不影响启动音'**
+  String get feelLaunchHapticsHint;
+
+  /// No description provided for @searchKwFeelLaunchHaptics.
+  ///
+  /// In zh, this message translates to:
+  /// **'开屏,震动,振动,启动震动,启动振动,开屏动画,触感'**
+  String get searchKwFeelLaunchHaptics;
+
   /// No description provided for @fileImageName.
   ///
   /// In zh, this message translates to:
@@ -15374,6 +15470,102 @@ abstract class L10n {
   /// **'隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。'**
   String get hubRecentsTaskHint;
 
+  /// No description provided for @themeFontBudget.
+  ///
+  /// In zh, this message translates to:
+  /// **'字体和图片合计最多 32 MiB。同一份字体用于多处只计一次。'**
+  String get themeFontBudget;
+
+  /// No description provided for @themeApplyFontToUiAndTavern.
+  ///
+  /// In zh, this message translates to:
+  /// **'界面也用此字体'**
+  String get themeApplyFontToUiAndTavern;
+
+  /// No description provided for @hubHideReplyFork.
+  ///
+  /// In zh, this message translates to:
+  /// **'将“分叉”收进更多菜单'**
+  String get hubHideReplyFork;
+
+  /// No description provided for @hubHideReplyRegenerate.
+  ///
+  /// In zh, this message translates to:
+  /// **'将“重新回答”收进更多菜单'**
+  String get hubHideReplyRegenerate;
+
+  /// No description provided for @hubCompactColumns.
+  ///
+  /// In zh, this message translates to:
+  /// **'小屏并排布局'**
+  String get hubCompactColumns;
+
+  /// No description provided for @hubCompactColumnsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'折叠屏展开或使用小平板时，空间够就常驻对话列表。打开右侧详情时，列表可能收成一列图标。'**
+  String get hubCompactColumnsHint;
+
+  /// No description provided for @hubDetailPanelStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'右侧对话详情'**
+  String get hubDetailPanelStart;
+
+  /// No description provided for @hubDetailPanelStartHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'宽屏下进入对话时生效，进入后仍可手动开合。'**
+  String get hubDetailPanelStartHint;
+
+  /// No description provided for @hubPanelRemember.
+  ///
+  /// In zh, this message translates to:
+  /// **'记住上次'**
+  String get hubPanelRemember;
+
+  /// No description provided for @hubDrawerFeaturesButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示「全部功能」按钮'**
+  String get hubDrawerFeaturesButton;
+
+  /// No description provided for @hubDrawerFeaturesButtonHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏后，可从设置页直接打开「全部功能」。'**
+  String get hubDrawerFeaturesButtonHint;
+
+  /// No description provided for @hubDrawerSmallGroupIcons.
+  ///
+  /// In zh, this message translates to:
+  /// **'小号分组图标'**
+  String get hubDrawerSmallGroupIcons;
+
+  /// No description provided for @hubDrawerSmallGroupIconsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'缩小置顶、文件夹和项目旁的图标，保留原有字号和点击区域。'**
+  String get hubDrawerSmallGroupIconsHint;
+
+  /// No description provided for @hubAboutProjectLicense.
+  ///
+  /// In zh, this message translates to:
+  /// **'项目许可与素材'**
+  String get hubAboutProjectLicense;
+
+  /// No description provided for @hubAboutProjectLicenseHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'主体代码采用 AGPL-3.0，SDK 和示例采用 MIT。品牌与素材另有说明。'**
+  String get hubAboutProjectLicenseHint;
+
+  /// No description provided for @hubAboutContributors.
+  ///
+  /// In zh, this message translates to:
+  /// **'项目贡献者'**
+  String get hubAboutContributors;
+
   /// No description provided for @iosSaveToFiles.
   ///
   /// In zh, this message translates to:
@@ -15703,6 +15895,30 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'快捷方式,自定义图标,桌面图片,换图标'**
   String get searchKwIconShortcut;
+
+  /// No description provided for @iconShortcutChatUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'已更新桌面快捷方式'**
+  String get iconShortcutChatUpdated;
+
+  /// No description provided for @iconShortcutUseCurrent.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用当前桌面图标'**
+  String get iconShortcutUseCurrent;
+
+  /// No description provided for @iconShortcutChatNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'点按快捷方式即可打开这个对话。再次添加会更新这个对话的图片快捷方式。部分桌面会在图标上加一个小标。'**
+  String get iconShortcutChatNote;
+
+  /// No description provided for @iconShortcutChatUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个对话当前不可用，请回到对话列表重试。'**
+  String get iconShortcutChatUnavailable;
 
   /// No description provided for @liveSettingsSwitch.
   ///
@@ -26174,6 +26390,30 @@ abstract class L10n {
   /// **'换机,换手机,新手机,迁移设备'**
   String get searchKwMoveDevice;
 
+  /// No description provided for @searchKwHideReplyFork.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏分叉,分支对话,回复按钮,更多菜单,fork'**
+  String get searchKwHideReplyFork;
+
+  /// No description provided for @searchKwHideReplyRegenerate.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏重新回答,重新生成,重试,回复按钮,更多菜单'**
+  String get searchKwHideReplyRegenerate;
+
+  /// No description provided for @searchKwContributors.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者,开发者,致谢,GitHub'**
+  String get searchKwContributors;
+
+  /// No description provided for @searchClearHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'清空搜索记录'**
+  String get searchClearHistory;
+
   /// No description provided for @selfUpdateTransport.
   ///
   /// In zh, this message translates to:
@@ -34495,13 +34735,13 @@ abstract class L10n {
   /// No description provided for @wallpaperFooter.
   ///
   /// In zh, this message translates to:
-  /// **'用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。PNG、JPEG、WebP、GIF，15 MB 以内'**
+  /// **'用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。PNG、JPEG、WebP、GIF，25 MB 以内'**
   String get wallpaperFooter;
 
   /// No description provided for @wallpaperFooterMedia.
   ///
   /// In zh, this message translates to:
-  /// **'用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。图片（PNG、JPEG、WebP、GIF）15 MB 以内，MP4 视频 30 MB 以内，循环播放，声音默认关闭'**
+  /// **'用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。图片（PNG、JPEG、WebP、GIF）25 MB 以内，MP4 视频 30 MB 以内，循环播放，声音默认关闭'**
   String get wallpaperFooterMedia;
 
   /// No description provided for @wallpaperChanged.
@@ -34513,7 +34753,7 @@ abstract class L10n {
   /// No description provided for @wallpaperTooLarge.
   ///
   /// In zh, this message translates to:
-  /// **'图片超过 15 MB'**
+  /// **'图片超过 25 MB'**
   String get wallpaperTooLarge;
 
   /// No description provided for @wallpaperOverLimit.

@@ -1,4 +1,5 @@
 import '../l10n/l10n.dart';
+import '../update/update_config.dart' show updateRepo;
 
 /// Build-time app metadata.
 ///
@@ -30,6 +31,15 @@ abstract final class AppInfo {
 
   /// The line under the brand mark (关于 dsh-go).
   static String get slogan => appL10n.appSlogan;
+
+  /// This fork's own repository and its licensing terms.
+  static const officialRepo = updateRepo;
+  static const officialRepoHost = 'github.com/$officialRepo';
+  static const officialRepoUrl = 'https://github.com/$officialRepo';
+  static const contributorsUrl = '$officialRepoUrl/graphs/contributors';
+
+  /// Link to this project's own licensing terms.
+  static String projectLicenseUrl(String language) => '$officialRepoUrl/blob/main/README.md#许可';
 
   /// The original DSH Go author and their personal profiles, not project pages.
   static const author = 'ccch1mneyyy';

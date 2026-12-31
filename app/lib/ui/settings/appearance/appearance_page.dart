@@ -16,8 +16,8 @@ import '../../../l10n/l10n.dart';
 import '../../../state/android_features.dart';
 import '../../../state/appearance_state.dart';
 import '../../../state/settings_state.dart';
+import '../../../state/wallpaper_state.dart';
 import '../../../ui_config/ui_config.dart';
-import '../../../wallpaper/wallpaper_import.dart';
 import '../../common/expand_reveal.dart';
 import '../../common/pressable.dart';
 import '../../shell/page_frame.dart';
@@ -29,6 +29,7 @@ import 'hue_slider.dart';
 import 'icon_shortcut_sheet.dart';
 import 'launch_screen_section.dart';
 import 'theme_packs_section.dart';
+import 'theme_studio_controls.dart' show StudioField;
 import 'tile_style_picker.dart';
 import 'wallpaper_section.dart';
 
@@ -85,6 +86,7 @@ class AppearancePage extends ConsumerWidget {
     final l10n = context.l10n;
     final appearance = ref.watch(appearanceProvider);
     final wallpaper = ref.watch(wallpaperAccentProvider).value;
+    final accent = ref.watch(uiAccentProvider);
     // A picture as a launcher shortcut: Android and HarmonyOS, not iOS.
     final pictureShortcut = ref.watch(operatingSystemProvider) != 'ios';
     final includeThemePacks = showThemePacks ?? ThemeRevealHost.presentIn(context);
@@ -98,9 +100,27 @@ class AppearancePage extends ConsumerWidget {
         SettingsSection(
           title: l10n.pluginsColors,
           children: [
-            SpotAnchor(spot: Spots.accent, child: const PalettePicker()),
-            ExpandReveal(open: appearance.source == AccentSource.custom, child: const CustomAccentPanel()),
-            if (wallpaper != null) _WallpaperRow(wallpaper: wallpaper, on: appearance.source == AccentSource.wallpaper),
+            if (accent.fromUiJson)
+              SpotAnchor(
+                spot: Spots.accent,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: PickerGrid.inset, vertical: 12),
+                  child: Row(
+                    children: [
+                      AccentDot(color: accent.value.seedFor(Theme.of(context).brightness)),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(accent.value.label)),
+                      const FromUiJsonBadge(UiSettingKey.accent),
+                    ],
+                  ),
+                ),
+              )
+            else ...[
+              SpotAnchor(spot: Spots.accent, child: const PalettePicker()),
+              ExpandReveal(open: appearance.source == AccentSource.custom, child: const CustomAccentPanel()),
+              if (wallpaper != null)
+                _WallpaperRow(wallpaper: wallpaper, on: appearance.source == AccentSource.wallpaper),
+            ],
           ],
         ),
         SettingsSection(
@@ -121,7 +141,7 @@ class AppearancePage extends ConsumerWidget {
         ),
         SettingsSection(
           title: l10n.wallpaperTitle,
-          footer: Text(WallpaperImport.videosHere ? l10n.wallpaperFooterMedia : l10n.wallpaperFooter),
+          footer: Text(ref.watch(wallpaperImportProvider).videos ? l10n.wallpaperFooterMedia : l10n.wallpaperFooter),
           children: [SpotAnchor(spot: Spots.wallpaper, child: const WallpaperSection())],
         ),
         if (includeThemePacks)
@@ -714,6 +734,24 @@ class CustomAccentPanel extends ConsumerWidget {
             hue: Oklch.fromColor(pick).h,
             brightness: brightness,
             onChanged: (h) => unawaited(notifier.selectCustom(AppAccent.hueColor(h).toARGB32())),
+          ),
+          const SizedBox(height: 14),
+          StudioField<int>(
+            key: const ValueKey('custom-accent-hex'),
+            value: appearance.customColor,
+            show: formatThemeHexColor,
+            read: (text) {
+              final raw = text.trim();
+              final hex = raw.startsWith('#') ? raw : '#$raw';
+              final color = hex.length == 7 ? parseThemeHexColor(hex) : null;
+              if (color == null) throw const FormatException('RGB');
+              return color;
+            },
+            onChanged: (color) => unawaited(notifier.selectCustom(color)),
+            label: l10n.shellAccentColor,
+            hint: '#RRGGBB',
+            invalidText: l10n.shellConfigAccentFormat,
+            mono: true,
           ),
           const SizedBox(height: 14),
           Row(

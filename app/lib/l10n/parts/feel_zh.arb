@@ -11,5 +11,13 @@
   "feelLaunchSoundHint": "打开 App 时，启动画面配一段短音",
   "searchKwFeelHaptics": "震动,振动,触感,触觉,马达,线性马达,haptic",
   "searchKwFeelSounds": "声音,音效,提示音,完成提示,静音,音量,媒体音量,铃声,sound",
-  "searchKwFeelLaunchSound": "启动音,开机音,启动音效,启动动画,开屏,launch sound"
+  "searchKwFeelLaunchSound": "启动音,开机音,启动音效,启动动画,开屏,launch sound",
+  "feelTouchStrength": "点击触感强度",
+  "feelTouchStrengthHint": "再次点按已选档位可试震。实际强度取决于设备。",
+  "feelTouchLight": "轻",
+  "feelTouchStandard": "标准",
+  "feelTouchStrong": "强",
+  "feelLaunchHaptics": "开屏震动",
+  "feelLaunchHapticsHint": "默认启动动画播放时轻震，不影响启动音",
+  "searchKwFeelLaunchHaptics": "开屏,震动,振动,启动震动,启动振动,开屏动画,触感"
 }

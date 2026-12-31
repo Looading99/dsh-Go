@@ -90,5 +90,9 @@
   "searchKwWebBusySend": "send,queue,while AI works",
   "searchKwPluginsMarket": "plugin market,install plugins,marketplace",
   "searchKwQuickPanel": "swipe,left swipe,shortcuts,gesture,quick panel,quick access",
-  "searchKwMoveDevice": "new phone,transfer settings,device migration,change phones"
+  "searchKwMoveDevice": "new phone,transfer settings,device migration,change phones",
+  "searchKwHideReplyFork": "hide fork,branch conversation,reply buttons,more menu",
+  "searchKwHideReplyRegenerate": "hide regenerate,retry,generate again,reply buttons,more menu",
+  "searchKwContributors": "authors,developers,credits,GitHub",
+  "searchClearHistory": "Clear search history"
 }

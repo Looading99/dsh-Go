@@ -23,6 +23,7 @@ import '../../state/session_deletion_state.dart';
 import '../../state/session_list_refresh.dart';
 import '../../state/sessions_state.dart';
 import '../../state/read_list_cache.dart';
+import '../../state/quick_panel_state.dart';
 import '../../state/read_list_identity.dart';
 import '../../state/workspaces_state.dart';
 import '../bots/bots_page.dart' show BotsPage, UnreadBadge;
@@ -1146,7 +1147,10 @@ class IdentityBar extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 8),
-          _RoundButton(icon: AppIcons.allFeatures, tooltip: l10n.hubSettingsAllFeatures, onTap: onFeatures),
+          if (ref.watch(quickPanelProvider.select((p) => p.showFeaturesButton))) ...[
+            const SizedBox(width: 8),
+            _RoundButton(icon: AppIcons.allFeatures, tooltip: l10n.hubSettingsAllFeatures, onTap: onFeatures),
+          ],
           const SizedBox(width: 8),
           _RoundButton(
             icon: AppIcons.settings,

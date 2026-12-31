@@ -1093,5 +1093,7 @@
   "chatBranchCurrent": "带当前上下文另开对话",
   "chatBranchCurrentHint": "只复制已保存的记录，不含正在输出的文字。新对话会出现在列表里，原对话继续运行。",
   "chatBranchQueueCheck": "已另开对话，发送前请检查是否带入了排队消息",
-  "chatApplyPatch": "应用补丁"
+  "chatApplyPatch": "应用补丁",
+  "chatShowMessageTimes": "始终显示消息时间",
+  "chatShowMessageTimesHint": "在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。"
 }

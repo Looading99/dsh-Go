@@ -18,6 +18,9 @@ class AppSettingsBackup {
 
   static const _kind = 'dsh-go-app-settings';
   static final _switches = <String, (bool Function(AppSettings), Future<bool> Function(SettingsController, bool))>{
+    'showMessageTimes': ((s) => s.showMessageTimes, (c, v) => c.setShowMessageTimes(v)),
+    'hideReplyFork': ((s) => s.hideReplyFork, (c, v) => c.setHideReplyFork(v)),
+    'hideReplyRegenerate': ((s) => s.hideReplyRegenerate, (c, v) => c.setHideReplyRegenerate(v)),
     'webPhoneLayout': ((s) => s.webPhoneLayout, (c, v) => c.setWebPhoneLayout(v)),
     'hardwareEnterSends': ((s) => s.hardwareEnterSends, (c, v) => c.setHardwareEnterSends(v)),
     'queueDuringTurn': ((s) => s.queueDuringTurn, (c, v) => c.setQueueDuringTurn(v)),

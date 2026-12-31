@@ -4863,6 +4863,13 @@ class L10nEn extends L10n {
   String get chatApplyPatch => 'Apply patch';
 
   @override
+  String get chatShowMessageTimes => 'Always show message times';
+
+  @override
+  String get chatShowMessageTimesHint =>
+      'Show the time below prompts and finished replies. When off, tap a message to see its time.';
+
+  @override
   String get chatResumeQueue => 'Resume queue';
 
   @override
@@ -6683,6 +6690,25 @@ class L10nEn extends L10n {
   String get engineActionCardsHint => 'Cards below answers';
 
   @override
+  String get engineAccountAppearance => 'Local profile picture and nickname';
+
+  @override
+  String get engineAccountNickname => 'Nickname';
+
+  @override
+  String get engineAccountAppearanceHint =>
+      'Only shown on this device. Your DeepSeek account stays unchanged. Clear the nickname to restore the original name.';
+
+  @override
+  String get agentCustomAvatarPick => 'Choose avatar (this device only)';
+
+  @override
+  String get agentCustomAvatarReset => 'Restore default avatar';
+
+  @override
+  String get agentCustomAvatarFailed => 'Couldn’t update the avatar. Try again.';
+
+  @override
   String get featuresCordisSubtitle => 'Dynamic plugins · Cleared when the engine restarts';
 
   @override
@@ -8043,6 +8069,30 @@ class L10nEn extends L10n {
   String get searchKwFeelLaunchSound => 'launch sound,startup sound,splash,launch screen,chime';
 
   @override
+  String get feelTouchStrength => 'Tap strength';
+
+  @override
+  String get feelTouchStrengthHint => 'Tap the selected level again to try it. The effect varies by device.';
+
+  @override
+  String get feelTouchLight => 'Light';
+
+  @override
+  String get feelTouchStandard => 'Standard';
+
+  @override
+  String get feelTouchStrong => 'Strong';
+
+  @override
+  String get feelLaunchHaptics => 'Launch haptics';
+
+  @override
+  String get feelLaunchHapticsHint => 'Vibrate during the default launch animation. Launch sound is separate.';
+
+  @override
+  String get searchKwFeelLaunchHaptics => 'launch,startup,splash screen,vibration,haptics';
+
+  @override
   String get fileImageName => 'image';
 
   @override
@@ -8865,6 +8915,58 @@ class L10nEn extends L10n {
       'Hides the whole card. Reopen the app from its icon or a notification. Ongoing notifications stay visible, and the system can still stop the app.';
 
   @override
+  String get themeFontBudget => 'Fonts and images can total up to 32 MiB. Reusing a font counts it only once.';
+
+  @override
+  String get themeApplyFontToUiAndTavern => 'Also use this font for the interface';
+
+  @override
+  String get hubHideReplyFork => 'Move Fork to the More menu';
+
+  @override
+  String get hubHideReplyRegenerate => 'Move Regenerate to the More menu';
+
+  @override
+  String get hubCompactColumns => 'Side by side on smaller screens';
+
+  @override
+  String get hubCompactColumnsHint =>
+      'Keep the chat list beside the conversation on an open foldable or small tablet when space allows. Opening details may fold the list into a column of icons.';
+
+  @override
+  String get hubDetailPanelStart => 'Chat details on the right';
+
+  @override
+  String get hubDetailPanelStartHint =>
+      'Applies when you open a chat on a wide screen. You can still show or hide the panel.';
+
+  @override
+  String get hubPanelRemember => 'Remember';
+
+  @override
+  String get hubDrawerFeaturesButton => 'Show the All features button';
+
+  @override
+  String get hubDrawerFeaturesButtonHint => 'When hidden, open All features from Settings.';
+
+  @override
+  String get hubDrawerSmallGroupIcons => 'Smaller group icons';
+
+  @override
+  String get hubDrawerSmallGroupIconsHint =>
+      'Shrink pinned, folder and project icons without changing text size or tap targets.';
+
+  @override
+  String get hubAboutProjectLicense => 'Project license and assets';
+
+  @override
+  String get hubAboutProjectLicenseHint =>
+      'Core code uses AGPL-3.0. The SDK and examples use MIT. Separate terms apply to branding and assets.';
+
+  @override
+  String get hubAboutContributors => 'Project contributors';
+
+  @override
   String get iosSaveToFiles => 'Save to Files';
 
   @override
@@ -9036,6 +9138,19 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwIconShortcut => 'shortcut,custom icon,home screen picture';
+
+  @override
+  String get iconShortcutChatUpdated => 'Home screen shortcut updated';
+
+  @override
+  String get iconShortcutUseCurrent => 'Use current app icon';
+
+  @override
+  String get iconShortcutChatNote =>
+      'Tap the shortcut to open this conversation. Adding it again updates its picture shortcut. Some launchers add a small badge.';
+
+  @override
+  String get iconShortcutChatUnavailable => 'This conversation is unavailable. Try again from the conversation list.';
 
   @override
   String get liveSettingsSwitch => 'Show live activity';
@@ -15000,6 +15115,18 @@ class L10nEn extends L10n {
   String get searchKwMoveDevice => 'new phone,transfer settings,device migration,change phones';
 
   @override
+  String get searchKwHideReplyFork => 'hide fork,branch conversation,reply buttons,more menu';
+
+  @override
+  String get searchKwHideReplyRegenerate => 'hide regenerate,retry,generate again,reply buttons,more menu';
+
+  @override
+  String get searchKwContributors => 'authors,developers,credits,GitHub';
+
+  @override
+  String get searchClearHistory => 'Clear search history';
+
+  @override
   String get selfUpdateTransport => 'Installation route';
 
   @override
@@ -20136,17 +20263,17 @@ class L10nEn extends L10n {
 
   @override
   String get wallpaperFooter =>
-      'Shown on home, in chats and in the drawer. Lighten applies in light mode, Dim in dark mode. PNG, JPEG, WebP or GIF, up to 15 MB.';
+      'Shown on home, in chats and in the drawer. Lighten applies in light mode, Dim in dark mode. PNG, JPEG, WebP or GIF, up to 25 MB.';
 
   @override
   String get wallpaperFooterMedia =>
-      'Shown on home, in chats and in the drawer. Lighten applies in light mode, Dim in dark mode. Pictures (PNG, JPEG, WebP or GIF) up to 15 MB, MP4 videos up to 30 MB; a video loops, with its sound off unless you turn it up.';
+      'Shown on home, in chats and in the drawer. Lighten applies in light mode, Dim in dark mode. Pictures (PNG, JPEG, WebP or GIF) up to 25 MB, MP4 videos up to 30 MB; a video loops, with its sound off unless you turn it up.';
 
   @override
   String get wallpaperChanged => 'Wallpaper changed';
 
   @override
-  String get wallpaperTooLarge => 'The picture is over 15 MB';
+  String get wallpaperTooLarge => 'The picture is over 25 MB';
 
   @override
   String get wallpaperOverLimit => 'The file is over 30 MB';

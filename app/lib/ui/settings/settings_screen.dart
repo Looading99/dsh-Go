@@ -14,6 +14,7 @@ import '../../state/engine_settings_state.dart';
 import '../../state/features_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/plugins_state.dart';
+import '../../state/quick_panel_state.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/ui_mode_state.dart';
@@ -28,6 +29,7 @@ import '../common/status_chip.dart';
 import '../engine_settings/engine_settings_hub.dart';
 import '../engine_settings/web_search_page.dart';
 import '../features/feature_format.dart' show permissionName;
+import '../features/all_features_page.dart';
 import '../features/permission_page.dart';
 import '../onboarding/api_key_page.dart' show maskApiKey;
 import '../../plugins/seams/seat_state.dart' show bridgeInventoryProvider, webBootProvider;
@@ -167,6 +169,14 @@ class SettingsScreen extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubGroupCapabilities,
           children: [
+            if (!ref.watch(quickPanelProvider.select((p) => p.showFeaturesButton)))
+              SettingsTile(
+                key: const ValueKey('settings-all-features'),
+                icon: AppIcons.allFeatures,
+                tint: SettingsHues.abilities,
+                spot: SettingsIndex.entry(SettingsPageId.allFeatures),
+                onTap: () => _push(context, const AllFeaturesPage()),
+              ),
             SettingsTile(
               icon: AppIcons.webSearch,
               tint: SettingsHues.abilities,

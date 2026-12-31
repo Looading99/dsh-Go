@@ -4576,6 +4576,12 @@ class L10nZh extends L10n {
   String get chatApplyPatch => '应用补丁';
 
   @override
+  String get chatShowMessageTimes => '始终显示消息时间';
+
+  @override
+  String get chatShowMessageTimesHint => '在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。';
+
+  @override
   String get chatResumeQueue => '继续发送队列';
 
   @override
@@ -6324,6 +6330,24 @@ class L10nZh extends L10n {
   String get engineActionCardsHint => '回答下方给出推荐卡片';
 
   @override
+  String get engineAccountAppearance => '本机头像与昵称';
+
+  @override
+  String get engineAccountNickname => '昵称';
+
+  @override
+  String get engineAccountAppearanceHint => '仅在这台设备上显示，不会同步到 DeepSeek 账号。清空昵称可恢复原名。';
+
+  @override
+  String get agentCustomAvatarPick => '选择头像（仅本机）';
+
+  @override
+  String get agentCustomAvatarReset => '恢复默认头像';
+
+  @override
+  String get agentCustomAvatarFailed => '没能更新头像，请重试。';
+
+  @override
   String get featuresCordisSubtitle => '动态插件 · 引擎重启后清空';
 
   @override
@@ -7619,6 +7643,30 @@ class L10nZh extends L10n {
   String get searchKwFeelLaunchSound => '启动音,开机音,启动音效,启动动画,开屏,launch sound';
 
   @override
+  String get feelTouchStrength => '点击触感强度';
+
+  @override
+  String get feelTouchStrengthHint => '再次点按已选档位可试震。实际强度取决于设备。';
+
+  @override
+  String get feelTouchLight => '轻';
+
+  @override
+  String get feelTouchStandard => '标准';
+
+  @override
+  String get feelTouchStrong => '强';
+
+  @override
+  String get feelLaunchHaptics => '开屏震动';
+
+  @override
+  String get feelLaunchHapticsHint => '默认启动动画播放时轻震，不影响启动音';
+
+  @override
+  String get searchKwFeelLaunchHaptics => '开屏,震动,振动,启动震动,启动振动,开屏动画,触感';
+
+  @override
   String get fileImageName => '图片';
 
   @override
@@ -8386,6 +8434,54 @@ class L10nZh extends L10n {
   String get hubRecentsTaskHint => '隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。';
 
   @override
+  String get themeFontBudget => '字体和图片合计最多 32 MiB。同一份字体用于多处只计一次。';
+
+  @override
+  String get themeApplyFontToUiAndTavern => '界面也用此字体';
+
+  @override
+  String get hubHideReplyFork => '将“分叉”收进更多菜单';
+
+  @override
+  String get hubHideReplyRegenerate => '将“重新回答”收进更多菜单';
+
+  @override
+  String get hubCompactColumns => '小屏并排布局';
+
+  @override
+  String get hubCompactColumnsHint => '折叠屏展开或使用小平板时，空间够就常驻对话列表。打开右侧详情时，列表可能收成一列图标。';
+
+  @override
+  String get hubDetailPanelStart => '右侧对话详情';
+
+  @override
+  String get hubDetailPanelStartHint => '宽屏下进入对话时生效，进入后仍可手动开合。';
+
+  @override
+  String get hubPanelRemember => '记住上次';
+
+  @override
+  String get hubDrawerFeaturesButton => '显示「全部功能」按钮';
+
+  @override
+  String get hubDrawerFeaturesButtonHint => '隐藏后，可从设置页直接打开「全部功能」。';
+
+  @override
+  String get hubDrawerSmallGroupIcons => '小号分组图标';
+
+  @override
+  String get hubDrawerSmallGroupIconsHint => '缩小置顶、文件夹和项目旁的图标，保留原有字号和点击区域。';
+
+  @override
+  String get hubAboutProjectLicense => '项目许可与素材';
+
+  @override
+  String get hubAboutProjectLicenseHint => '主体代码采用 AGPL-3.0，SDK 和示例采用 MIT。品牌与素材另有说明。';
+
+  @override
+  String get hubAboutContributors => '项目贡献者';
+
+  @override
   String get iosSaveToFiles => '存到「文件」';
 
   @override
@@ -8551,6 +8647,18 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwIconShortcut => '快捷方式,自定义图标,桌面图片,换图标';
+
+  @override
+  String get iconShortcutChatUpdated => '已更新桌面快捷方式';
+
+  @override
+  String get iconShortcutUseCurrent => '使用当前桌面图标';
+
+  @override
+  String get iconShortcutChatNote => '点按快捷方式即可打开这个对话。再次添加会更新这个对话的图片快捷方式。部分桌面会在图标上加一个小标。';
+
+  @override
+  String get iconShortcutChatUnavailable => '这个对话当前不可用，请回到对话列表重试。';
 
   @override
   String get liveSettingsSwitch => '显示实时活动';
@@ -14257,6 +14365,18 @@ class L10nZh extends L10n {
   String get searchKwMoveDevice => '换机,换手机,新手机,迁移设备';
 
   @override
+  String get searchKwHideReplyFork => '隐藏分叉,分支对话,回复按钮,更多菜单,fork';
+
+  @override
+  String get searchKwHideReplyRegenerate => '隐藏重新回答,重新生成,重试,回复按钮,更多菜单';
+
+  @override
+  String get searchKwContributors => '作者,开发者,致谢,GitHub';
+
+  @override
+  String get searchClearHistory => '清空搜索记录';
+
+  @override
   String get selfUpdateTransport => '安装路线';
 
   @override
@@ -19067,17 +19187,17 @@ class L10nZh extends L10n {
   String get wallpaperPreviewLightweight => '预览 · 轻量模式仅显示首帧';
 
   @override
-  String get wallpaperFooter => '用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。PNG、JPEG、WebP、GIF，15 MB 以内';
+  String get wallpaperFooter => '用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。PNG、JPEG、WebP、GIF，25 MB 以内';
 
   @override
   String get wallpaperFooterMedia =>
-      '用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。图片（PNG、JPEG、WebP、GIF）15 MB 以内，MP4 视频 30 MB 以内，循环播放，声音默认关闭';
+      '用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。图片（PNG、JPEG、WebP、GIF）25 MB 以内，MP4 视频 30 MB 以内，循环播放，声音默认关闭';
 
   @override
   String get wallpaperChanged => '壁纸已更换';
 
   @override
-  String get wallpaperTooLarge => '图片超过 15 MB';
+  String get wallpaperTooLarge => '图片超过 25 MB';
 
   @override
   String get wallpaperOverLimit => '文件超过 30 MB';

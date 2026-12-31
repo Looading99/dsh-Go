@@ -20,7 +20,10 @@ class AppSettings {
     this.autoApproveCommands = false,
     this.phoneStorage = false,
     this.webPhoneLayout = true,
+    this.showMessageTimes = false,
     this.hardwareEnterSends = false,
+    this.hideReplyFork = false,
+    this.hideReplyRegenerate = false,
     this.queueDuringTurn = false,
     this.chatTextScale = 1.0,
     this.foldCompletedTurns = true,
@@ -52,8 +55,12 @@ class AppSettings {
   /// official layout untouched, e.g. to check a plugin that restyles it.
   final bool webPhoneLayout;
 
+  final bool showMessageTimes;
+
   /// Hardware Enter sends; Shift+Enter and the software keyboard still insert newlines.
   final bool hardwareEnterSends;
+  final bool hideReplyFork;
+  final bool hideReplyRegenerate;
 
   /// Ordinary composer sends in a running DSH chat wait for the next turn.
   final bool queueDuringTurn;
@@ -99,7 +106,10 @@ class AppSettings {
     bool? autoApproveCommands,
     bool? phoneStorage,
     bool? webPhoneLayout,
+    bool? showMessageTimes,
     bool? hardwareEnterSends,
+    bool? hideReplyFork,
+    bool? hideReplyRegenerate,
     bool? queueDuringTurn,
     double? chatTextScale,
     bool? foldCompletedTurns,
@@ -117,7 +127,10 @@ class AppSettings {
     autoApproveCommands: autoApproveCommands ?? this.autoApproveCommands,
     phoneStorage: phoneStorage ?? this.phoneStorage,
     webPhoneLayout: webPhoneLayout ?? this.webPhoneLayout,
+    showMessageTimes: showMessageTimes ?? this.showMessageTimes,
     hardwareEnterSends: hardwareEnterSends ?? this.hardwareEnterSends,
+    hideReplyFork: hideReplyFork ?? this.hideReplyFork,
+    hideReplyRegenerate: hideReplyRegenerate ?? this.hideReplyRegenerate,
     queueDuringTurn: queueDuringTurn ?? this.queueDuringTurn,
     chatTextScale: chatTextScale ?? this.chatTextScale,
     foldCompletedTurns: foldCompletedTurns ?? this.foldCompletedTurns,
@@ -148,7 +161,10 @@ class SettingsController extends Notifier<AppSettings> {
   static const _autoApproveKey = 'auto_approve_commands';
   static const _phoneStorageKey = 'phone_storage';
   static const _webPhoneLayoutKey = 'web_phone_layout';
+  static const _showMessageTimesKey = 'show_message_times';
   static const _hardwareEnterKey = 'hardware_enter_sends';
+  static const _hideReplyForkKey = 'hide_reply_fork';
+  static const _hideReplyRegenerateKey = 'hide_reply_regenerate';
   static const _queueDuringTurnKey = 'queue_during_turn';
   static const _chatTextScaleKey = 'chat_text_scale';
   static const _foldTurnsKey = 'fold_completed_turns';
@@ -224,7 +240,10 @@ class SettingsController extends Notifier<AppSettings> {
       autoApproveCommands: prefs?.getBool(_autoApproveKey) ?? false,
       phoneStorage: prefs?.getBool(_phoneStorageKey) ?? false,
       webPhoneLayout: prefs?.getBool(_webPhoneLayoutKey) ?? true,
+      showMessageTimes: prefs?.getBool(_showMessageTimesKey) ?? false,
       hardwareEnterSends: prefs?.getBool(_hardwareEnterKey) ?? false,
+      hideReplyFork: prefs?.getBool(_hideReplyForkKey) ?? false,
+      hideReplyRegenerate: prefs?.getBool(_hideReplyRegenerateKey) ?? false,
       queueDuringTurn: prefs?.getBool(_queueDuringTurnKey) ?? false,
       chatTextScale: scale is double && ChatTextSize.isValidScale(scale) ? scale : 1.0,
       foldCompletedTurns: prefs?.getBool(_foldTurnsKey) ?? true,
@@ -361,6 +380,30 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(hardwareEnterSends: value);
     final prefs = await SharedPreferences.getInstance();
     return prefs.setBool(_hardwareEnterKey, value);
+  }
+
+  Future<bool> setHideReplyFork(bool value) async {
+    await _loaded;
+    if (!ref.mounted) return false;
+    state = state.copyWith(hideReplyFork: value);
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.setBool(_hideReplyForkKey, value);
+  }
+
+  Future<bool> setHideReplyRegenerate(bool value) async {
+    await _loaded;
+    if (!ref.mounted) return false;
+    state = state.copyWith(hideReplyRegenerate: value);
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.setBool(_hideReplyRegenerateKey, value);
+  }
+
+  Future<bool> setShowMessageTimes(bool value) async {
+    await _loaded;
+    if (!ref.mounted) return false;
+    state = state.copyWith(showMessageTimes: value);
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.setBool(_showMessageTimesKey, value);
   }
 
   Future<void> setAutoStartLocal(bool value) async {

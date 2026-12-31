@@ -10,6 +10,7 @@ import 'dev/frame_probe.dart';
 import 'diagnostics/app_error_log.dart';
 import 'feel/feel.dart';
 import 'launch/launch_state.dart';
+import 'launch/startup_trace.dart';
 import 'state/locale_state.dart';
 import 'ui/common/third_party_licenses.dart';
 import 'ui/fx/metal/metal_shader.dart';
@@ -23,14 +24,7 @@ Future<void> _startApp() async {
   if (!frameProbeEnabled) SteadyFrameBinding();
   WidgetsFlutterBinding.ensureInitialized();
   appErrorCapture.install();
-  // The first frame is already in the chosen language (设置 → 语言), and is the launch
-  // window's own picture (启动画面, lib/launch/launch_state.dart).
-  // Preload language, launch frame, local paths, and startup agent so frame 1
-  // enters the configured engine directly without flashing DSH.
-  await Future.wait([
-    AppLanguageController.load(),
-    LaunchController.begin(),
-  ]);
+  await preloadFirstFrame();
   // MIT / OFL notices must ship with the APK, not just the sources.
   // 声音与触感: the stored choices and the launch sound first; the remaining 16 WAVs
   // and shader warmups defer until after the first frame / launch settles.
@@ -43,6 +37,15 @@ Future<void> _startApp() async {
   SystemChrome.setSystemUIOverlayStyle(dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
   runApp(const ProviderScope(child: DshApp()));
   _scheduleDeferredWarmup();
+}
+
+Future<void> preloadFirstFrame() async {
+  // Keep the first frame in the chosen language and launch theme.
+  // A late launch reply must never put an overlay back over a ready page.
+  await Future.wait([
+    StartupTrace.step('language', AppLanguageController.load),
+    StartupTrace.step('launch', LaunchController.begin, onLate: LaunchController.giveUp),
+  ]);
 }
 
 void _scheduleDeferredWarmup() {

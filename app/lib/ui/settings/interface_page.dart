@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../state/adaptive_layout_state.dart';
 import '../../state/engine_settings_state.dart';
 import '../../state/quick_panel_state.dart';
 import '../../state/settings_state.dart';
@@ -50,6 +51,7 @@ class InterfacePage extends ConsumerWidget {
     final tableTint = ref.watch(tableTintProvider);
     final engine = ref.watch(engineSettingsProvider).value;
     final quickPanel = ref.watch(quickPanelProvider);
+    final layoutPrefs = ref.watch(layoutPrefsProvider);
     return AppPage.list(
       title: l10n.hubSettingsInterface,
       children: [
@@ -96,6 +98,23 @@ class InterfacePage extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubSettingsChat,
           children: [
+            SettingsSwitchTile(
+              spot: Spots.compactColumns,
+              subtitle: l10n.hubCompactColumnsHint,
+              value: layoutPrefs.compactColumns,
+              onChanged: (v) => unawaited(ref.read(layoutPrefsProvider.notifier).setCompactColumns(v)),
+            ),
+            SettingsSegmentTile<DetailPanelStart>(
+              spot: Spots.detailPanelStart,
+              subtitle: l10n.hubDetailPanelStartHint,
+              segments: [
+                PillSegment(DetailPanelStart.remember, l10n.hubPanelRemember),
+                PillSegment(DetailPanelStart.expanded, l10n.shellExpand),
+                PillSegment(DetailPanelStart.collapsed, l10n.commonCollapse),
+              ],
+              selected: layoutPrefs.panelStart,
+              onChanged: (v) => unawaited(ref.read(layoutPrefsProvider.notifier).setPanelStart(v)),
+            ),
             SettingsSegmentTile<int>(
               spot: Spots.foldAfterLines,
               subtitle: l10n.chatFoldLongMessagesHint,
@@ -107,10 +126,26 @@ class InterfacePage extends ConsumerWidget {
               onChanged: (lines) => unawaited(ref.read(settingsProvider.notifier).setFoldAfterLines(lines)),
             ),
             SettingsSwitchTile(
+              spot: Spots.showMessageTimes,
+              subtitle: l10n.chatShowMessageTimesHint,
+              value: settings.showMessageTimes,
+              onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setShowMessageTimes(v)),
+            ),
+            SettingsSwitchTile(
               spot: Spots.queueDuringTurn,
               subtitle: l10n.hubQueueDuringTurnHint,
               value: settings.queueDuringTurn,
               onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setQueueDuringTurn(v)),
+            ),
+            SettingsSwitchTile(
+              spot: Spots.hideReplyFork,
+              value: settings.hideReplyFork,
+              onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setHideReplyFork(v)),
+            ),
+            SettingsSwitchTile(
+              spot: Spots.hideReplyRegenerate,
+              value: settings.hideReplyRegenerate,
+              onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setHideReplyRegenerate(v)),
             ),
             SettingsSwitchTile(
               spot: Spots.hardwareEnterSends,
@@ -136,17 +171,39 @@ class InterfacePage extends ConsumerWidget {
                       if (v) Feel.haptic(Haptic.on);
                     },
                   ),
+                  SettingsSegmentTile<TouchStrength>(
+                    spot: Spots.feelTouchStrength,
+                    subtitle: l10n.feelTouchStrengthHint,
+                    segments: [
+                      PillSegment(TouchStrength.light, l10n.feelTouchLight),
+                      PillSegment(TouchStrength.standard, l10n.feelTouchStandard),
+                      PillSegment(TouchStrength.strong, l10n.feelTouchStrong),
+                    ],
+                    selected: feel.touchStrength,
+                    onChanged: feel.haptics
+                        ? (value) => unawaited(Feel.set(feel.copyWith(touchStrength: value)))
+                        : null,
+                    onReselect: (_) => Feel.tap(),
+                  ),
                   // A rotor motor plays none of the faint, quick beats: say why the row is off.
                   ValueListenableBuilder<bool>(
                     valueListenable: Feel.fineMotor,
                     builder: (context, fine, _) => SettingsSwitchTile(
                       spot: Spots.feelStreamHaptics,
                       subtitle: fine ? l10n.feelStreamHapticsHint : l10n.feelStreamHapticsCoarse,
-                      value: feel.haptics && feel.streamHaptics && fine,
-                      onChanged: feel.haptics && fine
-                          ? (v) => unawaited(Feel.set(feel.copyWith(streamHaptics: v)))
+                      value: feel.haptics && feel.streamEnabled(fine),
+                      onChanged: feel.haptics
+                          ? (v) => unawaited(
+                              Feel.set(fine ? feel.copyWith(streamHaptics: v) : feel.copyWith(coarseStreamHaptics: v)),
+                            )
                           : null,
                     ),
+                  ),
+                  SettingsSwitchTile(
+                    spot: Spots.feelLaunchHaptics,
+                    subtitle: l10n.feelLaunchHapticsHint,
+                    value: feel.haptics && feel.launchHaptics,
+                    onChanged: feel.haptics ? (v) => unawaited(Feel.set(feel.copyWith(launchHaptics: v))) : null,
                   ),
                 ],
                 ...[
@@ -192,6 +249,24 @@ class InterfacePage extends ConsumerWidget {
               ),
             ],
           ),
+        SettingsSection(
+          title: l10n.shellChatList,
+          children: [
+            SettingsSwitchTile(
+              key: const ValueKey('drawer-features-button'),
+              spot: Spots.drawerFeaturesButton,
+              subtitle: l10n.hubDrawerFeaturesButtonHint,
+              value: quickPanel.showFeaturesButton,
+              onChanged: (v) => unawaited(ref.read(quickPanelProvider.notifier).setShowFeaturesButton(v)),
+            ),
+            SettingsSwitchTile(
+              spot: Spots.drawerSmallGroupIcons,
+              subtitle: l10n.hubDrawerSmallGroupIconsHint,
+              value: quickPanel.smallGroupIcons,
+              onChanged: (v) => unawaited(ref.read(quickPanelProvider.notifier).setSmallGroupIcons(v)),
+            ),
+          ],
+        ),
         SettingsSection(
           title: l10n.hubTableTint,
           spot: Spots.tableTint,

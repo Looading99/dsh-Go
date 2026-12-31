@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../performance/refresh_rate.dart';
 import '../../../state/chat_state.dart';
+import '../../../state/settings_state.dart';
 import '../../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
 import '../../common/expand_reveal.dart';
 import '../../common/typing_indicator.dart';
@@ -270,18 +271,23 @@ class _AssistantMessageState extends State<AssistantMessage> {
           curve: AppMotion.std,
           child: actions
               ? Consumer(
-                  builder: (context, ref, _) => ReplyActionRow(
-                    // Copy / share carry a one-line summary of each visual
-                    // reply, never its raw JSON.
-                    text: () => dshUiPlainText(text),
-                    onBranch: widget.onBranch,
-                    branching: widget.branching,
-                    onShare: () => shareReply(context, widget.item),
-                    onRegenerate: widget.onRegenerate,
-                    regenerating: widget.regenerating,
-                    onMore: () => _menu(text),
-                    trailing: widget.footnote,
-                  ),
+                  builder: (context, ref, _) {
+                    final (hideFork, hideRegenerate) = ref.watch(
+                      settingsProvider.select((s) => (s.hideReplyFork, s.hideReplyRegenerate)),
+                    );
+                    return ReplyActionRow(
+                      // Copy / share carry a one-line summary of each visual
+                      // reply, never its raw JSON.
+                      text: () => dshUiPlainText(text),
+                      onBranch: hideFork ? null : widget.onBranch,
+                      branching: widget.branching,
+                      onShare: () => shareReply(context, widget.item),
+                      onRegenerate: hideRegenerate ? null : widget.onRegenerate,
+                      regenerating: widget.regenerating,
+                      onMore: () => _menu(text),
+                      trailing: widget.footnote,
+                    );
+                  },
                 )
               : const SizedBox.shrink(),
         ),

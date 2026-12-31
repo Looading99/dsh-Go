@@ -336,5 +336,21 @@
   "hubRecentsPreview": "在最近任务中隐藏预览",
   "hubRecentsPreviewHint": "切换应用时隐藏本应用的缩略图，仍可在应用内正常截图。",
   "hubRecentsTask": "从最近任务中隐藏",
-  "hubRecentsTaskHint": "隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。"
+  "hubRecentsTaskHint": "隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。",
+  "themeFontBudget": "字体和图片合计最多 32 MiB。同一份字体用于多处只计一次。",
+  "themeApplyFontToUiAndTavern": "界面也用此字体",
+  "hubHideReplyFork": "将“分叉”收进更多菜单",
+  "hubHideReplyRegenerate": "将“重新回答”收进更多菜单",
+  "hubCompactColumns": "小屏并排布局",
+  "hubCompactColumnsHint": "折叠屏展开或使用小平板时，空间够就常驻对话列表。打开右侧详情时，列表可能收成一列图标。",
+  "hubDetailPanelStart": "右侧对话详情",
+  "hubDetailPanelStartHint": "宽屏下进入对话时生效，进入后仍可手动开合。",
+  "hubPanelRemember": "记住上次",
+  "hubDrawerFeaturesButton": "显示「全部功能」按钮",
+  "hubDrawerFeaturesButtonHint": "隐藏后，可从设置页直接打开「全部功能」。",
+  "hubDrawerSmallGroupIcons": "小号分组图标",
+  "hubDrawerSmallGroupIconsHint": "缩小置顶、文件夹和项目旁的图标，保留原有字号和点击区域。",
+  "hubAboutProjectLicense": "项目许可与素材",
+  "hubAboutProjectLicenseHint": "主体代码采用 AGPL-3.0，SDK 和示例采用 MIT。品牌与素材另有说明。",
+  "hubAboutContributors": "项目贡献者"
 }

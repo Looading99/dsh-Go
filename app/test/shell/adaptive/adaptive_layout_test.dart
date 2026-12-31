@@ -45,6 +45,30 @@ void main() {
       }
     });
 
+    test('compact columns still reserve the chat width and respect system insets', () {
+      AdaptiveLayout plan(double width, {double height = 819, double inset = 0, bool detail = true}) =>
+          AdaptiveLayout.resolve(
+            window: Size(width, height),
+            padding: EdgeInsets.only(right: inset),
+            hasSession: true,
+            compactColumns: true,
+            panelOpen: detail,
+          );
+
+      expect(_resolve(813).left, LeftPane.none);
+      expect(plan(719).left, LeftPane.none);
+      expect(plan(720).left, LeftPane.sidebar);
+      expect(plan(720).detail, DetailPresentation.sheet);
+      expect(plan(813, inset: 94).left, LeftPane.none);
+      expect(plan(813, inset: 26).detail, DetailPresentation.sheet);
+      expect(plan(813, inset: 25).detail, DetailPresentation.panel);
+      expect(plan(813).chatRect.width, 400);
+      expect(plan(813, detail: false).left, LeftPane.sidebar);
+      expect(plan(813, detail: false).chatRect.width, 493);
+      expect(plan(813, height: 412).isExpanded, const bool.fromEnvironment('DSH_WIDE_LANDSCAPE'));
+      expect(plan(1280, height: 800).chatRect, _resolve(1280).chatRect);
+    });
+
     test('the detail is a page on phones, a sheet in between', () {
       expect(_resolve(390).detail, DetailPresentation.page);
       expect(_resolve(720).detail, DetailPresentation.sheet);

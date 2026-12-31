@@ -731,5 +731,11 @@
   "enginePersonaSuffix": "人设后缀",
   "enginePersonaFooter": "加在系统提示词的最前和最后，下一轮对话生效。可以用双花括号引用变量，变量名写错这一轮会失败。",
   "engineActionCards": "个性化推荐",
-  "engineActionCardsHint": "回答下方给出推荐卡片"
+  "engineActionCardsHint": "回答下方给出推荐卡片",
+  "engineAccountAppearance": "本机头像与昵称",
+  "engineAccountNickname": "昵称",
+  "engineAccountAppearanceHint": "仅在这台设备上显示，不会同步到 DeepSeek 账号。清空昵称可恢复原名。",
+  "agentCustomAvatarPick": "选择头像（仅本机）",
+  "agentCustomAvatarReset": "恢复默认头像",
+  "agentCustomAvatarFailed": "没能更新头像，请重试。"
 }

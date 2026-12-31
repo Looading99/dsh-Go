@@ -181,5 +181,21 @@
   "hubRecentsPreview": "Hide preview in Recents",
   "hubRecentsPreviewHint": "Hide the app thumbnail when switching apps. You can still take screenshots in the app.",
   "hubRecentsTask": "Hide from Recents",
-  "hubRecentsTaskHint": "Hides the whole card. Reopen the app from its icon or a notification. Ongoing notifications stay visible, and the system can still stop the app."
+  "hubRecentsTaskHint": "Hides the whole card. Reopen the app from its icon or a notification. Ongoing notifications stay visible, and the system can still stop the app.",
+  "themeFontBudget": "Fonts and images can total up to 32 MiB. Reusing a font counts it only once.",
+  "themeApplyFontToUiAndTavern": "Also use this font for the interface",
+  "hubHideReplyFork": "Move Fork to the More menu",
+  "hubHideReplyRegenerate": "Move Regenerate to the More menu",
+  "hubCompactColumns": "Side by side on smaller screens",
+  "hubCompactColumnsHint": "Keep the chat list beside the conversation on an open foldable or small tablet when space allows. Opening details may fold the list into a column of icons.",
+  "hubDetailPanelStart": "Chat details on the right",
+  "hubDetailPanelStartHint": "Applies when you open a chat on a wide screen. You can still show or hide the panel.",
+  "hubPanelRemember": "Remember",
+  "hubDrawerFeaturesButton": "Show the All features button",
+  "hubDrawerFeaturesButtonHint": "When hidden, open All features from Settings.",
+  "hubDrawerSmallGroupIcons": "Smaller group icons",
+  "hubDrawerSmallGroupIconsHint": "Shrink pinned, folder and project icons without changing text size or tap targets.",
+  "hubAboutProjectLicense": "Project license and assets",
+  "hubAboutProjectLicenseHint": "Core code uses AGPL-3.0. The SDK and examples use MIT. Separate terms apply to branding and assets.",
+  "hubAboutContributors": "Project contributors"
 }
