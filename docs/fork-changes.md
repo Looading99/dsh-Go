@@ -48,7 +48,7 @@
 - **移除本机引擎**：PRoot / Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页与 root 终端已删除。`HostKind.local` 仅作为「尚未选择远程主机」的占位，不是可切换模式；依赖本机运行环境的入口与旧数据不做迁移。
 - **移除 Android Shell 与 ADB 自连**：Android Shell 页面、开关、风险提示、Shizuku / Root 命令执行链和 `android_shell` 工具已删除；ADB 后端与配对 UI、自更新本机 ADB 路线与端口输入、后台 ADB starter / 配对通知 / 密钥存储，以及 `libadb-android`、Conscrypt、BouncyCastle 依赖与对应清单项一并移除。
 - **Android 原生与 bridge 裁剪**：Android 原生删除 companion、pet、speech、voice 代码及测试与 `DshService`（保留更新、分享、通知）；bridge 删除 companion、speech、agents、hive 和 usage 路由 / 计数，保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
-- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `74 parts / 5767 keys`）。
+- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `74 parts / 5831 keys`）。
 
 ### 4. 新增功能与行为调整
 
@@ -57,7 +57,11 @@
 - **SSH 托管启动 URL 校验**：托管模式解析启动与复用日志中的 URL 时仅放行 `http://` 且 host 为 `127.0.0.1` / `localhost` / `::1`；遇 `https://` 或非回环地址（如远端 `web` profile 配了 `publicUrl`）时直接拦截并给出排查提示（不泄露 token），不再误转发到错误端口报 `Connection reset by peer`。
 - **SSH 生成 Ed25519 密钥**：SSH 主机新增「生成密钥」登录方式（与密码、导入私钥、免凭据共 4 态）；私钥仅写入手机安全存储，不显示、不导出，页面只提供可复制 / 分享的公钥，App 不改主机文件；并保留远程主机页无本机引擎语义的简洁文案（「只需远端开启 SSH 并安装 DSH」、「关闭后启动时不自动连接」）。
 - **移动端界面细节优化**：聊天 `+` 面板在 Android 端将「粘贴图片」并入顶部 4 列圆角瓷砖（`相册 / 拍照 / 文件 / 粘贴图片`），消除孤立小芯片；「备份与恢复应用设置」与「插件市场免责声明」弹窗采用通栏居中堆叠按钮，避免窄屏折行靠右堆叠。
-- **已同步上游 `#4644` 精选能力（Android 远程子集）**：包含 SSH Isolate 后台连接与 5 分钟后台保活租约、共享登录 Cookie 复用、直连 DSH Web 服务器与启动链接粘贴、DSH Remote 传输偏好与「蜂窝网络仅用 Relay」、AES-GCM 加密离线对话备份与只读阅读/搜索、应用设置 JSON 备份（不含密钥与启动命令）、DSH 远程待处理收件箱、WebView 登录 Cookie 落盘、长消息折叠、上一条提问快捷导航、生成中默认排队发送、消息分叉 UI（保留 RC2 `turn-tail` 门禁）、Android 剪贴板图片粘贴、插件配置 `visibleWhen` 与官方市场缓存回退、无 Companion 轨迹搜索及 DSH Bot 附件与审批。明确跳过上游明文 SAF 备份、外部 ACP 会话别名、`googleVertex` 协议、本地引擎与 `DSH_REMOTE_ONLY` 开关架构。
+- **已同步上游 `#4644` 精选能力（Android 远程子集，P0 + P1 + P2）**：
+  - 协议与远程连接：SSH Isolate 后台连接与 5 分钟后台保活租约、共享登录 Cookie 复用、直连 DSH Web 服务器与启动链接粘贴、DSH Remote 传输偏好与「蜂窝网络仅用 Relay」、AES-GCM 加密离线对话备份与只读阅读/搜索、应用设置 JSON 备份（不含密钥与启动命令）、DSH 远程待处理收件箱、WebView 登录 Cookie 落盘与导出/健康诊断。
+  - 聊天与交互：长消息折叠、上一条提问快捷导航、生成中默认排队发送、消息分叉 UI（保留 RC2 `turn-tail` 门禁）、Android 剪贴板图片粘贴、无 Companion 轨迹搜索、DSH Bot 附件与审批、DSH-UI 柱状图标签与单值滑块弹窗输入、终端文本选择复制与输入法归属修正。
+  - 插件、外观与设置：插件配置 `visibleWhen` 与原子模型绑定、官方市场缓存回退、插件 SDK `draft.replace` 与 60 字分段/环形状态条、通知 `hideDetails` 脱敏、最近任务隐私与隐藏开关、壁纸 25 MB / 主题字体 32 MB 预算、会话图片快捷方式（`pinChat`）、触感强度档位、紧凑列布局与设置搜索历史清理、本机账号昵称/头像外观编辑。
+  - 明确跳过：上游明文 SAF 备份、外部 ACP 会话别名、`googleVertex` 协议、本地引擎与 `DSH_REMOTE_ONLY`/`DSH_REMOTE_CHAT` 开关架构、创意工坊/社区/宠物/酒馆/语音/手机操控与非 Android 平台代码。
 - **轻量化版本号通道**：版本号改由 `AppDetailsPlugin`（`dsh/app_info`）提供，不再借用 `UsagePlugin`。
 - **模型权威显示**：首页与输入栏模型胶囊、会话概览和自动化任务编辑页共用 `ModelChoice / resolveModelChoice`——目录无可用模型时显示「暂无可用模型」；显式选择不在目录时显示「模型名 · 不可用」并隐藏思考深度；目录未确认时保留会话记录的选择名；模型胶囊、选择弹层、回复时间行、分享卡片与 Bots 页统一按目录显示模型名，内置渠道继续短写，自定义渠道按目录原名显示（不改大小写、不剥前缀），回复时间行目录未命中时回退原名。
 - **直接 Root 与自更新**：新增直接 Root 自更新通道（需已 root，`su` 由 KernelSU / Magisk / APatch 提供，实际 UID 0）；Shizuku 与 Root 都按已校验的 App 私有目录 APK 快照路径调用 `cmd package install`（兼容 Android 16，不再使用 `-S <size> -` 标准输入）；原依赖本机 `host-root` 的 `RootAccessGate` 已删除。更新面板已精简（更新内容可折叠、Shizuku 状态单行、错误码/授权/刷新按需出现、「导出安装包」仅失败后出现、「跳过此版本」收进「更多」），点「安装」后不再弹原生确认弹窗。

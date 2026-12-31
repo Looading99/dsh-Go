@@ -7,7 +7,7 @@
 ## 0. 一页全景
 
 - App：Flutter（`app/lib`）— DSH 自带聊天、子代理/Agent 团队、Agent 预设、插件市场、主题包、分享、通知。
-- 远程主机：`app/lib/remote/`（SSH / Relay / Computer link）、`app/lib/state/connection_state.dart`、`hosts_state.dart`。
+- 远程主机：`app/lib/remote/`（SSH / 直连 DSH Web / Relay / Computer link / 加密离线备份）、`app/lib/state/connection_state.dart`、`hosts_state.dart`、`direct_hosts_state.dart`、`ssh_retention.dart`、`remote_transport.dart`。
 - 桥：`runtime/bridge/`（`dsh-go-bridge`，挂到 DSH 引擎的 `/dsh-go/v1/*` 路由）。
 - 桥接测试：`runtime/tests/`。
 - Dart 包：`packages/dsh_client`、`packages/dsh_remote`、`packages/dartssh2`。
@@ -39,8 +39,8 @@ app/lib/main.dart
 
 - `HostKind.local` 只是「尚未选择远程主机」的占位；应用只连接远程主机。
 - 首启与 onboarding：`app/lib/ui/onboarding/onboarding_flow.dart`、`app/lib/ui/shell/root_gate.dart`；新装流程只有 remoteHost 一步。
-- 远程连接：`app/lib/state/connection_state.dart`、`app/lib/remote/ssh/`、`app/lib/remote/relay/`、`app/lib/remote/computer/`。
-- SSH 认证：`app/lib/remote/ssh/ssh_host_config.dart`（`password` / `privateKey` / `generatedKey`）、`ssh_key_generation.dart`（Ed25519 生成、公钥与指纹）、`ssh_transport.dart`（连接与错误提示）、`app/lib/ui/remote/ssh_host_form.dart`（表单）、`app/lib/state/hosts_state.dart`（配置与安全存储）。生成密钥的私钥不回到输入框；保存后从私钥派生只读公钥。
+- 远程连接：`app/lib/state/connection_state.dart`、`app/lib/remote/ssh/`（含独立 Isolate 传输 `isolated_ssh_transport.dart`）、`app/lib/remote/direct/`、`app/lib/remote/relay/`、`app/lib/remote/computer/`、`app/lib/state/ssh_retention.dart`、`app/lib/state/remote_transport.dart`。
+- SSH 认证：`app/lib/remote/ssh/ssh_host_config.dart`（`password` / `privateKey` / `generatedKey` / `none` 四态）、`ssh_key_generation.dart`（Ed25519 生成、公钥与指纹）、`ssh_transport.dart`（连接与错误提示）、`app/lib/ui/remote/ssh_host_form.dart`（表单）、`app/lib/state/hosts_state.dart`（配置与安全存储）。生成密钥的私钥不回到输入框；保存后从私钥派生只读公钥。
 - 后台保活：`app/lib/runtime/background_keepalive.dart`。
 
 ## 3. 按功能找文件（速查）
@@ -49,7 +49,9 @@ app/lib/main.dart
 
 | 功能 | 入口 / 状态 / 适配 |
 |---|---|
-| DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/state/chat_state.dart`、`app/lib/state/question_timeout.dart` |
+| DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/ui/chat/widgets/foldable_message.dart`、`app/lib/ui/chat/dock/question_bar.dart`、`app/lib/ui/session/trajectory_search.dart`、`app/lib/state/chat_state.dart`、`app/lib/state/question_timeout.dart` |
+| 离线对话与应用设置备份 | `app/lib/remote/session_backup/`、`app/lib/ui/remote/{session_backup_page,offline_chat_page}.dart`、`app/lib/state/app_settings_backup.dart`、`app/lib/ui/settings/app_settings_backup_dialog.dart` |
+| 远程待处理收件箱 | `packages/dsh_remote/lib/src/attention.dart`、`app/lib/state/remote_attention_state.dart`、`app/lib/ui/shell/drawer/remote_attention.dart` |
 | 子代理 / Agent 团队 | `app/lib/ui/agents/team_page.dart`、`app/lib/ui/chat/model_team_option.dart`、`app/lib/state/agents_state.dart` |
 | Agent 预设 | `app/lib/ui/features/agent_presets_page.dart`、`app/lib/state/preset_editor_state.dart` |
 | 模型供应商 / 辅助模型 | `app/lib/ui/providers/`（含 `auxiliary_models_page.dart`）、`app/lib/state/providers_state.dart`、`app/lib/state/models_state.dart` |
@@ -60,7 +62,8 @@ app/lib/main.dart
 | 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share_code/` |
 | Root / Shizuku 授权（设置 › 通用 › 系统权限 › 自更新） | `app/lib/ui/settings/privilege_section.dart`、`app/lib/update/privileged_installer.dart`、`app/lib/state/update_state.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt`、`update/privileged/PrivilegedSelfUpdater.kt` |
 | 特权通道 / 自更新安装（Shizuku / Root） | `app/lib/update/privileged_installer.dart`、`app/lib/ui/update/update_sheet.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/privileged/`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt` |
-| 通知 | `app/lib/notify/`、`app/lib/state/notify_state.dart` |
+| 通知与隐私 | `app/lib/notify/`、`app/lib/state/notify_state.dart`、`app/lib/state/recents_preview.dart`、`app/lib/ui/settings/privacy_page.dart` |
+| 账号外观与图标快捷方式 | `app/lib/state/account_appearance_state.dart`、`app/lib/ui/account/account_appearance_dialog.dart`、`app/lib/state/icon_shortcut_state.dart`、`app/lib/ui/settings/appearance/icon_shortcut_sheet.dart` |
 | 更新 | `app/lib/ui/update/`、`app/lib/state/update_state.dart` |
 | 终端 | `app/lib/ui/terminal/`、`app/lib/state/terminal_state.dart` |
 | 协议适配（新协议优先） | `packages/dsh_client/lib/src/workspace_wire.dart`、`packages/dsh_client/lib/src/session_search.dart` |
