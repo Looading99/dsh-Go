@@ -81,9 +81,8 @@ class SharePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         activity = binding
         binding.addOnNewIntentListener(this)
         val launch = binding.activity.intent ?: return
-        if (launch.getBooleanExtra(EXTRA_TAKEN, false)) return
         if ((launch.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
-        if (take(launch)) launch.putExtra(EXTRA_TAKEN, true)
+        take(launch)
     }
 
     override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
@@ -100,6 +99,9 @@ class SharePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     /** Starts reading what [intent] shares; false when it isn't a share. */
     private fun take(intent: Intent): Boolean {
         if (intent.action != ACTION_SHARE) return false
+        // A warm launch can become the next activity binding's launch intent.
+        if (intent.getBooleanExtra(EXTRA_TAKEN, false)) return true
+        intent.putExtra(EXTRA_TAKEN, true)
         val share = Received(
             text = textOf(intent),
             subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.takeIf { it.isNotEmpty() },

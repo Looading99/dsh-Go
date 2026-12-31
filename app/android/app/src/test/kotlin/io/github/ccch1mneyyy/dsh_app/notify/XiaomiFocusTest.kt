@@ -119,6 +119,13 @@ class XiaomiFocusTest {
         assertEquals("允许本次", second["actionTitle"])
     }
 
+    @Test fun compactTickerKeepsTheConversationTitleOnTheExpandedCardOnly() {
+        val title = "工作区文件与项目进度"
+        val v2 = parseV2(XiaomiFocus.param(sample(title = title, focusChip = "干活中"), locked = false))
+        assertEquals("干活中", v2["ticker"])
+        assertEquals(title, (v2["baseInfo"] as Map<*, *>)["title"])
+    }
+
     @Test fun protocolVersionIsClampedAndByteCapHoldsWithActions() {
         val huge = sample(
             kind = LiveContent.Kind.WAITING,

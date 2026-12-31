@@ -183,11 +183,19 @@ class MediaPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         val turn = ShareImages.upright(Matrix(), ShareImages.orientation(resolver, uri))
         val upright = if (turn.isIdentity) scaled
             else Bitmap.createBitmap(scaled, 0, 0, scaled.width, scaled.height, turn, true)
-        val bytes = ByteArrayOutputStream().use { out ->
-            upright.compress(Bitmap.CompressFormat.JPEG, 85, out)
-            out.toByteArray()
+        val width = upright.width
+        val height = upright.height
+        if (scaled !== decoded) decoded.recycle()
+        if (upright !== scaled) scaled.recycle()
+        val bytes = try {
+            ByteArrayOutputStream().use { out ->
+                upright.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                out.toByteArray()
+            }
+        } finally {
+            upright.recycle()
         }
-        return mapOf("bytes" to bytes, "width" to upright.width, "height" to upright.height, "mime_type" to "image/jpeg")
+        return mapOf("bytes" to bytes, "width" to width, "height" to height, "mime_type" to "image/jpeg")
     }
 
     // ---------------------------------------------------------------------------------------------

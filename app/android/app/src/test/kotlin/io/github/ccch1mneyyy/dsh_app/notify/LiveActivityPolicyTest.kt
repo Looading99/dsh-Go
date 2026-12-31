@@ -182,6 +182,55 @@ class LiveActivityPolicyTest {
         assertEquals("evt-9", distinctKey["requestId"])
     }
 
+    @Test fun hyperOsTitleOnlyChipShowsStatusAndKeepsDetailsInTheCard() {
+        val run = LiveContent(
+            kind = LiveContent.Kind.RUNNING,
+            title = "周末讨论",
+            text = "正在干活 · 3 个对话在跑",
+            publicText = "DSH 正在工作",
+            chip = "工作中",
+            focusChip = "干活中",
+            sinceMs = 10L,
+            badgeCount = 2,
+        )
+        val (title, body) = liveUpdateLines(run, run.text, VendorSettings.XIAOMI, 37)
+        assertEquals("干活中", title)
+        assertEquals("周末讨论 · 正在干活 · 3 个对话在跑", body)
+        assertEquals("+2", liveBadgeSubText(run.badgeCount, locked = false))
+        assertNull(run.chipWords) // Keep the system chronometer on devices showing it.
+        assertEquals(
+            "干活中" to "周末讨论",
+            liveUpdateLines(run.copy(sinceMs = null), "干活中", VendorSettings.XIAOMI, 36),
+        )
+        val hidden = run.copy(title = "DSH Go", text = run.publicText)
+        val safe = liveUpdateLines(hidden, hidden.text, VendorSettings.XIAOMI, 36)
+        assertEquals("干活中", safe.first)
+        assertFalse(safe.second.contains(run.title))
+        assertFalse(safe.second.contains(run.text))
+        assertFalse(XiaomiFocus.param(run, locked = true).contains(run.title))
+        val legacy = run.copy(chip = null, focusChip = null)
+        assertFalse(liveUpdateLines(legacy, legacy.text, VendorSettings.XIAOMI, 37).first.contains(run.title))
+    }
+
+    @Test fun onlyRunningAndroidLiveUpdatesOnXiaomiChangeTheirNativeTitle() {
+        val run = LiveContent(LiveContent.Kind.RUNNING, "任务", "正在干活", "干活中", "工作中")
+        val original = run.title to run.text
+        assertEquals(original, liveUpdateLines(run, run.text, VendorSettings.XIAOMI, 35))
+        assertEquals(original, liveUpdateLines(run, run.text, VendorSettings.OPPO, 36))
+        assertEquals(original, liveUpdateLines(run, run.text, null, 37))
+        for (other in LiveContent.Kind.values().filter { it != LiveContent.Kind.RUNNING }) {
+            val processing = run.copy(kind = other)
+            assertEquals("任务" to "处理中", liveUpdateLines(processing, "处理中", VendorSettings.XIAOMI, 37))
+        }
+    }
+
+    @Test fun colorOsLiveUpdatesKeepTheCountInTheBody() {
+        assertTrue(liveBadgeInBody(VendorSettings.OPPO, 36))
+        assertFalse(liveBadgeInBody(VendorSettings.OPPO, 35))
+        assertFalse(liveBadgeInBody(VendorSettings.VIVO, 36))
+        assertEquals("思考中 · +2", formatLiveExpandedBody("思考中 · +2", 2, locked = false, processingApproval = false))
+    }
+
     @Test fun android16PromotionConstantsRemainStringLiterals() {
         assertEquals("android.requestPromotedOngoing", LiveActivity.EXTRA_REQUEST_PROMOTED_ONGOING)
         assertEquals("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS", LiveActivity.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)

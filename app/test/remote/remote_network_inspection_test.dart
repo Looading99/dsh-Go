@@ -11,6 +11,16 @@ class _Backend extends FakeRelayBackend implements RelayNetworkBackend {
   _Backend() : super(user: sampleRelayUser);
   final pending = Completer<RemoteNetworkStatus?>();
   int inspections = 0;
+  final retried = <DshClient>[];
+  final waiting = <bool>[];
+
+  @override
+  bool retryTransport(DshClient client, {bool duringBackoff = false}) {
+    retried.add(client);
+    waiting.add(duringBackoff);
+    return true;
+  }
+
   RelayStateCallback? stateChanged;
   @override
   Future<DshClient> connectHost(RelayHost host, {RelayStateCallback? onState}) {

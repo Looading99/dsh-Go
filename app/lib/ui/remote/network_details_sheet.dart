@@ -1,3 +1,4 @@
+import 'package:dsh_remote/dsh_remote.dart' show RemoteDirectTiming;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -90,7 +91,17 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SheetHeader(l10n.remoteNetworkDetails),
+            SheetHeader(
+              l10n.remoteNetworkDetails,
+              actions: [
+                if (status.canRetry)
+                  SheetIconButton(
+                    icon: AppIcons.reconnecting,
+                    tooltip: l10n.shellRetryNow,
+                    onPressed: () => ref.read(remoteConnectionProvider(widget.host).notifier).retry(),
+                  ),
+              ],
+            ),
             if (relay)
               Padding(
                 padding: const EdgeInsets.fromLTRB(kSheetGutter, 0, kSheetGutter, 12),
@@ -105,6 +116,20 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
                 _NetworkValue(label: l10n.hostDetailsConnectionType, value: relay ? 'DSH Remote' : 'SSH'),
                 _NetworkValue(label: l10n.commonStatus, value: status.summary),
                 if (relay) ...[
+                  if (status.error case final error? when !connected)
+                    _NetworkValue(
+                      label: l10n.remoteNetworkLastError,
+                      value: [
+                        error.message,
+                        ?error.diagnosticCode?.name,
+                        if (error.closeCode case final code?) 'WS $code',
+                      ].join(' · '),
+                    ),
+                  if (status.nextRetryAt?.toLocal() case final time?)
+                    _NetworkValue(
+                      label: l10n.remoteNetworkNextRetry,
+                      value: [time.hour, time.minute, time.second].map((n) => n.toString().padLeft(2, '0')).join(':'),
+                    ),
                   _NetworkValue(label: l10n.remoteNetworkCurrentPath, value: path?.label ?? l10n.remoteNetworkUnknownPath),
                   _NetworkValue(label: l10n.remoteNetworkConnectDuration, value: timing(network?.connectDuration)),
                   _NetworkValue(label: l10n.remoteNetworkRoundTripTime, value: timing(network?.roundTripTime)),
@@ -122,6 +147,7 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
                       label: l10n.remoteNetworkFallback,
                       value: _fallbackLabel(l10n, network!.fallbackReason!, ohos: ohos),
                     ),
+                  if (network?.directTiming case final direct?) _DirectDetails(direct),
                 ] else if (ssh != null) ...[
                   _NetworkValue(label: l10n.computerPairAddress, value: ssh.address),
                   _NetworkValue(label: l10n.remoteDshMode, value: _sshModeLabel(l10n, ssh)),
@@ -152,12 +178,57 @@ class _RemoteNetworkDetailsSheetState extends ConsumerState<RemoteNetworkDetails
                           : const Icon(AppIcons.refresh, size: 18),
                       label: Text(_measuring ? l10n.remoteNetworkMeasuring : l10n.remoteNetworkMeasure),
                     ),
+                    if (connected) ...[
+                      TextButton.icon(
+                        onPressed: () => ref.read(hostLinkProvider(widget.host))?.retry(),
+                        icon: const Icon(AppIcons.reconnecting, size: 18),
+                        label: Text(l10n.remoteReconnect),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(l10n.pluginsRemoteNativeHint, style: TextStyle(color: colors.textTertiary)),
+                    ],
                   ],
                 ),
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DirectDetails extends StatelessWidget {
+  const _DirectDetails(this.timing);
+
+  final RemoteDirectTiming timing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final start = timing.requestAtEpochMs;
+    Widget stage(String label, int? observed) => _NetworkValue(
+      label: label,
+      value: observed == null || observed < start
+          ? l10n.remoteNetworkNotObserved
+          : l10n.remoteNetworkMilliseconds(observed - start),
+    );
+
+    return ExpansionTile(
+      title: Text(l10n.remoteNetworkDirectDetails),
+      shape: const Border(),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(l10n.remoteNetworkDirectExplain, style: TextStyle(color: DshColors.of(context).textTertiary)),
+        ),
+        stage(l10n.remoteNetworkAccepted, timing.acceptedAtEpochMs),
+        stage(l10n.remoteNetworkOffer, timing.offerAtEpochMs),
+        stage(l10n.remoteNetworkLocalCandidate, timing.localHostCandidateAtEpochMs),
+        stage(l10n.remoteNetworkAnswer, timing.answerAtEpochMs),
+        stage(l10n.remoteNetworkRemoteCandidate, timing.remoteHostCandidateAtEpochMs),
+        _NetworkValue(label: l10n.remoteNetworkIceLookup, value: l10n.remoteNetworkMilliseconds(timing.iceLookupMs)),
+        _NetworkValue(label: l10n.remoteNetworkDirectBudget, value: l10n.remoteNetworkMilliseconds(timing.budgetMs)),
+      ],
     );
   }
 }

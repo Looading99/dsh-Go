@@ -28,6 +28,7 @@ String sshDraftTarget(SshHostConfig host) {
     host.port,
     host.user,
     host.dshMode.name,
+    if (host.customDshHost) host.remoteHost,
     host.dshMode == SshDshMode.attachOnly ? host.remotePort : host.launchCommand.trim(),
     host.hostKeyType,
     host.hostKeyFingerprint,

@@ -11131,6 +11131,19 @@ class L10nZh extends L10n {
   String get connectorsStateCredentials => '缺少凭据';
 
   @override
+  String get pluginsRestartNow => '立即重启';
+
+  @override
+  String get pluginsRestartHelp => '如何重启';
+
+  @override
+  String get pluginsRemoteRestartHelp =>
+      '此 DSH 不由本应用托管，应用不会自动重启它。请先保存工作并确认无人使用。\n\n桌面端请完全退出并重新打开。若从终端启动，请在原终端按 Ctrl+C，等进程退出后重新执行原命令（如 dsh web），保留原参数。若由系统服务管理，请在服务管理器中重启对应服务。\n\n主机恢复后再重新连接。';
+
+  @override
+  String get pluginsRemoteNativeHint => '通过 DSH Remote 连接时，聊天里不显示主机插件的原生按钮和子代理状态。可在主机上打开桌面版查看。';
+
+  @override
   String get plugslotsSurfaceComposerTools => '加号面板';
 
   @override
@@ -11780,6 +11793,18 @@ class L10nZh extends L10n {
   String get remoteManagedHelp => '自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。';
 
   @override
+  String get remoteManagedStopFailed => '未能确认托管 DSH 已停止，请在远端检查进程。';
+
+  @override
+  String get remoteManagedRestartChanged => '主机或连接已变更，未继续重启。请确认目标后重新连接。';
+
+  @override
+  String get remoteManagedRestarting => '正在重启远端 DSH，重新连接后可以继续发送消息。';
+
+  @override
+  String get remoteSshCredentialsReadFailed => '无法读取这台主机的登录凭据。';
+
+  @override
   String get remoteAttachOnlyHelp => '仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。';
 
   @override
@@ -11815,6 +11840,9 @@ class L10nZh extends L10n {
 
   @override
   String get remoteErrAttachSettings => '请填写有效的远端 DSH 端口和登录令牌';
+
+  @override
+  String get remoteErrAttachTokenFile => '无法读取远端登录令牌。请检查 SFTP、文件路径和读取权限，文件中应只有一行令牌。';
 
   @override
   String get remoteDshAttached => '已连接既有 DSH';
@@ -11914,6 +11942,9 @@ class L10nZh extends L10n {
   String get remoteErrHostUnreachable => '没能连上远程主机';
 
   @override
+  String get remoteErrTlsHandshake => 'TLS 握手失败，请检查服务器地址和 HTTPS 配置';
+
+  @override
   String get remoteErrRemoteConnection => '远程连接失败';
 
   @override
@@ -11952,6 +11983,9 @@ class L10nZh extends L10n {
 
   @override
   String get remoteErrDshStartTimeout => '远端 DSH 启动超时';
+
+  @override
+  String get remoteErrDshLaunchPending => '远端托管 DSH 正在运行，尚未读到启动地址。请稍候或检查启动日志。';
 
   @override
   String get remoteErrDshExited => '远端 DSH 启动后立即退出';
@@ -13214,6 +13248,9 @@ class L10nZh extends L10n {
   String get remoteSshAgentHostFooter => '仅需远端已安装 Node 22+，首次连接时自动部署轻量 Agent 主机。';
 
   @override
+  String get remoteSshCredentialsRequired => '这台服务器不接受免凭据登录，请改用密码或私钥';
+
+  @override
   String get remoteRemoveHost => '移除主机';
 
   @override
@@ -13283,6 +13320,108 @@ class L10nZh extends L10n {
   String remoteErrDshPublicUrlDetail(String url) {
     return '启动日志输出的地址是 $url，而不是 http://127.0.0.1:<端口>。\n通常是因为远端 web profile 配置了 publicUrl。\n请移除 publicUrl，或在启动命令中通过 --patch 覆盖 web-runtime（去掉 publicUrl，并保持 printUrl: true、openBrowser: false）。';
   }
+
+  @override
+  String get remoteDshHost => '远端 DSH 地址';
+
+  @override
+  String get remoteDshHostHint => '从 SSH 主机到此地址的连接使用 HTTP，登录令牌会发到该地址。仅连接可信网络中的 DSH。';
+
+  @override
+  String get remoteManagedRestartConfirm => '即将停止并重新启动这台主机上由本应用启动的 DSH。其他客户端的对话和文件传输也可能中断。请先确认无人使用。重新连接后会保留当前对话。';
+
+  @override
+  String get remoteManagedRestartFailed => '未能重启远端 DSH。请在「远程主机」查看连接状态并重试。';
+
+  @override
+  String get remoteManagedRestarted => '远端 DSH 已重启并重新连接。';
+
+  @override
+  String get remoteManagedStopped => '已停止托管 DSH';
+
+  @override
+  String get remoteNetworkAccepted => '请求获准';
+
+  @override
+  String get remoteNetworkAnswer => '收到 Answer';
+
+  @override
+  String get remoteNetworkDirectBudget => '直连超时设置';
+
+  @override
+  String get remoteNetworkDirectDetails => '直连协商详情';
+
+  @override
+  String get remoteNetworkDirectExplain => '时间从发出连接请求算起。交换了本地网络候选地址，也可能因网络隔离等原因无法直连。';
+
+  @override
+  String get remoteNetworkIceLookup => '获取 ICE 服务耗时';
+
+  @override
+  String get remoteNetworkLastError => '上次失败原因';
+
+  @override
+  String get remoteNetworkLocalCandidate => '发出本机 host 候选';
+
+  @override
+  String get remoteNetworkNextRetry => '下次重试';
+
+  @override
+  String get remoteNetworkNotObserved => '未观测到';
+
+  @override
+  String get remoteNetworkOffer => '发出 Offer';
+
+  @override
+  String get remoteNetworkRemoteCandidate => '收到对端 host 候选';
+
+  @override
+  String get remoteRetainSsh => '保留 SSH 连接';
+
+  @override
+  String get remoteRetainSshHint => '切换主机时复用已连接的 SSH。进入后台 5 分钟后释放闲置连接。';
+
+  @override
+  String get remoteSshNoCredentials => '免凭据';
+
+  @override
+  String get remoteSshNoCredentialsHelp => '仅适用于接受用户名直接登录的服务器。保存时移除此主机已存的 SSH 密码和私钥。';
+
+  @override
+  String get remoteSshReenter => '重新填写凭据';
+
+  @override
+  String get remoteSshReenterHint => '应用会重试读取并保留能读到的凭据。请重新填写其余项目，尤其是私钥密码。保存时，未能读取且留空的项目会被移除。取消编辑不会改动已存的凭据。';
+
+  @override
+  String get remoteSshReleased => '已断开';
+
+  @override
+  String get remoteStopManaged => '停止托管 DSH';
+
+  @override
+  String get remoteStopManagedWarning => '将断开 SSH，并停止这台主机上由应用启动的 DSH。其他客户端、进行中的对话和传输也会中断。下次连接时可以重新启动。';
+
+  @override
+  String get remoteTokenFile => '远端文件';
+
+  @override
+  String get remoteTokenFileHelp => '填写 SSH 主机上的文件路径。每次连接通过 SFTP 读取一行令牌，手机只保存路径。文件由你在远端更新。';
+
+  @override
+  String get remoteTokenFileRequired => '请填写远端令牌文件路径';
+
+  @override
+  String get remoteTokenManual => '手动填写';
+
+  @override
+  String get devicesCurrentHint => '不能在这里退出当前设备。使用 DSH Remote 时，可回到「远程主机」的账号卡片退出，也可从另一台设备操作。';
+
+  @override
+  String get devicesReadOnly => '主机未识别当前设备，此列表只读。请用已登录的其他设备操作。';
+
+  @override
+  String get devicesSignOutBlocked => '当前连接不支持远程退出，请从另一台已登录的设备操作。';
 
   @override
   String get remotePairTitle => '扫码配对电脑';
@@ -16349,6 +16488,12 @@ class L10nZh extends L10n {
 
   @override
   String get updateSignatureMismatchMessage => '当前已装版本签名不同（多为测试包），需先卸载旧版再装新版。\n\n注意：卸载会清空所有对话、Linux 环境和设置。';
+
+  @override
+  String get updateSignatureUnavailable => '无法确认安装包签名';
+
+  @override
+  String get updateSignatureUnavailableMessage => '系统未提供完整的签名信息，本次安装已停止。请在发布页核对安装包来源，保留当前应用和本机数据。';
 
   @override
   String get updateWrongPackage => '不是 DSH 的安装包';

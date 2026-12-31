@@ -321,7 +321,14 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
       final b = bootstrap(extra: {'FAKE_DSH_MODE': 'fast'});
       final first = await b.ensureRunning();
       File('${home.path}/.dsh-app-remote/web.log').deleteSync();
-      await expectLater(b.ensureRunning(), throwsA(isA<HostLinkError>()));
+      await expectLater(
+        b.ensureRunning(),
+        throwsA(
+          isA<HostLinkError>()
+              .having((e) => e.kind, 'kind', HostLinkErrorKind.dshTimeout)
+              .having((e) => e.retryable, 'retryable', isTrue),
+        ),
+      );
       expect(Process.runSync('kill', ['-0', '${first.pid}']).exitCode, 0);
       expect(File('${home.path}/dsh-args.txt').readAsLinesSync(), hasLength(1));
     });
@@ -341,13 +348,14 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
       expect(endpoint.dshPath, '${nvm.path}/dsh');
     });
 
+    final systemDsh = const ['/usr/local/bin/dsh', '/opt/homebrew/bin/dsh'].any((path) => File(path).existsSync());
     test('no dsh anywhere: dshNotFound', () async {
       File('${bin.path}/dsh').deleteSync();
       await expectLater(
         bootstrap().ensureRunning(),
         throwsA(isA<HostLinkError>().having((e) => e.kind, 'kind', HostLinkErrorKind.dshNotFound)),
       );
-    });
+    }, skip: systemDsh ? 'system dsh is installed outside PATH' : false);
 
     test('a crashing dsh reports its log', () async {
       await expectLater(

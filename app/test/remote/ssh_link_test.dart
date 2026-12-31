@@ -218,12 +218,23 @@ void main() {
   });
 
   for (final missingLog in [false, true]) {
-    test('live but non-reusable process survives (missing log: $missingLog)', () async {
+    test('only the matching process waiting for its launch line may retry (missing log: $missingLog)', () async {
       server.remote.pid = 500;
       server.remote.sameCommand = missingLog;
       server.remote.hasLaunchLine = !missingLog;
-      final l = link();
-      await expectLater(l.open(), throwsA(isA<HostLinkError>().having((e) => e.retryable, 'retryable', isFalse)));
+      final l = link(retryFirstOpen: false);
+      await expectLater(
+        l.open(),
+        throwsA(
+          isA<HostLinkError>()
+              .having((e) => e.retryable, 'retryable', missingLog)
+              .having(
+                (e) => e.kind,
+                'kind',
+                missingLog ? HostLinkErrorKind.dshTimeout : HostLinkErrorKind.dshStartFailed,
+              ),
+        ),
+      );
       expect(server.remote.launches, 0);
       expect(server.remote.pid, 500);
       expect(server.last.scripts, hasLength(1));

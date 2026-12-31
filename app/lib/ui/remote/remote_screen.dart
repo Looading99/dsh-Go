@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../remote/relay/relay_backend.dart';
+import '../../remote/ssh/ssh_link.dart';
 import '../../state/account_api.dart' show AccountProfile;
 import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
 import '../../state/device_hub_state.dart';
 import '../../state/computers_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/ssh_retention.dart';
 import '../../state/unified_hosts.dart';
 import '../account/account_widgets.dart' show AccountAvatar;
 import '../common/app_dialog.dart';
@@ -26,8 +28,10 @@ import '../theme/theme.dart';
 import '../web/web_view_page.dart';
 import 'devices_page.dart';
 import 'host_key_dialog.dart';
+import 'host_removal.dart';
 import 'host_status.dart';
 import 'link_progress.dart';
+import 'managed_ssh_restart.dart';
 import 'network_details_sheet.dart';
 import 'pairing_page.dart';
 import 'relay_credit.dart';
@@ -55,13 +59,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   @override
   void initState() {
     super.initState();
-    // The account's hosts as they are now: who came online since the list
-    // was read (it is read once at start). Signed out: nothing to do. After
-    // the first frame: providers can't change while the tree builds.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(ref.read(hostsProvider.notifier).ready);
-      unawaited(ref.read(relayAccountProvider.notifier).refresh());
     });
   }
 
@@ -104,9 +104,11 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   /// again, then connect, or say it is still offline — or that the look
   /// failed (the list then still holds the old entry).
   Future<void> _useOffline(RelayHost host) async {
+    final owner = relayRemovalOwner(ref);
+    if (owner == null) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     await ref.read(relayAccountProvider.notifier).refresh();
-    if (!mounted) return;
+    if (!mounted || relayRemovalOwner(ref) != owner) return;
     final account = ref.read(relayAccountProvider).value;
     // Signed out meanwhile, or the host left the account: the page shows it.
     final now = account?.hostById(host.id);
@@ -116,7 +118,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
       return;
     }
     final l10n = context.l10n;
-    final canRemove = !account.hostsFailed && ref.read(relayBackendProvider) is RelayHostRemovalBackend;
+    final canRemove = !account.hostsFailed && owner.$1 is RelayHostRemovalBackend && canRemoveRelayHost(ref, now);
     messenger
       ?..hideCurrentSnackBar()
       ..showSnackBar(
@@ -124,59 +126,17 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           persist: false,
           content: Text(account.hostsFailed ? l10n.remoteErrRefreshHosts : l10n.remoteHostOfflineHint(host.name)),
           action: canRemove
-              ? SnackBarAction(label: l10n.remoteRemoveHost, onPressed: () => unawaited(_removeRelayHost(now)))
+              ? SnackBarAction(
+                  label: l10n.remoteRemoveHost,
+                  onPressed: () {
+                    if (mounted && relayRemovalOwner(ref) == owner) {
+                      unawaited(removeOfflineRelayHost(context, ref, now, openConsole: _openConsole));
+                    }
+                  },
+                )
               : null,
         ),
       );
-  }
-
-  Future<void> _removeRelayHost(RelayHost host) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final sure = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.remoteRemoveHostTitle(host.name)),
-        content: Text(l10n.remoteRemoveHostBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(l10n.commonCancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: DshColors.of(dialog).danger,
-              foregroundColor: Theme.of(dialog).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(l10n.desktopRemove),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
-    try {
-      await ref.read(relayAccountProvider.notifier).removeHost(host);
-      if (!mounted) return;
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.remoteHostRemoved(host.name))));
-    } on HostLinkError catch (error) {
-      if (!mounted) return;
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            persist: false,
-            content: Text(error.message),
-            action: error.kind == HostLinkErrorKind.unavailable
-                ? SnackBarAction(label: l10n.remoteOpenConsoleShort, onPressed: _openConsole)
-                : null,
-          ),
-        );
-    } on Object {
-      if (!mounted) return;
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.commonFailedTryAgain)));
-    }
   }
 
   /// A host added while this phone has nothing to run on (no runtime, first
@@ -194,6 +154,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     final l10n = context.l10n;
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
     final readFailed = ref.watch(hostsProvider.select((s) => s.readError != null));
+    watchRelayPresence(context, ref);
     final active = ref.watch(activeHostProvider);
     final (signedIn, refreshing) = ref.watch(
       relayAccountProvider.select((a) => (a.value?.signedIn ?? false, a.value?.refreshing ?? false)),
@@ -230,7 +191,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           _RelayHostsSection(
             onUse: (h) => unawaited(_use(h)),
             onOffline: _useOffline,
-            onRemove: (h) => unawaited(_removeRelayHost(h)),
+            onRemove: (h) => unawaited(removeOfflineRelayHost(context, ref, h, openConsole: _openConsole)),
           ),
         _ComputersSection(onUse: (h) => unawaited(_use(h))),
         SettingsSection(
@@ -273,6 +234,13 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 value: ref.watch(remoteAutoConnectProvider),
                 onChanged: (value) => unawaited(ref.read(remoteAutoConnectProvider.notifier).set(value)),
               ),
+            SettingsSwitchTile(
+              key: const ValueKey('remote-retain-ssh'),
+              spot: Spots.remoteRetainSsh,
+              subtitle: l10n.remoteRetainSshHint,
+              value: ref.watch(retainSshProvider).value ?? false,
+              onChanged: (value) => unawaited(ref.read(retainSshProvider.notifier).set(value)),
+            ),
             // Always here: settings search lands on it, signed in or not.
             SettingsSwitchTile(
               key: const ValueKey('remote-compact-history'),
@@ -430,6 +398,7 @@ class _ActiveCard extends ConsumerWidget {
         matchedRelay != null;
     final needsTrust = needsRelayTrust || needsComputerRelayTrust;
     void reconnect() => ref.read(remoteConnectionProvider(active).notifier).retry();
+    final canInspect = active.kind == HostKind.relay && (status.isConnected || error != null);
     final failed = status.phase == HostLinkPhase.failed && error != null;
     // No runtime on this phone: 本机 is nowhere to go back to.
     final canGoLocal =
@@ -438,9 +407,7 @@ class _ActiveCard extends ConsumerWidget {
       leading: OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind)),
       title: Text(l10n.remoteActiveHost(name)),
       subtitle: InkWell(
-        onTap: active.kind == HostKind.relay && status.isConnected
-            ? () => showRemoteNetworkDetails(context, active)
-            : null,
+        onTap: canInspect ? () => showRemoteNetworkDetails(context, active) : null,
         child: Row(
           children: [
             AnimatedStatusDot(tone: view.tone, size: 7),
@@ -448,7 +415,7 @@ class _ActiveCard extends ConsumerWidget {
             Flexible(
               child: Text(_statusLine(status, view, ssh?.address), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
-            if (active.kind == HostKind.relay && status.isConnected) ...[
+            if (canInspect) ...[
               const SizedBox(width: 6),
               Tooltip(message: l10n.remoteNetworkDetails, child: const Icon(AppIcons.info, size: 16)),
             ],
@@ -461,7 +428,12 @@ class _ActiveCard extends ConsumerWidget {
               onPressed: () => ref.read(activeHostProvider.notifier).select(defaultHost),
             )
           : null,
-      footer: failed
+      footer: status.isConnected && ssh?.dshMode == SshDshMode.attachOnly && error != null
+          ? Padding(
+              padding: const EdgeInsets.only(left: OverviewCard.inset, right: OverviewCard.inset - 12),
+              child: LinkErrorBox(error: error, action: (l10n.commonRetry, reconnect)),
+            )
+          : failed
           ? Padding(
               padding: const EdgeInsets.only(left: OverviewCard.inset, right: OverviewCard.inset - 12),
               child: LinkErrorBox(
@@ -528,16 +500,37 @@ class _ActiveCard extends ConsumerWidget {
                     : (active.kind == HostKind.relay ? l10n.remoteReconnect : l10n.commonRetry, reconnect),
               ),
             )
+          : status.isConnected && ssh?.dshMode == SshDshMode.managed
+          ? _managedAction(context, ref)
           : null,
     );
   }
 
+  Widget? _managedAction(BuildContext context, WidgetRef ref) {
+    final link = ref.watch(hostLinkProvider(active));
+    if (link is! SshHostLink) return null;
+    final offer = RemoteDshRestart.capture(context, link.currentClient);
+    if (!offer.managed) return null;
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        children: [
+          TextButton(onPressed: offer.run, child: Text(context.l10n.remoteRestartManaged)),
+          TextButton(onPressed: () => offer.run(stopOnly: true), child: Text(context.l10n.remoteStopManaged)),
+        ],
+      ),
+    );
+  }
+
   static String _statusLine(HostLinkStatus status, HostStatusView view, String? address) {
+    if (status.phase == HostLinkPhase.connecting && status.step == null) return status.detail ?? view.label;
     if (status.phase == HostLinkPhase.reconnecting) {
       final why = status.error?.message;
       return why == null ? appL10n.remoteReconnectingEllipsis : appL10n.remoteReconnectReason(why);
     }
     if (status.phase == HostLinkPhase.connected) {
+      if (address != null && status.error != null) return appL10n.remoteAgentsOnlyConnected;
       if (address != null) return appL10n.remoteConnectedSsh(address);
       final path = status.network?.path ?? status.path;
       return path == null ? appL10n.remoteConnectedEncrypted : appL10n.remoteConnectedVia(path.label);
@@ -642,7 +635,7 @@ class _ComputersSection extends ConsumerWidget {
         for (final computer in computers)
           Builder(
             builder: (context) {
-              final host = HostRef.computer(computer.id);
+              final host = computerRowTarget(computer, relayHosts, active);
               final matchedRelay = matchingRelayHost(computer, relayHosts);
               final view = active == host
                   ? watchHostStatus(ref, host)
@@ -683,29 +676,7 @@ Future<void> _editComputer(BuildContext context, WidgetRef ref, PairedComputer c
   );
   if (result == null) return;
   if (result.remove) {
-    if (!context.mounted) return;
-    final sure = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.computerRemoveTitle(computer.name)),
-        content: Text(l10n.computerRemoveBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(l10n.commonCancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(l10n.computerRemove)),
-        ],
-      ),
-    );
-    if (sure == true) {
-      try {
-        await computers.remove(computer.id);
-      } on Object {
-        if (context.mounted) {
-          messenger
-            ?..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(l10n.commonFailedTryAgain)));
-        }
-      }
-    }
+    if (context.mounted) await removePairedComputer(context, ref, computer);
     return;
   }
   try {
@@ -921,7 +892,7 @@ class _SshRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final view = active ? watchHostStatus(ref, HostRef.ssh(config.id)) : null;
+    final view = active ? watchHostStatus(ref, HostRef.ssh(config.id)) : watchInactiveSsh(ref, config.id);
     final subtitle = [
       config.address,
       if (config.dshMode == SshDshMode.none) l10n.remoteAgentsOnly,

@@ -1,11 +1,38 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/ssh_retention.dart';
+import '../../state/notify_state.dart' show appForegroundProvider;
 import '../common/status_dot.dart';
 import '../theme/app_icons.dart';
+
+/// Keep presence fresh only while a host list is on screen. Checking the
+/// relay directory never opens an SSH connection or changes the active host.
+void watchRelayPresence(BuildContext context, WidgetRef ref) {
+  if (ModalRoute.isCurrentOf(context) != false) ref.watch(_relayPresenceProvider);
+}
+
+final _relayPresenceProvider = Provider.autoDispose<void>((ref) {
+  if (!ref.watch(appForegroundProvider)) return;
+  void refresh() {
+    if (!ref.mounted) return;
+    final account = ref.read(relayAccountProvider);
+    if (account.isLoading || account.value?.refreshing == true) return;
+    unawaited(ref.read(relayAccountProvider.notifier).refresh());
+  }
+
+  // A cold account already fetches the directory in its own build.
+  if (ref.read(relayAccountProvider).hasValue) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => refresh());
+  }
+  final timer = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
+  ref.onDispose(timer.cancel);
+});
 
 /// Dot + words for a host's state. Colour is never the only signal.
 class HostStatusView {
@@ -28,6 +55,22 @@ class HostStatusView {
   static HostStatusView ofRelayHost(RelayHost host) => host.online
       ? HostStatusView(StatusTone.ok, appL10n.remoteOnline)
       : HostStatusView(StatusTone.idle, appL10n.remoteOffline);
+}
+
+/// Only interrupt a pending retry or a recoverable failure. Trust and
+/// credential changes still need the host details page.
+bool watchHostRetry(WidgetRef ref, HostRef host) =>
+    !host.isLocal &&
+    !host.isThisComputer &&
+    ref.watch(hostLinkStatusProvider(host).select((status) => status.value?.canRetry == true));
+
+HostStatusView? watchInactiveSsh(WidgetRef ref, String id) {
+  if (ref.watch(retainSshProvider).value != true) return null;
+  return switch (ref.watch(sshPresenceProvider(id))) {
+    null => HostStatusView(StatusTone.idle, appL10n.commonNotConnected),
+    HostLinkPhase.idle => HostStatusView(StatusTone.error, appL10n.remoteSshReleased),
+    final phase => HostStatusView.ofLink(HostLinkStatus(phase)),
+  };
 }
 
 /// Live status of [host]: there is no on-device engine any more; the local

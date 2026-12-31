@@ -1,6 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app
 
 import android.content.Context
+import com.cloudwebrtc.webrtc.audio.AudioSwitchManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
@@ -22,6 +23,8 @@ object DshFlutterEngine {
     fun getOrCreate(context: Context): FlutterEngine {
         val cache = FlutterEngineCache.getInstance()
         cache.get(ENGINE_ID)?.let { return it }
+        // Keep data-only audio peers out of system audio routing.
+        AudioSwitchManager.setAudioSessionManagementEnabled(false)
         val appContext = context.applicationContext
         return FlutterEngine(appContext).also { engine ->
             val runtime = RuntimePlugin()

@@ -901,6 +901,12 @@ abstract final class Spots {
     title: (l) => l.remoteAutoConnectOnStartup,
     keywords: (l) => l.searchKwRemoteAutoConnect,
   );
+  static final remoteRetainSsh = SettingSpot(
+    'remote-retain-ssh',
+    page: SettingsPageId.remote,
+    title: (l) => l.remoteRetainSsh,
+    keywords: (l) => l.remoteRetainSshHint,
+  );
 
   static final remoteSessionBackup = SettingSpot(
     'remote-session-backup',
@@ -1020,6 +1026,7 @@ final _rows = <SettingSpot>[
   Spots.pairComputer,
   Spots.addSshHost,
   Spots.remoteAutoConnect,
+  Spots.remoteRetainSsh,
   Spots.remoteCompactHistory,
   Spots.remoteSessionBackup,
   Spots.subagentDepth,

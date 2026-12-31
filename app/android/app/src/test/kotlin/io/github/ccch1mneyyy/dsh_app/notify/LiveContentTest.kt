@@ -1,6 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.notify
 
 import io.github.ccch1mneyyy.dsh_app.Json
+import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -74,6 +75,12 @@ class LiveContentTest {
         assertEquals(1, overridden.badgeCount)
         assertEquals("req-42", overridden.requestId)
         assertEquals(0xFF4D6BFE.toInt(), overridden.accentArgb)
+    }
+
+    @Test fun absentPublicLineNeverFallsBackToThePrivateConversationTitle() {
+        val live = LiveContent.fromMap(running - "publicText")!!
+        assertEquals(AppStrings.APP_NAME, live.publicText)
+        assertFalse(XiaomiFocus.param(live, locked = true).contains(live.title))
     }
 
     @Test fun requestIdOnlyAppliesToWaitingKind() {

@@ -58,13 +58,15 @@ internal class EvidenceStore(private val directory: File) {
             "call_started", "capture_started", "utterance_ready", "recognizing", "recognized",
             "reply_received", "synthesis_requested", "playback_opening", "playback_started", "interrupted", "call_ended", "failed",
         )
-        val BACKENDS = setOf("deepseek", "cloud", "system", "local", "unknown")
+        val BACKENDS = setOf("deepseek", "cloud", "system", "local", "remote", "unknown")
         val ERROR_TYPES = setOf(
             "StateError", "ArgumentError", "RangeError", "TypeError", "FormatException", "TimeoutException",
             "PlatformException", "MissingPluginException", "FlutterError", "AssertionError", "SocketException",
             "HttpException", "FileSystemException", "UnsupportedError", "OtherError",
         )
-        private val location = Regex("package:(?:dsh_app|flutter)/[A-Za-z0-9_/.-]{1,120}\\.dart:[0-9]{1,7}:[0-9]{1,7}")
+        private val location = Regex(
+            "package:(?:dsh_app|flutter)/[A-Za-z0-9_/.-]{1,120}\\.dart:[0-9]{1,7}(?::[0-9]{1,7})?|aot:0x[0-9a-f]{1,16}"
+        )
 
         fun sanitize(kind: String, fields: Map<*, *>, at: Long): Map<String, Any?>? {
             if (at < 0) return null

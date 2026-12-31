@@ -58,6 +58,13 @@ final _readListMuxProvider = StreamProvider.autoDispose.family<_ReadListMux, Dsh
   }),
 );
 
+/// Optional Host feeds wait for an existing handshake and must not start
+/// an idle connection themselves.
+MuxGeneration? watchReadListGeneration(Ref ref, DshClient client) {
+  ref.watch(_readListMuxProvider(client));
+  return client.mux.generation;
+}
+
 /// A previous connection carried through AsyncLoading is not a live source.
 /// In particular, an unknown SSH selection can fall back to the local engine
 /// in activeConnectionProvider; that fallback never qualifies for this cache.

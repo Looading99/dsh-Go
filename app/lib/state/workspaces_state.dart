@@ -286,7 +286,7 @@ class WorkspacePrefs {
 
 /// [WorkspacePrefs] of the active host, in shared preferences.
 class WorkspacePrefsController extends Notifier<WorkspacePrefs> {
-  String _key = '';
+  FutureOr<String> _key = '';
   Future<void> _loading = Future.value();
 
   /// Preferences key of [host]'s view.
@@ -294,7 +294,7 @@ class WorkspacePrefsController extends Notifier<WorkspacePrefs> {
 
   @override
   WorkspacePrefs build() {
-    final key = keyFor(ref.watch(activeHostProvider));
+    final key = hostViewKey(ref, keyFor);
     _key = key;
     _loading = _load(key, ref.read(activeHostProvider).isLocal);
     return const WorkspacePrefs();
@@ -306,10 +306,10 @@ class WorkspacePrefsController extends Notifier<WorkspacePrefs> {
     return state.selected;
   }
 
-  Future<void> _load(String key, bool local) async {
+  Future<void> _load(Future<String> key, bool local) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(key);
+      final raw = prefs.getString(await key);
       var restored = raw == null ? const WorkspacePrefs(loaded: true) : WorkspacePrefs.fromJson(jsonDecode(raw));
       // The provider may have been disposed while prefs loaded.
       if (!ref.mounted || _key != key || state.loaded) return;
@@ -325,7 +325,7 @@ class WorkspacePrefsController extends Notifier<WorkspacePrefs> {
     state = next;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(key, jsonEncode(next.toJson()));
+      await prefs.setString(await key, jsonEncode(next.toJson()));
     } catch (_) {
       // Kept in memory for this run.
     }

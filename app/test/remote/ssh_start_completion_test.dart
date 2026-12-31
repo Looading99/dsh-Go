@@ -14,6 +14,7 @@ import 'package:dsh_app/remote/link_status.dart';
 import 'package:dsh_app/remote/ssh/remote_bootstrap.dart';
 import 'package:dsh_app/remote/ssh/remote_shell.dart';
 import 'package:dsh_app/remote/ssh/ssh_transport.dart';
+import 'package:dsh_app/remote/ssh/windows_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -536,7 +537,24 @@ void main() {
   // #3682: cmd.exe ends a command at its first newline and the Windows command
   // line loses backslashes, so a Windows host must get no script in it.
   const windowsBanner = 'SSH-2.0-OpenSSH_for_Windows_9.5';
-  final plainWindowsCommand = RegExp(r'^powershell -NoProfile -NonInteractive -EncodedCommand [A-Za-z0-9+/]+=*$');
+  final plainWindowsCommand = RegExp(r'^powershell\.exe -NoProfile -NonInteractive -EncodedCommand [A-Za-z0-9+/]+=*$');
+
+  // A WSL login shell uses POSIX lookup even when Win32-OpenSSH starts it.
+  test('WSL finds the launch and upload commands with only powershell.exe on PATH', () async {
+    final path = Directory.systemTemp.createTempSync('dsh-windows-path-');
+    addTearDown(() => path.deleteSync(recursive: true));
+    Link('${path.path}/powershell.exe').createSync('/bin/echo');
+    for (final command in [windowsGitBashCommand, windowsReceiveCommand('.dsh-go', 'incoming.tgz')]) {
+      final result = await Process.run(
+        '/bin/bash',
+        ['--noprofile', '--norc', '-c', command],
+        environment: {'PATH': path.path},
+        includeParentEnvironment: false,
+      );
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      expect(result.stdout, '${command.split(' ').skip(1).join(' ')}\n');
+    }
+  }, skip: Platform.isWindows ? 'needs POSIX command lookup' : false);
 
   testWidgets('a Windows host gets one plain command and the exact script on stdin', (tester) async {
     await _using(tester, banner: windowsBanner, (h) async {

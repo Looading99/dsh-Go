@@ -66,6 +66,7 @@ String formatUpdateSize(int bytes) => '${(bytes / 1024 / 1024).toStringAsFixed(1
   UpdateProblem.installCancelled => (appL10n.updateInstallCancelled, appL10n.updateInstallCancelledMessage),
   UpdateProblem.installUnconfirmed => (appL10n.updateInstallUnconfirmed, appL10n.updateInstallUnconfirmedMessage),
   UpdateProblem.signature => (appL10n.updateSignatureMismatch, appL10n.updateSignatureMismatchMessage),
+  UpdateProblem.signatureUnavailable => (appL10n.updateSignatureUnavailable, appL10n.updateSignatureUnavailableMessage),
   UpdateProblem.notDsh => (appL10n.updateWrongPackage, appL10n.updateWrongPackageMessage),
   UpdateProblem.downgrade => (appL10n.updateDowngradeBlocked, appL10n.updateDowngradeBlockedMessage),
   UpdateProblem.incompatible => (appL10n.updateIncompatible, appL10n.updateIncompatibleMessage),
@@ -77,6 +78,7 @@ String formatUpdateSize(int bytes) => '${(bytes / 1024 / 1024).toStringAsFixed(1
 /// Problems where retrying in the app can't help: the way out is the browser.
 const _browserOnly = {
   UpdateProblem.signature,
+  UpdateProblem.signatureUnavailable,
   UpdateProblem.noChecksum,
   UpdateProblem.incompatible,
   UpdateProblem.downgrade,

@@ -14,10 +14,13 @@
 
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show ViewPadding;
 
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../performance/performance_state.dart';
+import '../state/android_features.dart';
 import '../state/app_info.dart';
 import '../state/connection_state.dart';
 import '../state/settings_state.dart';
@@ -32,6 +35,8 @@ class DiagnosticsSnapshot {
     required this.at,
     required this.settings,
     this.native = const NativeDiagnostics(),
+    this.appProcessMemory = const {},
+    this.flutterWindow,
     this.connection = const {},
     this.performance = const {},
     this.appErrors = const [],
@@ -40,6 +45,8 @@ class DiagnosticsSnapshot {
   final DateTime at;
   final AppSettings settings;
   final NativeDiagnostics native;
+  final Map<String, int> appProcessMemory;
+  final Map<String, Object>? flutterWindow;
 
   /// Last observed connection state and remote link stage; may be stale.
   /// `not_observed` means no active observation is currently retained.
@@ -92,7 +99,12 @@ abstract final class DiagnosticsBundle {
     ZipEntry text(String name, String body) => ZipEntry(name, utf8.encode(body));
     ZipEntry jsonFile(String name, Object? value) => text(name, '${json.convert(redactJson(value))}\n');
     return [
-      jsonFile('summary.json', summary(s)),
+      // Manual ZIP only. The shared summary also goes to the diagnostics tool.
+      jsonFile('summary.json', {
+        ...summary(s),
+        if (s.appProcessMemory.isNotEmpty) 'appProcessMemory': s.appProcessMemory,
+        'flutterWindow': ?s.flutterWindow,
+      }),
       jsonFile('settings.json', settingsSummary(s.settings)),
       if (s.native.evidence.isNotEmpty) jsonFile('app-evidence.json', diagnosticEvidenceFacts(s.native.evidence)),
       if (s.appErrors.isNotEmpty) jsonFile('app-errors.json', s.appErrors.map((error) => error.toJson()).toList()),
@@ -102,9 +114,33 @@ abstract final class DiagnosticsBundle {
   static Uint8List build(DiagnosticsSnapshot s) => buildZip(entries(s), modified: s.at);
 }
 
+// Android display metrics alone cannot show whether the app still has the
+// previous floating window's geometry. Copy values now, before export yields.
+Map<String, Object>? _flutterWindow() {
+  final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+  if (view == null) return null;
+  Map<String, double> edges(ViewPadding padding) => {
+    'left': padding.left,
+    'top': padding.top,
+    'right': padding.right,
+    'bottom': padding.bottom,
+  };
+  return {
+    'widthPx': view.physicalSize.width,
+    'heightPx': view.physicalSize.height,
+    'devicePixelRatio': view.devicePixelRatio,
+    'viewPaddingPx': edges(view.viewPadding),
+    'viewInsetsPx': edges(view.viewInsets),
+  };
+}
+
 /// Reads a [DiagnosticsSnapshot] from the app's state and Android. Every
 /// source is optional: a part that can't be read is left out.
-Future<DiagnosticsSnapshot> collectDiagnostics(Ref ref, DateTime at) async {
+Future<DiagnosticsSnapshot> collectDiagnostics(
+  Ref ref,
+  DateTime at, {
+  bool includeAndroidDetails = false,
+}) async {
   final settings = ref.read(settingsProvider);
   final channel = ref.read(diagnosticsChannelProvider);
   const wait = Duration(seconds: 5);
@@ -117,11 +153,16 @@ Future<DiagnosticsSnapshot> collectDiagnostics(Ref ref, DateTime at) async {
     }
   }
 
+  final androidExport = includeAndroidDetails && ref.read(operatingSystemProvider) == 'android';
+  final window = androidExport ? _flutterWindow() : null;
+  final memory = androidExport ? await attempt(channel.appProcessMemory, const <String, int>{}) : const <String, int>{};
   final native = await attempt(channel.info, const NativeDiagnostics());
   return DiagnosticsSnapshot(
     at: at,
     settings: settings,
     native: native,
+    appProcessMemory: memory,
+    flutterWindow: window,
     connection: ref.read(connectionDiagnosticsProvider).snapshot,
     performance: performanceDiagnostics(ref),
     appErrors: appErrorLog.snapshot(),

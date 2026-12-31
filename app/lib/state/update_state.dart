@@ -75,6 +75,7 @@ enum UpdateProblem {
   installCancelled,
   installUnconfirmed,
   signature,
+  signatureUnavailable,
   notDsh,
   downgrade,
   incompatible,
@@ -1114,9 +1115,9 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       if (!owns()) return;
       if (!inspection.valid) return await fail(UpdateProblem.invalid, discard: true);
       if (!inspection.samePackage) return await fail(UpdateProblem.notDsh, discard: true);
-      if (inspection.signatureMatches == false ||
-          effectiveRoute != UpdateInstallRoute.system && inspection.signatureMatches != true) {
-        return await fail(UpdateProblem.signature);
+      if (inspection.signatureMatches == false) return await fail(UpdateProblem.signature);
+      if (effectiveRoute != UpdateInstallRoute.system && inspection.signatureMatches == null) {
+        return await fail(UpdateProblem.signatureUnavailable);
       }
       if (!apk.isVersion(inspection)) return await fail(UpdateProblem.checksum, discard: true);
       // Last look before the handoff: the digest the bytes were checked
@@ -1179,6 +1180,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
         }
         final preflightProblem = switch (result.errorCode) {
           'signatureMismatch' => UpdateProblem.signature,
+          'signatureUnavailable' => UpdateProblem.signatureUnavailable,
           'packageMismatch' => UpdateProblem.notDsh,
           'hashMismatch' || 'sizeMismatch' || 'versionMismatch' => UpdateProblem.checksum,
           'notNewer' => UpdateProblem.downgrade,

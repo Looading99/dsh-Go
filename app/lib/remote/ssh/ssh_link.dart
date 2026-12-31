@@ -4,6 +4,7 @@ import 'package:dsh_client/dsh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';
+import 'isolated_ssh_transport.dart';
 import 'local_forward.dart';
 import 'remote_bootstrap.dart';
 import 'ssh_host_config.dart';
@@ -31,8 +32,15 @@ typedef DshClientConnector = Future<DshClient> Function({
   required String hostHeader,
 });
 
-Future<DshClient> _defaultConnector({required Uri baseUri, required String token, required String hostHeader}) =>
-    DshClient.connect(baseUri: baseUri, token: token, hostHeader: hostHeader);
+Future<DshClient> _defaultConnector(Uri baseUri, RemoteDshEndpoint endpoint) => DshClient.connect(
+  baseUri: baseUri,
+  cookie: endpoint.loginCookie,
+  token: endpoint.loginCookie == null ? endpoint.token : null,
+  hostHeader: endpoint.authority,
+  // The worker reads through the same local forward, including the remote
+  // Host header and cookie. Leave all other RPCs on the shared connection.
+  backgroundSessionLists: true,
+);
 
 /// Trust-on-first-use check against the pinned fingerprint.
 enum HostKeyVerdict { trusted, unknown, mismatch }
@@ -52,9 +60,8 @@ HostLinkError hostKeyMismatchError(SshHostConfig config, PresentedHostKey key) =
 /// SSH remote host: connect → verify host key → start/reuse `dsh web` →
 /// local forward → DshClient login; then keepalive and reconnect.
 ///
-/// The remote server binds 127.0.0.1 only, the token comes from its log, and
-/// the client presents `Host: 127.0.0.1:<remote port>` so DSH's Host fence
-/// accepts requests that arrive through the tunnel.
+/// Managed DSH listens on loopback. An existing DSH can live on another
+/// machine reachable by the SSH host. Its HTTP authority follows that destination.
 class SshHostLink implements HostLink {
   SshHostLink({
     required this._config,
@@ -70,8 +77,10 @@ class SshHostLink implements HostLink {
     this.keepAliveTimeout = const Duration(seconds: 10),
     this.tunnelProbeTimeout = const Duration(seconds: 10),
     this.retryFirstOpen = true,
-  }) : _transportFactory = transportFactory ?? DartSshTransport.connect,
-       _connectClient = connectClient ?? _defaultConnector,
+  }) : _transportFactory = transportFactory ?? IsolatedSshTransport.connect,
+       _connectClient = connectClient == null
+           ? _defaultConnector
+           : ((uri, ep) => connectClient(baseUri: uri, token: ep.token, hostHeader: ep.authority)),
        _backoff = backoff ?? Backoff() {
     _kickSub = kicks?.listen((_) => kick());
   }
@@ -81,7 +90,7 @@ class SshHostLink implements HostLink {
   final HostKeyPrompter? promptHostKey;
   final HostKeyPinner? pinHostKey;
   final SshTransportFactory _transportFactory;
-  final DshClientConnector _connectClient;
+  final Future<DshClient> Function(Uri, RemoteDshEndpoint) _connectClient;
   final Backoff _backoff;
   final Map<String, String> remoteEnvironment;
   final Duration keepAliveInterval;
@@ -101,7 +110,9 @@ class SshHostLink implements HostLink {
   HostLinkStatus _status = HostLinkStatus.idle;
 
   SshTransport? _transport;
-  Completer<SshTransport> _ready = Completer<SshTransport>();
+  Completer<void>? _handshake;
+  SshTransport? _foregroundProbe;
+  Completer<SshTransport>? _ready;
   LocalForwarder? _forwarder;
   RemoteDshEndpoint? _endpoint;
   DshClient? _client;
@@ -135,7 +146,10 @@ class SshHostLink implements HostLink {
   /// while for a reconnect.
   Future<SshTransport> get transport async {
     _checkOpen();
-    return _transport ?? await _ready.future.timeout(const Duration(seconds: 20));
+    final current = _transport;
+    if (current != null) return current;
+    final pending = _ready ??= Completer<SshTransport>();
+    return pending.future.timeout(const Duration(seconds: 20));
   }
 
   /// The local forward port (null before the first tunnel).
@@ -167,9 +181,13 @@ class SshHostLink implements HostLink {
     if (_closed) return Future.error(StateError('link closed'));
     final client = _client;
     if (client != null && _status.isConnected) return Future.value(client);
-    final recovery = _recovery;
-    if (recovery != null) return recovery;
-    return _opening ??= _openFirst().whenComplete(() => _opening = null);
+    final pending = _recovery ?? _opening;
+    if (pending != null) return pending;
+    // A synchronous status observer can open the same host while we publish the first step.
+    final result = Completer<DshClient>();
+    _opening = result.future;
+    result.complete(_openFirst().whenComplete(() => _opening = null));
+    return result.future;
   }
 
   Future<DshClient> _openFirst() async {
@@ -241,7 +259,7 @@ class SshHostLink implements HostLink {
       at(HostLinkStep.connect, detail: _config.address);
       secrets = await _loadSecrets();
       _checkOpen();
-      transport = await _transportFactory(SshConnectParams.of(_config, secrets), (key) async {
+      Future<bool> verify(PresentedHostKey key) async {
         if (_closed) return false;
         at(HostLinkStep.verifyHostKey, detail: '${key.shortType} ${key.fingerprint}');
         switch (checkHostKey(_config, key)) {
@@ -268,7 +286,16 @@ class SshHostLink implements HostLink {
             if (_closed) return false;
             return true;
         }
-      });
+      }
+
+      // Only cancel a connection still being opened. A managed stop borrows
+      // the installed transport after retiring the rest of this link.
+      final handshake = _handshake = Completer<void>();
+      try {
+        transport = await _transportFactory(SshConnectParams.of(_config, secrets, cancelled: handshake.future), verify);
+      } finally {
+        _handshake = null;
+      }
       if (_closed) {
         transport.close();
         throw StateError('link closed');
@@ -294,32 +321,37 @@ class SshHostLink implements HostLink {
     try {
       final RemoteDshEndpoint endpoint;
       if (_config.dshMode == SshDshMode.attachOnly) {
-        final token = (secrets ?? await _loadSecrets()).attachToken?.trim();
+        final file = _config.attachTokenFile;
+        final token = file == null
+            ? (secrets ?? await _loadSecrets()).attachToken?.trim()
+            : await _tokenFromFile(transport, file);
         _checkOpen();
         if (_config.remotePort < 1 || _config.remotePort > 65535 || token == null || token.isEmpty) {
           throw HostLinkError(HostLinkErrorKind.loginFailed, appL10n.remoteErrAttachSettings);
         }
         // Attach-only never runs DSH bootstrap commands or touches managed DSH state.
-        endpoint = RemoteDshEndpoint(port: _config.remotePort, token: token, reused: true);
+        endpoint = RemoteDshEndpoint(host: _config.remoteHost, port: _config.remotePort, token: token, reused: true);
       } else {
-        endpoint = await RemoteDshBootstrap(
-          transport,
-          launchCommand: _config.launchCommand,
-          workingDirectory: _config.workingDirectory,
-          environment: remoteEnvironment,
-        ).ensureRunning(
-          forceRestart: restart,
-          onDetail: (d) => at(HostLinkStep.startDsh, detail: d),
-        );
+        endpoint =
+            await RemoteDshBootstrap(
+              transport,
+              launchCommand: _config.launchCommand,
+              workingDirectory: _config.workingDirectory,
+              environment: remoteEnvironment,
+            ).ensureRunning(
+              forceRestart: restart,
+              canResume: _resumeSharedSession(),
+              onDetail: (d) => at(HostLinkStep.startDsh, detail: d),
+            );
       }
       _checkOpen();
 
-      at(HostLinkStep.tunnel, detail: '127.0.0.1:${endpoint.port}');
+      at(HostLinkStep.tunnel, detail: endpoint.authority);
       try {
         // Destroy a late channel too: Future.timeout does not cancel the
         // underlying SSH channel-open request.
         await transport
-            .openTunnel('127.0.0.1', endpoint.port)
+            .openTunnel(endpoint.host, endpoint.port)
             .then((channel) => channel.destroy())
             .timeout(tunnelProbeTimeout);
       } catch (e) {
@@ -336,6 +368,7 @@ class SshHostLink implements HostLink {
         );
       }
       _checkOpen();
+      if (transport.isClosed) throw _transportEnded;
       final previous = _endpoint;
       _endpoint = endpoint;
       if (_forwarder == null) {
@@ -356,7 +389,9 @@ class SshHostLink implements HostLink {
           completed: HostLinkStep.values.toSet(),
           detail: _config.dshMode == SshDshMode.attachOnly
               ? appL10n.remoteDshAttached
-              : endpoint.reused ? appL10n.remoteDshReused : appL10n.remoteDshStarted,
+              : endpoint.reused
+              ? appL10n.remoteDshReused
+              : appL10n.remoteDshStarted,
         ),
       );
       _startKeepAlive();
@@ -373,6 +408,18 @@ class SshHostLink implements HostLink {
     }
   }
 
+  Future<String> _tokenFromFile(SshTransport transport, String path) async {
+    if (transport is SshTokenFileTransport) {
+      try {
+        final line = (await transport.readTokenFile(path).timeout(tunnelProbeTimeout)).trim();
+        if (line.isNotEmpty && !line.contains(RegExp(r'\s'))) return line;
+      } catch (_) {
+        // Neither SFTP errors nor decoding failures should expose the path or file contents.
+      }
+    }
+    throw HostLinkError(HostLinkErrorKind.loginFailed, appL10n.remoteErrAttachTokenFile);
+  }
+
   DshClient _ensureAgentsOnlyClient() {
     final existing = _client;
     if (existing != null) return existing;
@@ -382,38 +429,73 @@ class SshHostLink implements HostLink {
     return client;
   }
 
+  Future<bool> Function(DshLaunchUrl)? _resumeSharedSession() {
+    final previous = _endpoint;
+    final client = _client;
+    if (previous == null || previous.managed || _needsRelogin || client == null) return null;
+    if (client.carrier is! DshHttpCarrier || !client.connection.hasCookie) return null;
+    return (launch) async {
+      if (launch.baseUri.authority != previous.authority || launch.token != previous.token) return false;
+      // A different service can inherit a stale listener's port and answer
+      // GET / with 200. Only an authenticated DSH ready frame proves reuse.
+      client.connection.resetHttpPool();
+      client.mux.reconnect();
+      try {
+        await client.mux.ready(timeout: tunnelProbeTimeout);
+        return !_needsRelogin;
+      } on DshTransportException catch (error) {
+        _checkOpen();
+        // A busy server or an authenticated index with a stalled stream
+        // needs another handshake, not another entry in the login journal.
+        final cause = error.cause;
+        final retry = cause is DshHttpException
+            ? cause.statusCode >= 500
+            : await client.connection.checkHealth(timeout: tunnelProbeTimeout) == DshHealth.ok;
+        if (retry) throw _tunnelFailure(error);
+        return false;
+      } on DshException {
+        _checkOpen();
+        return false;
+      }
+    };
+  }
+
+  HostLinkError _tunnelFailure(DshException e) => HostLinkError(
+    HostLinkErrorKind.tunnelFailed,
+    appL10n.remoteErrDshTunnel,
+    detail: '$e',
+    retryable: _config.dshMode == SshDshMode.managed,
+  );
+
   Future<DshClient> _ensureClient(RemoteDshEndpoint endpoint, RemoteDshEndpoint? previous) async {
     final existing = _client;
-    final sameServer = previous != null && previous.port == endpoint.port && previous.token == endpoint.token;
-    if (existing != null && sameServer && !_needsRelogin) {
-      // Same process behind the same port: the cookie still works and the mux
-      // reconnects through the forwarder by itself. Skip its backoff.
-      existing.mux.reconnect();
-      return existing;
-    }
+    final sameServer = previous != null && previous.authority == endpoint.authority && previous.token == endpoint.token;
     final DshClient client;
     try {
-      client = await _connectClient(
-        baseUri: Uri(scheme: 'http', host: '127.0.0.1', port: _forwarder!.port),
-        token: endpoint.token,
-        hostHeader: endpoint.authority,
-      );
+      if (existing != null && sameServer && !_needsRelogin && endpoint.loginCookie == null) {
+        if (endpoint.managed || _config.dshMode == SshDshMode.attachOnly) {
+          existing.mux.reconnect();
+        } else {
+          // The shared stream may have closed during the SSH port check.
+          await existing.mux.ready(timeout: tunnelProbeTimeout);
+        }
+        return existing;
+      }
+      // The forwarder already targets this endpoint. Until login succeeds
+      // the retained client still belongs to the previous DSH process.
+      _needsRelogin = true;
+      client = await _connectClient(Uri(scheme: 'http', host: '127.0.0.1', port: _forwarder!.port), endpoint);
     } on DshHttpException catch (e) {
-      throw HostLinkError(
-        HostLinkErrorKind.loginFailed,
-        e.statusCode == 401 ? appL10n.remoteErrDshTokenRejected : appL10n.remoteErrDshSignIn,
-        detail: e.statusCode == 401 ? null : '$e',
-        retryable: _config.dshMode == SshDshMode.managed && e.statusCode != 401,
-      );
+      throw HostLinkError.dshHandshake(e, retryable: _config.dshMode == SshDshMode.managed);
     } on DshException catch (e) {
-      throw HostLinkError(
-        HostLinkErrorKind.tunnelFailed, appL10n.remoteErrDshTunnel, detail: '$e',
-        retryable: _config.dshMode == SshDshMode.managed,
-      );
+      throw _tunnelFailure(e);
     }
-    if (_closed) {
+    // SSH can disappear after the last login bytes arrive. Its done callback
+    // cannot start recovery while this attempt is still connecting.
+    if (_closed || _transport?.isClosed != false) {
       await client.close().catchError((_) {});
-      throw StateError('link closed');
+      _checkOpen();
+      throw _transportEnded;
     }
     _needsRelogin = false;
     _client = client;
@@ -444,30 +526,32 @@ class SshHostLink implements HostLink {
     if (transport == null || endpoint == null || !_status.isConnected) return;
     try {
       // A channel that opens after the timeout is still closed.
-      final probe = transport.openTunnel('127.0.0.1', endpoint.port).then((channel) => channel.destroy());
+      final probe = transport.openTunnel(endpoint.host, endpoint.port).then((channel) => channel.destroy());
       await probe.timeout(const Duration(seconds: 5));
     } catch (_) {
-      if (!identical(transport, _transport)) return;
+      // Restarting the engine replaces the endpoint even when SSH stays up.
+      if (!identical(transport, _transport) || !identical(endpoint, _endpoint)) return;
       _backoff.reset();
       _lostDsh(HostLinkError(HostLinkErrorKind.dshStartFailed, appL10n.remoteErrDshStopped, retryable: true));
     }
   }
 
+  HostLinkError get _transportEnded => HostLinkError(
+    HostLinkErrorKind.unreachable,
+    appL10n.remoteErrSshDisconnected,
+    retryable: true,
+    diagnosticCode: HostLinkDiagnosticCode.sshTransportEnded,
+  );
+
   void _installTransport(SshTransport transport) {
     _transport = transport;
-    if (!_ready.isCompleted) _ready.complete(transport);
+    _ready?.complete(transport);
+    _ready = null;
     unawaited(
       transport.done.then((_) {
         if (!identical(_transport, transport)) return;
         if (_status.phase == HostLinkPhase.connected) {
-          _lost(
-            HostLinkError(
-              HostLinkErrorKind.unreachable,
-              appL10n.remoteErrSshDisconnected,
-              retryable: true,
-              diagnosticCode: HostLinkDiagnosticCode.sshTransportEnded,
-            ),
-          );
+          _lost(_transportEnded);
         } else {
           _clearTransport(transport);
         }
@@ -484,7 +568,6 @@ class SshHostLink implements HostLink {
   void _clearTransport(SshTransport transport) {
     if (!identical(_transport, transport)) return;
     _transport = null;
-    if (_ready.isCompleted) _ready = Completer<SshTransport>();
     transport.close();
   }
 
@@ -496,15 +579,14 @@ class SshHostLink implements HostLink {
 
   /// Channels for the forwarder: waits (bounded) for a live SSH connection.
   Future<TunnelChannel> _openChannel() async {
+    final transport = _transport ?? await this.transport;
     _checkOpen();
-    final transport = _transport ?? await _ready.future.timeout(const Duration(seconds: 20));
-    _checkOpen();
-    final port = _endpoint?.port;
-    if (port == null) throw StateError('no remote endpoint yet');
+    final endpoint = _endpoint;
+    if (endpoint == null) throw StateError('no remote endpoint yet');
     var abandoned = false;
     try {
       return await transport
-          .openTunnel('127.0.0.1', port)
+          .openTunnel(endpoint.host, endpoint.port)
           .then((channel) {
             if (abandoned || _closed || !identical(transport, _transport)) {
               channel.destroy();
@@ -533,16 +615,32 @@ class SshHostLink implements HostLink {
     if (mux == DshConnectionState.connecting || mux == DshConnectionState.reconnecting) await _probeDsh();
   }
 
-  Future<bool> _ping(Duration timeout) async {
+  Future<bool> _ping(Duration timeout, {bool kicked = false}) async {
     final transport = _transport;
-    if (transport == null || _closed) return false;
+    // Resume and connectivity callbacks often arrive together. One probe
+    // per transport suffices, even if an old link's ping is still pending.
+    if (transport == null || _closed || identical(_foregroundProbe, transport)) return false;
+    if (kicked) _foregroundProbe = transport;
     try {
       await transport.ping(timeout: timeout);
+      if (!identical(transport, _transport)) return false;
       _missedPings = 0;
       return true;
     } catch (_) {
-      _missedPings++;
-      if (_missedPings >= 2 && identical(transport, _transport)) {
+      // A foreground check can finish after another event has already
+      // replaced the connection. Never charge that ping to the new SSH link.
+      if (!identical(transport, _transport)) return false;
+      if (kicked) {
+        _backoff.reset();
+        _lost(
+          HostLinkError(
+            HostLinkErrorKind.unreachable,
+            appL10n.remoteErrSshNetworkChanged,
+            retryable: true,
+            diagnosticCode: HostLinkDiagnosticCode.sshKickProbeFailed,
+          ),
+        );
+      } else if (++_missedPings >= 2) {
         _lost(
           HostLinkError(
             HostLinkErrorKind.unreachable,
@@ -553,6 +651,8 @@ class SshHostLink implements HostLink {
         );
       }
       return false;
+    } finally {
+      if (kicked && identical(_foregroundProbe, transport)) _foregroundProbe = null;
     }
   }
 
@@ -642,6 +742,33 @@ class SshHostLink implements HostLink {
     return open();
   }
 
+  /// Retire this link before stopping DSH, so recovery cannot start it again.
+  /// Keep the verified SSH transport only for the duration of the stop command.
+  Future<bool> stopManaged(RemoteDshEndpoint target) async {
+    final transport = _transport;
+    final pid = target.pid;
+    if (transport == null ||
+        !identical(_endpoint, target) ||
+        !_status.isConnected ||
+        _config.dshMode != SshDshMode.managed ||
+        !target.managed ||
+        pid == null) {
+      return false;
+    }
+    _transport = null;
+    final retiring = close();
+    try {
+      return await RemoteDshBootstrap(
+        transport,
+        launchCommand: _config.launchCommand,
+        environment: remoteEnvironment,
+      ).stopManaged(pid);
+    } finally {
+      transport.close();
+      await retiring;
+    }
+  }
+
   /// Kills the current SSH connection as if the network dropped (live tests).
   void debugDropTransport() => _transport?.close();
 
@@ -653,20 +780,7 @@ class SshHostLink implements HostLink {
         // Network changed under us: a quick ping tells whether the socket
         // survived; a dead one triggers reconnect without waiting for the
         // regular keepalive.
-        unawaited(() async {
-          final alive = await _ping(const Duration(seconds: 5));
-          if (!alive) {
-            _backoff.reset();
-            _lost(
-              HostLinkError(
-                HostLinkErrorKind.unreachable,
-                appL10n.remoteErrSshNetworkChanged,
-                retryable: true,
-                diagnosticCode: HostLinkDiagnosticCode.sshKickProbeFailed,
-              ),
-            );
-          }
-        }());
+        unawaited(_ping(const Duration(seconds: 5), kicked: true));
       case HostLinkPhase.reconnecting:
         _backoff.reset();
         _delay.skip();
@@ -696,6 +810,9 @@ class SshHostLink implements HostLink {
     if (_closed) return;
     _emit(HostLinkStatus.idle);
     _closed = true;
+    _handshake?.complete();
+    _ready?.completeError(StateError('link closed'));
+    _ready = null;
     _delay.cancel();
     await _kickSub?.cancel();
     await _muxSub?.cancel();
@@ -712,7 +829,11 @@ class SshHostLink implements HostLink {
 
 /// Connects just far enough to read the server's host key, without logging
 /// in: used to ask "trust this host?" before a host becomes active.
-Future<PresentedHostKey> fetchHostKey(SshHostConfig config, {SshTransportFactory? transportFactory}) async {
+Future<PresentedHostKey> fetchHostKey(
+  SshHostConfig config, {
+  SshTransportFactory? transportFactory,
+  Future<void>? cancelled,
+}) async {
   PresentedHostKey? seen;
   // A dummy password: verification happens before authentication, and the
   // verifier refuses, so nothing is ever sent.
@@ -722,9 +843,10 @@ Future<PresentedHostKey> fetchHostKey(SshHostConfig config, {SshTransportFactory
     username: config.user.trim(),
     auth: SshAuthMethod.password,
     secrets: const SshSecrets(password: 'x'),
+    cancelled: cancelled,
   );
   try {
-    final transport = await (transportFactory ?? DartSshTransport.connect)(params, (key) {
+    final transport = await (transportFactory ?? IsolatedSshTransport.connect)(params, (key) {
       seen = key;
       return false;
     });

@@ -33,6 +33,8 @@
   "updateInstallUnconfirmedMessage": "The package is saved. Check any system prompts, then retry or open it with the system installer.",
   "updateSignatureMismatch": "App signatures don’t match",
   "updateSignatureMismatchMessage": "The installed version has a different signature (likely a test build), so uninstall it before installing this update.\n\nNote: uninstalling erases chats, Linux, and settings.",
+  "updateSignatureUnavailable": "Could not verify the app signature",
+  "updateSignatureUnavailableMessage": "Android did not provide complete signing information, so installation stopped. Check the source on the releases page. Keep your current app and its local data.",
   "updateWrongPackage": "This isn’t a DSH package",
   "updateWrongPackageMessage": "The wrong file was downloaded and deleted. Try again later.",
   "updateDowngradeBlocked": "Can’t install an older version",

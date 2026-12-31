@@ -144,6 +144,20 @@ internal fun buildApprovalActionPayload(
 internal fun liveBadgeSubText(badgeCount: Int, locked: Boolean): String? =
     if (!locked && badgeCount > 0) "+$badgeCount" else null
 
+// Some HyperOS islands render only the standard Live Update title. Keep the
+// short status there and the conversation name with the private card details.
+internal fun liveUpdateLines(c: LiveContent, body: String, vendor: String?, sdk: Int): Pair<String, String> {
+    if (vendor != VendorSettings.XIAOMI || sdk < Build.VERSION_CODES.BAKLAVA || c.kind != LiveContent.Kind.RUNNING) {
+        return c.title to body
+    }
+    val status = XiaomiFocus.shortWord(c, locked = true) // No title fallback in the chip.
+    return status to if (body.isBlank() || body == status || body == c.title) c.title else "${c.title} · $body"
+}
+
+// ColorOS 16 replaces the live update's detail line with any non-empty subText.
+internal fun liveBadgeInBody(vendor: String?, sdk: Int): Boolean =
+    vendor == VendorSettings.OPPO && sdk >= Build.VERSION_CODES.BAKLAVA
+
 /** Formats expanded [Notification.BigTextStyle] body with `"+N"` badge when unlocked and non-duplicate. */
 internal fun formatLiveExpandedBody(
     bodyText: String,
@@ -556,18 +570,21 @@ object LiveActivity {
         val nm = nm(ctx)
         ensureChannel(ctx, nm, localeOverride = c.locale)
         val picture = c.packId?.let { portraitOf(ctx, it, c.mood) }
-        val bodyText = if (processingApproval) {
+        val detail = if (processingApproval) {
             AppStrings.getForLocale(ctx, c.locale, R.string.notify_action_processing)
         } else {
             c.text
         }
-        val badgeSubText = if (processingApproval) null else liveBadgeSubText(c.badgeCount, locked)
+        val vendor = VendorSettings.vendorOf(Build.MANUFACTURER, Build.BRAND)
+        val (title, bodyText) = liveUpdateLines(c, detail, vendor, Build.VERSION.SDK_INT)
         val expandedBody = formatLiveExpandedBody(bodyText, c.badgeCount, locked, processingApproval)
+        val badgeInBody = liveBadgeInBody(vendor, Build.VERSION.SDK_INT)
+        val badgeSubText = if (processingApproval || badgeInBody) null else liveBadgeSubText(c.badgeCount, locked)
         val builder = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(color)
-            .setContentTitle(c.title)
-            .setContentText(bodyText.ifEmpty { null })
+            .setContentTitle(title)
+            .setContentText((if (badgeInBody) expandedBody else bodyText).ifEmpty { null })
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(if (c.busy) Notification.CATEGORY_PROGRESS else Notification.CATEGORY_STATUS)

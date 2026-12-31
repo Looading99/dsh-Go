@@ -153,7 +153,7 @@ class DrawerView {
 
 /// [DrawerView] of the active host, in shared preferences.
 class DrawerViewController extends Notifier<DrawerView> {
-  String _key = '';
+  FutureOr<String> _key = '';
   Future<void> _loading = Future.value();
   int _seq = 0;
 
@@ -165,7 +165,7 @@ class DrawerViewController extends Notifier<DrawerView> {
 
   @override
   DrawerView build() {
-    final key = keyFor(ref.watch(activeHostProvider));
+    final key = hostViewKey(ref, keyFor);
     _key = key;
     _loading = _load(key);
     return const DrawerView();
@@ -174,10 +174,10 @@ class DrawerViewController extends Notifier<DrawerView> {
   /// Completes once the stored view has loaded.
   Future<void> ready() => _loading;
 
-  Future<void> _load(String key) async {
+  Future<void> _load(Future<String> key) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(key);
+      final raw = prefs.getString(await key);
       if (_key != key || state.loaded) return;
       state = raw == null ? const DrawerView(loaded: true) : DrawerView.fromJson(jsonDecode(raw));
     } catch (_) {
@@ -189,14 +189,16 @@ class DrawerViewController extends Notifier<DrawerView> {
   /// Applies [change] once the stored view is in, so an early tap can't be
   /// undone by a late load.
   Future<void> _update(DrawerView Function(DrawerView view) change, {bool Function()? isCurrent}) async {
+    final loading = _loading;
+    await loading;
+    if (!identical(loading, _loading) || (isCurrent != null && !isCurrent())) return;
     final key = _key;
-    await _loading;
-    if (key != _key || (isCurrent != null && !isCurrent())) return;
     final next = change(state);
+    if (identical(next, state)) return;
     state = next;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(key, jsonEncode(next.toJson()));
+      await prefs.setString(await key, jsonEncode(next.toJson()));
     } catch (_) {
       // Kept in memory for this run.
     }
@@ -248,17 +250,14 @@ class DrawerViewController extends Notifier<DrawerView> {
   /// Removes a folder (its conversations stay); returns it and where it was,
   /// for [restoreFolder].
   Future<(DrawerFolder, int)?> deleteFolder(String id, {bool Function()? isCurrent}) async {
-    final key = _key;
-    await _loading;
-    if (key != _key || (isCurrent != null && !isCurrent())) return null;
-    final index = state.folders.indexWhere((f) => f.id == id);
-    if (index < 0) return null;
-    final folder = state.folders[index];
-    await _update(
-      (view) => view.copyWith(folders: [...view.folders]..removeWhere((f) => f.id == id)),
-      isCurrent: isCurrent,
-    );
-    return (folder, index);
+    (DrawerFolder, int)? removed;
+    await _update((view) {
+      final index = view.folders.indexWhere((f) => f.id == id);
+      if (index < 0) return view;
+      removed = (view.folders[index], index);
+      return view.copyWith(folders: [...view.folders]..removeAt(index));
+    }, isCurrent: isCurrent);
+    return removed;
   }
 
   /// Puts a deleted folder back. Conversations filed elsewhere since stay
@@ -298,16 +297,13 @@ class DrawerViewController extends Notifier<DrawerView> {
     String? folderId, {
     bool Function()? isCurrent,
   }) async {
-    final key = _key;
-    await _loading;
-    if (key != _key || (isCurrent != null && !isCurrent())) return const {};
-    final moving = ids.toList();
-    final before = state.folderOf;
-    final previous = {for (final id in moving) id: before[id]};
-    if (folderId != null && state.byId(folderId) == null) return const {};
-    final set = moving.toSet();
-    await _update(
-      (view) => view.copyWith(
+    Map<String, String?> previous = const {};
+    await _update((view) {
+      if (folderId != null && view.byId(folderId) == null) return view;
+      final moving = ids.toSet();
+      final before = view.folderOf;
+      previous = {for (final id in moving) id: before[id]};
+      return view.copyWith(
         folders: [
           for (final f in view.folders)
             if (f.id == folderId)
@@ -315,15 +311,14 @@ class DrawerViewController extends Notifier<DrawerView> {
                 sessionIds: [
                   ...moving,
                   for (final id in f.sessionIds)
-                    if (!set.contains(id)) id,
+                    if (!moving.contains(id)) id,
                 ],
               )
             else
-              _without(f, set),
+              _without(f, moving),
         ],
-      ),
-      isCurrent: isCurrent,
-    );
+      );
+    }, isCurrent: isCurrent);
     return previous;
   }
 

@@ -11701,6 +11701,20 @@ class L10nEn extends L10n {
   String get connectorsStateCredentials => 'Missing credentials';
 
   @override
+  String get pluginsRestartNow => 'Restart now';
+
+  @override
+  String get pluginsRestartHelp => 'How to restart';
+
+  @override
+  String get pluginsRemoteRestartHelp =>
+      'This app does not manage this DSH server and will not restart it automatically. Save your work and check that nobody is using it.\n\nFor the desktop app, quit it completely and reopen it. If you started DSH in a terminal, press Ctrl+C there, wait for it to exit and run the original command again (for example, dsh web) with the same options. For a system service, restart it in the service manager.\n\nReconnect when the host is ready.';
+
+  @override
+  String get pluginsRemoteNativeHint =>
+      'DSH Remote does not show native plugin buttons or subagent status in chat. View them in the desktop app on the host.';
+
+  @override
   String get plugslotsSurfaceComposerTools => 'Plus panel tools';
 
   @override
@@ -12365,6 +12379,19 @@ class L10nEn extends L10n {
       'Starts or reuses app-managed DSH. Never auto-replaces a live instance that can’t be reused.';
 
   @override
+  String get remoteManagedStopFailed => 'Could not confirm that managed DSH stopped. Check the process on the host.';
+
+  @override
+  String get remoteManagedRestartChanged =>
+      'The host or connection changed. The restart was interrupted. Check the destination before reconnecting.';
+
+  @override
+  String get remoteManagedRestarting => 'Restarting remote DSH. You can send messages again when it reconnects.';
+
+  @override
+  String get remoteSshCredentialsReadFailed => 'Couldn’t read the sign-in details for this host.';
+
+  @override
   String get remoteAttachOnlyHelp =>
       'Forwards to a fixed port on remote 127.0.0.1 only—never starts, stops, or restarts DSH.';
 
@@ -12405,6 +12432,10 @@ class L10nEn extends L10n {
 
   @override
   String get remoteErrAttachSettings => 'Enter a valid remote DSH port and launch token';
+
+  @override
+  String get remoteErrAttachTokenFile =>
+      'Could not read the remote login token. Check SFTP, the file path and read access. The file should contain just one line with the token.';
 
   @override
   String get remoteDshAttached => 'Connected to existing DSH';
@@ -12504,6 +12535,9 @@ class L10nEn extends L10n {
   String get remoteErrHostUnreachable => 'Can’t reach the remote host';
 
   @override
+  String get remoteErrTlsHandshake => 'TLS handshake failed. Check the server address and HTTPS configuration.';
+
+  @override
   String get remoteErrRemoteConnection => 'Couldn’t connect remotely';
 
   @override
@@ -12543,6 +12577,10 @@ class L10nEn extends L10n {
 
   @override
   String get remoteErrDshStartTimeout => 'Remote DSH took too long to start';
+
+  @override
+  String get remoteErrDshLaunchPending =>
+      'Managed DSH is running, but its address is not ready. Wait a moment or check the startup log.';
 
   @override
   String get remoteErrDshExited => 'Remote DSH exited right after starting';
@@ -13904,6 +13942,9 @@ class L10nEn extends L10n {
       'Only requires Node 22+ on the host — installs the lightweight agent host on first connect.';
 
   @override
+  String get remoteSshCredentialsRequired => 'This server requires SSH credentials. Choose a password or private key.';
+
+  @override
   String get remoteRemoveHost => 'Remove host';
 
   @override
@@ -13977,6 +14018,119 @@ class L10nEn extends L10n {
   String remoteErrDshPublicUrlDetail(String url) {
     return 'Startup log printed $url instead of http://127.0.0.1:<port>.\nThis usually means publicUrl is set in the remote web profile.\nRemove publicUrl, or pass --patch in the launch command to override web-runtime without publicUrl (keeping printUrl: true and openBrowser: false).';
   }
+
+  @override
+  String get remoteDshHost => 'Remote DSH address';
+
+  @override
+  String get remoteDshHostHint =>
+      'The SSH host sends the login token to this address over HTTP. Only use DSH on a trusted network.';
+
+  @override
+  String get remoteManagedRestartConfirm =>
+      'This will stop and start the DSH server the app launched on this host. Other clients’ chats and file transfers may be interrupted. Make sure nobody is using it. Your current chat will stay selected when you reconnect.';
+
+  @override
+  String get remoteManagedRestartFailed =>
+      'Could not restart remote DSH. Check the connection in Remote hosts and try again.';
+
+  @override
+  String get remoteManagedRestarted => 'Remote DSH restarted and reconnected.';
+
+  @override
+  String get remoteManagedStopped => 'Managed DSH stopped';
+
+  @override
+  String get remoteNetworkAccepted => 'Request accepted';
+
+  @override
+  String get remoteNetworkAnswer => 'Answer received';
+
+  @override
+  String get remoteNetworkDirectBudget => 'Direct connection timeout';
+
+  @override
+  String get remoteNetworkDirectDetails => 'Direct connection details';
+
+  @override
+  String get remoteNetworkDirectExplain =>
+      'Times are relative to the connection request. Exchanging local addresses does not guarantee a direct path.';
+
+  @override
+  String get remoteNetworkIceLookup => 'ICE server lookup time';
+
+  @override
+  String get remoteNetworkLastError => 'Last failure';
+
+  @override
+  String get remoteNetworkLocalCandidate => 'Local host candidate sent';
+
+  @override
+  String get remoteNetworkNextRetry => 'Next retry';
+
+  @override
+  String get remoteNetworkNotObserved => 'Not observed';
+
+  @override
+  String get remoteNetworkOffer => 'Offer sent';
+
+  @override
+  String get remoteNetworkRemoteCandidate => 'Peer host candidate received';
+
+  @override
+  String get remoteRetainSsh => 'Keep SSH connections open';
+
+  @override
+  String get remoteRetainSshHint =>
+      'Reuse connected SSH hosts when switching. Idle connections close after 5 minutes in the background.';
+
+  @override
+  String get remoteSshNoCredentials => 'None';
+
+  @override
+  String get remoteSshNoCredentialsHelp =>
+      'Only for servers that accept a username alone. Saving removes the SSH password and private key stored for this host.';
+
+  @override
+  String get remoteSshReenter => 'Re-enter credentials';
+
+  @override
+  String get remoteSshReenterHint =>
+      'The app will retry and keep any credentials it can read. Re-enter the rest, including any key passphrase. Saving removes unreadable items left blank. Cancel editing to keep the saved credentials unchanged.';
+
+  @override
+  String get remoteSshReleased => 'Disconnected';
+
+  @override
+  String get remoteStopManaged => 'Stop managed DSH';
+
+  @override
+  String get remoteStopManagedWarning =>
+      'Disconnect SSH and stop the DSH server started by the app on this host. Other clients, conversations and transfers will be interrupted. You can start it again by reconnecting.';
+
+  @override
+  String get remoteTokenFile => 'Remote file';
+
+  @override
+  String get remoteTokenFileHelp =>
+      'Enter a path on the SSH host. Each connection reads one token line over SFTP. Your phone saves only the path. Keep the file up to date on the host.';
+
+  @override
+  String get remoteTokenFileRequired => 'Enter the path to the remote token file.';
+
+  @override
+  String get remoteTokenManual => 'Enter manually';
+
+  @override
+  String get devicesCurrentHint =>
+      'You can’t sign out this device here. For DSH Remote, use the account card on the Remote host page or sign out from another device.';
+
+  @override
+  String get devicesReadOnly =>
+      'The host didn’t recognize this device. This list is read-only. Use another signed-in device.';
+
+  @override
+  String get devicesSignOutBlocked => 'This connection doesn’t support remote sign-out. Use another signed-in device.';
 
   @override
   String get remotePairTitle => 'Pair a computer';
@@ -17231,6 +17385,13 @@ class L10nEn extends L10n {
   @override
   String get updateSignatureMismatchMessage =>
       'The installed version has a different signature (likely a test build), so uninstall it before installing this update.\n\nNote: uninstalling erases chats, Linux, and settings.';
+
+  @override
+  String get updateSignatureUnavailable => 'Could not verify the app signature';
+
+  @override
+  String get updateSignatureUnavailableMessage =>
+      'Android did not provide complete signing information, so installation stopped. Check the source on the releases page. Keep your current app and its local data.';
 
   @override
   String get updateWrongPackage => 'This isn’t a DSH package';
