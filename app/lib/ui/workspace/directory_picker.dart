@@ -91,7 +91,7 @@ Future<String?> _missingChildParent(HostConnection conn, String path) async {
   final name = folderName(path);
   if (parent == null || folderNameProblem(name) != null) return null;
   try {
-    final listing = await conn.client.browseDirectory(parent);
+    final listing = await conn.browseDirectory(parent);
     if (conn.kind == HostKind.relay && !listing.canCreateDirectory) return null;
     if (listing.truncated || listing.entries.any((entry) => entry.name == name)) return null;
     return listing.path;
@@ -148,7 +148,7 @@ class _DirectoryLocationsSheetState extends ConsumerState<DirectoryLocationsShee
     final conn = ref.read(activeConnectionProvider).value;
     if (conn == null) return;
     // Without the browser the typed folder is the answer; the host checks it.
-    if (!conn.client.canBrowseDirectories) {
+    if (!conn.canBrowseDirectories) {
       Navigator.of(context).pop(path);
       return;
     }
@@ -157,7 +157,7 @@ class _DirectoryLocationsSheetState extends ConsumerState<DirectoryLocationsShee
     DirectoryLevel? level;
     Object? error;
     try {
-      level = await client.browseDirectory(path);
+      level = await conn.browseDirectory(path);
     } catch (e) {
       error = e;
     } finally {
@@ -179,7 +179,7 @@ class _DirectoryLocationsSheetState extends ConsumerState<DirectoryLocationsShee
     final conn = ref.watch(activeConnectionProvider).value;
     final recent = ref.watch(workspacePrefsProvider.select((p) => p.recent));
     final shortcuts = directoryShortcuts(workingDir: conn?.workingDirectory);
-    final canBrowse = conn?.client.canBrowseDirectories ?? false;
+    final canBrowse = conn?.canBrowseDirectories ?? false;
     final known = {for (final s in shortcuts) ?s.path};
     final places = [
       for (final p in recent)
@@ -386,7 +386,7 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
         conn != null &&
         conn.client == widget.initialOwner &&
         !conn.isLocal &&
-        conn.client.canCreateDirectories) {
+        conn.canCreateDirectories) {
       parent = await _missingChildParent(conn, path);
     }
     if (!mounted) return;
@@ -398,13 +398,14 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
 
   /// Lists [path]; keeps the current level on screen until it arrives.
   Future<void> _open(String? path, {bool record = true}) async {
-    final client = _client;
-    if (client == null) return _showOpenError(const DshTransportException('not connected'));
+    final conn = ref.read(activeConnectionProvider).value;
+    final client = conn?.client;
+    if (conn == null || client == null) return _showOpenError(const DshTransportException('not connected'));
     if (_busy) return;
     setState(() => _busy = true);
     var launchSystemPicker = false;
     try {
-      final level = await client.browseDirectory(path);
+      final level = await conn.browseDirectory(path);
       if (!mounted) return;
       setState(() {
         if (record && _level != null && _level!.path != level.path) _history.add(_level!.path);
@@ -480,13 +481,15 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
   }
 
   Future<void> _createFolder(DshClient client, String parent, String name) async {
+    final conn = ref.read(activeConnectionProvider).value;
+    if (conn == null || conn.client != client) return;
     setState(() => _busy = true);
     final String created;
     try {
-      created = await client.createDirectory(parent, name);
+      created = await conn.createDirectory(parent, name);
     } catch (e) {
       if (!mounted || _client != client) return;
-      final unsupported = client.isOptionalEndpointAbsent(e, 'directoryPicker/createDirectory');
+      final unsupported = conn.hasDsh && client.isOptionalEndpointAbsent(e, 'directoryPicker/createDirectory');
       _toast(
         unsupported
             ? context.l10n.remoteWorkspaceErrUnsupported
@@ -514,7 +517,7 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
         conn != null &&
         level != null &&
         conn.client == _levelOwner &&
-        conn.client.canCreateDirectories &&
+        conn.canCreateDirectories &&
         (conn.kind != HostKind.relay || level.canCreateDirectory);
 
     final Widget body;

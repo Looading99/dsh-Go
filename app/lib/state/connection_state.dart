@@ -16,6 +16,7 @@ import '../remote/link_status.dart';
 import '../remote/network_watch.dart';
 import '../remote/relay/relay_backend.dart';
 import '../remote/ssh/isolated_ssh_transport.dart';
+import '../remote/ssh/ssh_directory_browser.dart';
 import '../remote/ssh/ssh_link.dart';
 import '../remote/ssh/ssh_transport.dart';
 import 'agent_host_state.dart';
@@ -37,6 +38,7 @@ class HostConnection {
     this.name,
     this.workingDirectory,
     this.hasDsh = true,
+    this.sshDirectoryBrowser,
   });
 
   final DshClient client;
@@ -44,6 +46,19 @@ class HostConnection {
   /// False for a computer that has agents but no DSH: [client] then reaches its agents alone, and
   /// what needs DSH (conversations, files) says so.
   final bool hasDsh;
+
+  /// Fallback directory browser over SSH for agents-only SSH hosts (`hasDsh == false`).
+  final SshDirectoryBrowser? sshDirectoryBrowser;
+
+  bool get canBrowseDirectories => hasDsh ? client.canBrowseDirectories : sshDirectoryBrowser != null;
+
+  bool get canCreateDirectories => hasDsh ? client.canCreateDirectories : sshDirectoryBrowser != null;
+
+  Future<DirectoryLevel> browseDirectory([String? path]) =>
+      hasDsh ? client.browseDirectory(path) : sshDirectoryBrowser!.list(path);
+
+  Future<String> createDirectory(String parent, String name) =>
+      hasDsh ? client.createDirectory(parent, name) : sshDirectoryBrowser!.createDirectory(parent, name);
 
   /// A fixed label (tests); null builds it from [kind] and [name].
   final String? _label;
@@ -329,21 +344,27 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
   Future<HostConnection?> _open(Ref r, HostLink link) async {
     var name = link is RelayHostLink ? null : r.read(_connectionNameProvider(host));
 
-    HostConnection wrap(DshClient client) => HostConnection(
-      client: link is SshHostLink ? (client..agentHost = r.read(agentHostProvider(host).notifier).connect) : client,
-      name: name ?? (link is RelayHostLink ? link.resolvedName ?? host.name : null),
-      isLocal: false,
-      kind: host.kind,
-      hostId: host.id,
-      workingDirectory: link is SshHostLink ? link.resolvedWorkingDirectory : null,
-      hasDsh: switch (link) {
+    final sshDirectoryBrowser = link is SshHostLink ? SshDirectoryBrowser(() => link.transport) : null;
+
+    HostConnection wrap(DshClient client) {
+      final hasDsh = switch (link) {
         UnifiedComputerLink() => link.hasDsh,
         ComputerLink() => link.hasDsh,
         SshHostLink() => link.hasDsh,
         _ when host.kind == HostKind.relay => client.remoteCarrier?.hasDsh ?? true,
         _ => true,
-      },
-    );
+      };
+      return HostConnection(
+        client: link is SshHostLink ? (client..agentHost = r.read(agentHostProvider(host).notifier).connect) : client,
+        name: name ?? (link is RelayHostLink ? link.resolvedName ?? host.name : null),
+        isLocal: false,
+        kind: host.kind,
+        hostId: host.id,
+        workingDirectory: link is SshHostLink ? link.resolvedWorkingDirectory : null,
+        hasDsh: hasDsh,
+        sshDirectoryBrowser: hasDsh ? null : sshDirectoryBrowser,
+      );
+    }
 
     Future<void> pushKey(DshClient client, String key) async {
       try {

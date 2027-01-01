@@ -4,15 +4,21 @@
 // 「管理工作区」. Picking one filters the drawer and new conversations start
 // there (official sidebar: `dsh-client-ui-workspace`).
 
+import 'package:dsh_client/dsh_client.dart' show Workspace;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../state/agent_backend_state.dart';
+import '../../state/agent_known_state.dart' show knownAgentsProvider;
+import '../../state/agent_saved_folders_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/drawer_view_state.dart';
+import '../../state/session_search.dart' show folderLabel;
 import '../../state/sessions_state.dart';
 import '../../state/workspaces_state.dart';
+import '../chat/agent/agent_mark.dart';
 import '../common/app_sheet.dart';
 import '../common/empty_view.dart';
 import '../common/list_page_row.dart';
@@ -24,8 +30,17 @@ import '../theme/theme.dart';
 import 'workspace_actions.dart';
 import 'workspace_format.dart';
 
+/// Includes directories from the current agent's history or locally saved
+/// folders on agents-only hosts (which have no DSH workspace registry).
+bool hasAgentFolders(WidgetRef ref) {
+  if (ref.watch(activeAgentBackendProvider) == null) return false;
+  if (ref.watch(agentHistoryFoldersProvider.select((s) => s.counts.isNotEmpty || s.selected != null))) return true;
+  if (ref.watch(agentSavedFoldersProvider.select((paths) => paths.isNotEmpty))) return true;
+  return ref.watch(activeConnectionProvider.select((c) => c.value != null && !c.value!.hasDsh));
+}
+
 /// The row in the drawer. Hidden until the host's workspace list arrives
-/// (and on hosts without one).
+/// (or on an agents-only host with folder browsing / history).
 class WorkspaceSwitcher extends ConsumerWidget {
   const WorkspaceSwitcher({super.key, required this.onManage});
 
@@ -39,15 +54,19 @@ class WorkspaceSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final ready = ref.watch(workspacesProvider.select((s) => s.ready));
-    final scope = !ready ? ref.watch(drawerScopeProvider) : null;
+    final agentFolders = hasAgentFolders(ref);
+    final agentPath = agentFolders ? ref.watch(agentHistoryFoldersProvider.select((s) => s.selected)) : null;
+    final ready = agentFolders || ref.watch(workspacesProvider.select((s) => s.ready));
+    final scope = !ready && ref.watch(activeAgentBackendProvider) == null ? ref.watch(drawerScopeProvider) : null;
     final retained = scope?.readOnly == true ? scope : null;
     if (!ready && retained == null) return const SizedBox(width: double.infinity);
     final selected = ref.watch(selectedWorkspaceProvider);
     final theme = Theme.of(context);
     final tertiary = DshColors.of(context).textTertiary;
     final retainedLabel = retained?.workspaceLabel;
-    final label = retainedLabel != null
+    final label = agentPath != null
+        ? folderLabel(agentPath) ?? agentPath
+        : retainedLabel != null
         ? retainedLabel == 'default-workspace'
               ? defaultWorkspaceTitle
               : retainedLabel
@@ -74,7 +93,9 @@ class WorkspaceSwitcher extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      selected == null && retained?.scoped != true ? AppIcons.conversations : AppIcons.workspace,
+                      agentPath == null && selected == null && retained?.scoped != true
+                          ? AppIcons.conversations
+                          : AppIcons.workspace,
                       size: 18,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -112,7 +133,12 @@ Future<void> showWorkspaceSheet(BuildContext context, {required VoidCallback onM
   if (!context.mounted) return;
   switch (action) {
     case _SheetAction.add:
-      await addWorkspace(context);
+      final conn = ProviderScope.containerOf(context, listen: false).read(activeConnectionProvider).value;
+      if (conn != null && !conn.hasDsh) {
+        await addAgentFolder(context);
+      } else {
+        await addWorkspace(context);
+      }
     case _SheetAction.manage:
       onManage();
     case null:
@@ -139,17 +165,50 @@ class _WorkspaceSheetState extends ConsumerState<WorkspaceSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final workspaces = ref.watch(workspacesProvider.select((s) => s.workspaces));
-    final searchable = workspaces.length >= 5 || _search.text.isNotEmpty;
+    final conn = ref.watch(activeConnectionProvider).value;
+    final hasDsh = conn?.hasDsh ?? true;
+    final workspaces = hasDsh ? ref.watch(workspacesProvider.select((s) => s.workspaces)) : const <Workspace>[];
+    final workspacesReady = hasDsh && ref.watch(workspacesProvider.select((s) => s.ready));
+    final history = hasAgentFolders(ref) ? ref.watch(agentHistoryFoldersProvider) : null;
+    final savedFolders = !hasDsh ? ref.watch(agentSavedFoldersProvider) : const <String>[];
+    final historyFolders = [
+      if (history != null)
+        for (final path in history.counts.keys)
+          if (!workspaces.any((w) => sameWorkspacePath(w.path, path)) &&
+              !savedFolders.any((saved) => sameWorkspacePath(saved, path)))
+            path,
+    ];
+    final searchable = workspaces.length + savedFolders.length + historyFolders.length >= 5 || _search.text.isNotEmpty;
     final query = _search.text.trim().toLowerCase();
-    var sections = ref.watch(workspaceSectionsProvider);
-    final selected = ref.watch(selectedWorkspaceProvider)?.workspaceId;
-    final counts = ref.watch(workspaceCountsProvider);
-    final total = ref.watch(sessionsProvider.select((s) => s.value?.length ?? 0));
-    final local = ref.watch(activeConnectionProvider.select((c) => c.value?.isLocal ?? true));
+    final filteredSaved = [
+      for (final path in savedFolders)
+        if (query.isEmpty ||
+            path.toLowerCase().contains(query) ||
+            (folderLabel(path)?.toLowerCase().contains(query) ?? false))
+          path,
+    ];
+    if (query.isNotEmpty) {
+      historyFolders.removeWhere(
+        (path) => !path.toLowerCase().contains(query) && !(folderLabel(path)?.toLowerCase().contains(query) ?? false),
+      );
+    }
+    var sections = hasDsh ? ref.watch(workspaceSectionsProvider) : const <WorkspaceSection>[];
+    final selected = hasDsh ? ref.watch(selectedWorkspaceProvider)?.workspaceId : null;
+    final counts = hasDsh ? ref.watch(workspaceCountsProvider) : const <String, int>{};
+    final total = hasDsh ? ref.watch(sessionsProvider.select((s) => s.value?.length ?? 0)) : 0;
+    final local = conn?.isLocal ?? true;
+    final scope = history == null ? null : ref.watch(agentHistoryScopeProvider);
+    final backend = scope?.backend;
+    final label = backend == null
+        ? null
+        : (ref.exists(agentBackendsProvider)
+                  ? ref.watch(agentBackendsProvider).value?.backends.where((b) => b.id == backend).firstOrNull?.label
+                  : null) ??
+              ref.watch(knownAgentsProvider.select((a) => a.where((e) => e.id == backend).firstOrNull?.label)) ??
+              backend;
     final prefs = ref.read(workspacePrefsProvider.notifier);
 
-    if (query.isNotEmpty) {
+    if (query.isNotEmpty && hasDsh) {
       // Filtering before grouping could reorder groups. Pinned rows still match their saved group.
       final groups = ref.watch(workspacePrefsProvider.select((p) => p.groups));
       bool matches(String? text) => text?.toLowerCase().contains(query) ?? false;
@@ -169,7 +228,14 @@ class _WorkspaceSheetState extends ConsumerState<WorkspaceSheet> {
     }
 
     void pick(String? id) {
-      prefs.select(id);
+      if (history != null) ref.read(agentHistoryFoldersProvider.notifier).select(null);
+      if (hasDsh) prefs.select(id);
+      Navigator.of(context).pop();
+    }
+
+    void pickAgentFolder(String path) {
+      if (scope != null && ref.read(agentHistoryScopeProvider) != scope) return;
+      ref.read(agentHistoryFoldersProvider.notifier).select(path);
       Navigator.of(context).pop();
     }
 
@@ -204,14 +270,14 @@ class _WorkspaceSheetState extends ConsumerState<WorkspaceSheet> {
                   children: [
                     _ChoiceRow(
                       icon: AppIcons.conversations,
-                      title: l10n.remoteWorkspaceAllChats,
+                      title: hasDsh ? l10n.remoteWorkspaceAllChats : l10n.viewEmptyHostDefaultDirectory,
                       count: total,
-                      selected: selected == null,
+                      selected: history?.selected == null && selected == null,
                       onTap: () => pick(null),
                     ),
                   ],
                 )
-              else if (sections.isEmpty)
+              else if (sections.isEmpty && filteredSaved.isEmpty && historyFolders.isEmpty)
                 EmptyView(
                   icon: AppIcons.noResults,
                   title: l10n.botsNoResults,
@@ -229,29 +295,64 @@ class _WorkspaceSheetState extends ConsumerState<WorkspaceSheet> {
                         title: workspaceTitle(w),
                         subtitle: displayPath(w.path, local: local),
                         count: counts[w.workspaceId] ?? 0,
-                        selected: selected == w.workspaceId,
+                        selected: history?.selected != null
+                            ? sameWorkspacePath(history!.selected!, w.path)
+                            : selected == w.workspaceId,
                         onTap: () => pick(w.workspaceId),
                         onLongPress: feelPress(() => showWorkspaceActions(context, w)),
                       ),
                   ],
                 ),
-              SheetGroup(
-                margin: margin,
-                children: [
-                  ListPageRow(
-                    icon: AppIcons.newFolder,
-                    title: l10n.remoteWorkspaceAdd,
-                    chevron: false,
-                    onTap: () => Navigator.of(context).pop(_SheetAction.add),
-                  ),
-                  if (workspaces.isNotEmpty)
+              if (filteredSaved.isNotEmpty)
+                SheetGroup(
+                  margin: margin,
+                  children: [
+                    for (final path in filteredSaved)
+                      _ChoiceRow(
+                        icon: AppIcons.workspace,
+                        title: folderLabel(path) ?? path,
+                        subtitle: path,
+                        count: history?.counts[path] ?? 0,
+                        selected: history?.selected != null && sameWorkspacePath(history!.selected!, path),
+                        onTap: () => pickAgentFolder(path),
+                        onLongPress: feelPress(() => removeAgentFolder(context, path)),
+                      ),
+                  ],
+                ),
+              if (historyFolders.isNotEmpty && history != null && backend != null && label != null)
+                SheetGroup(
+                  title: l10n.agentBackendHistoryTitle(label),
+                  margin: margin,
+                  children: [
+                    for (final path in historyFolders)
+                      _ChoiceRow(
+                        leading: AgentMark(id: backend, label: label, size: 24),
+                        title: folderLabel(path) ?? path,
+                        subtitle: path,
+                        count: history.counts[path]!,
+                        selected: history.selected != null && sameWorkspacePath(history.selected!, path),
+                        onTap: () => pickAgentFolder(path),
+                      ),
+                  ],
+                ),
+              if (workspacesReady || (!hasDsh && conn != null))
+                SheetGroup(
+                  margin: margin,
+                  children: [
                     ListPageRow(
-                      icon: AppIcons.configure,
-                      title: l10n.remoteWorkspaceManage,
-                      onTap: () => Navigator.of(context).pop(_SheetAction.manage),
+                      icon: AppIcons.newFolder,
+                      title: l10n.remoteWorkspaceAdd,
+                      chevron: false,
+                      onTap: () => Navigator.of(context).pop(_SheetAction.add),
                     ),
-                ],
-              ),
+                    if (workspacesReady && workspaces.isNotEmpty)
+                      ListPageRow(
+                        icon: AppIcons.configure,
+                        title: l10n.remoteWorkspaceManage,
+                        onTap: () => Navigator.of(context).pop(_SheetAction.manage),
+                      ),
+                  ],
+                ),
               const SizedBox(height: 4),
             ],
           ),
@@ -265,7 +366,8 @@ class _WorkspaceSheetState extends ConsumerState<WorkspaceSheet> {
 /// check on the one shown.
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     required this.count,
     required this.selected,
@@ -274,7 +376,8 @@ class _ChoiceRow extends StatelessWidget {
     this.onLongPress,
   });
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final int count;
@@ -290,6 +393,7 @@ class _ChoiceRow extends StatelessWidget {
         onLongPress: onLongPress,
         child: ListPageRow(
           icon: icon,
+          leading: leading,
           title: title,
           subtitle: subtitle,
           meta: count == 0 ? null : '$count',

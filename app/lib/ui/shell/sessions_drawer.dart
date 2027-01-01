@@ -157,7 +157,9 @@ class SessionsDrawer extends ConsumerWidget {
     // What WorkspaceSwitcher shows anything for: the host's workspaces, or a
     // read-only list it is keeping on screen meanwhile.
     final switcher =
-        ref.watch(workspacesProvider.select((s) => s.ready)) || ref.watch(drawerScopeProvider)?.readOnly == true;
+        hasAgentFolders(ref) ||
+        ref.watch(workspacesProvider.select((s) => s.ready)) ||
+        ref.watch(drawerScopeProvider)?.readOnly == true;
     final top = <Widget>[
       AnimatedSwitcher(
         duration: quick,

@@ -9,8 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/agent_backend_state.dart' show agentHistoryFoldersProvider;
+import '../../state/agent_saved_folders_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/deepseek_import_state.dart';
+import '../../state/drawer_view_state.dart' show sameWorkspacePath;
+import '../../state/session_search.dart' show folderLabel;
 import '../../state/sessions_state.dart';
 import '../../state/workspaces_state.dart';
 import '../common/app_dialog.dart';
@@ -44,6 +48,34 @@ Future<Workspace?> addWorkspace(BuildContext context) async {
   } catch (e) {
     messenger?.showSnackBar(SnackBar(content: Text(workspaceErrorText(e, fallback: l10n.remoteWorkspaceErrAdd))));
     return null;
+  }
+}
+
+/// Picks a folder on an agents-only host, saves it locally for this host, and
+/// selects it as the active agent's working directory.
+Future<String?> addAgentFolder(BuildContext context) async {
+  final l10n = context.l10n;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final path = await showDirectoryPicker(context, title: l10n.remoteWorkspaceAdd, confirmLabel: l10n.commonAdd);
+  if (path == null) return null;
+  await container.read(agentSavedFoldersProvider.notifier).add(path);
+  final prefs = container.read(workspacePrefsProvider.notifier);
+  if (parentFolder(path) case final parent?) await prefs.remember(parent);
+  container.read(agentHistoryFoldersProvider.notifier).select(path);
+  messenger?.showBriefNotice(l10n.remoteWorkspaceAdded(folderLabel(path) ?? path));
+  return path;
+}
+
+/// Removes a locally saved folder on an agents-only host after confirmation.
+Future<void> removeAgentFolder(BuildContext context, String path) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final ok = await confirmRemoveWorkspace(context, folderLabel(path) ?? path);
+  if (!ok) return;
+  await container.read(agentSavedFoldersProvider.notifier).remove(path);
+  final selected = container.read(agentHistoryFoldersProvider).selected;
+  if (selected != null && sameWorkspacePath(selected, path)) {
+    container.read(agentHistoryFoldersProvider.notifier).select(null);
   }
 }
 
