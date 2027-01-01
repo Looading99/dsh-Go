@@ -6,9 +6,9 @@
 
 ## 0. 一页全景
 
-- App：Flutter（`app/lib`）— DSH 自带聊天、子代理/Agent 团队、Agent 预设、插件市场、主题包、分享、通知。
-- 远程主机：`app/lib/remote/`（SSH / 直连 DSH Web / Relay / Computer link / 加密离线备份）、`app/lib/state/connection_state.dart`、`hosts_state.dart`、`direct_hosts_state.dart`、`ssh_retention.dart`、`remote_transport.dart`。
-- 桥：`runtime/bridge/`（`dsh-go-bridge`，挂到 DSH 引擎的 `/dsh-go/v1/*` 路由）。
+- App：Flutter（`app/lib`）— DSH 自带聊天、远程外部 Agent / ACP（Claude Code / Codex / `agy acp` / 自定义 ACP）、子代理/Agent 团队、Agent 预设、插件市场、主题包、分享、通知。
+- 远程主机：`app/lib/remote/`（SSH / 独立 `agent-host` 托管部署 / 直连 DSH Web / Relay / Computer link / 加密离线备份）、`app/lib/state/connection_state.dart`、`hosts_state.dart`、`direct_hosts_state.dart`、`ssh_retention.dart`、`remote_transport.dart`。
+- 桥与独立 Agent 主机：`runtime/bridge/`（`dsh-go-bridge`，挂到 DSH 引擎的 `/dsh-go/v1/*` 路由）、`runtime/agent-host/`（作为 `dsh_agent_host` 资产打包，经 SSH 托管部署到远端主机）。
 - 桥接测试：`runtime/tests/`。
 - Dart 包：`packages/dsh_client`、`packages/dsh_remote`、`packages/dartssh2`。
 - 插件 SDK：`sdk/plugin-kit`；市场：`market/`；工具链：`tooling/`。
@@ -20,7 +20,7 @@
 |---|---|
 | `app/` | Flutter App（`lib/` 源码、`test/`、`android/` 原生；仅 Android） |
 | `packages/` | `dsh_client`（Host API 客户端）、`dsh_remote`（Relay/P2P）、`dartssh2`（带压缩的 SSH） |
-| `runtime/` | `bridge/`（DSH 桥）、`tests/`（bridge 单测与夹具） |
+| `runtime/` | `bridge/`（DSH 桥）、`agent-host/`（独立外部 Agent / ACP 主机资产包）、`tests/`（bridge 单测与夹具） |
 | `sdk/` | 插件 SDK（`plugin-kit`） |
 | `market/` | 插件市场数据 |
 | `tooling/` | 构建、发布、文档门禁工具箱 |
@@ -50,6 +50,7 @@ app/lib/main.dart
 | 功能 | 入口 / 状态 / 适配 |
 |---|---|
 | DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/ui/chat/widgets/foldable_message.dart`、`app/lib/ui/chat/dock/question_bar.dart`、`app/lib/ui/session/trajectory_search.dart`、`app/lib/state/chat_state.dart`、`app/lib/state/question_timeout.dart` |
+| 远程外部 Agent / ACP | `runtime/agent-host/`、`packages/dsh_client/lib/src/agent_backends_api.dart`、`app/lib/remote/ssh/agent_host_{link,package}.dart`、`app/lib/state/agent_{host,backend,backends_scan,live,known,settings,workspace}_state.dart`、`app/lib/ui/chat/agent_chat_screen.dart`、`app/lib/ui/remote/{agents_page,agent_custom_page,agent_settings_page,agent_engine_bar}.dart`、`app/lib/ui/shell/drawer/agent_session_list.dart` |
 | 离线对话与应用设置备份 | `app/lib/remote/session_backup/`、`app/lib/ui/remote/{session_backup_page,offline_chat_page}.dart`、`app/lib/state/app_settings_backup.dart`、`app/lib/ui/settings/app_settings_backup_dialog.dart` |
 | 远程待处理收件箱 | `packages/dsh_remote/lib/src/attention.dart`、`app/lib/state/remote_attention_state.dart`、`app/lib/ui/shell/drawer/remote_attention.dart` |
 | 子代理 / Agent 团队 | `app/lib/ui/agents/team_page.dart`、`app/lib/ui/chat/model_team_option.dart`、`app/lib/state/agents_state.dart` |

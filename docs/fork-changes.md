@@ -13,9 +13,9 @@
 | 维度 | 当前状态 |
 |---|---|
 | **平台与连接** | 只支持 Android；只连接远程主机（SSH / 直连 DSH Web / DSH Relay / 已配对电脑），无本机引擎 |
-| **保留的核心体验** | Flutter 原生 UI、DSH 对话、子代理 / Agent 团队 / 预设、插件市场、主题包、分享、通知、终端、工作区、自动化任务、自更新 |
+| **保留的核心体验** | Flutter 原生 UI、DSH 对话、远程外部 Agent / ACP（Claude Code / Codex / `agy acp` / 自定义 ACP 等，含无 DSH 的独立 SSH `agent-host`）、子代理 / Agent 团队 / 预设、插件市场、主题包、分享、通知、终端、工作区、自动化任务、自更新 |
 | **语言与包名** | 仅保留简体中文 / English；独立包名 `io.github.ccch1mneyyy.dsh_app.slim`（「DSH Go Slim」），可与原版并装 |
-| **主要裁剪** | 非 Android 平台、本机 PRoot/Ubuntu、社区/工坊/宠物/酒馆、外部 Agent 与 Hive、生图生视频、语音、手机操控与 Skydive、Android Shell / ADB 自连、移动端统计、Codex / Claude Code MCP 导入、新对话建议卡、上游 `.github/workflows/` |
+| **主要裁剪** | 非 Android 平台、本机 PRoot/Ubuntu、社区/工坊/宠物/酒馆、Hive 蜂巢、模型渠道互转网关与 App 内 Agent 登录/安装向导、生图生视频、语音、手机操控与 Skydive、Android Shell / ADB 自连、移动端统计、Codex / Claude Code MCP 导入、新对话建议卡、上游 `.github/workflows/` |
 | **新增与强化** | SSH App 内生成 Ed25519 密钥、开屏动画开关、直接 Root 自更新 + 精简更新面板、独立 GitHub Releases 更新源、模型目录权威显示、精简手写内置指南 |
 | **协议策略** | **优先支持最新 DSH Host**（当前面向 `0.4.0-rc.2`）；兼容路径优先走新协议，仅在旧 Host 明确不支持时回退 |
 
@@ -35,7 +35,7 @@
 ### 2. 已移除的功能
 
 - **社区与娱乐**：社区中心、社区论坛、创意工坊；伙伴小屋、门廊与社交、桌面宠物、3D 鲸屿与求 Star 弹窗；酒馆（SillyTavern 兼容）。
-- **外部 Agent 与 Hive**：Claude Agent、Codex、Antigravity、OpenCode、Qwen 等外部后端、模型渠道及 Hive / 蜂巢。DSH 自带的子代理、Agent 团队和 Agent 预设保留。SSH 主机表单的「自动加入蜂巢」开关、`joinHive` 字段、主机列表「蜂巢」标签与 `hive.yml` 启动补丁分支已删（旧配置中的 `joinHive` 会被忽略）。
+- **Hive 蜂巢与外部 Agent 外围模块**：永久移除 Hive / 蜂巢群聊（含 SSH 主机表单「自动加入蜂巢」开关、`joinHive` 字段、主机列表「蜂巢」标签与 `hive.yml` 启动补丁分支；旧配置中的 `joinHive` 会被忽略）、外部 Agent 模型渠道（本地回环协议互转网关）、App 内登录向导与 API Key 管理页、App 内一键安装远端 CLI。**远程外部 Agent / ACP 核心能力保留**（Claude Code、Codex、Antigravity `agy acp`、Gemini/Qwen/OpenCode/Pi 及自定义 ACP，经 SSH 自动托管 `runtime/agent-host` 并支持 `SshDshMode.none` 纯外部 Agent 主机）；DSH 自带的子代理、Agent 团队和 Agent 预设保留。
 - **多媒体与语音**：生图、生视频；语音朗读、语音通话、语音输入入口。
 - **手机操控与 Skydive**：无障碍服务、悬浮岛与确认界面、手机技能学习、phone MCP、不打扰模式虚拟屏与特权通道、手机操控 operator、相关设置/权限页、评测工具与只服务手机操控的系统输入法诊断（IME 证据采集）；Skydive 原生剩余代码（实时画面、悬浮窗、WebRTC/H.264、投影 Activity/Service 等）一并移除。
 - **MCP 配置导入**：移除原有的「从 Codex / Claude Code 导入 MCP」入口、界面（`mcp_import_sheet.dart`）、`dsh_client` API/模型（`mcp_import.dart`、`scanMcpImports`、`importMcpServers`）、`mcp_trace.dart` 与 Relay 端点（`connectors/scanImports`、`connectors/importServers`）、21 个 `mcpImport*`/`mcpBlocked*` 文案及对应测试。
