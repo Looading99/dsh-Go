@@ -107,13 +107,17 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
 
   UpdateInstallRoute _route(AppUpdateState update) => update.installRoute;
 
+  bool _unsupportedShizukuUid(AppUpdateState update) {
+    final uid = update.privilegedStatus.shizukuUid;
+    return uid != null && uid != 2000 && uid != 0;
+  }
+
   Future<void> _submitInstall({bool retry = false}) async {
     if (!mounted) return;
     final update = ref.read(appUpdateProvider);
     if (update.busy || update.loadingInstallStatus) return;
     final route = _route(update);
-    if (route == UpdateInstallRoute.shizuku &&
-        update.privilegedStatus.shizukuUid != null && update.privilegedStatus.shizukuUid != 2000) {
+    if (route == UpdateInstallRoute.shizuku && _unsupportedShizukuUid(update)) {
       return;
     }
     if (route == UpdateInstallRoute.root && (!await confirmRisk(context, RiskNotices.selfUpdateRoot) || !mounted)) return;
@@ -371,9 +375,8 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     final status = update.privilegedStatus;
     final route = _route(update);
     final small = Theme.of(context).textTheme.bodySmall;
-    final uid = status.shizukuUid;
     final shizukuReady = status.shizukuInstalled && status.shizukuRunning && status.shizukuGranted;
-    final shizukuUnsupported = uid != null && uid != 2000;
+    final shizukuUnsupported = _unsupportedShizukuUid(update);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -692,8 +695,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
         return busy(l10n.updateInstallingBusy);
       case UpdateTaskPhase.ready:
         final route = _route(update);
-        final unsupportedUid = route == UpdateInstallRoute.shizuku &&
-            update.privilegedStatus.shizukuUid != null && update.privilegedStatus.shizukuUid != 2000;
+        final unsupportedUid = route == UpdateInstallRoute.shizuku && _unsupportedShizukuUid(update);
         final installLabel = update.desktopInstaller ? l10n.updateDesktopInstallRestart : l10n.commonInstall;
         final install = pair(l10n.commonLater, close, installLabel,
           update.loadingInstallStatus || unsupportedUid ? null :

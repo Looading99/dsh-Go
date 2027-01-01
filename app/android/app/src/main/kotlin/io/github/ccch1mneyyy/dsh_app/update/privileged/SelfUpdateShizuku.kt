@@ -79,6 +79,15 @@ internal class SelfUpdateShizuku private constructor(
         private val sdk = ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(4),
             { task -> Thread(task, "dsh-update-shizuku-sdk").apply { isDaemon = true } }).apply { allowCoreThreadTimeOut(true) }
         private const val REQUEST_CODE = 4612
+        private val KNOWN_MANAGER_PACKAGES = listOf(
+            "moe.shizuku.privileged.api",
+            "roro.stellar.manager",
+            "roro2239.stellar.manager",
+        )
+
+        private fun hasKnownManager(context: Context): Boolean = KNOWN_MANAGER_PACKAGES.any { pkg ->
+            runCatching { context.packageManager.getApplicationInfo(pkg, 0); true }.getOrDefault(false)
+        }
 
         private fun <T> sdkCall(action: () -> T): T? {
             val future = runCatching { sdk.submit<T> { action() } }.getOrNull() ?: return null
@@ -95,10 +104,20 @@ internal class SelfUpdateShizuku private constructor(
             true
         }.getOrDefault(false)
 
-        fun status(context: Context): Map<String, Any?> = mapOf(
-            "installed" to (runCatching { context.packageManager.getApplicationInfo("moe.shizuku.privileged.api", 0); true }.getOrDefault(false) || Sui.isSui()),
-            "running" to running(), "granted" to granted(),
-        )
+        fun status(context: Context): Map<String, Any?> {
+            val isRunning = running()
+            val isGranted = isRunning && granted()
+            val uid = if (isRunning) sdkCall { Shizuku.getUid() }?.takeIf { it >= 0 } else null
+            return mapOf(
+                // Any Shizuku-compatible provider (Shizuku, Stellar, Sui, etc.) that injects a
+                // live Binder into ShizukuProvider counts as installed, even when its manager
+                // package name is not moe.shizuku.privileged.api.
+                "installed" to (isRunning || hasKnownManager(context) || Sui.isSui()),
+                "running" to isRunning,
+                "granted" to isGranted,
+                "uid" to uid,
+            )
+        }
 
         private fun running(): Boolean = runCatching { Shizuku.getBinder()?.isBinderAlive == true }.getOrDefault(false)
         private fun granted(): Boolean = running() &&

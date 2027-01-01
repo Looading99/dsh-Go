@@ -43,12 +43,12 @@ internal object SelfUpdatePolicy {
     }
 
     fun requireIdentity(uid: Int) {
-        if (uid != 2000) throw SelfUpdateException("unsupportedIdentity")
+        if (uid != 2000 && uid != 0) throw SelfUpdateException("unsupportedIdentity")
     }
 
     fun requireIdentity(backend: String, uid: Int) {
         val valid = when (backend) {
-            "shizuku" -> uid == 2000
+            "shizuku" -> uid == 2000 || uid == 0
             "root" -> uid == 0
             else -> false
         }
