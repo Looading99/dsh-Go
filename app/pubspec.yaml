@@ -154,6 +154,8 @@ flutter:
     - assets/islands/
     # The official connectors' marks (lib/ui/plugins/official_connectors.dart), from DSH's own catalog.
     - assets/connectors/
+    # External agent brand marks (lib/ui/chat/agent/agent_mark.dart).
+    - assets/agents/
     # 声音与触感 (lib/feel/feel.dart), made by tool/make_feel_sounds.py.
     - assets/sounds/
     - assets/skills/dsh-go-ui/
