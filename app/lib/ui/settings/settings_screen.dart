@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../runtime/background_keepalive.dart';
 import '../../state/account_state.dart';
 import '../../state/agent_backend_state.dart';
+import '../../state/agent_known_state.dart' show knownAgentsProvider;
 import '../../state/android_features.dart';
 import '../../state/ask_ai.dart' show askAiAvailableProvider;
 import '../../state/balance_state.dart';
@@ -108,6 +109,7 @@ class SettingsScreen extends ConsumerWidget {
     final android = ref.watch(androidSystemFeaturesProvider);
     final uiMode = ref.watch(uiModeProvider.select((s) => s.mode));
     final host = ref.watch(activeHostProvider);
+    final hasDsh = ref.watch(activeHostHasNativeDshProvider);
     Widget? text(String? value, {Color? color}) =>
         value == null ? null : Text(value, style: color == null ? null : TextStyle(color: color));
 
@@ -120,6 +122,13 @@ class SettingsScreen extends ConsumerWidget {
     final newApi = search == null
         ? null
         : search.valueOf(const FieldRef(WebSearchSettingsPage.webNs, ['searchProvider'])) == 'deepseek-search-api';
+    final agentBackend = ref.watch(activeAgentBackendProvider);
+    final agentLabel = agentBackend == null
+        ? null
+        : ref.watch(agentBackendsProvider).value?.backends.where((b) => b.id == agentBackend).firstOrNull?.label ??
+              ref.watch(
+                knownAgentsProvider.select((a) => a.where((e) => e.id == agentBackend).firstOrNull?.label),
+              );
     // 通用. HarmonyOS has no battery exemption to report.
     final exempt = android ? ref.watch(batteryExemptProvider).value : null;
     // 主机.
@@ -130,6 +139,39 @@ class SettingsScreen extends ConsumerWidget {
     // 帮助与关于.
     final update = ref.watch(appUpdateProvider);
     final newVersion = update.hasUpdate && !update.isSkipped;
+    final capabilities = <Widget>[
+      if (!ref.watch(quickPanelProvider.select((p) => p.showFeaturesButton)))
+        SettingsTile(
+          key: const ValueKey('settings-all-features'),
+          icon: AppIcons.allFeatures,
+          tint: SettingsHues.abilities,
+          spot: SettingsIndex.entry(SettingsPageId.allFeatures),
+          onTap: () => _push(context, const AllFeaturesPage()),
+        ),
+      if (hasDsh)
+        SettingsTile(
+          icon: AppIcons.webSearch,
+          tint: SettingsHues.abilities,
+          spot: SettingsIndex.entry(SettingsPageId.webSearch),
+          value: text(newApi == null ? null : (newApi ? l10n.engineSearchNewApiBadge : l10n.commonDefault)),
+          onTap: () => _push(context, const WebSearchSettingsPage()),
+        ),
+      if (hasDsh)
+        SettingsTile(
+          icon: AppIcons.plugin,
+          tint: SettingsHues.abilities,
+          spot: SettingsIndex.entry(SettingsPageId.plugins),
+          value: plugins == null || plugins == 0
+              ? null
+              : Text(
+                  l10n.hubValuePlugins(plugins),
+                  style: AppType.tabular(Theme.of(context).textTheme.bodyMedium!),
+                ),
+          onTap: () => _push(context, const PluginsScreen()),
+        ),
+      if (hasDsh) ...pluginSettingsTiles(ref, tint: SettingsHues.abilities),
+      ...nativeSettingsItems(context, ref, groups: const ['plugins'], tint: SettingsHues.abilities),
+    ];
 
     final page = AppPage.list(
       title: l10n.commonSettings,
@@ -146,79 +188,40 @@ class SettingsScreen extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubGroupAi,
           children: [
-            SettingsTile(
-              icon: AppIcons.providers,
-              tint: SettingsHues.ai,
-              spot: SettingsIndex.entry(SettingsPageId.models),
-              onTap: () => _push(context, const ProvidersPage()),
-            ),
+            if (hasDsh)
+              SettingsTile(
+                icon: AppIcons.providers,
+                tint: SettingsHues.ai,
+                spot: SettingsIndex.entry(SettingsPageId.models),
+                onTap: () => _push(context, const ProvidersPage()),
+              ),
             SettingsTile(
               icon: AppIcons.engine,
               tint: SettingsHues.ai,
               spot: Spots.agents,
-              value: text(switch (ref.watch(activeAgentBackendProvider)) {
-                null => l10n.agentBackendDsh,
-                final id =>
-                  ref.watch(agentBackendsProvider).value?.backends.where((b) => b.id == id).firstOrNull?.label,
-              }),
+              value: text(agentBackend == null ? l10n.agentBackendDsh : agentLabel),
               onTap: () => _push(context, const AgentsPage()),
             ),
-            SettingsTile(
-              icon: AppIcons.permissions,
-              tint: SettingsHues.ai,
-              spot: SettingsIndex.entry(SettingsPageId.permission),
-              value: text(permission?.$1, color: permission?.$2 == true ? colors.warning : null),
-              onTap: () => _push(context, PermissionPage(sessionId: ref.read(currentSessionProvider))),
-            ),
-            SettingsTile(
-              icon: AppIcons.profile,
-              tint: SettingsHues.ai,
-              spot: SettingsIndex.entry(SettingsPageId.personalization),
-              onTap: () => _push(context, const PersonalizationPage()),
-            ),
+            if (hasDsh)
+              SettingsTile(
+                icon: AppIcons.permissions,
+                tint: SettingsHues.ai,
+                spot: SettingsIndex.entry(SettingsPageId.permission),
+                value: text(permission?.$1, color: permission?.$2 == true ? colors.warning : null),
+                onTap: () => _push(context, PermissionPage(sessionId: ref.read(currentSessionProvider))),
+              ),
+            if (hasDsh)
+              SettingsTile(
+                icon: AppIcons.profile,
+                tint: SettingsHues.ai,
+                spot: SettingsIndex.entry(SettingsPageId.personalization),
+                onTap: () => _push(context, const PersonalizationPage()),
+              ),
             ...nativeSettingsItems(context, ref, groups: const ['ai'], tint: SettingsHues.ai),
           ],
         ),
-        SettingsSection(
-          title: l10n.hubGroupCapabilities,
-          children: [
-            if (!ref.watch(quickPanelProvider.select((p) => p.showFeaturesButton)))
-              SettingsTile(
-                key: const ValueKey('settings-all-features'),
-                icon: AppIcons.allFeatures,
-                tint: SettingsHues.abilities,
-                spot: SettingsIndex.entry(SettingsPageId.allFeatures),
-                onTap: () => _push(context, const AllFeaturesPage()),
-              ),
-            SettingsTile(
-              icon: AppIcons.webSearch,
-              tint: SettingsHues.abilities,
-              spot: SettingsIndex.entry(SettingsPageId.webSearch),
-              value: text(newApi == null ? null : (newApi ? l10n.engineSearchNewApiBadge : l10n.commonDefault)),
-              onTap: () => _push(context, const WebSearchSettingsPage()),
-            ),
-            SettingsTile(
-              icon: AppIcons.plugin,
-              tint: SettingsHues.abilities,
-              spot: SettingsIndex.entry(SettingsPageId.plugins),
-              value: plugins == null || plugins == 0
-                  ? null
-                  : Text(
-                      l10n.hubValuePlugins(plugins),
-                      style: AppType.tabular(Theme.of(context).textTheme.bodyMedium!),
-                    ),
-              onTap: () => _push(context, const PluginsScreen()),
-            ),
-            // The plugins' own settings sections, when the host has any.
-            ...pluginSettingsTiles(ref, tint: SettingsHues.abilities),
-            ...nativeSettingsItems(
-              context,
-              ref,
-              groups: const ['plugins'],
-              tint: SettingsHues.abilities,
-            ),
-          ],
-        ),
+        if (capabilities.isNotEmpty)
+          SettingsSection(title: l10n.hubGroupCapabilities, children: capabilities),
         SettingsSection(
           title: l10n.hubSettingsAppearance,
           children: [
@@ -284,13 +287,14 @@ class SettingsScreen extends ConsumerWidget {
               value: ssh == 0 ? null : Text(l10n.hubValueHosts(ssh)),
               onTap: () => _push(context, const RemoteScreen()),
             ),
-            SettingsTile(
-              icon: AppIcons.configure,
-              tint: SettingsHues.hosts,
-              spot: SettingsIndex.entry(SettingsPageId.engineParams),
-              value: Text(hostName),
-              onTap: () => _push(context, const EngineSettingsHubPage()),
-            ),
+            if (hasDsh)
+              SettingsTile(
+                icon: AppIcons.configure,
+                tint: SettingsHues.hosts,
+                spot: SettingsIndex.entry(SettingsPageId.engineParams),
+                value: Text(hostName),
+                onTap: () => _push(context, const EngineSettingsHubPage()),
+              ),
             ...nativeSettingsItems(context, ref, groups: const ['host'], tint: SettingsHues.hosts),
           ],
         ),
@@ -346,7 +350,7 @@ class SettingsScreen extends ConsumerWidget {
   /// 权限's value: the default for new conversations, and whether it is one
   /// that stops asking (shown in the warning colour).
   (String, bool)? _permissionValue(WidgetRef ref) {
-    if (ref.watch(activeConnectionProvider).value == null) return null;
+    if (ref.watch(activeConnectionProvider).value?.hasDsh != true) return null;
     final state = ref.watch(permissionStateProvider(null)).value;
     final value = state?.hostDefault;
     if (state == null || value == null || state.invalidDefault) return null;

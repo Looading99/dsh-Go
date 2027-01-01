@@ -18,7 +18,9 @@ import '../remote/relay/relay_backend.dart';
 import '../remote/ssh/isolated_ssh_transport.dart';
 import '../remote/ssh/ssh_directory_browser.dart';
 import '../remote/ssh/ssh_link.dart';
+import '../remote/ssh/ssh_terminal_backend.dart';
 import '../remote/ssh/ssh_transport.dart';
+import 'terminal_state.dart' show TerminalBackend;
 import 'agent_host_state.dart';
 import 'computers_state.dart';
 import 'direct_hosts_state.dart';
@@ -39,6 +41,7 @@ class HostConnection {
     this.workingDirectory,
     this.hasDsh = true,
     this.sshDirectoryBrowser,
+    this.sshTerminalBackend,
   });
 
   final DshClient client;
@@ -50,9 +53,14 @@ class HostConnection {
   /// Fallback directory browser over SSH for agents-only SSH hosts (`hasDsh == false`).
   final SshDirectoryBrowser? sshDirectoryBrowser;
 
+  /// Fallback PTY terminal backend over SSH for agents-only SSH hosts (`hasDsh == false`).
+  final TerminalBackend? sshTerminalBackend;
+
   bool get canBrowseDirectories => hasDsh ? client.canBrowseDirectories : sshDirectoryBrowser != null;
 
   bool get canCreateDirectories => hasDsh ? client.canCreateDirectories : sshDirectoryBrowser != null;
+
+  bool get canOpenSshTerminal => !hasDsh && sshTerminalBackend != null;
 
   Future<DirectoryLevel> browseDirectory([String? path]) =>
       hasDsh ? client.browseDirectory(path) : sshDirectoryBrowser!.list(path);
@@ -345,6 +353,20 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
     var name = link is RelayHostLink ? null : r.read(_connectionNameProvider(host));
 
     final sshDirectoryBrowser = link is SshHostLink ? SshDirectoryBrowser(() => link.transport) : null;
+    final sshTerminalBackend = link is SshHostLink
+        ? SshTerminalBackend(
+            () async {
+              final transport = await link.transport;
+              if (transport is SshShellTransport) return transport as SshShellTransport;
+              throw const DshTransportException('SSH transport does not support interactive shells');
+            },
+            reconnected: link.statuses.where((s) => s.isConnected).map((_) {}),
+            defaultCwd: () => link.resolvedWorkingDirectory,
+          )
+        : null;
+    if (sshTerminalBackend != null) {
+      r.onDispose(sshTerminalBackend.dispose);
+    }
 
     HostConnection wrap(DshClient client) {
       final hasDsh = switch (link) {
@@ -363,6 +385,7 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
         workingDirectory: link is SshHostLink ? link.resolvedWorkingDirectory : null,
         hasDsh: hasDsh,
         sshDirectoryBrowser: hasDsh ? null : sshDirectoryBrowser,
+        sshTerminalBackend: hasDsh ? null : sshTerminalBackend,
       );
     }
 

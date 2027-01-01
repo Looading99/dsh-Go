@@ -73,6 +73,9 @@ class FeatureOffline extends ConsumerWidget {
           ? const QuietSpinner()
           : QuietSpinner(label: l10n.featuresHostConnecting(name ?? l10n.commonRemoteHost));
     }
+    if (connection.hasValue && connection.value?.hasDsh == false) {
+      return FeatureMessage(icon: AppIcons.offline, title: l10n.remoteAgentsOnlyConnected);
+    }
     return FeatureMessage(icon: AppIcons.offline, title: l10n.commonEngineUnreachable);
   }
 }

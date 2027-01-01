@@ -799,7 +799,7 @@ class SharePanelModel extends ChangeNotifier {
   Future<void> saveFile() => _busy(ShareWork.saving, () async {
     try {
       if (artifact case final a?) {
-        await _ref.read(artifactFilesProvider).saveToDownloads(a.sessionId, a.artifact, onProgress: _onProgress);
+        await _ref.read(artifactFilesFor(a.sessionId)).saveToDownloads(a.sessionId, a.artifact, onProgress: _onProgress);
       } else {
         final out = _ref.read(conversationOutProvider);
         final built = await prepare();
@@ -825,7 +825,7 @@ class SharePanelModel extends ChangeNotifier {
   Future<void> shareFile() => _busy(ShareWork.sharing, () async {
     try {
       if (artifact case final a?) {
-        await _ref.read(artifactFilesProvider).share(a.sessionId, a.artifact, onProgress: _onProgress);
+        await _ref.read(artifactFilesFor(a.sessionId)).share(a.sessionId, a.artifact, onProgress: _onProgress);
       } else {
         final out = _ref.read(conversationOutProvider);
         final built = await prepare();

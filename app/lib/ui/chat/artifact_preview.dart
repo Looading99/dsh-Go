@@ -197,7 +197,7 @@ Future<void> runArtifactAction(
       if (context.mounted) await copyPath(context, target.path);
       return;
     }
-    final files = ref.read(artifactFilesProvider);
+    final files = ref.read(artifactFilesFor(sessionId));
     switch (action) {
       case ArtifactAction.open:
         await files.open(sessionId, target);
@@ -442,7 +442,7 @@ class _ArtifactPreviewPageState extends ConsumerState<ArtifactPreviewPage> {
 
   Future<void> _menu() async {
     final epoch = _selectionEpoch;
-    final files = ref.read(artifactFilesProvider);
+    final files = ref.read(artifactFilesFor(widget.sessionId));
     final artifact = _artifact;
     final action = await showArtifactMenu(
       context,
@@ -499,7 +499,7 @@ class _ArtifactPreviewPageState extends ConsumerState<ArtifactPreviewPage> {
     final l10n = context.l10n;
     // Only Office files depend on the connection (can the Host convert?).
     final office = isOfficePath(_artifact.path);
-    final convert = office && ref.watch(artifactFilesProvider).canConvertOffice;
+    final convert = office && ref.watch(artifactFilesFor(widget.sessionId)).canConvertOffice;
     var mode = previewModeOf(_artifact.path, officeToPdf: convert);
     if (mode == PreviewMode.table && _asText) mode = PreviewMode.text;
     if (mode == PreviewMode.workbook && _asPdf) mode = PreviewMode.office;
@@ -527,7 +527,7 @@ class _ArtifactPreviewPageState extends ConsumerState<ArtifactPreviewPage> {
             name: artifact.name,
             load: () async {
               final file = await ref
-                  .read(artifactFilesProvider)
+                  .read(artifactFilesFor(widget.sessionId))
                   .materialize(widget.sessionId, await _absolute(ref, widget.sessionId, artifact));
               return file.readAsBytes();
             },
@@ -1285,7 +1285,7 @@ class _TablePreviewState extends ConsumerState<_TablePreview> {
   }
 
   Future<List<SheetGrid>> _workbook() async {
-    final files = ref.read(artifactFilesProvider);
+    final files = ref.read(artifactFilesFor(widget.sessionId));
     if (!files.isLocal) {
       final source = ref.read(workspaceSourceProvider(widget.sessionId));
       final stat = await source?.stat(widget.artifact.path);
@@ -1428,7 +1428,7 @@ class _PdfPreviewState extends ConsumerState<_PdfPreview> {
 
   Future<void> _load() async {
     final token = ++_token;
-    final files = ref.read(artifactFilesProvider);
+    final files = ref.read(artifactFilesFor(widget.sessionId));
     try {
       final File file;
       if (widget.office) {
@@ -1544,7 +1544,7 @@ class _ImagePreviewState extends ConsumerState<_ImagePreview> {
 
   Future<void> _load() async {
     final token = ++_token;
-    final files = ref.read(artifactFilesProvider);
+    final files = ref.read(artifactFilesFor(widget.sessionId));
     try {
       if (!files.isLocal && !widget.artifact.snapshotImage) {
         final stat = await ref.read(workspaceSourceProvider(widget.sessionId))?.stat(widget.artifact.path);

@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'agent_workspace.dart';
 import 'chat_state.dart';
 import 'connection_state.dart';
 import 'sessions_state.dart';
@@ -62,15 +63,28 @@ class ClientWorkspaceSource implements WorkspaceSource {
   Future<List<FileReferenceCandidate>> search(String query) => client.workspaceFileCandidates(sessionId, query);
 }
 
+class _AgentWorkspaceSource extends ClientWorkspaceSource {
+  _AgentWorkspaceSource(super.client, super.sessionId);
+
+  // User-driven refresh only. The agent channel has no directory watch.
+  @override
+  Stream<DshWorkspaceWatchFrame> watch(String path) => const Stream.empty();
+}
+
 /// Workspace access for one conversation; null while not connected.
 final workspaceSourceProvider = Provider.autoDispose.family<WorkspaceSource?, String>((ref, sessionId) {
-  final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));
-  return client == null ? null : ClientWorkspaceSource(client, sessionId);
+  if (isAgentWorkspace(sessionId)) {
+    final client = ref.watch(agentWorkspaceProvider(sessionId))?.connection.client;
+    return client == null ? null : _AgentWorkspaceSource(client, sessionId);
+  }
+  final conn = ref.watch(activeConnectionProvider.select((c) => c.value));
+  return conn == null || !conn.hasDsh ? null : ClientWorkspaceSource(conn.client, sessionId);
 });
 
 /// The conversation's working directory — the root the Host lists — when the
 /// app knows it. Null: paths stay relative to it, which the Host resolves.
 final workspaceRootProvider = Provider.autoDispose.family<String?, String>((ref, sessionId) {
+  if (isAgentWorkspace(sessionId)) return ref.watch(agentWorkspaceProvider(sessionId))?.root;
   // Only what the app already has is asked: starting the conversation list
   // or a chat here would open the Host's streams.
   final listed = ref.exists(sessionsProvider)

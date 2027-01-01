@@ -617,7 +617,7 @@ class _FolderSliver extends ConsumerWidget {
     final folders = entries.where((e) => e.isDirectory).length;
     final files = entries.length - folders;
     final clock = now();
-    final local = ref.watch(artifactFilesProvider.select((f) => f.isLocal));
+    final local = ref.watch(artifactFilesFor(sessionId).select((f) => f.isLocal));
     final fileActions = ref.watch(nativeFilesActionsProvider(backend));
     return SliverMainAxisGroup(
       slivers: [
@@ -923,7 +923,7 @@ Future<void> showWorkspaceFileMenu(
   int? bytes,
   String backend = 'dsh',
 }) async {
-  final files = ref.read(artifactFilesProvider);
+  final files = ref.read(artifactFilesFor(sessionId));
   final rel = relativePath ?? nativeRelativeWorkspacePath(ref.read(workspaceRootProvider(sessionId)), path);
   final artifact = Artifact(path: path, origin: ArtifactOrigin.linked, turn: 0, bytes: bytes);
   final action = await showArtifactMenu(

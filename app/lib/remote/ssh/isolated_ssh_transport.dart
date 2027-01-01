@@ -12,7 +12,12 @@ import 'ssh_transport.dart';
 /// stay together off the UI isolate, including under simultaneous image loads.
 /// Trust decisions, reconnects and the stable local listener stay with the UI.
 class IsolatedSshTransport
-    implements SshTokenFileTransport, RemoteBootstrapShell, RemotePlatformShell, SshExecTransport {
+    implements
+        SshTokenFileTransport,
+        RemoteBootstrapShell,
+        RemotePlatformShell,
+        SshExecTransport,
+        SshShellTransport {
   IsolatedSshTransport._();
 
   final _events = ReceivePort();
@@ -144,6 +149,14 @@ class IsolatedSshTransport
   Future<SshExecChannel> execute(String command, {Duration timeout = const Duration(seconds: 30)}) =>
       _open(('exec', command, timeout));
 
+  @override
+  Future<SshShellChannel> openShell({
+    required int cols,
+    required int rows,
+    String? cwd,
+    Duration timeout = const Duration(seconds: 30),
+  }) => _open(('shell', cols, rows, cwd, timeout));
+
   Future<_Channel> _open(Object request) async {
     final id = ++_serial;
     final channel = _channels[id] = _Channel(this, id);
@@ -162,7 +175,7 @@ class _Failure {
   final Object error;
 }
 
-class _Channel implements TunnelChannel, SshExecChannel {
+class _Channel implements TunnelChannel, SshExecChannel, SshShellChannel {
   _Channel(this.link, this.id);
   final IsolatedSshTransport link;
   final int id;
@@ -220,6 +233,9 @@ class _Channel implements TunnelChannel, SshExecChannel {
     final data = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     return link._call((id, TransferableTypedData.fromList([data])));
   }
+
+  @override
+  Future<void> resize(int cols, int rows) => link._call((id, ('resize', cols, rows)));
 
   @override
   Future<void> end() => link._call((id, 'eof'));
@@ -342,6 +358,22 @@ class _Server {
             onError: (Object _) => events.send((id, null, null)),
           ),
         );
+      case (int id, ('shell', int cols, int rows, String? cwd, Duration timeout)):
+        final channel = await ssh.openShell(cols: cols, rows: rows, cwd: cwd, timeout: timeout);
+        _channels[id] = channel;
+        unawaited(
+          channel.done.then<void>(
+            (_) => events.send((id, channel.exitCode, channel.exitSignal)),
+            onError: (Object _) => events.send((id, null, null)),
+          ),
+        );
+      case (int id, ('resize', int cols, int rows)):
+        switch (_channels[id]) {
+          case SshShellChannel pipe:
+            await pipe.resize(cols, rows);
+          default:
+            throw const SshExecClosed();
+        }
       case (int id, TransferableTypedData data):
         final bytes = data.materialize().asUint8List();
         switch (_channels[id]) {

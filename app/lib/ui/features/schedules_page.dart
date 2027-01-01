@@ -126,6 +126,7 @@ class _SchedulesPageState extends ConsumerState<SchedulesPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final connected = ref.watch(activeConnectionProvider).value?.hasDsh == true;
     final tasks = ref.watch(schedulesProvider);
     final list = tasks.value;
     final hasPaused = list?.any((task) => task.status == 'paused') ?? false;
@@ -142,7 +143,7 @@ class _SchedulesPageState extends ConsumerState<SchedulesPage> {
           t,
     ];
     final Widget body;
-    if (ref.watch(activeConnectionProvider).value == null) {
+    if (!connected) {
       body = const FeatureOffline();
     } else if (list == null && tasks.hasError) {
       body = FeatureMessage.error(
@@ -190,7 +191,7 @@ class _SchedulesPageState extends ConsumerState<SchedulesPage> {
         GlassIconButton(
           icon: AppIcons.add,
           tooltip: l10n.featuresNew,
-          onPressed: ref.watch(activeConnectionProvider).value == null ? null : () => unawaited(_create()),
+          onPressed: connected ? () => unawaited(_create()) : null,
         ),
       ],
       children: [

@@ -13,6 +13,7 @@ import '../../l10n/l10n.dart';
 import '../../state/agent_backend_state.dart';
 import '../../state/agent_workspace.dart';
 import '../../state/bots_state.dart';
+import '../../state/connection_state.dart' show activeConnectionProvider;
 import '../../state/sessions_state.dart';
 import '../common/app_sheet.dart' show groupTitleStyle;
 import '../common/feature_tile.dart';
@@ -28,6 +29,7 @@ import '../plugins/seats/seat_probe.dart';
 import '../session/agent_conversation_panel.dart' show openAgentDetail;
 import '../settings/search/settings_search_page.dart';
 import '../settings/settings_screen.dart';
+import '../terminal/terminal_open.dart' show openTerminal;
 import 'feature_catalog.dart';
 import 'feature_widgets.dart';
 
@@ -58,6 +60,7 @@ class AllFeaturesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final dshAvailable = ref.watch(dshFeaturesAvailableProvider);
+    final sshTerminal = ref.watch(activeConnectionProvider.select((c) => c.value?.canOpenSshTerminal == true));
     final agent = ref.watch(activeAgentBackendProvider);
     final sessionId = dshAvailable && agent == null ? ref.watch(currentSessionProvider) : null;
     final workspace = agent == null ? null : ref.watch(activeAgentWorkspaceProvider);
@@ -66,6 +69,7 @@ class AllFeaturesPage extends ConsumerWidget {
         : ref.watch(agentChatProvider.select((v) => v.sessionId == null ? null : v.title ?? agent));
     String? target(FeatureItem item) => item.agentFiles ? workspace?.id ?? sessionId : sessionId;
     bool agentDetail(FeatureItem item) => item.id == 'session-detail' && agentTitle != null;
+    bool hostTerminal(FeatureItem item) => item.id == 'terminal' && sshTerminal;
     final title = sessionId == null
         ? null
         : ref.watch(sessionsProvider).value?.where((s) => s.sessionId == sessionId).firstOrNull?.projections.title;
@@ -73,6 +77,12 @@ class AllFeaturesPage extends ConsumerWidget {
     void openWeb(FeatureItem item) => ref.read(dshWebOpenerProvider)(context, ref, item.webFor(sessionId)!);
     void open(FeatureItem item) {
       if (agentDetail(item)) return openAgentDetail(context);
+      if (hostTerminal(item)) {
+        final view = ref.read(agentChatProvider);
+        final cwd = view.transcript.cwd ?? view.session?.cwd ?? ref.read(agentChatCwdProvider);
+        unawaited(openTerminal(context, ref, cwd: cwd));
+        return;
+      }
       if (item.native case final page?) {
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page(target(item))));
       } else if (item.action case final action?) {
@@ -96,7 +106,7 @@ class AllFeaturesPage extends ConsumerWidget {
               for (final item in section.items)
                 FeatureTileFor(
                   item: item,
-                  enabled: !item.needsSession || target(item) != null || agentDetail(item),
+                  enabled: !item.needsSession || target(item) != null || agentDetail(item) || hostTerminal(item),
                   onOpen: () => open(item),
                   onOpenWeb: dshAvailable && agent == null && item.hasNative && item.web != null
                       ? () => openWeb(item)

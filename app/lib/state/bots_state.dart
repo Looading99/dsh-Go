@@ -207,7 +207,7 @@ class DsBotController extends Notifier<DsBotStatus> {
         }
       });
     }
-    if (conn == null) {
+    if (conn == null || !conn.hasDsh) {
       return DsBotStatus(
         availability: connAsync.isLoading ? DsBotAvailability.connecting : DsBotAvailability.offline,
         host: host,

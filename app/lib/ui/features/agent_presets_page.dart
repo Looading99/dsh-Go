@@ -209,7 +209,7 @@ class AgentPresetsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final connected = ref.watch(activeConnectionProvider).value != null;
+    final connected = ref.watch(activeConnectionProvider).value?.hasDsh == true;
     final presets = ref.watch(agentPresetsProvider);
     final list = presets.value;
     return AppPage.list(

@@ -80,6 +80,9 @@ final dshWebAccessProvider = Provider.autoDispose<DshWebAccess>((ref) {
       ref.watch(hostLinkStatusProvider(host));
       final link = ref.watch(hostLinkProvider(host));
       final name = ref.watch(hostNameProvider(host)) ?? appL10n.webSshHost;
+      if (link is SshHostLink && !link.hasDsh) {
+        return NoDshWeb(appL10n.remoteWebHostNotReady);
+      }
       final port = link is SshHostLink ? link.localPort : null;
       final token = link is SshHostLink ? link.endpoint?.token : null;
       if (port == null || token == null) {

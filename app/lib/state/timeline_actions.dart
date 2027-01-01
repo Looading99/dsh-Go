@@ -11,14 +11,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import 'chat_state.dart';
-import 'connection_state.dart' show activeConnectionProvider;
+import 'connection_state.dart' show HostConnection, activeConnectionProvider;
 import 'timeline_state.dart';
 
 /// Whether the Timeline can be changed over this connection (a direct HTTP
 /// Host; not a remote tunnel).
 final timelineEditableProvider = Provider<bool>(
-  (ref) => ref.watch(activeConnectionProvider.select((c) => c.value?.client.canEditTimeline ?? false)),
+  (ref) => ref.watch(activeConnectionProvider.select((c) => _editable(c) != null)),
 );
+
+DshClient? _editable(AsyncValue<HostConnection?> connection) {
+  if (connection.isLoading || connection.hasError) return null;
+  final host = connection.value;
+  return host != null && host.hasDsh && host.client.canEditTimeline ? host.client : null;
+}
 
 /// How a pause, resume or note went.
 enum TimelineSent {
@@ -38,10 +44,7 @@ class TimelineEditor {
   final WidgetRef ref;
   final String sessionId;
 
-  DshClient? get _client {
-    final client = ref.read(activeConnectionProvider).value?.client;
-    return client != null && client.canEditTimeline ? client : null;
-  }
+  DshClient? get _client => _editable(ref.read(activeConnectionProvider));
 
   static final _random = Random();
 

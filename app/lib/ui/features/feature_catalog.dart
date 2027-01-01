@@ -404,8 +404,9 @@ final dshFeaturesAvailableProvider = Provider.autoDispose<bool>((ref) {
 });
 
 /// [sections] without DSH-only items (dropping any section left empty).
-List<FeatureSection> _withoutDsh(List<FeatureSection> sections, {required bool external}) {
-  bool available(FeatureItem item) => !item.requiresDsh || external && item.agentFeature;
+List<FeatureSection> _withoutDsh(List<FeatureSection> sections, {required bool external, required bool sshTerminal}) {
+  bool available(FeatureItem item) =>
+      !item.requiresDsh || (external && item.agentFeature) || (sshTerminal && item.id == 'terminal');
   return [
     for (final section in sections)
       if (section.items.any(available))
@@ -427,7 +428,10 @@ List<FeatureSection> _withoutDsh(List<FeatureSection> sections, {required bool e
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
   final sections = featureSections;
   final external = ref.watch(activeAgentBackendProvider) != null;
-  if (!ref.watch(dshFeaturesAvailableProvider)) return _withoutDsh(sections, external: external);
+  final sshTerminal = ref.watch(activeConnectionProvider.select((c) => c.value?.canOpenSshTerminal == true));
+  if (!ref.watch(dshFeaturesAvailableProvider)) {
+    return _withoutDsh(sections, external: external, sshTerminal: sshTerminal);
+  }
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
   final items = plan.visible;
   final canvases = [

@@ -127,8 +127,23 @@ abstract interface class SshExecChannel {
   Future<void> close();
 }
 
+/// Interactive PTY shell over SSH, used by agents-only hosts without `dsh web`.
+abstract interface class SshShellTransport {
+  Future<SshShellChannel> openShell({
+    required int cols,
+    required int rows,
+    String? cwd,
+    Duration timeout = const Duration(seconds: 30),
+  });
+}
+
+abstract interface class SshShellChannel implements SshExecChannel {
+  Future<void> resize(int cols, int rows);
+}
+
 /// dartssh2-backed transport.
-class DartSshTransport implements SshTokenFileTransport, RemoteBootstrapShell, RemotePlatformShell, SshExecTransport {
+class DartSshTransport
+    implements SshTokenFileTransport, RemoteBootstrapShell, RemotePlatformShell, SshExecTransport, SshShellTransport {
   /// Takes ownership of an authenticated client, including closing it.
   DartSshTransport.fromClient(this._client);
 
@@ -560,6 +575,36 @@ class DartSshTransport implements SshTokenFileTransport, RemoteBootstrapShell, R
   }
 
   @override
+  Future<SshShellChannel> openShell({
+    required int cols,
+    required int rows,
+    String? cwd,
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    var abandoned = false;
+    final pty = SSHPtyConfig(type: 'xterm-256color', width: cols, height: rows);
+    final dir = cwd?.trim();
+    final Future<SSHSession> opening = (dir != null && dir.isNotEmpty && !windowsHost)
+        ? _client.execute('cd ${shQuote(dir)} 2>/dev/null; exec "\${SHELL:-/bin/sh}" -l', pty: pty)
+        : _client.shell(pty: pty);
+    final wrapped = opening.then((session) {
+      if (abandoned) {
+        session.channel.destroy();
+        throw const SshExecClosed();
+      }
+      return _DartShellChannel(session);
+    });
+    try {
+      return await wrapped.timeout(timeout);
+    } on TimeoutException {
+      abandoned = true;
+      close();
+      await done;
+      rethrow;
+    }
+  }
+
+  @override
   Future<TunnelChannel> openTunnel(String host, int port) async {
     try {
       final channel = await _client.forwardLocal(host, port, localHost: '127.0.0.1');
@@ -643,6 +688,16 @@ class _DartExecChannel implements SshExecChannel {
       _session.channel.destroy();
     }
     await done;
+  }
+}
+
+class _DartShellChannel extends _DartExecChannel implements SshShellChannel {
+  _DartShellChannel(super.session);
+
+  @override
+  Future<void> resize(int cols, int rows) async {
+    if (_closed || _ended) throw const SshExecClosed();
+    _session.resizeTerminal(cols, rows);
   }
 }
 

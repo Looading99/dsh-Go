@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/l10n.dart';
+import 'agent_workspace.dart';
 import 'android_features.dart' show operatingSystemProvider;
 import 'artifacts.dart';
 import 'connection_state.dart';
@@ -460,6 +461,17 @@ final artifactFilesProvider = Provider<ArtifactFiles>(
   ),
 );
 
+final _agentFiles = Provider.autoDispose.family<ArtifactFiles, String>(
+  (ref, id) => ArtifactFiles(
+    connection: ref.watch(agentWorkspaceProvider(id))?.connection,
+    channel: ref.watch(filesChannelProvider),
+    snapshots: ref.watch(imageSnapshotsProvider),
+    operatingSystem: ref.watch(operatingSystemProvider),
+  ),
+);
+
+Provider<ArtifactFiles> artifactFilesFor(String id) => isAgentWorkspace(id) ? _agentFiles(id) : artifactFilesProvider;
+
 /// Chat thumbnails share the same immutable file as the turn's inline image.
 final turnArtifactThumbnailProvider = FutureProvider.autoDispose.family<ImageProvider?, (String, String, int)>((
   ref,
@@ -467,7 +479,7 @@ final turnArtifactThumbnailProvider = FutureProvider.autoDispose.family<ImagePro
 ) async {
   final (sessionId, path, turn) = key;
   try {
-    return await ref.watch(artifactFilesProvider).thumbnail(sessionId, path, turn: turn);
+    return await ref.watch(artifactFilesFor(sessionId)).thumbnail(sessionId, path, turn: turn);
   } catch (_) {
     return null;
   }
@@ -477,7 +489,7 @@ final turnArtifactThumbnailProvider = FutureProvider.autoDispose.family<ImagePro
 final artifactThumbnailProvider = FutureProvider.autoDispose.family<ImageProvider?, (String, String)>((ref, key) async {
   final (sessionId, path) = key;
   try {
-    return await ref.watch(artifactFilesProvider).thumbnail(sessionId, path);
+    return await ref.watch(artifactFilesFor(sessionId)).thumbnail(sessionId, path);
   } catch (_) {
     return null;
   }

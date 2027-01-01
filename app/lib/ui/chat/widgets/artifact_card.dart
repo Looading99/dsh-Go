@@ -167,7 +167,7 @@ class _ArtifactTileState extends ConsumerState<ArtifactTile> {
       _failed = false;
     });
     try {
-      final note = await action(ref.read(artifactFilesProvider));
+      final note = await action(ref.read(artifactFilesFor(widget.sessionId)));
       if (!mounted) return;
       if (note == null) {
         setState(() => _busy = null);
@@ -210,7 +210,7 @@ class _ArtifactTileState extends ConsumerState<ArtifactTile> {
   });
 
   void _tap() {
-    final files = ref.read(artifactFilesProvider);
+    final files = ref.read(artifactFilesFor(widget.sessionId));
     if (artifactPreviewable(_artifact, officeToPdf: files.canConvertOffice)) {
       unawaited(openPreview(context, ArtifactPreviewPage(sessionId: widget.sessionId, artifact: _artifact)));
     } else {
@@ -219,7 +219,7 @@ class _ArtifactTileState extends ConsumerState<ArtifactTile> {
   }
 
   Future<void> _menu() async {
-    final files = ref.read(artifactFilesProvider);
+    final files = ref.read(artifactFilesFor(widget.sessionId));
     final action = await showArtifactMenu(
       context,
       artifact: _artifact,
@@ -283,7 +283,7 @@ class _ArtifactTileState extends ConsumerState<ArtifactTile> {
     final dsh = DshColors.of(context);
     final artifact = _artifact;
     final busy = _busy != null;
-    final office = ref.watch(artifactFilesProvider.select((files) => files.canConvertOffice));
+    final office = ref.watch(artifactFilesFor(widget.sessionId).select((files) => files.canConvertOffice));
     final noteColor = _failed
         ? dsh.danger
         : _note != null

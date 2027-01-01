@@ -97,15 +97,21 @@ class ClientTerminalBackend implements TerminalBackend {
 /// Whether the active Host has terminals of its own ([hostTerminalOwner]):
 /// ones that belong to no conversation and start in any folder.
 final hostTerminalsProvider = FutureProvider.autoDispose<bool>((ref) async {
-  final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));
-  return client != null && await client.hostTerminalsAvailable();
+  final conn = ref.watch(activeConnectionProvider.select((c) => c.value));
+  if (conn == null) return false;
+  if (conn.canOpenSshTerminal) return true;
+  if (!conn.hasDsh) return false;
+  return await conn.client.hostTerminalsAvailable();
 });
 
 /// Null while there is no connection to the active host. The phone's own Root
 /// terminals are gone with the on-device runtime; terminals belong to a host.
 final terminalBackendProvider = Provider.autoDispose.family<TerminalBackend?, String>((ref, sessionId) {
-  final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));
-  return client == null ? null : ClientTerminalBackend(client, sessionId);
+  final conn = ref.watch(activeConnectionProvider.select((c) => c.value));
+  if (conn == null) return null;
+  if (conn.canOpenSshTerminal) return conn.sshTerminalBackend;
+  if (!conn.hasDsh) return null;
+  return ClientTerminalBackend(conn.client, sessionId);
 });
 
 // ── State ────────────────────────────────────────────────────────────────────

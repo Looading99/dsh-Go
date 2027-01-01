@@ -42,7 +42,7 @@ class JobsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final connected = ref.watch(activeConnectionProvider).value != null;
+    final connected = ref.watch(activeConnectionProvider).value?.hasDsh == true;
     final jobs = ref.watch(jobsProvider(sessionId));
     final list = jobs.value;
     return AppPage.list(

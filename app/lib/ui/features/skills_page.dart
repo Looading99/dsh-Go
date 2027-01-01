@@ -29,7 +29,7 @@ class SkillsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final connected = ref.watch(activeConnectionProvider).value != null;
+    final connected = ref.watch(activeConnectionProvider).value?.hasDsh == true;
     final skills = ref.watch(skillsProvider(sessionId));
     final list = skills.value;
     return AppPage.list(
