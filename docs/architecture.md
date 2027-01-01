@@ -50,7 +50,7 @@ app/lib/main.dart
 | 功能 | 入口 / 状态 / 适配 |
 |---|---|
 | DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/ui/chat/widgets/foldable_message.dart`、`app/lib/ui/chat/dock/question_bar.dart`、`app/lib/ui/session/trajectory_search.dart`、`app/lib/state/chat_state.dart`、`app/lib/state/question_timeout.dart` |
-| 远程外部 Agent / ACP | `runtime/agent-host/`、`packages/dsh_client/lib/src/agent_backends_api.dart`、`app/lib/remote/ssh/agent_host_{link,package}.dart`、`app/lib/state/agent_{host,backend,backends_scan,live,known,settings,workspace}_state.dart`、`app/lib/ui/chat/agent_chat_screen.dart`、`app/lib/ui/remote/{agents_page,agent_custom_page,agent_settings_page,agent_engine_bar}.dart`、`app/lib/ui/shell/drawer/agent_session_list.dart` |
+| 远程外部 Agent / ACP | `runtime/agent-host/`、`packages/dsh_client/lib/src/agent_backends_api.dart`、`app/lib/remote/ssh/agent_host_{link,package}.dart`、`app/lib/remote/ssh/ssh_directory_browser.dart`、`app/lib/state/agent_{host,backend,backends_scan,live,known,settings,saved_folders}_state.dart`、`app/lib/state/agent_workspace.dart`、`app/lib/ui/chat/agent_chat_screen.dart`、`app/lib/ui/remote/{agents_page,agent_custom_page,agent_settings_page,agent_engine_bar}.dart`、`app/lib/ui/shell/drawer/agent_session_list.dart` |
 | 离线对话与应用设置备份 | `app/lib/remote/session_backup/`、`app/lib/ui/remote/{session_backup_page,offline_chat_page}.dart`、`app/lib/state/app_settings_backup.dart`、`app/lib/ui/settings/app_settings_backup_dialog.dart` |
 | 远程待处理收件箱 | `packages/dsh_remote/lib/src/attention.dart`、`app/lib/state/remote_attention_state.dart`、`app/lib/ui/shell/drawer/remote_attention.dart` |
 | 子代理 / Agent 团队 | `app/lib/ui/agents/team_page.dart`、`app/lib/ui/chat/model_team_option.dart`、`app/lib/state/agents_state.dart` |
@@ -66,7 +66,7 @@ app/lib/main.dart
 | 通知与隐私 | `app/lib/notify/`、`app/lib/state/notify_state.dart`、`app/lib/state/recents_preview.dart`、`app/lib/ui/settings/privacy_page.dart` |
 | 账号外观与图标快捷方式 | `app/lib/state/account_appearance_state.dart`、`app/lib/ui/account/account_appearance_dialog.dart`、`app/lib/state/icon_shortcut_state.dart`、`app/lib/ui/settings/appearance/icon_shortcut_sheet.dart` |
 | 更新 | `app/lib/ui/update/`、`app/lib/state/update_state.dart` |
-| 终端 | `app/lib/ui/terminal/`、`app/lib/state/terminal_state.dart` |
+| 终端 | `app/lib/ui/terminal/`、`app/lib/state/terminal_state.dart`、`app/lib/remote/ssh/ssh_terminal_backend.dart` |
 | 协议适配（新协议优先） | `packages/dsh_client/lib/src/workspace_wire.dart`、`packages/dsh_client/lib/src/session_search.dart` |
 | 设置索引 | `app/lib/ui/settings/index/spots.dart`、`app/lib/ui/settings/settings_screen.dart` |
 | 全部功能 | `app/lib/ui/features/feature_catalog.dart` |

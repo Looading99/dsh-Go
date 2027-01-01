@@ -48,7 +48,7 @@
 - **移除本机引擎**：PRoot / Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页与 root 终端已删除。`HostKind.local` 仅作为「尚未选择远程主机」的占位，不是可切换模式；依赖本机运行环境的入口与旧数据不做迁移。
 - **移除 Android Shell 与 ADB 自连**：Android Shell 页面、开关、风险提示、Shizuku / Root 命令执行链和 `android_shell` 工具已删除；ADB 后端与配对 UI、自更新本机 ADB 路线与端口输入、后台 ADB starter / 配对通知 / 密钥存储，以及 `libadb-android`、Conscrypt、BouncyCastle 依赖与对应清单项一并移除。
 - **Android 原生与 bridge 裁剪**：Android 原生删除 companion、pet、speech、voice 代码及测试与 `DshService`（保留更新、分享、通知）；bridge 删除 companion、speech、agents、hive 和 usage 路由 / 计数，保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
-- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `74 parts / 5831 keys`）。
+- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6392 keys`）。
 
 ### 4. 新增功能与行为调整
 
@@ -56,6 +56,11 @@
 - **设置概览卡精简**：移除 `SettingsOverview` 中重复的底部 `OverviewFooter` 与分割线（不再双显「远程主机 · 已连接」）；已连接时主体副标题按 `carrier.hostVersion` → `webBootProvider` → `bridgeInventoryProvider` 顺序附加 `· DSH <版本号>`（无额外请求，未连接或版本未知时不显示）。
 - **SSH 托管启动 URL 校验**：托管模式解析启动与复用日志中的 URL 时仅放行 `http://` 且 host 为 `127.0.0.1` / `localhost` / `::1`；遇 `https://` 或非回环地址（如远端 `web` profile 配了 `publicUrl`）时直接拦截并给出排查提示（不泄露 token），不再误转发到错误端口报 `Connection reset by peer`。
 - **SSH 生成 Ed25519 密钥**：SSH 主机新增「生成密钥」登录方式（与密码、导入私钥、免凭据共 4 态）；私钥仅写入手机安全存储，不显示、不导出，页面只提供可复制 / 分享的公钥，App 不改主机文件；并保留远程主机页无本机引擎语义的简洁文案（「只需远端开启 SSH 并安装 DSH」、「关闭后启动时不自动连接」）。
+- **仅 Agent SSH 主机增强（`SshDshMode.none` / `hasDsh == false`）**：
+  - 顶部状态胶囊接入 `watchHostStatus`，与侧边栏 SSH 链路状态实时一致，断线时展示名回退 `knownAgentsProvider`（不裸露 `acp:agy`）；`activeHostHasNativeDshProvider` 对 `SshDshMode.none` 恒返回 `false`，修复无原生 DSH 时侧边栏 DSH（`acp:dsh`）引擎切换与胶囊高亮。
+  - **SSH 图形化目录浏览与常用目录**：新增 `SshDirectoryBrowser` 复用已认证 SSH 连接列目录/新建文件夹，直接复用现有 `DirectoryBrowserPage`，并通过 `agentSavedFoldersProvider` 按主机持久化保存常用目录，与外部 Agent 历史目录共同用于新对话 `cwd`。
+  - **SSH 原生 PTY 终端**：给 `SshTransport` / `IsolatedSshTransport` 补齐 `dartssh2` `xterm-256color` 交互式 PTY 通道，新增 `SshTerminalBackend` 接入 `TerminalPage`（支持多页签、自动落位当前对话目录与 128 KB 回放缓存），并在「全部功能」放开「终端」入口。
+  - **外部 Agent 工作区文件与无 DSH 门禁收口**：接通 `workspaceSourceProvider` / `workspaceRootProvider` / `artifactFilesFor` 对 `agent-workspace:` 的路由；`engineSettingsProvider` / `pluginInventoryProvider` / `dsBotProvider` / `timeline_actions` 对 `!hasDsh` 短路避免静默请求占位地址；设置页隐藏纯 DSH 引擎入口（模型提供商、权限、个性化、联网搜索、插件、引擎参数），各子页与 `FeatureOffline` / `dshWebAccessProvider` 补齐 `hasDsh` 门禁与明确提示。
 - **移动端界面细节优化**：聊天 `+` 面板在 Android 端将「粘贴图片」并入顶部 4 列圆角瓷砖（`相册 / 拍照 / 文件 / 粘贴图片`），消除孤立小芯片；「备份与恢复应用设置」与「插件市场免责声明」弹窗采用通栏居中堆叠按钮，避免窄屏折行靠右堆叠。
 - **已同步上游 `#4644` 精选能力（Android 远程子集，P0 + P1 + P2）**：
   - 协议与远程连接：SSH Isolate 后台连接与 5 分钟后台保活租约、共享登录 Cookie 复用、直连 DSH Web 服务器与启动链接粘贴、DSH Remote 传输偏好与「蜂窝网络仅用 Relay」、AES-GCM 加密离线对话备份与只读阅读/搜索、应用设置 JSON 备份（不含密钥与启动命令）、DSH 远程待处理收件箱、WebView 登录 Cookie 落盘与导出/健康诊断。
