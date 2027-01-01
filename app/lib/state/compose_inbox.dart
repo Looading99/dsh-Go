@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import '../links/share_intake.dart';
+import 'agent_backend_state.dart';
 import 'attachments.dart';
 import 'connection_state.dart';
 import 'draft_store.dart';
@@ -212,6 +213,26 @@ class ComposeInbox extends Notifier<List<ComposeRequest>> {
 }
 
 final composeInboxProvider = NotifierProvider<ComposeInbox, List<ComposeRequest>>(ComposeInbox.new);
+
+/// A share stays on the external backend and host chosen at intake, even
+/// when reading a provider-backed file outlives a switch to another chat.
+typedef AgentShareTarget = ({ChatDraftOwner owner, String backend, String draftKey});
+
+final agentShareTargetProvider = Provider<AgentShareTarget?>((ref) {
+  final backend = ref.watch(activeAgentBackendProvider);
+  if (backend == null) return null;
+  return (
+    owner: ref.watch(chatDraftOwnerProvider),
+    backend: backend,
+    draftKey: agentDraftKey(ref.watch(hostViewOwnerProvider), backend, null),
+  );
+});
+
+final agentShareInboxProvider = NotifierProvider.family<ComposeInbox, List<ComposeRequest>, AgentShareTarget>(
+  (_) => ComposeInbox(),
+);
+
+String agentDraftKey(String owner, String backend, String? session) => 'agent:$owner:$backend:${session ?? 'new'}';
 
 /// The next fill once the composer can take it: the saved drafts are in, so
 /// their arrival can't overwrite what was put there.

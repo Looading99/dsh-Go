@@ -6427,6 +6427,9 @@ class L10nZh extends L10n {
   String get chatShowMessageTimesHint => '在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。';
 
   @override
+  String get agentWakeForImages => '唤醒会话查看图片';
+
+  @override
   String get chatResumeQueue => '继续发送队列';
 
   @override
@@ -15609,6 +15612,9 @@ class L10nZh extends L10n {
   String get remoteForumMarkAllRead => '全部已读';
 
   @override
+  String get remoteHostAliasHint => '仅本机可见，留空恢复原名';
+
+  @override
   String get remotePairTitle => '扫码配对电脑';
 
   @override
@@ -16220,6 +16226,9 @@ class L10nZh extends L10n {
 
   @override
   String get searchClearHistory => '清空搜索记录';
+
+  @override
+  String get searchKwAgents => 'Agent,Claude,Codex,Antigravity,agy,外部 Agent,权限模式,跳过权限';
 
   @override
   String get selfUpdateTransport => '安装路线';

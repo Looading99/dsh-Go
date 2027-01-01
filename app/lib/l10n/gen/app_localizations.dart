@@ -11732,6 +11732,12 @@ abstract class L10n {
   /// **'在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。'**
   String get chatShowMessageTimesHint;
 
+  /// No description provided for @agentWakeForImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'唤醒会话查看图片'**
+  String get agentWakeForImages;
+
   /// No description provided for @chatResumeQueue.
   ///
   /// In zh, this message translates to:
@@ -28580,6 +28586,12 @@ abstract class L10n {
   /// **'全部已读'**
   String get remoteForumMarkAllRead;
 
+  /// No description provided for @remoteHostAliasHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅本机可见，留空恢复原名'**
+  String get remoteHostAliasHint;
+
   /// No description provided for @remotePairTitle.
   ///
   /// In zh, this message translates to:
@@ -29761,6 +29773,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'清空搜索记录'**
   String get searchClearHistory;
+
+  /// No description provided for @searchKwAgents.
+  ///
+  /// In zh, this message translates to:
+  /// **'Agent,Claude,Codex,Antigravity,agy,外部 Agent,权限模式,跳过权限'**
+  String get searchKwAgents;
 
   /// No description provided for @selfUpdateTransport.
   ///

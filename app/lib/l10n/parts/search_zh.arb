@@ -94,5 +94,6 @@
   "searchKwHideReplyFork": "隐藏分叉,分支对话,回复按钮,更多菜单,fork",
   "searchKwHideReplyRegenerate": "隐藏重新回答,重新生成,重试,回复按钮,更多菜单",
   "searchKwContributors": "作者,开发者,致谢,GitHub",
-  "searchClearHistory": "清空搜索记录"
+  "searchClearHistory": "清空搜索记录",
+  "searchKwAgents": "Agent,Claude,Codex,Antigravity,agy,外部 Agent,权限模式,跳过权限"
 }

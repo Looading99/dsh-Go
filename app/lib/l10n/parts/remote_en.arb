@@ -668,5 +668,6 @@
   "remoteAttentionEmpty": "No pending sessions on this host",
   "remoteAttentionChanged": "The connection changed. Reopen the inbox from the chat list.",
   "remoteAttentionPending": "Waiting",
-  "remoteForumMarkAllRead": "Mark all read"
+  "remoteForumMarkAllRead": "Mark all read",
+  "remoteHostAliasHint": "Only on this device. Clear to restore the original name."
 }

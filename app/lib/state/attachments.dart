@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dsh_client/dsh_client.dart' show ImageAttachment;
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/painting.dart' show ImageConfiguration, MemoryImage, ResizeImage, ResizeImagePolicy, imageCache;
+import 'package:flutter/painting.dart' show ImageConfiguration, ImageProvider, MemoryImage, ResizeImage, ResizeImagePolicy, imageCache;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -466,6 +466,17 @@ final attachmentPickerProvider = Provider<AttachmentPicker>((ref) => const Devic
 // array and [MemoryImage] matches bytes by identity, so once these bytes are
 // dropped their cache entries can never be hit again: evict them.
 final _thumbnailWidths = Expando<Set<int>>();
+
+const _attachmentPreviewSize = 208.0;
+
+/// Limit the height as well as the width. A narrow, tall screenshot can
+/// otherwise decode thousands of rows for a small square preview.
+ResizeImage chatImageThumbnail(ImageProvider image, {required double width, required double dpr}) => ResizeImage(
+  image,
+  width: (width * dpr).round(),
+  height: (_attachmentPreviewSize * dpr).round(),
+  policy: ResizeImagePolicy.fit,
+);
 
 MemoryImage sessionThumbnail(Uint8List bytes, int width) {
   (_thumbnailWidths[bytes] ??= {}).add(width);

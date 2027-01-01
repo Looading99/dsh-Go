@@ -49,6 +49,11 @@ Color quietChipFill(ThemeData theme) => theme.brightness == Brightness.dark
     ? Colors.white.withValues(alpha: 0.07)
     : theme.colorScheme.onSurface.withValues(alpha: 0.05);
 
+/// The hairline around a quiet card: the same weight as the chips' fill.
+Color quietCardRim(ThemeData theme) => theme.brightness == Brightness.dark
+    ? Colors.white.withValues(alpha: 0.08)
+    : theme.colorScheme.onSurface.withValues(alpha: 0.06);
+
 /// Shared shell of both tiers: a stadium [Material] with an ink ripple and
 /// the 0.97 press, one row of content, [EmptyActions.height] tall.
 class _Pill extends StatelessWidget {

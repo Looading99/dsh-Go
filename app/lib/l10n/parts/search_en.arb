@@ -94,5 +94,6 @@
   "searchKwHideReplyFork": "hide fork,branch conversation,reply buttons,more menu",
   "searchKwHideReplyRegenerate": "hide regenerate,retry,generate again,reply buttons,more menu",
   "searchKwContributors": "authors,developers,credits,GitHub",
-  "searchClearHistory": "Clear search history"
+  "searchClearHistory": "Clear search history",
+  "searchKwAgents": "agents,Claude,Codex,Antigravity,agy,external agent,permission mode"
 }

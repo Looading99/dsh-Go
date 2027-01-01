@@ -293,6 +293,20 @@ final queueResumeAvailableProvider = FutureProvider.autoDispose.family<bool, (Ds
   (ref, key) => key.$1.supportsQueueResume(),
 );
 
+/// Whether a question accepts a typed answer. Approval prompts can only be
+/// answered by selecting an option.
+extension QuestionInput on UserQuestionRequest {
+  bool isScheduleAuthorization(int i) =>
+      raw['purpose'] == 'schedule-authorization' && questions[i].id.startsWith('dsh-go-schedule-authorization-');
+
+  bool acceptsCustomAnswer(int i) {
+    if (isScheduleAuthorization(i) || questions[i].intent?['kind'] == 'approval') return false;
+    final fields = raw['questions'];
+    final field = fields is List ? fields.elementAtOrNull(i) : null;
+    return field is! Map || field['hideCustomInput'] != true;
+  }
+}
+
 /// Render state for one session's conversation.
 class ChatState {
   const ChatState({

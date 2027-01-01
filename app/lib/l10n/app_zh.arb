@@ -4147,6 +4147,7 @@
   "chatApplyPatch": "应用补丁",
   "chatShowMessageTimes": "始终显示消息时间",
   "chatShowMessageTimesHint": "在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。",
+  "agentWakeForImages": "唤醒会话查看图片",
   "chatResumeQueue": "继续发送队列",
   "chatQuestionRejectCountdown": "{seconds} 秒后自动拒绝",
   "@chatQuestionRejectCountdown": {
@@ -9822,6 +9823,7 @@
   "remoteAttentionChanged": "连接已变更，请从对话列表重新打开收件箱。",
   "remoteAttentionPending": "待处理",
   "remoteForumMarkAllRead": "全部已读",
+  "remoteHostAliasHint": "仅本机可见，留空恢复原名",
   "remotePairTitle": "扫码配对电脑",
   "remotePairSubtitle": "免注册 Remote 账号，不传 DeepSeek 密码或登录凭据",
   "remotePairNeedsDeepSeek": "先登录 DeepSeek 账号",
@@ -10096,6 +10098,7 @@
   "searchKwHideReplyRegenerate": "隐藏重新回答,重新生成,重试,回复按钮,更多菜单",
   "searchKwContributors": "作者,开发者,致谢,GitHub",
   "searchClearHistory": "清空搜索记录",
+  "searchKwAgents": "Agent,Claude,Codex,Antigravity,agy,外部 Agent,权限模式,跳过权限",
   "selfUpdateTransport": "安装路线",
   "selfUpdateSystem": "正常安装（默认）",
   "selfUpdateShizuku": "Shizuku",

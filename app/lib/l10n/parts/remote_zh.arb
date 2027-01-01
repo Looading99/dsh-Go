@@ -1061,5 +1061,6 @@
   "remoteAttentionEmpty": "当前主机没有待处理的对话",
   "remoteAttentionChanged": "连接已变更，请从对话列表重新打开收件箱。",
   "remoteAttentionPending": "待处理",
-  "remoteForumMarkAllRead": "全部已读"
+  "remoteForumMarkAllRead": "全部已读",
+  "remoteHostAliasHint": "仅本机可见，留空恢复原名"
 }

@@ -1095,5 +1095,6 @@
   "chatBranchQueueCheck": "已另开对话，发送前请检查是否带入了排队消息",
   "chatApplyPatch": "应用补丁",
   "chatShowMessageTimes": "始终显示消息时间",
-  "chatShowMessageTimesHint": "在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。"
+  "chatShowMessageTimesHint": "在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。",
+  "agentWakeForImages": "唤醒会话查看图片"
 }

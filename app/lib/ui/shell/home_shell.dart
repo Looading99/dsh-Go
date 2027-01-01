@@ -13,17 +13,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../links/app_links.dart';
 import '../../state/adaptive_layout_state.dart';
+import '../../state/agent_backend_state.dart';
 import '../../state/drawer_view_state.dart' show drawerSelectionProvider;
 import '../../state/quick_panel_state.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
 import '../bots/bot_alerts.dart';
+import '../chat/agent_chat_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/composer_toast.dart' show composerToastGap;
+import '../common/fluid_bits.dart' show FluidFadeIn;
 import '../features/all_features_page.dart';
 import '../notify/chat_alert_host.dart';
 import '../plugins/plugins_screen.dart';
 import '../remote/host_switcher.dart' show showHostSheet;
 import '../remote/remote_screen.dart';
+import '../session/agent_conversation_panel.dart' show AgentDetailPanel;
 import '../session/session_detail_page.dart';
 import '../settings/search/settings_search_page.dart';
 import '../settings/settings_screen.dart';
@@ -119,7 +123,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   /// [QuickPanel.width], plus what it covers on a phone on its side. An external
   /// agent's chat always has a conversation for it to show.
   double _quickPanelWidth(BuildContext context) => math.min(
-    (ref.read(currentSessionProvider) == null ? QuickPanel.width : QuickPanel.conversationWidth) +
+    (ref.read(currentSessionProvider) == null && ref.read(activeAgentBackendProvider) == null
+            ? QuickPanel.width
+            : QuickPanel.conversationWidth) +
         MediaQuery.paddingOf(context).right,
     MediaQuery.sizeOf(context).width - 56,
   );
@@ -285,27 +291,40 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final sessionId = ref.watch(currentSessionProvider);
+    final engine = ref.watch(activeAgentBackendProvider);
+    final external = engine != null;
     final chat =
         widget.chatBuilder?.call(_onMenu) ??
-        ChatScreen(onOpenDrawer: _onMenu, backdrop: false);
+        KeyedSubtree(
+          key: ValueKey(engine ?? ''),
+          child: external
+              ? FluidFadeIn(child: AgentChatScreen(onOpenDrawer: _onMenu))
+              : ChatScreen(onOpenDrawer: _onMenu, backdrop: false),
+        );
 
     final width = _drawerWidth(context);
     final prefs = ref.watch(layoutPrefsProvider);
     ref.listen(currentSessionProvider, (previous, next) {
       if (next == null || next == previous) return;
+      if (ref.read(activeAgentBackendProvider) != null) {
+        unawaited(ref.read(agentBackendChoiceProvider.notifier).select(null));
+      }
+      ref.read(layoutPrefsProvider.notifier).enterConversation();
+    });
+    ref.listen(activeAgentBackendProvider, (_, _) {
       ref.read(layoutPrefsProvider.notifier).enterConversation();
     });
     // Multi-select in a list on screen (the open drawer, or the sidebar):
     // back ends it before anything else.
     final selecting = ref.watch(drawerSelectionProvider.select((s) => s != null));
-    final layout = _layout = AdaptiveChrome.resolve(context, prefs, hasSession: sessionId != null);
+    final layout = _layout = AdaptiveChrome.resolve(context, prefs, hasSession: sessionId != null || external);
     // No quick panel beside a sidebar (the swipes are off there), or once
     // it's turned off: one left open goes, at once, as the window changes.
     final sidebar = layout.left == LeftPane.sidebar;
     // With a conversation open the panel has that to show, whatever shortcuts it lists.
     final quickPanelOn =
         !sidebar &&
-        ref.watch(quickPanelProvider.select((p) => p.available || (p.swipe && sessionId != null)));
+        ref.watch(quickPanelProvider.select((p) => p.available || (p.swipe && (sessionId != null || external))));
     if (!quickPanelOn && _quickPanel.value > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _quickPanel.value = 0;
@@ -383,6 +402,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                             ),
                             panel: !layout.panelAvailable
                                 ? null
+                                : external
+                                ? const AgentDetailPanel(key: ValueKey('agent-detail-panel'))
                                 : sessionId == null
                                 ? null
                                 : SessionDetailPage.panel(key: ValueKey(sessionId), sessionId: sessionId),
@@ -423,6 +444,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                                 onOpen: _openDestination,
                                 onClose: _closeQuickPanel,
                                 sessionId: sessionId,
+                                agent: open && external,
                               ),
                             ),
                             onClose: _closeQuickPanel,

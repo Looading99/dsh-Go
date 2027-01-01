@@ -581,6 +581,16 @@ abstract final class Spots {
     keywords: (l) => l.searchKwAddProvider,
   );
 
+  // The agents the Host can run (AgentsPage); a row of the hub, not an
+  // indexed page: its rows are whatever the Host has.
+  static final agents = SettingSpot(
+    'agents',
+    page: SettingsPageId.hub,
+    group: _ai,
+    title: (l) => l.agentsTitle,
+    keywords: (l) => l.searchKwAgents,
+  );
+
   // 权限.
   static final permissionCurrent = SettingSpot(
     'permission-current',
@@ -1109,6 +1119,7 @@ final _rows = <SettingSpot>[
   Spots.language,
   Spots.askAi,
   Spots.addProvider,
+  Spots.agents,
   Spots.permissionCurrent,
   Spots.permissionDefault,
   Spots.pluginsMarket,

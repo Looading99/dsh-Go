@@ -630,5 +630,6 @@
   "chatBranchQueueCheck": "New chat opened. Check for inherited queued messages before sending.",
   "chatApplyPatch": "Apply patch",
   "chatShowMessageTimes": "Always show message times",
-  "chatShowMessageTimesHint": "Show the time below prompts and finished replies. When off, tap a message to see its time."
+  "chatShowMessageTimesHint": "Show the time below prompts and finished replies. When off, tap a message to see its time.",
+  "agentWakeForImages": "Wake chat to view images"
 }

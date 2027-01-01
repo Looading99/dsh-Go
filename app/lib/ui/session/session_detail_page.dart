@@ -1009,6 +1009,56 @@ class TrajectoryTab extends ConsumerWidget {
   }
 }
 
+/// The loaded part of an Agent transcript. Reuses the turn timeline but
+/// never asks a DSH conversation for step details, clock skew or prices.
+class AgentTrajectoryTab extends StatelessWidget {
+  const AgentTrajectoryTab({
+    super.key,
+    required this.items,
+    required this.turns,
+    this.loadEarlier,
+    this.loadingEarlier = false,
+  });
+
+  final List<ChatItem> items;
+  final List<TurnTrace> turns;
+  final VoidCallback? loadEarlier;
+  final bool loadingEarlier;
+
+  @override
+  Widget build(BuildContext context) {
+    final tools = toolsById(items);
+    // AgentTranscript starts each turn immediately after its opening prompt.
+    final prompts = {for (final item in items.whereType<UserChatItem>()) item.seq + 1: withoutAppNotes(item.text)};
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      itemCount: turns.length + (loadEarlier != null || loadingEarlier ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == turns.length) {
+          return Center(
+            child: loadingEarlier
+                ? const CircularProgressIndicator()
+                : TextButton(onPressed: loadEarlier, child: Text(context.l10n.hubSessionLoadEarlier)),
+          );
+        }
+        final trace = turns[turns.length - index - 1];
+        return Padding(
+          key: ValueKey(trace.startSeq),
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _TurnCard(
+            sessionId: null,
+            trace: trace,
+            prompt: prompts[trace.startSeq],
+            tools: tools,
+            skew: Duration.zero,
+            initiallyExpanded: trace.running,
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// One turn: its number and when it started, what was asked, what it took. A
 /// tap reads it in the chat ([onOpen]); the chevron's strip at the right opens
 /// its steps here. Without a prompt to land on, the whole card opens the steps.
@@ -1023,7 +1073,7 @@ class _TurnCard extends StatefulWidget {
     this.initiallyExpanded = false,
   });
 
-  final String sessionId;
+  final String? sessionId;
   final TurnTrace trace;
   final String? prompt;
   final VoidCallback? onOpen;
@@ -1072,8 +1122,11 @@ class _TurnCardState extends State<_TurnCard> {
       trace: trace,
       total: trace.duration ?? elapsed ?? Duration.zero,
       tools: widget.tools,
-      onOpen: (span) =>
-          Navigator.of(context).push(StepDetailPage.route(sessionId: widget.sessionId, turn: trace.turn, span: span)),
+      onOpen: widget.sessionId == null
+          ? null
+          : (span) => Navigator.of(
+              context,
+            ).push(StepDetailPage.route(sessionId: widget.sessionId!, turn: trace.turn, span: span)),
     );
 
     Widget live(Widget Function(Duration?) child) => trace.running

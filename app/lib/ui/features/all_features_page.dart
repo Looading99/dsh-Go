@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/agent_backend_state.dart';
+import '../../state/agent_workspace.dart';
 import '../../state/bots_state.dart';
 import '../../state/sessions_state.dart';
 import '../common/app_sheet.dart' show groupTitleStyle;
@@ -23,6 +25,7 @@ import '../theme/theme.dart';
 import '../web/dsh_web_launcher.dart';
 import '../web/web_target.dart';
 import '../plugins/seats/seat_probe.dart';
+import '../session/agent_conversation_panel.dart' show openAgentDetail;
 import '../settings/search/settings_search_page.dart';
 import '../settings/settings_screen.dart';
 import 'feature_catalog.dart';
@@ -55,15 +58,23 @@ class AllFeaturesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final dshAvailable = ref.watch(dshFeaturesAvailableProvider);
-    final sessionId = dshAvailable ? ref.watch(currentSessionProvider) : null;
+    final agent = ref.watch(activeAgentBackendProvider);
+    final sessionId = dshAvailable && agent == null ? ref.watch(currentSessionProvider) : null;
+    final workspace = agent == null ? null : ref.watch(activeAgentWorkspaceProvider);
+    final agentTitle = agent == null
+        ? null
+        : ref.watch(agentChatProvider.select((v) => v.sessionId == null ? null : v.title ?? agent));
+    String? target(FeatureItem item) => item.agentFiles ? workspace?.id ?? sessionId : sessionId;
+    bool agentDetail(FeatureItem item) => item.id == 'session-detail' && agentTitle != null;
     final title = sessionId == null
         ? null
         : ref.watch(sessionsProvider).value?.where((s) => s.sessionId == sessionId).firstOrNull?.projections.title;
 
     void openWeb(FeatureItem item) => ref.read(dshWebOpenerProvider)(context, ref, item.webFor(sessionId)!);
     void open(FeatureItem item) {
+      if (agentDetail(item)) return openAgentDetail(context);
       if (item.native case final page?) {
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page(sessionId)));
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page(target(item))));
       } else if (item.action case final action?) {
         unawaited(Future.sync(() => action(context, ref, sessionId)));
       } else {
@@ -76,7 +87,7 @@ class AllFeaturesPage extends ConsumerWidget {
       title: l10n.catalogAllFeatures,
       subtitle: Text(l10n.catalogAllFeaturesSubtitle),
       children: [
-        if (dshAvailable)
+        if (dshAvailable && agent == null)
           _ConversationCard(sessionId: sessionId, title: (title?.trim().isNotEmpty ?? false) ? title!.trim() : null),
         for (final section in all) ...[
           FeatureGroupLabel(section.title),
@@ -85,9 +96,11 @@ class AllFeaturesPage extends ConsumerWidget {
               for (final item in section.items)
                 FeatureTileFor(
                   item: item,
-                  enabled: !item.needsSession || sessionId != null,
+                  enabled: !item.needsSession || target(item) != null || agentDetail(item),
                   onOpen: () => open(item),
-                  onOpenWeb: dshAvailable && item.hasNative && item.web != null ? () => openWeb(item) : null,
+                  onOpenWeb: dshAvailable && agent == null && item.hasNative && item.web != null
+                      ? () => openWeb(item)
+                      : null,
                 ),
             ],
           ),

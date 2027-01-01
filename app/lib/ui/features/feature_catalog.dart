@@ -13,6 +13,7 @@ import '../../plugins/native/native_icons.dart';
 import '../../plugins/native/native_model.dart' show NativeCanvas;
 import '../../plugins/native/native_state.dart';
 import '../../plugins/seams/seams.dart';
+import '../../state/agent_backend_state.dart' show activeAgentBackendProvider;
 import '../../state/connection_state.dart' show activeConnectionProvider;
 import '../../state/plugins_state.dart';
 import '../common/feature_tile.dart';
@@ -115,8 +116,11 @@ class FeatureItem {
   /// The web page belongs to the open conversation: open it there first.
   final bool webInSession;
 
-  /// Needs a DSH host (hidden on pure-agents hosts or external agents without DSH).
+  /// The regular route needs DSH. An external chat can expose its own [agentFeature] route.
   final bool requiresDsh;
+
+  bool get agentFiles => id == 'files' || id == 'artifacts';
+  bool get agentFeature => agentFiles || id == 'session-detail';
 
   /// The app has its own page or flow for it.
   bool get hasNative => native != null || action != null;
@@ -390,34 +394,40 @@ String get pluginFeatureSection => appL10n.catalogPlugins;
 
 /// Whether DSH-only entries in 全部功能 should be shown and probed.
 ///
-/// False on hosts without DSH (`hasDsh == false`). Unknown (`hasDsh == null`)
-/// stays true.
+/// False on hosts without DSH (`hasDsh == false`) or while an external agent is
+/// active without a live DSH connection (`hasDsh != true`). Offline DSH mode
+/// (`hasDsh == null && externalAgent == false`) stays true.
 final dshFeaturesAvailableProvider = Provider.autoDispose<bool>((ref) {
+  final externalAgent = ref.watch(activeAgentBackendProvider) != null;
   final hasDsh = ref.watch(activeConnectionProvider.select((c) => c.value?.hasDsh));
-  return hasDsh != false;
+  return !(hasDsh == false || (externalAgent && hasDsh != true));
 });
 
 /// [sections] without DSH-only items (dropping any section left empty).
-List<FeatureSection> _withoutDsh(List<FeatureSection> sections) => [
-  for (final section in sections)
-    if (section.items.any((item) => !item.requiresDsh))
-      FeatureSection.localized(
-        section.titleIn,
-        [
-          for (final item in section.items)
-            if (!item.requiresDsh) item,
-        ],
-        note: section.note,
-        id: section.id,
-      ),
-];
+List<FeatureSection> _withoutDsh(List<FeatureSection> sections, {required bool external}) {
+  bool available(FeatureItem item) => !item.requiresDsh || external && item.agentFeature;
+  return [
+    for (final section in sections)
+      if (section.items.any(available))
+        FeatureSection.localized(
+          section.titleIn,
+          [
+            for (final item in section.items)
+              if (available(item)) item,
+          ],
+          note: section.note,
+          id: section.id,
+        ),
+  ];
+}
 
 /// 全部功能's sections, with an entry per plugin panel the host has (`main`)
 /// at the end of 插件, and without 社区 when 精简模式 put it away. Exactly
 /// [featureSections] without either (on Android).
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
   final sections = featureSections;
-  if (!ref.watch(dshFeaturesAvailableProvider)) return _withoutDsh(sections);
+  final external = ref.watch(activeAgentBackendProvider) != null;
+  if (!ref.watch(dshFeaturesAvailableProvider)) return _withoutDsh(sections, external: external);
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
   final items = plan.visible;
   final canvases = [

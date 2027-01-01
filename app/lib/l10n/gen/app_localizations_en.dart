@@ -6768,6 +6768,9 @@ class L10nEn extends L10n {
       'Show the time below prompts and finished replies. When off, tap a message to see its time.';
 
   @override
+  String get agentWakeForImages => 'Wake chat to view images';
+
+  @override
   String get chatResumeQueue => 'Resume queue';
 
   @override
@@ -16394,6 +16397,9 @@ class L10nEn extends L10n {
   String get remoteForumMarkAllRead => 'Mark all read';
 
   @override
+  String get remoteHostAliasHint => 'Only on this device. Clear to restore the original name.';
+
+  @override
   String get remotePairTitle => 'Pair a computer';
 
   @override
@@ -17023,6 +17029,9 @@ class L10nEn extends L10n {
 
   @override
   String get searchClearHistory => 'Clear search history';
+
+  @override
+  String get searchKwAgents => 'agents,Claude,Codex,Antigravity,agy,external agent,permission mode';
 
   @override
   String get selfUpdateTransport => 'Installation route';
