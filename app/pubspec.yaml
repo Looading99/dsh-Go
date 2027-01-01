@@ -58,6 +58,9 @@ dependencies:
     path: ../packages/dsh_client
   dsh_remote:
     path: ../packages/dsh_remote
+  # Files only: what the app installs on a computer to run external agents there.
+  dsh_agent_host:
+    path: ../runtime/agent-host
   share_plus: ^13.3.1
   # dartssh2 4.1.0 with post-auth SSH compression; provenance is in the package.
   dartssh2:
