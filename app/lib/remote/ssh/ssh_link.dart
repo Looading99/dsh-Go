@@ -68,6 +68,7 @@ class SshHostLink implements HostLink {
     required this._loadSecrets,
     this.promptHostKey,
     this.pinHostKey,
+    this.hasRunningAgentHost,
     SshTransportFactory? transportFactory,
     DshClientConnector? connectClient,
     Stream<void>? kicks,
@@ -89,6 +90,7 @@ class SshHostLink implements HostLink {
   final Future<SshSecrets> Function() _loadSecrets;
   final HostKeyPrompter? promptHostKey;
   final HostKeyPinner? pinHostKey;
+  Future<bool> Function()? hasRunningAgentHost;
   final SshTransportFactory _transportFactory;
   final Future<DshClient> Function(Uri, RemoteDshEndpoint) _connectClient;
   final Backoff _backoff;
@@ -137,8 +139,10 @@ class SshHostLink implements HostLink {
     );
   }
 
-  /// False for [SshDshMode.none]: this SSH host runs agents without DSH.
-  bool get hasDsh => _config.dshMode != SshDshMode.none;
+  /// False for [SshDshMode.none] or an attach-only host fallen back to a
+  /// running agent host: this SSH host runs agents without DSH.
+  bool _agentsOnly = false;
+  bool get hasDsh => _config.dshMode != SshDshMode.none && !_agentsOnly;
 
   RemoteDshEndpoint? get endpoint => _endpoint;
 
@@ -304,18 +308,7 @@ class SshHostLink implements HostLink {
       _installTransport(transport);
     }
     if (_config.dshMode == SshDshMode.none) {
-      _endpoint = null;
-      final client = _ensureAgentsOnlyClient();
-      _checkOpen();
-      _emit(
-        HostLinkStatus(
-          HostLinkPhase.connected,
-          completed: HostLinkStep.values.toSet(),
-          detail: appL10n.remoteAgentsOnlyConnected,
-        ),
-      );
-      _startKeepAlive();
-      return client;
+      return _useAgentsOnly();
     }
     at(HostLinkStep.startDsh, detail: appL10n.remoteCheckingDsh);
     try {
@@ -399,6 +392,14 @@ class SshHostLink implements HostLink {
     } catch (e) {
       if (e is HostLinkError && _isDshOnlyFailure(e) && !_closed && !transport.isClosed) {
         _forwarder?.dropConnections();
+        final probe = hasRunningAgentHost;
+        if (retryFirstOpen && _config.dshMode == SshDshMode.attachOnly && probe != null) {
+          // Failure to find an independent host must preserve the original DSH error.
+          final ready = await probe().catchError((_) => false);
+          _checkOpen();
+          if (transport.isClosed) throw _transportEnded;
+          if (ready) return _useAgentsOnly(e);
+        }
       } else if (identical(_transport, transport)) {
         _teardownTransport();
       } else {
@@ -420,13 +421,30 @@ class SshHostLink implements HostLink {
     throw HostLinkError(HostLinkErrorKind.loginFailed, appL10n.remoteErrAttachTokenFile);
   }
 
-  DshClient _ensureAgentsOnlyClient() {
-    final existing = _client;
-    if (existing != null) return existing;
-    // Agents-only SSH hosts have no DSH HTTP endpoint; requests route via `client.agentHost`.
-    final client = DshClient(DshConnection(Uri(scheme: 'http', host: '127.0.0.1', port: 0)));
-    _client = client;
-    return client;
+  DshClient _useAgentsOnly([HostLinkError? dshError]) {
+    _endpoint = null;
+    if (!_agentsOnly) {
+      _agentsOnly = true;
+      unawaited(_muxSub?.cancel());
+      _muxSub = null;
+      // Never reuse a DSH client with a stale session or a live mux.
+      final previous = _client;
+      final client = _client = DshClient(DshConnection(Uri(scheme: 'http', host: '127.0.0.1', port: 0)));
+      if (previous != null) {
+        _clients.add(client);
+        unawaited(previous.close().catchError((_) {}));
+      }
+    }
+    _emit(
+      HostLinkStatus(
+        HostLinkPhase.connected,
+        completed: dshError == null ? HostLinkStep.values.toSet() : _status.completed,
+        detail: appL10n.remoteAgentsOnlyConnected,
+        error: dshError,
+      ),
+    );
+    _startKeepAlive();
+    return _client!;
   }
 
   Future<bool> Function(DshLaunchUrl)? _resumeSharedSession() {
@@ -498,6 +516,7 @@ class SshHostLink implements HostLink {
       throw _transportEnded;
     }
     _needsRelogin = false;
+    _agentsOnly = false;
     _client = client;
     _watchMux(client);
     if (existing != null) {
@@ -798,6 +817,10 @@ class SshHostLink implements HostLink {
       _backoff.reset();
       _delay.skip();
       return;
+    }
+    if (_status.isConnected && _agentsOnly && _config.dshMode == SshDshMode.attachOnly) {
+      _teardownDsh();
+      _emit(HostLinkStatus.idle);
     }
     if (_status.phase == HostLinkPhase.connected && hasDsh) unawaited(_probeDsh());
     if (_status.phase == HostLinkPhase.failed || _status.phase == HostLinkPhase.idle) {
