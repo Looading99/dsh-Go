@@ -21,9 +21,10 @@ with (root / 'calls.jsonl').open('a') as out:
 if args == ['devices']:
     sys.stdout.buffer.write((root / 'devices.txt').read_bytes())
     raise SystemExit(int(os.environ['DEV_RUN_TEST_ADB_STATUS']))
-if len(args) == 6 and args[0] == '-s' and args[2:] == [
-    'shell', 'dumpsys', 'package', 'io.github.ccch1mneyyy.dsh_app.slim'
-]:
+if len(args) == 6 and args[0] == '-s' and args[2:5] == ['shell', 'dumpsys', 'package'] and args[5] in (
+    'io.github.ccch1mneyyy.dsh_app.slim',
+    'io.github.ccch1mneyyy.dsh_app.slim.test',
+):
     # Stop at the existing debug-build gate, before restart or Flutter attach.
     print('flags=[]')
 else:
@@ -33,7 +34,7 @@ else:
 
 @unittest.skipUnless(sys.platform.startswith("linux"), "Linux shell entry test")
 class DevRunDevicesTest(unittest.TestCase):
-    def run_entry(self, rows, newline=b"\n", *, serial=None, adb_status=0):
+    def run_entry(self, rows, newline=b"\n", *, serial=None, adb_status=0, extra_args=()):
         with tempfile.TemporaryDirectory(prefix="dev-run-devices-test-") as tmp:
             root = Path(tmp)
             script = root / "repo/tooling/dev-run.sh"
@@ -50,7 +51,7 @@ class DevRunDevicesTest(unittest.TestCase):
                        DEV_RUN_TEST_ROOT=str(root), DEV_RUN_TEST_ADB_STATUS=str(adb_status))
             for key in ("WINDIR", "BASH_ENV", "ENV"):
                 env.pop(key, None)
-            args = ["bash", str(script), "--attach"]
+            args = ["bash", str(script), "--attach", *extra_args]
             if serial is not None:
                 args += ["-s", serial]
             result = subprocess.run(args, env=env, cwd=root, capture_output=True, text=True, timeout=5)
@@ -104,6 +105,13 @@ class DevRunDevicesTest(unittest.TestCase):
         self.assertIn("isn't a debug build", result.stderr)
         self.assertEqual(calls, [["-s", "fixture-explicit", "shell", "dumpsys", "package",
                                  "io.github.ccch1mneyyy.dsh_app.slim"]])
+
+    def test_side_targets_test_package(self):
+        result, calls = self.run_entry(["fixture-1\tdevice"], extra_args=("--side",))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("isn't a debug build", result.stderr)
+        self.assertEqual(calls, [["devices"], ["-s", "fixture-1", "shell", "dumpsys", "package",
+                                              "io.github.ccch1mneyyy.dsh_app.slim.test"]])
 
 
 if __name__ == "__main__":

@@ -4,10 +4,12 @@ import '../update/update_config.dart' show updateRepo;
 /// Build-time app metadata.
 ///
 /// There is no package_info plugin in the dependency set, so the version is a
-/// constant kept in sync with `pubspec.yaml` (checked by tooling tests). Release builds can
-/// override it with `--dart-define=DSH_APP_VERSION=1.2.0+7`.
+/// constant kept in sync with `pubspec.yaml` (checked by tooling tests). Release builds
+/// pass `--dart-define=DSH_APP_VERSION=<versionName>` (stable across build minutes so
+/// Flutter's incremental build cache stays warm); the native Android versionCode is
+/// read at runtime via [AppDetailsChannel].
 abstract final class AppInfo {
-  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '2.3.3+1');
+  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '2.4.0-slim.1+1');
 
   /// "1.0.0 (1)" for display.
   static String get displayVersion {

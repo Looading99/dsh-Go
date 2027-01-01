@@ -14,12 +14,16 @@
 #   -f, --flavor arm64|x64|all       default arm64
 #   --release | --debug | --profile  default --release
 #   -t, --target FILE                Dart entry point, relative to app/
-#   -n, --build-number N             use 2..2100000000 instead of the build minute (never lower than installed)
+#   -n, --build-number N             use 2..2100000000 instead of the default (build minute for
+#                                    release/run/debug, stable 1900000000 for --side so Flutter
+#                                    and R8 caches stay warm; pass `-n auto` to force build minute)
 #   --build-name X.Y.Z               version name instead of app/pubspec.yaml's
-#   --keep-daemon                    leave the Gradle daemon running afterwards
+#   --keep-daemon                    leave the Gradle daemon running afterwards (local default; 5m idle timeout)
+#   --stop-daemon                    stop the Gradle daemon on exit (default when CI is set)
 #   --beta                           embed the beta channel token (internal builds only)
 #   --side                           test build that installs next to the released app
-#                                    (package ...dsh_app.slim.test, named DSH Go Slim 测试, own data)
+#                                    (package ...dsh_app.slim.test, named DSH Go Slim 测试, own data;
+#                                    supports --release, --profile, and --debug)
 #   --run                            preview track that installs next to DSH Go and updates
 #                                    only from its own feed (package ...dsh_app.slim.run, named DSH Run)
 #   --dry-run                        print what would run
@@ -38,7 +42,8 @@ OUT="$APP/build/app/outputs/flutter-apk"
 usage() { sed -n '2,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 die() { echo "build-apk: $*" >&2; exit 1; }
 
-flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 want_beta=0 side=0 run=0
+flavor=arm64 mode=release target='' code='' name='' dry=0 want_beta=0 side=0 run=0
+if [[ -n ${CI:-} ]]; then keep_daemon=0; else keep_daemon=1; fi
 extra=()
 while (($#)); do
   case "$1" in
@@ -52,6 +57,7 @@ while (($#)); do
     --build-name) name=${2:?--build-name needs a version}; shift 2 ;;
     --build-name=*) name=${1#*=}; shift ;;
     --keep-daemon) keep_daemon=1; shift ;;
+    --stop-daemon) keep_daemon=0; shift ;;
     --beta) want_beta=1; shift ;;
     --side) side=1; shift ;;
     --run) run=1; shift ;;
@@ -84,17 +90,32 @@ if [[ -z $name ]]; then
 fi
 [[ $name =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || die "not a version name: '$name'"
 
-# Build number: the build minute unless given.
+# Build number:
+# - Default: the build minute (strictly increasing for real releases and upgrades).
+# - `--side` without `-n`: a fixed high dev code (1900000000) so `FLUTTER_BUILD_NUMBER`
+#   and AGP's `variantOutputs.versionCode` stay constant across local test iterations,
+#   keeping both `.dart_tool/flutter_build` and `:app:minify*WithR8` caches warm.
+#   Pass `-n auto` (or an explicit number) to stamp a fresh build minute on `--side`.
+SIDE_DEFAULT_BUILD_NUMBER=1900000000
 if [[ -z $code ]]; then
+  if ((side)); then
+    code=$SIDE_DEFAULT_BUILD_NUMBER
+    when="side dev (stable cache)"
+  else
+    code=$(python3 "$ROOT/tooling/build_number.py")
+    when=$(python3 "$ROOT/tooling/build_number.py" --decode "$code" 2>/dev/null || echo "custom")
+  fi
+elif [[ $code == auto ]]; then
   code=$(python3 "$ROOT/tooling/build_number.py")
+  when=$(python3 "$ROOT/tooling/build_number.py" --decode "$code" 2>/dev/null || echo "custom")
 else
   [[ $code =~ ^[0-9]+$ ]] || die "build number is a positive integer: $code"
   python3 "$ROOT/tooling/build_number.py" --check "$code" || exit 1
   code=$((10#$code))
   # Gradle treats 1 as pubspec's placeholder and replaces it with the build minute.
   ((code != 1)) || die "build number 1 is reserved for the pubspec placeholder; omit --build-number for automatic numbering"
+  when=$(python3 "$ROOT/tooling/build_number.py" --decode "$code" 2>/dev/null || echo "custom")
 fi
-when=$(python3 "$ROOT/tooling/build_number.py" --decode "$code" 2>/dev/null || echo "custom")
 
 platform_of() { case "$1" in arm64) echo android-arm64 ;; x64) echo android-x64 ;; esac; }
 
@@ -134,8 +155,10 @@ fi
 
 commands=()
 for f in "${flavors[@]}"; do
+  # Keep DSH_APP_VERSION stable across build minutes so Flutter's .dart_tool/flutter_build
+  # cache is reused; the APK manifest still carries --build-number (read natively at runtime).
   cmd=(flutter build apk "--$mode" --flavor "$f" --target-platform "$(platform_of "$f")"
-    --build-name "$name" --build-number "$code" "--dart-define=DSH_APP_VERSION=$name+$code"
+    --build-name "$name" --build-number "$code" "--dart-define=DSH_APP_VERSION=$name"
     "--dart-define=DSH_APP_LABEL=$app_label")
   [[ -n $target ]] && cmd+=(-t "$target")
   ((run)) && cmd+=("--dart-define=DSH_UPDATE_CHANNEL=run")
@@ -145,13 +168,13 @@ for f in "${flavors[@]}"; do
 done
 
 # Side/run builds: own package (app/android/app/build.gradle.kts).
-# --side stays on the released update feed (local testing); --run is pinned to its own feed.
+# --side stays on the released update feed (local testing, any mode);
+# --run is pinned to its own feed (release only).
 if ((run)); then
   [[ $mode == release ]] || die "--run is for release builds"
   export DSH_RUN_BUILD=1
   unset DSH_SIDE_BUILD
 elif ((side)); then
-  [[ $mode == release ]] || die "--side is for release builds"
   export DSH_SIDE_BUILD=1
   unset DSH_RUN_BUILD
 else

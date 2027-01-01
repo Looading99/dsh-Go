@@ -14,6 +14,7 @@ import '../remote/ssh/agent_host_link.dart';
 import '../remote/ssh/agent_host_package.dart';
 import '../remote/ssh/ssh_link.dart';
 import 'agent_backend_state.dart';
+import 'app_details.dart';
 import 'app_info.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
@@ -71,9 +72,14 @@ class AgentHostView {
 }
 
 /// The version this app carries; tests give a smaller one.
-final agentHostPackageProvider = FutureProvider<AgentHostPackage>(
-  (ref) => AgentHostPackage.load(rootBundle, id: AppInfo.version),
-);
+final agentHostPackageProvider = FutureProvider<AgentHostPackage>((ref) async {
+  final details = await const AppDetailsChannel().read();
+  final baseName = details.versionName?.trim().isNotEmpty == true
+      ? details.versionName!.trim()
+      : AppInfo.version.split('+').first;
+  final id = details.versionCode > 0 ? '$baseName+${details.versionCode}' : AppInfo.version;
+  return AgentHostPackage.load(rootBundle, id: id);
+});
 
 class AgentHostController extends Notifier<AgentHostView> {
   AgentHostController(this.host);

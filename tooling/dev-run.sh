@@ -2,6 +2,7 @@
 # Hot reload on a real phone, over the release build already on it, data kept.
 #
 #   tooling/dev-run.sh                build debug, install, launch, attach
+#   tooling/dev-run.sh --side         target the side-by-side test package (.slim.test)
 #   tooling/dev-run.sh --attach       restart the debug build already installed, attach
 #   tooling/dev-run.sh --no-build     install the last debug APK, then attach
 #   tooling/dev-run.sh --wifi         move adb to Wi-Fi first (the cable may go after)
@@ -38,10 +39,11 @@ APK="$APP/build/app/outputs/flutter-apk/app-arm64-debug.apk"
 usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 die() { echo "dev-run: $*" >&2; exit 1; }
 
-serial='' build=1 install=1 wifi=0
+serial='' build=1 install=1 wifi=0 side=0
 while (($#)); do
   case "$1" in
     -s) serial=${2:?-s needs a serial}; shift 2 ;;
+    --side) side=1; shift ;;
     --attach) build=0 install=0; shift ;;
     --no-build) build=0; shift ;;
     --wifi) wifi=1; shift ;;
@@ -49,6 +51,13 @@ while (($#)); do
     *) usage >&2; die "unknown option: $1" ;;
   esac
 done
+
+if ((side)); then
+  PKG=io.github.ccch1mneyyy.dsh_app.slim.test
+  app_label='DSH Go Slim 测试'
+else
+  app_label='DSH Go Slim'
+fi
 
 # --- the toolchain (a Windows machine has none of it on PATH)
 tools=${DSH_ANDROID_TOOLS:-/d/Tools/android}
@@ -109,7 +118,9 @@ installed_since() {
 
 # --- build and install
 if ((build)); then
-  "$ROOT/tooling/build-apk.sh" --debug -f arm64 --keep-daemon
+  build_args=(--debug -f arm64 --keep-daemon)
+  ((side)) && build_args+=(--side)
+  "$ROOT/tooling/build-apk.sh" "${build_args[@]}"
 fi
 if ((install)); then
   [[ -f $APK ]] || die "no debug APK at $APK: run without --no-build"
@@ -146,5 +157,5 @@ cd "$APP"
 name=$(sed -n 's/^ *versionName=\([^[:space:]]*\).*/\1/p' <<<"$package" | head -n 1)
 code=$(sed -n 's/^ *versionCode=\([0-9]*\).*/\1/p' <<<"$package" | head -n 1)
 # The same define the APK was built with, or a reload would change what it reads.
-exec_flutter=(flutter attach -d "$serial" --app-id "$PKG" "--dart-define=DSH_APP_VERSION=$name+$code")
+exec_flutter=(flutter attach -d "$serial" --app-id "$PKG" "--dart-define=DSH_APP_VERSION=$name" "--dart-define=DSH_APP_LABEL=$app_label")
 "${exec_flutter[@]}"

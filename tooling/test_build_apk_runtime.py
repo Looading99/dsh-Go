@@ -57,10 +57,12 @@ apk.write_bytes(b'fake APK: shell flow only')
 
     def run_script(self, *args, keep_daemon=True):
         self.calls_file.unlink(missing_ok=True)
+        env = dict(self.env)
+        env.pop("CI", None)
         return subprocess.run(["bash", str(self.root / "tooling/build-apk.sh"),
-                               *(["--keep-daemon"] if keep_daemon else []),
+                               *(["--keep-daemon"] if keep_daemon else ["--stop-daemon"]),
                                "--build-name", "1.0.0", "-n", "10251234", *args],
-                              env=self.env, capture_output=True, text=True, timeout=15)
+                              env=env, capture_output=True, text=True, timeout=15)
 
     def test_release_build_calls_flutter_and_checks_jni(self):
         result = self.run_script()
@@ -146,7 +148,7 @@ apk.write_bytes(b'fake APK: shell flow only')
         self.assertEqual(len(self.calls()), 1)
         args = self.calls()[0]
         self.assertEqual(args[args.index("--build-number") + 1], "10251234")
-        self.assertIn("--dart-define=DSH_APP_VERSION=1.0.0+10251234", args)
+        self.assertIn("--dart-define=DSH_APP_VERSION=1.0.0", args)
 
     def test_placeholder_build_number_is_rejected_before_flutter(self):
         for value in ("1", "0001"):

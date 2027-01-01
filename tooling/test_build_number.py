@@ -98,8 +98,12 @@ class BuildNumberTest(unittest.TestCase):
 
 
 class BuildApkDryRunTest(unittest.TestCase):
-    def run_script(self, *args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["bash", str(SCRIPT), "--dry-run", *args], capture_output=True, text=True)
+    def run_script(self, *args: str, env_override: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+        env = dict(os.environ)
+        env.pop("CI", None)
+        if env_override:
+            env.update(env_override)
+        return subprocess.run(["bash", str(SCRIPT), "--dry-run", *args], env=env, capture_output=True, text=True)
 
     def test_relative_script_ignores_exported_cdpath(self):
         expected = self.run_script("-n", "10251234")
@@ -123,16 +127,33 @@ class BuildApkDryRunTest(unittest.TestCase):
         self.assertIn("--flavor arm64 --target-platform android-arm64", commands[0])
         self.assertIn("--flavor x64 --target-platform android-x64", commands[1])
         for c in commands:
-            self.assertRegex(c, rf"--build-name (\S+) --build-number {code} --dart-define=DSH_APP_VERSION=\1\+{code}")
-        self.assertIn("gradlew --stop", out)
+            self.assertRegex(c, rf"--build-name (\S+) --build-number {code} --dart-define=DSH_APP_VERSION=\1\b")
+        self.assertNotIn("gradlew --stop", out)
+        stop_out = self.run_script("-f", "all", "--stop-daemon").stdout
+        self.assertIn("gradlew --stop", stop_out)
+        ci_out = self.run_script("-f", "all", env_override={"CI": "true"}).stdout
+        self.assertIn("gradlew --stop", ci_out)
 
     def test_options(self):
         out = self.run_script("--debug", "-f", "x64", "-t", "lib/dev/runtime_probe_main.dart", "-n", "10251234",
                               "--build-name", "0.9.0", "--keep-daemon").stdout
         self.assertIn("flutter build apk --debug --flavor x64 --target-platform android-x64 --build-name 0.9.0 "
-                      "--build-number 10251234 --dart-define=DSH_APP_VERSION=0.9.0+10251234 "
+                      "--build-number 10251234 --dart-define=DSH_APP_VERSION=0.9.0 "
+                      "--dart-define=DSH_APP_LABEL=DSH\\ Go\\ Slim "
                       "-t lib/dev/runtime_probe_main.dart", out)
         self.assertNotIn("gradlew --stop", out)
+
+    def test_side_supports_debug_and_profile(self):
+        for mode in ("debug", "profile", "release"):
+            with self.subTest(mode=mode):
+                result = self.run_script("--side", f"--{mode}")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"flutter build apk --{mode}", result.stdout)
+                self.assertIn("--build-number 1900000000", result.stdout)
+                self.assertIn("side (dsh_app.slim.test)", result.stdout)
+        auto_result = self.run_script("--side", "-n", "auto")
+        self.assertEqual(auto_result.returncode, 0, auto_result.stderr)
+        self.assertNotIn("--build-number 1900000000", auto_result.stdout)
 
     def test_refuses_bad_input(self):
         for args in [("-f", "arm"), ("-n", "0"), ("-n", "abc"), ("-n", str(MAX_VERSION_CODE + 1)),

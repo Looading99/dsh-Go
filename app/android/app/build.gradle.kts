@@ -36,6 +36,27 @@ val variantSuffix = when {
     sideBuild -> ".test"
     else -> ""
 }
+abstract class AppIdentityTask : DefaultTask() {
+    @get:Input abstract val appId: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val pkgDir = outputDir.get().asFile.resolve("io/github/ccch1mneyyy/dsh_app")
+        pkgDir.mkdirs()
+        pkgDir.resolve("AppIdentity.java").writeText(
+            """
+            package io.github.ccch1mneyyy.dsh_app;
+
+            public final class AppIdentity {
+                public static final String APPLICATION_ID = "${appId.get()}";
+                private AppIdentity() {}
+            }
+            """.trimIndent() + "\n"
+        )
+    }
+}
+
 // Static shortcuts name their target package literally; side/run
 // resources get a copy naming their own, and run builds also get a distinct
 // warm amber adaptive-icon background (registered further down).
@@ -111,7 +132,7 @@ android {
     }
 
     buildFeatures {
-        buildConfig = true
+        buildConfig = false
     }
 
     defaultConfig {
@@ -171,9 +192,10 @@ android {
                 storePassword = keyProps.getProperty("storePassword")
                 keyAlias = keyProps.getProperty("keyAlias")
                 keyPassword = keyProps.getProperty("keyPassword")
-                // All three schemes: AGP drops v1 for minSdk 24+, but some installers and
-                // security scanners on Chinese ROMs still read the JAR signature.
-                enableV1Signing = true
+                // All three schemes on distributable builds: AGP drops v1 for minSdk 24+,
+                // but some installers and security scanners on Chinese ROMs still read the JAR
+                // signature. Local --side test builds skip v1 to speed up packaging.
+                enableV1Signing = !sideBuild
                 enableV2Signing = true
                 enableV3Signing = true
             }
@@ -184,6 +206,9 @@ android {
         debug {
             // tooling/dev-run.sh installs debug over the release build on a phone, data
             // kept: Android only allows that with the same key.
+            if (hasWholeReleaseKey) signingConfig = signingConfigs.getByName("release")
+        }
+        getByName("profile") {
             if (hasWholeReleaseKey) signingConfig = signingConfigs.getByName("release")
         }
         release {
@@ -219,6 +244,14 @@ dependencies {
     // Apache-2.0: the app's clips (launch/LaunchClipPlugin.kt). Its one-item repeat buffers the
     // next round before the seam, so a video wallpaper loops without a pause; MediaPlayer's didn't.
     implementation("androidx.media3:media3-exoplayer:1.8.0")
+}
+
+val appIdentityTask = tasks.register<AppIdentityTask>("generateAppIdentity") {
+    appId.set("$applicationIdBase$variantSuffix")
+    outputDir.set(layout.buildDirectory.dir("generated/app-identity"))
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.java?.addGeneratedSourceDirectory(appIdentityTask, AppIdentityTask::outputDir)
 }
 
 if (variantSuffix.isNotEmpty()) {
