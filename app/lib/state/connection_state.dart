@@ -18,6 +18,7 @@ import '../remote/relay/relay_backend.dart';
 import '../remote/ssh/isolated_ssh_transport.dart';
 import '../remote/ssh/ssh_link.dart';
 import '../remote/ssh/ssh_transport.dart';
+import 'agent_host_state.dart';
 import 'computers_state.dart';
 import 'direct_hosts_state.dart';
 import 'hosts_state.dart';
@@ -329,7 +330,7 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
     var name = link is RelayHostLink ? null : r.read(_connectionNameProvider(host));
 
     HostConnection wrap(DshClient client) => HostConnection(
-      client: client,
+      client: link is SshHostLink ? (client..agentHost = r.read(agentHostProvider(host).notifier).connect) : client,
       name: name ?? (link is RelayHostLink ? link.resolvedName ?? host.name : null),
       isLocal: false,
       kind: host.kind,
@@ -425,6 +426,12 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
         if (apiKey.isNotEmpty) unawaited(pushKey(client, apiKey));
       }
     });
+    // Agents on a computer have a host of their own, as long as this connection is kept.
+    if (link is SshHostLink) {
+      r.listen(agentHostProvider(host), (_, _) {});
+      link.hasRunningAgentHost = r.read(agentHostProvider(host).notifier).attachRunning;
+      r.onDispose(() => link.hasRunningAgentHost = null);
+    }
     // After a failed first open, the link may still come back on its own
     // (network kick, "重试"): pick the client up then.
     final statuses = link.statuses.listen((s) {
