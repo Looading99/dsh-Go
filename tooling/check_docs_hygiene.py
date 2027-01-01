@@ -115,6 +115,7 @@ SKIP_DIR_NAMES = frozenset({
 
 SKIP_REL_PREFIXES = (
     "packages/dartssh2/",
+    "runtime/agent-host/",
     "app/lib/l10n/gen/",
     "app/assets/licenses/",
     "app/assets/skills/dsh-go-guide/",
