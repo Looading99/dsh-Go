@@ -63,7 +63,7 @@ app/lib/main.dart
 | 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share_code/` |
 | Root / Shizuku 授权（设置 › 通用 › 系统权限 › 自更新） | `app/lib/ui/settings/privilege_section.dart`、`app/lib/update/privileged_installer.dart`、`app/lib/state/update_state.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt`、`update/privileged/PrivilegedSelfUpdater.kt` |
 | 特权通道 / 自更新安装（Shizuku / Root） | `app/lib/update/privileged_installer.dart`、`app/lib/ui/update/update_sheet.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/privileged/`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt` |
-| 通知与隐私 | `app/lib/notify/`、`app/lib/state/notify_state.dart`、`app/lib/state/recents_preview.dart`、`app/lib/ui/settings/privacy_page.dart` |
+| 通知与隐私 | `app/lib/notify/`（含 `status_overlay.dart`）、`app/lib/ui/notify/status_overlay_host.dart`、`app/lib/state/notify_state.dart`、`app/lib/state/recents_preview.dart`、`app/lib/ui/settings/privacy_page.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/overlay/StatusOverlay{Plugin,Window}.kt` |
 | 账号外观与图标快捷方式 | `app/lib/state/account_appearance_state.dart`、`app/lib/ui/account/account_appearance_dialog.dart`、`app/lib/state/icon_shortcut_state.dart`、`app/lib/ui/settings/appearance/icon_shortcut_sheet.dart` |
 | 更新 | `app/lib/ui/update/`、`app/lib/state/update_state.dart` |
 | 终端 | `app/lib/ui/terminal/`、`app/lib/state/terminal_state.dart`、`app/lib/remote/ssh/ssh_terminal_backend.dart` |

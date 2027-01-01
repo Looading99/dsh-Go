@@ -19292,6 +19292,132 @@ abstract class L10n {
   /// **'对话通知只显示状态。打开对话查看详情并确认。'**
   String get notifyHideDetailsHint;
 
+  /// No description provided for @statusOverlaySection.
+  ///
+  /// In zh, this message translates to:
+  /// **'悬浮状态胶囊'**
+  String get statusOverlaySection;
+
+  /// No description provided for @statusOverlayEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台状态悬浮胶囊'**
+  String get statusOverlayEnabled;
+
+  /// No description provided for @statusOverlayEnabledHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'切到后台且 Agent 运行时在顶边显示状态，可拖动与一键急停'**
+  String get statusOverlayEnabledHint;
+
+  /// No description provided for @statusOverlayPassthrough.
+  ///
+  /// In zh, this message translates to:
+  /// **'触摸穿透模式'**
+  String get statusOverlayPassthrough;
+
+  /// No description provided for @statusOverlayPassthroughHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只显示状态，点击直接穿透到底层应用（隐藏急停按钮，不挡控屏）'**
+  String get statusOverlayPassthroughHint;
+
+  /// No description provided for @statusOverlayPermissionMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要悬浮窗权限'**
+  String get statusOverlayPermissionMissing;
+
+  /// No description provided for @statusOverlayGrantPermission.
+  ///
+  /// In zh, this message translates to:
+  /// **'去开启悬浮窗权限'**
+  String get statusOverlayGrantPermission;
+
+  /// No description provided for @statusOverlayTestTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览悬浮胶囊'**
+  String get statusOverlayTestTitle;
+
+  /// No description provided for @statusOverlayTestSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示 8 秒示例胶囊，方便拖动调整位置或体验穿透与急停'**
+  String get statusOverlayTestSubtitle;
+
+  /// No description provided for @statusOverlayTestAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览'**
+  String get statusOverlayTestAction;
+
+  /// No description provided for @statusOverlayTestText.
+  ///
+  /// In zh, this message translates to:
+  /// **'bash: uiautomator dump /sdcard/window_dump.xml'**
+  String get statusOverlayTestText;
+
+  /// No description provided for @statusOverlayTestStopped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已触发悬浮胶囊急停回调'**
+  String get statusOverlayTestStopped;
+
+  /// No description provided for @statusOverlayFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅在 App 退到后台且有活跃回合时自动显示，切回前台或回合结束后自动收起。'**
+  String get statusOverlayFooter;
+
+  /// No description provided for @statusOverlayThinking.
+  ///
+  /// In zh, this message translates to:
+  /// **'思考中'**
+  String get statusOverlayThinking;
+
+  /// No description provided for @statusOverlayReplying.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在回复'**
+  String get statusOverlayReplying;
+
+  /// No description provided for @statusOverlayStarting.
+  ///
+  /// In zh, this message translates to:
+  /// **'启动中'**
+  String get statusOverlayStarting;
+
+  /// No description provided for @statusOverlayStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止…'**
+  String get statusOverlayStopping;
+
+  /// No description provided for @statusOverlayApproval.
+  ///
+  /// In zh, this message translates to:
+  /// **'等你确认'**
+  String get statusOverlayApproval;
+
+  /// No description provided for @statusOverlayQuestion.
+  ///
+  /// In zh, this message translates to:
+  /// **'向你提问'**
+  String get statusOverlayQuestion;
+
+  /// No description provided for @statusOverlayDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成'**
+  String get statusOverlayDone;
+
+  /// No description provided for @statusOverlayError.
+  ///
+  /// In zh, this message translates to:
+  /// **'已中断或出错'**
+  String get statusOverlayError;
+
   /// No description provided for @localeTitle.
   ///
   /// In zh, this message translates to:

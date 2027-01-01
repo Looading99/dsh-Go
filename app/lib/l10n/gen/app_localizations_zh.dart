@@ -10518,6 +10518,69 @@ class L10nZh extends L10n {
   String get notifyHideDetailsHint => '对话通知只显示状态。打开对话查看详情并确认。';
 
   @override
+  String get statusOverlaySection => '悬浮状态胶囊';
+
+  @override
+  String get statusOverlayEnabled => '后台状态悬浮胶囊';
+
+  @override
+  String get statusOverlayEnabledHint => '切到后台且 Agent 运行时在顶边显示状态，可拖动与一键急停';
+
+  @override
+  String get statusOverlayPassthrough => '触摸穿透模式';
+
+  @override
+  String get statusOverlayPassthroughHint => '只显示状态，点击直接穿透到底层应用（隐藏急停按钮，不挡控屏）';
+
+  @override
+  String get statusOverlayPermissionMissing => '需要悬浮窗权限';
+
+  @override
+  String get statusOverlayGrantPermission => '去开启悬浮窗权限';
+
+  @override
+  String get statusOverlayTestTitle => '预览悬浮胶囊';
+
+  @override
+  String get statusOverlayTestSubtitle => '显示 8 秒示例胶囊，方便拖动调整位置或体验穿透与急停';
+
+  @override
+  String get statusOverlayTestAction => '预览';
+
+  @override
+  String get statusOverlayTestText => 'bash: uiautomator dump /sdcard/window_dump.xml';
+
+  @override
+  String get statusOverlayTestStopped => '已触发悬浮胶囊急停回调';
+
+  @override
+  String get statusOverlayFooter => '仅在 App 退到后台且有活跃回合时自动显示，切回前台或回合结束后自动收起。';
+
+  @override
+  String get statusOverlayThinking => '思考中';
+
+  @override
+  String get statusOverlayReplying => '正在回复';
+
+  @override
+  String get statusOverlayStarting => '启动中';
+
+  @override
+  String get statusOverlayStopping => '正在停止…';
+
+  @override
+  String get statusOverlayApproval => '等你确认';
+
+  @override
+  String get statusOverlayQuestion => '向你提问';
+
+  @override
+  String get statusOverlayDone => '已完成';
+
+  @override
+  String get statusOverlayError => '已中断或出错';
+
+  @override
   String get localeTitle => '语言';
 
   @override

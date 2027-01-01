@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../notify/status_overlay.dart';
 import '../../state/android_features.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
@@ -24,6 +25,7 @@ mixin _RefreshOnResume<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.invalidate(notifySystemStatusProvider);
+        ref.invalidate(statusOverlayPermissionProvider);
       },
     );
   }
@@ -158,6 +160,37 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
     );
   }
 
+  Future<void> _toggleStatusOverlay(bool value) async {
+    await ref.read(statusOverlayPrefsProvider.notifier).setEnabled(value);
+    if (!value) {
+      ref.read(statusOverlayPreviewProvider.notifier).clear();
+      await ref.read(statusOverlayChannelProvider).hide();
+      return;
+    }
+    final permitted = await ref.read(statusOverlayChannelProvider).canDrawOverlays();
+    if (!mounted) return;
+    ref.invalidate(statusOverlayPermissionProvider);
+    if (!permitted) {
+      await ref.read(statusOverlayChannelProvider).openOverlaySettings();
+    }
+  }
+
+  Future<void> _openOverlayPermission() async {
+    await ref.read(statusOverlayChannelProvider).openOverlaySettings();
+    if (mounted) ref.invalidate(statusOverlayPermissionProvider);
+  }
+
+  Future<void> _previewStatusOverlay() async {
+    final permitted = await ref.read(statusOverlayChannelProvider).canDrawOverlays();
+    if (!mounted) return;
+    ref.invalidate(statusOverlayPermissionProvider);
+    if (!permitted) {
+      await ref.read(statusOverlayChannelProvider).openOverlaySettings();
+      return;
+    }
+    ref.read(statusOverlayPreviewProvider.notifier).start(DateTime.now().millisecondsSinceEpoch);
+  }
+
   /// On HarmonyOS a half-sheet over the app, closed by now: there may be no resume to read again on.
   void _readAgainOnHarmony() {
     if (!_ohos) return;
@@ -215,6 +248,9 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
     final l10n = context.l10n;
     final prefs = ref.watch(notifyPrefsProvider);
     final notifier = ref.read(notifyPrefsProvider.notifier);
+    final overlayPrefs = ref.watch(statusOverlayPrefsProvider);
+    final overlayNotifier = ref.read(statusOverlayPrefsProvider.notifier);
+    final overlayPermitted = ref.watch(statusOverlayPermissionProvider).value ?? false;
     final system = ref.watch(notifySystemStatusProvider).value ?? const NotifySystemStatus();
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';
     final ios = wordsForIos || ref.watch(operatingSystemProvider) == 'ios';
@@ -278,6 +314,45 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
             ),
           ],
         ),
+        if (!ohos && !ios)
+          SettingsSection(
+            title: l10n.statusOverlaySection,
+            footer: Text(l10n.statusOverlayFooter),
+            children: [
+              SettingsSwitchTile(
+                title: l10n.statusOverlayEnabled,
+                subtitle: l10n.statusOverlayEnabledHint,
+                value: overlayPrefs.enabled,
+                onChanged: (v) => unawaited(_toggleStatusOverlay(v)),
+              ),
+              if (overlayPrefs.enabled && !overlayPermitted)
+                ListPageRow(
+                  icon: AppIcons.notificationsOff,
+                  title: l10n.statusOverlayPermissionMissing,
+                  subtitle: l10n.statusOverlayGrantPermission,
+                  onTap: () => unawaited(_openOverlayPermission()),
+                ),
+              if (overlayPrefs.enabled)
+                SettingsSwitchTile(
+                  title: l10n.statusOverlayPassthrough,
+                  subtitle: l10n.statusOverlayPassthroughHint,
+                  value: overlayPrefs.passthrough,
+                  onChanged: (v) => unawaited(overlayNotifier.setPassthrough(v)),
+                ),
+              if (overlayPrefs.enabled && overlayPermitted)
+                ListPageRow(
+                  title: l10n.statusOverlayTestTitle,
+                  subtitle: l10n.statusOverlayTestSubtitle,
+                  subtitleMaxLines: 3,
+                  chevron: false,
+                  trailing: TextButton(
+                    onPressed: () => unawaited(_previewStatusOverlay()),
+                    child: Text(l10n.statusOverlayTestAction),
+                  ),
+                  onTap: () => unawaited(_previewStatusOverlay()),
+                ),
+            ],
+          ),
         SettingsSection(
           title: l10n.pluginsSystemSettings,
           // Android posts a public version for the lock screen; here the real text goes to the system.

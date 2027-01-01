@@ -24,6 +24,7 @@ import '../chat/composer_toast.dart' show composerToastGap;
 import '../common/fluid_bits.dart' show FluidFadeIn;
 import '../features/all_features_page.dart';
 import '../notify/chat_alert_host.dart';
+import '../notify/status_overlay_host.dart';
 import '../plugins/plugins_screen.dart';
 import '../remote/host_switcher.dart' show showHostSheet;
 import '../remote/remote_screen.dart';
@@ -276,6 +277,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   List<Widget> _backgroundHosts() => [
     // Notifications: routes taps, raises the in-app banner (draws nothing here).
     ChatAlertHost(onReveal: _revealChat),
+    // Background floating status pill while agent runs (draws nothing here).
+    const StatusOverlayHost(),
     // Daily update check + install resume (draws nothing).
     const UpdateLaunchCheck(),
     // App links / shared files: routes them to their feature (draws nothing).

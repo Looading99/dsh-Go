@@ -11064,6 +11064,72 @@ class L10nEn extends L10n {
       'Chat notifications show status only. Open the chat to see details and approve requests.';
 
   @override
+  String get statusOverlaySection => 'Floating status pill';
+
+  @override
+  String get statusOverlayEnabled => 'Background status pill';
+
+  @override
+  String get statusOverlayEnabledHint =>
+      'Show a compact top-edge pill while backgrounded and an agent turn is active, with drag and stop controls';
+
+  @override
+  String get statusOverlayPassthrough => 'Touch passthrough';
+
+  @override
+  String get statusOverlayPassthroughHint =>
+      'Display only: touches pass straight through to apps underneath (hides the stop button so screen control is never blocked)';
+
+  @override
+  String get statusOverlayPermissionMissing => 'Overlay permission required';
+
+  @override
+  String get statusOverlayGrantPermission => 'Grant overlay permission';
+
+  @override
+  String get statusOverlayTestTitle => 'Preview status pill';
+
+  @override
+  String get statusOverlayTestSubtitle => 'Show an 8-second sample pill to position it or test passthrough and stop';
+
+  @override
+  String get statusOverlayTestAction => 'Preview';
+
+  @override
+  String get statusOverlayTestText => 'bash: uiautomator dump /sdcard/window_dump.xml';
+
+  @override
+  String get statusOverlayTestStopped => 'Status pill stop callback triggered';
+
+  @override
+  String get statusOverlayFooter =>
+      'Appears automatically only while backgrounded with an active turn, and hides on return or completion.';
+
+  @override
+  String get statusOverlayThinking => 'Thinking';
+
+  @override
+  String get statusOverlayReplying => 'Replying';
+
+  @override
+  String get statusOverlayStarting => 'Starting';
+
+  @override
+  String get statusOverlayStopping => 'Stopping…';
+
+  @override
+  String get statusOverlayApproval => 'Needs approval';
+
+  @override
+  String get statusOverlayQuestion => 'Asking a question';
+
+  @override
+  String get statusOverlayDone => 'Completed';
+
+  @override
+  String get statusOverlayError => 'Stopped or failed';
+
+  @override
   String get localeTitle => 'Language';
 
   @override

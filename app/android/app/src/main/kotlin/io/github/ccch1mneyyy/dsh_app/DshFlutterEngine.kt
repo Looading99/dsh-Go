@@ -9,6 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.github.ccch1mneyyy.dsh_app.files.FilesPlugin
 import io.github.ccch1mneyyy.dsh_app.links.LinksPlugin
 import io.github.ccch1mneyyy.dsh_app.notify.NotifyPlugin
+import io.github.ccch1mneyyy.dsh_app.overlay.StatusOverlayPlugin
 import io.github.ccch1mneyyy.dsh_app.remote.RemoteBackgroundService
 import io.github.ccch1mneyyy.dsh_app.runtime.RuntimePlugin
 import io.github.ccch1mneyyy.dsh_app.share.SharePlugin
@@ -30,6 +31,7 @@ object DshFlutterEngine {
             val runtime = RuntimePlugin()
             engine.plugins.add(runtime)
             engine.plugins.add(NotifyPlugin())
+            engine.plugins.add(StatusOverlayPlugin())
             engine.plugins.add(FilesPlugin())
             engine.plugins.add(LinksPlugin())
             engine.plugins.add(UpdatePlugin())
