@@ -270,6 +270,11 @@ final agentBackendsProvider = FutureProvider.autoDispose<AgentBackendsSnapshot?>
 
 /// Whether the active Host offers native DSH web.
 final activeHostHasNativeDshProvider = Provider<bool>((ref) {
+  final host = ref.watch(activeHostProvider);
+  if (host.kind == HostKind.ssh) {
+    final dshMode = ref.watch(hostsProvider.select((s) => s.sshById(host.id)?.dshMode));
+    if (dshMode == SshDshMode.none) return false;
+  }
   return hostHasNativeDsh(connectionHasDsh: ref.watch(activeConnectionProvider.select((c) => c.value?.hasDsh)));
 });
 
@@ -659,7 +664,7 @@ class AgentChatController extends Notifier<AgentChatView> {
     if (_earlyNotification case final id? when ref.watch(hostsProvider.select((s) => s.loaded))) {
       openNotification(id);
     }
-    if (backend == null || client == null) return _fresh();
+    if (backend == null || client == null) return _fresh(connected: false);
 
     final channel = client.openAgentChannel();
     _channel = channel;

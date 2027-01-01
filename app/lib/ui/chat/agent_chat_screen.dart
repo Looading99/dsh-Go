@@ -13,6 +13,7 @@ import '../../notify/chat_alerts.dart' show AlertKind, approvalText, questionTex
 import '../../plugins/native/native_model.dart';
 import '../../plugins/native/native_state.dart';
 import '../../state/agent_backend_state.dart';
+import '../../state/agent_known_state.dart' show knownAgentsProvider;
 import '../../state/agent_workspace.dart';
 import '../../state/agent_settings_state.dart' show agentChatControlsProvider, agentChatDefaultsProvider;
 import '../../state/engine_settings_state.dart' show FieldRef, engineSettingsProvider;
@@ -48,6 +49,7 @@ import '../plugins/native/native_taps.dart';
 import '../plugins/native/rise_reveal.dart';
 import '../remote/agent_inventory_pages.dart';
 import '../remote/agent_settings_page.dart';
+import '../remote/host_status.dart' show watchHostStatus;
 import '../session/agent_conversation_panel.dart' show AgentConversationPanel, openAgentDetail;
 import '../session/agent_session_rename.dart' show agentSessionAliasesProvider;
 import '../terminal/terminal_open.dart';
@@ -957,11 +959,20 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
     _listenFeel();
     final connection = ref.watch(agentBackendsConnectionProvider);
     final host = ref.watch(activeHostProvider);
-    final label = ref.watch(
-      agentBackendsProvider.select(
-        (s) => s.value?.backends.where((b) => b.id == view.backendId).firstOrNull?.label ?? view.backendId,
-      ),
-    );
+    final remoteStatus = host.isLocal ? null : watchHostStatus(ref, host, showRelayPath: true);
+    final hostReady = remoteStatus == null || remoteStatus.tone == StatusTone.ok;
+    final label =
+        ref.watch(
+          agentBackendsProvider.select(
+            (s) => s.value?.backends.where((b) => b.id == view.backendId).firstOrNull?.label,
+          ),
+        ) ??
+        ref.watch(
+          knownAgentsProvider.select(
+            (agents) => agents.where((a) => a.id == view.backendId).firstOrNull?.label,
+          ),
+        ) ??
+        view.backendId;
     final controller = _controller;
     // As short as DSH's own: the pill has room for a few words beside the
     // title, and the agent's name is what tells this chat apart.
@@ -991,7 +1002,9 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
         : view.loading
         ? l10n.agentOpeningSession
         : null;
-    final status = !view.connected
+    final status = !hostReady
+        ? HeaderStatus(remoteStatus.tone, remoteStatus.label)
+        : !connected
         ? HeaderStatus(StatusTone.warn, l10n.chatReconnecting)
         : starting != null
         ? HeaderStatus(StatusTone.busy, starting)

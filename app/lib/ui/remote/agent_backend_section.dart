@@ -33,16 +33,17 @@ class AgentBackendSection extends ConsumerWidget {
     final l10n = context.l10n;
     final snapshot = ref.watch(agentBackendsProvider);
     if (snapshot case AsyncData(value: null)) return const SizedBox.shrink();
-    final choice = ref.watch(agentEngineChoiceProvider);
+    final activeBackend = ref.watch(activeAgentBackendProvider);
     final backends = snapshot.value?.backends ?? const <AgentBackendInfo>[];
     final hasNativeDsh = ref.watch(activeHostHasNativeDshProvider);
     final fallback = dshFallback(backends, hasNativeDsh: hasNativeDsh);
-    final showNativeDsh = fallback == null;
+    final showNativeDsh = hasNativeDsh;
     // Native adapters and agy always show (they explain how to get them);
     // other ACP agents only once installed, the rest fold under 「更多」.
     final shown = [
       for (final b in backends)
-        if ((!isDshBackend(b.id) || b.id == fallback) && (!b.acp || b.id == 'acp:agy' || b.installed || b.id == choice))
+        if ((!isDshBackend(b.id) || b.id == fallback) &&
+            (!b.acp || b.id == 'acp:agy' || b.installed || b.id == activeBackend))
           b,
     ];
     return SheetGroup(
@@ -55,7 +56,7 @@ class AgentBackendSection extends ConsumerWidget {
             leading: const AgentMark.dsh(),
             title: l10n.agentBackendDsh,
             subtitle: l10n.agentBackendDshSubtitle,
-            selected: choice == null,
+            selected: activeBackend == null,
             onTap: () => _choose(context, ref, null),
           ),
         if (snapshot.isLoading && backends.isEmpty)
@@ -87,7 +88,7 @@ class AgentBackendSection extends ConsumerWidget {
             onTap: () => _open(context, AgentCustomAgentsPage.route()),
           ),
         ],
-        for (final backend in shown) _backendRow(context, ref, backend, choice),
+        for (final backend in shown) _backendRow(context, ref, backend, activeBackend),
         if (backends.isNotEmpty || snapshot.hasError)
           SettingsTile(
             key: const ValueKey('agent-backend-manage-tile'),

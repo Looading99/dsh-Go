@@ -41,7 +41,7 @@ class AgentEngineBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final choice = ref.watch(agentEngineChoiceProvider);
+    final activeBackend = ref.watch(activeAgentBackendProvider);
     final agents = ref.watch(knownAgentsProvider);
     final hasNativeDsh = ref.watch(activeHostHasNativeDshProvider);
     final options = resolveAgentEngineOptions(
@@ -83,7 +83,7 @@ class AgentEngineBar extends ConsumerWidget {
                         _EngineCapsule(
                           id: option.iconId,
                           label: option.label,
-                          selected: choice == option.backendId,
+                          selected: activeBackend == option.backendId,
                           tone: option.backendId == null ? null : toneOf(option.backendId!),
                           onTap: () => unawaited(ref.read(agentBackendChoiceProvider.notifier).select(option.backendId)),
                         ),

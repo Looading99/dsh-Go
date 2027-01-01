@@ -152,10 +152,10 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
       );
     }
 
-    final choice = ref.watch(agentEngineChoiceProvider);
+    final activeBackend = ref.watch(activeAgentBackendProvider);
     final hasNativeDsh = ref.watch(activeHostHasNativeDshProvider);
     final fallback = dshFallback(backends, hasNativeDsh: hasNativeDsh);
-    final showNativeDsh = fallback == null;
+    final showNativeDsh = hasNativeDsh;
     // Only fold unused built-ins. Keep custom entries and anything the
     // user may need to fix or switch away from in view.
     final main = <AgentBackendInfo>[];
@@ -164,7 +164,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
     for (final backend in backends) {
       final id = backend.id;
       if (isDshBackend(id) && id != fallback) continue;
-      if (backend.installed || backend.cliFound || id == choice) {
+      if (backend.installed || backend.cliFound || id == activeBackend) {
         main.add(backend);
       } else if (backend.isNotInstalled &&
           !backend.stale &&
@@ -198,7 +198,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
       final signIn = agentAuthStatus(l10n, backend);
       final source = agentSourceLabel(l10n, backend.source);
       final path = backend.executablePath;
-      final canQuickUse = backend.installed && choice != backend.id && tone == StatusTone.ok;
+      final canQuickUse = backend.installed && activeBackend != backend.id && tone == StatusTone.ok;
       final String about;
       final showBroken = backend.isBroken && !backend.stale;
       if (backend.isChecking) {
@@ -235,7 +235,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
         about = path == null ? primary : '$primary\n${truncateCliPath(path)}';
       }
       Widget? badge;
-      final isCurrent = choice == backend.id;
+      final isCurrent = activeBackend == backend.id;
       if (isCurrent && backend.hasWslMatches) {
         badge = Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [BotTag(l10n.agentsInUse), AgentWslTag(backend.wslMatches)]);
       } else if (isCurrent) {
@@ -300,8 +300,8 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
                 leading: const AgentMark.dsh(),
                 title: l10n.agentBackendDsh,
                 subtitle: l10n.agentBackendDshSubtitle,
-                badge: choice == null ? BotTag(l10n.agentsInUse) : null,
-                trailing: choice != null && hasNativeDsh
+                badge: activeBackend == null ? BotTag(l10n.agentsInUse) : null,
+                trailing: activeBackend != null && hasNativeDsh
                     ? Row(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,

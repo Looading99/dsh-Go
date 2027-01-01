@@ -88,15 +88,15 @@ List<AgentEngineOption> resolveAgentEngineOptions({
   }
   if (others.isEmpty && (hasNativeDsh || fallback == null)) return const [];
   return [
-    if (!hasNativeDsh && fallback != null)
+    if (hasNativeDsh)
+      AgentEngineOption(backendId: null, iconId: 'dsh', label: dshLabel)
+    else if (fallback != null)
       AgentEngineOption(
         backendId: fallback.id,
         iconId: fallback.id,
         label: dshLabel,
         signInMissing: fallback.signInMissing,
-      )
-    else
-      AgentEngineOption(backendId: null, iconId: 'dsh', label: dshLabel),
+      ),
     for (final agent in others)
       AgentEngineOption(
         backendId: agent.id,

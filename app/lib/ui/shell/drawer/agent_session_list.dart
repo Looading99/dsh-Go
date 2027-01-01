@@ -12,6 +12,7 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../performance/refresh_rate.dart';
 import '../../../state/agent_backend_state.dart';
+import '../../../state/agent_known_state.dart' show knownAgentsProvider;
 import '../../../state/drawer_view_state.dart' show sameWorkspacePath;
 import '../../../state/hosts_state.dart';
 import '../../../state/session_search.dart' show folderLabel;
@@ -400,17 +401,25 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
     final backend = ref.watch(activeAgentBackendProvider)!;
     final history = ref.watch(agentHistoryFoldersProvider.select((s) => s.selected));
     final cwd = history == null ? ref.watch(selectedWorkspaceProvider)?.path : null;
-    final (label, canArchive, canDelete) = ref.watch(
+    final (liveLabel, canArchive, canDelete) = ref.watch(
       agentBackendsProvider.select((snapshot) {
         final info = snapshot.value?.backends.where((b) => b.id == backend).firstOrNull;
         final ready = info != null && info.installed;
         return (
-          info?.label ?? backend,
+          info?.label,
           ready && backend == 'codex' && info.canArchiveSessions,
           ready && backend == 'claude' && info.canDeleteSessions,
         );
       }),
     );
+    final label =
+        liveLabel ??
+        ref.watch(
+          knownAgentsProvider.select(
+            (agents) => agents.where((a) => a.id == backend).firstOrNull?.label,
+          ),
+        ) ??
+        backend;
     final live = ref.watch(_drawerLiveProvider);
     final list = ref.watch(agentSessionsProvider(cwd));
     List<AgentSessionRow> inFolder(List<AgentSessionRow> items) =>
