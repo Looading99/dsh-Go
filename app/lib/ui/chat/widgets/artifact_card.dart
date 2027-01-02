@@ -545,6 +545,8 @@ Future<ArtifactAction?> showArtifactMenu(
   required Artifact artifact,
   required bool canFetch,
   bool officeToPdf = false,
+  bool preview = true,
+  String? path,
   WidgetBuilder? extraBuilder,
 }) {
   final l10n = context.l10n;
@@ -560,7 +562,7 @@ Future<ArtifactAction?> showArtifactMenu(
       final theme = Theme.of(sheet);
       final dsh = DshColors.of(sheet);
       final actions = [
-        if (canFetch && artifactPreviewable(artifact, officeToPdf: officeToPdf)) ArtifactAction.preview,
+        if (preview && canFetch && artifactPreviewable(artifact, officeToPdf: officeToPdf)) ArtifactAction.preview,
         if (canFetch) ...[ArtifactAction.open, ArtifactAction.openWith, ArtifactAction.share],
         if (canFetch && !inDownloads) ArtifactAction.save,
         ArtifactAction.copyPath,
@@ -585,7 +587,7 @@ Future<ArtifactAction?> showArtifactMenu(
                     ),
                   const SizedBox(height: 4),
                   Text(
-                    artifact.path,
+                    path ?? artifact.path,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: AppType.mono(size: 12, height: 1.4, color: dsh.textTertiary),
