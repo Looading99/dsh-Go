@@ -48,7 +48,7 @@
 - **移除本机引擎**：PRoot / Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页与 root 终端已删除。`HostKind.local` 仅作为「尚未选择远程主机」的占位，不是可切换模式；依赖本机运行环境的入口与旧数据不做迁移。
 - **移除 Android Shell 与 ADB 自连**：Android Shell 页面、开关、风险提示、Shizuku / Root 命令执行链和 `android_shell` 工具已删除；ADB 后端与配对 UI、自更新本机 ADB 路线与端口输入、后台 ADB starter / 配对通知 / 密钥存储，以及 `libadb-android`、Conscrypt、BouncyCastle 依赖与对应清单项一并移除。
 - **Android 原生与 bridge 裁剪**：Android 原生删除 companion、pet、speech、voice 代码及测试与 `DshService`（保留更新、分享、通知）；bridge 删除 companion、speech、agents、hive 和 usage 路由 / 计数，保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
-- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6413 keys`）。
+- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6414 keys`）。
 
 ### 4. 新增功能与行为调整
 
@@ -68,6 +68,9 @@
   - 插件、外观与设置：插件配置 `visibleWhen` 与原子模型绑定、官方市场缓存回退、插件 SDK `draft.replace` 与 60 字分段/环形状态条、通知 `hideDetails` 脱敏、最近任务隐私与隐藏开关、壁纸 25 MB / 主题字体 32 MB 预算、会话图片快捷方式（`pinChat`）、触感强度档位、紧凑列布局与设置搜索历史清理、本机账号昵称/头像外观编辑。
   - 明确跳过：上游明文 SAF 备份、外部 ACP 会话别名、`googleVertex` 协议、本地引擎与 `DSH_REMOTE_ONLY`/`DSH_REMOTE_CHAT` 开关架构、创意工坊/社区/宠物/酒馆/语音/手机操控与非 Android 平台代码。
 - **后台状态悬浮胶囊**：在「设置 → 通知 → 悬浮状态胶囊」新增轻量原生 Android 悬浮状态胶囊（默认关闭，需 `SYSTEM_ALERT_WINDOW` 权限），仅在 App 退到后台且 DSH 或外部 Agent / ACP 有活跃回合时自动显示（`StatusOverlayPlugin` / `StatusOverlayWindow` + `status_overlay.dart` / `status_overlay_host.dart`）；采用 `224dp` 固定宽度、`Choreographer` 驱动的无缝首尾循环滚动（`SeamlessMarqueeView`，拖动不停滚）、实时秒表与右侧一键急停按钮，支持长按拖动记忆位置、点击切回 App、以及「触摸穿透模式」（`FLAG_NOT_TOUCHABLE`，隐藏急停按钮且不挡控屏）与 8 秒预览。
+- **Markdown 文件链接行号解析与预览定位**：
+  - 链接解析层（`resolveWorkspaceLinkTarget` / `splitWorkspaceLinkLocationSuffix`，参考 Codex / VS Code / Zed）统一支持 `:line`、`:line:col`、`:line-endLine`、`:line–endLine`（en-dash）、`:Lline[-LendLine]`、尾随 `:`、`.ext(line[,col])` 与 `#L...` / `#line,col` 锚点，兼容相对/绝对路径（含 `./foo.dart:42`、`foo.dart:42`、`Makefile:5`）、`file://`（含 `file:///C:/...` 盘符还原）与 Windows 反斜杠路径（`windows_markdown_paths.dart` 保留 `\.` 转义保护），并保留字面 `%3A`、时间戳文件名及 URI scheme 安全拦截。
+  - 预览页（`ArtifactPreviewPage` + `preview/line_target.dart` + `CodeBlock`）：代码/纯文本支持深行号窗口化加载（`>350` 行从目标行前 80 行起读，顶部按需「加载前面内容」，越界自动回退第 1 行）、路由转场与滚动停稳后的持续柔高亮 + 左侧 3dp 主色竖条 + 1400ms 柔亮呼吸脉冲（遵循减少动效），并以 `StrutStyle(forceStrutHeight: true)` 锁定中英文混排行高解决左侧行号累积错位；Markdown 文件默认保持渲染态，按顶层块与单条无序/有序列表项精准定位高亮（含 YAML front matter 卡片），右上角新增「源码 / 渲染」一键切换。
 - **本地构建与内存优化**：关闭 `BuildConfig` 改由 `AppIdentity`（仅依赖 `applicationId`）提供自更新包名常量，避免 `versionCode` 变更击穿 Kotlin/Java 编译；`--dart-define=DSH_APP_VERSION` 仅传版本名（`versionCode` 由 `AppDetailsChannel` 运行期读取）；`--side` 放开 `--debug` / `--profile`、默认使用稳定 dev build number `1900000000`（可用 `-n auto` 恢复分钟号）并关闭 V1 JAR 签名以保活 Flutter/R8 增量缓存，`dev-run.sh` 新增 `--side` 热重载；Gradle 调整为 `-Xmx2048m` + G1GC、`workers.max=4`、`kotlin.compiler.execution.strategy=in-process` 与 5 分钟空闲自动退出（本地默认保留 warm daemon，CI 或 `--stop-daemon` 立即停用）。
 - **轻量化版本号通道**：版本号改由 `AppDetailsPlugin`（`dsh/app_info`）提供，不再借用 `UsagePlugin`。
 - **模型权威显示**：首页与输入栏模型胶囊、会话概览和自动化任务编辑页共用 `ModelChoice / resolveModelChoice`——目录无可用模型时显示「暂无可用模型」；显式选择不在目录时显示「模型名 · 不可用」并隐藏思考深度；目录未确认时保留会话记录的选择名；模型胶囊、选择弹层、回复时间行、分享卡片与 Bots 页统一按目录显示模型名，内置渠道继续短写，自定义渠道按目录原名显示（不改大小写、不剥前缀），回复时间行目录未命中时回退原名。

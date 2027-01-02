@@ -50,6 +50,7 @@ app/lib/main.dart
 | 功能 | 入口 / 状态 / 适配 |
 |---|---|
 | DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/ui/chat/widgets/foldable_message.dart`、`app/lib/ui/chat/dock/question_bar.dart`、`app/lib/ui/session/trajectory_search.dart`、`app/lib/state/chat_state.dart`、`app/lib/state/question_timeout.dart` |
+| 文件预览与行号定位 | `app/lib/state/artifacts.dart`、`app/lib/ui/chat/artifact_preview.dart`、`app/lib/ui/chat/preview/line_target.dart`、`app/lib/ui/chat/render/{code_block,markdown_body,windows_markdown_paths}.dart` |
 | 远程外部 Agent / ACP | `runtime/agent-host/`、`packages/dsh_client/lib/src/agent_backends_api.dart`、`app/lib/remote/ssh/agent_host_{link,package}.dart`、`app/lib/remote/ssh/ssh_directory_browser.dart`、`app/lib/state/agent_{host,backend,backends_scan,live,known,settings,saved_folders}_state.dart`、`app/lib/state/agent_workspace.dart`、`app/lib/ui/chat/agent_chat_screen.dart`、`app/lib/ui/remote/{agents_page,agent_custom_page,agent_settings_page,agent_engine_bar}.dart`、`app/lib/ui/shell/drawer/agent_session_list.dart` |
 | 离线对话与应用设置备份 | `app/lib/remote/session_backup/`、`app/lib/ui/remote/{session_backup_page,offline_chat_page}.dart`、`app/lib/state/app_settings_backup.dart`、`app/lib/ui/settings/app_settings_backup_dialog.dart` |
 | 远程待处理收件箱 | `packages/dsh_remote/lib/src/attention.dart`、`app/lib/state/remote_attention_state.dart`、`app/lib/ui/shell/drawer/remote_attention.dart` |
