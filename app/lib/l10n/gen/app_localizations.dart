@@ -32546,6 +32546,48 @@ abstract class L10n {
   /// **'这个连接不支持读取文件'**
   String get stateFileReadUnsupported;
 
+  /// No description provided for @stateFileOutsideWorkspace.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件不在当前工作区内，无法访问'**
+  String get stateFileOutsideWorkspace;
+
+  /// No description provided for @stateFileNotAllowed.
+  ///
+  /// In zh, this message translates to:
+  /// **'受安全策略保护的文件，无法访问'**
+  String get stateFileNotAllowed;
+
+  /// No description provided for @stateFileChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取时文件已变化，请重试'**
+  String get stateFileChanged;
+
+  /// No description provided for @stateFileSessionEnded.
+  ///
+  /// In zh, this message translates to:
+  /// **'对应对话已关闭或切换，请重新打开'**
+  String get stateFileSessionEnded;
+
+  /// No description provided for @stateFileInvalidRequest.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件路径或读取参数无效'**
+  String get stateFileInvalidRequest;
+
+  /// No description provided for @stateUnknownError.
+  ///
+  /// In zh, this message translates to:
+  /// **'出现未知错误'**
+  String get stateUnknownError;
+
+  /// No description provided for @stateUnknownErrorWithCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'出现未知错误（{code}）'**
+  String stateUnknownErrorWithCode(String code);
+
   /// No description provided for @stateArtifactImage.
   ///
   /// In zh, this message translates to:

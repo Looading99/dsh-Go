@@ -8,18 +8,35 @@ import { hostOwned } from './host-owned.js';
 import { inside } from './instruction-files.js';
 
 const denied = () => new AgentError('workspace-file/outside-workspace', 'not a public workspace file');
+const restricted = () => new AgentError('workspace-file/not-allowed', 'protected file cannot be previewed');
 const missing = () => new AgentError('workspace-file/not-found', 'no such workspace file');
+const sensitiveDir = /^\.(?:ssh|gnupg|aws|kube)$/i;
+const secretFile = /^(?:\.env(?:\.|$)|id_(?:rsa|dsa|ecdsa|ed25519)(?:\.|$)|(?:credentials?|secrets?|tokens?|passwords?|private[-_]?key)(?:\.|$))|\.(?:key|p12|pfx|pem|jks|kdbx)$/i;
 const privateFile = /^(?:\.|id_(?:rsa|dsa|ecdsa|ed25519)(?:\.|$)|(?:credentials?|secrets?|tokens?|passwords?|private[-_]?key)(?:\.|$))|\.(?:key|p12|pfx|pem|jks|kdbx)$/i;
 // A timestamp is an ordinary POSIX name. A colon can open a stream on NTFS.
-const visible = name => !privateFile.test(name) && !/[\x00-\x1f\\]/.test(name) && (sep === '/' || !name.includes(':'));
+const badSegment = name => /[\x00-\x1f\\]/.test(name) || (sep !== '/' && name.includes(':'));
+const visible = name => !privateFile.test(name) && !badSegment(name);
 
-function check(root, target) {
+function checkWorkspace(root, target) {
   if (!inside(root, target)) throw denied();
   if (target === root) return;
   const names = relative(root, target).split(sep);
   // What the App itself sent (file-upload.js) can be looked at again, one file at a time.
   const sent = names.length === 3 && names[0] === '.dsh-go' && names[1] === 'uploads';
   if (!(sent ? names.slice(2) : names).every(visible)) throw denied();
+}
+
+// Explicit single-file preview (`stat` / `read` / `readBytes`) allows reading
+// files outside `cwd` and under ordinary dot-directories (e.g. `.github/`,
+// `.agents/`, agent artifact folders), while still blocking host-owned data,
+// system credential folders, and secret/key files.
+function checkSingleFile(target) {
+  const fsRoot = parse(target).root;
+  if (!target || target === fsRoot) throw restricted();
+  const names = relative(fsRoot, target).split(sep).filter(Boolean);
+  if (names.length === 0) throw restricted();
+  if (names.some(name => badSegment(name) || sensitiveDir.test(name))) throw restricted();
+  if (secretFile.test(names.at(-1))) throw restricted();
 }
 
 async function entries(folder) {
@@ -45,17 +62,30 @@ export async function readAgentWorkspace(cwd, { method, path, query, range }, da
   if (!cwd || !isAbsolute(cwd) || cwd === parse(cwd).root) throw denied();
   const root = await realpath(cwd);
   if (hostOwned(dataRoot, root)) throw denied();
-  if (root === parse(root).root || root.split(sep).some(s => /^\.(ssh|gnupg|aws|kube)$/i.test(s))) throw denied();
+  if (root === parse(root).root || root.split(sep).some(s => sensitiveDir.test(s))) throw denied();
   if (method === 'search') {
     if (typeof query !== 'string') throw new AgentError('bad-request', 'search query required');
     return search(root, query.trim().toLowerCase(), dataRoot);
   }
+  const browsing = method === 'list';
+  const reading = method === 'stat' || method === 'read' || method === 'readBytes';
+  if (!browsing && !reading) throw new AgentError('bad-request', 'unknown workspace operation');
   if (typeof path !== 'string' || path.includes('\0') || /^[a-z][a-z+.-]+:|^[/\\]{2}/i.test(path)) throw denied();
   const request = resolve(cwd, path);
-  check(cwd, request);
+  if (browsing) {
+    checkWorkspace(cwd, request);
+  } else {
+    checkSingleFile(request);
+    if (hostOwned(dataRoot, request)) throw restricted();
+  }
   const file = await realpath(request).catch(() => { throw missing(); });
-  check(root, file);
-  if (hostOwned(dataRoot, file)) throw denied();
+  if (browsing) {
+    checkWorkspace(root, file);
+    if (hostOwned(dataRoot, file)) throw denied();
+  } else {
+    checkSingleFile(file);
+    if (hostOwned(dataRoot, file)) throw restricted();
+  }
   const info = await lstat(file, { bigint: true });
   if (method === 'list') {
     if (!info.isDirectory()) throw new AgentError('workspace-file/not-directory', 'not a directory');

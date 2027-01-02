@@ -18541,6 +18541,29 @@ class L10nEn extends L10n {
   String get stateFileReadUnsupported => 'This connection can’t read files';
 
   @override
+  String get stateFileOutsideWorkspace => 'This file is outside the workspace';
+
+  @override
+  String get stateFileNotAllowed => 'This protected file can’t be accessed';
+
+  @override
+  String get stateFileChanged => 'The file changed while reading. Try again.';
+
+  @override
+  String get stateFileSessionEnded => 'That chat is no longer active. Reopen it and try again.';
+
+  @override
+  String get stateFileInvalidRequest => 'Invalid file path or read request';
+
+  @override
+  String get stateUnknownError => 'Unknown error';
+
+  @override
+  String stateUnknownErrorWithCode(String code) {
+    return 'Unknown error ($code)';
+  }
+
+  @override
   String get stateArtifactImage => 'Image';
 
   @override

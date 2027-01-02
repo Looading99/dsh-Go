@@ -19,7 +19,6 @@ import '../../../state/artifact_files.dart';
 import '../../../state/artifacts.dart';
 import '../../../state/chat_state.dart';
 import '../../../state/emoji_state.dart';
-import '../../../state/image_snapshots.dart';
 import '../../../state/sessions_state.dart';
 import '../../../media/gallery.dart' show imageProviderBytes;
 import '../../theme/app_icons.dart';
@@ -374,21 +373,24 @@ final turnWorkspaceImageReaderProvider = Provider.autoDispose.family<CachedImage
 
 /// A short sentence for a failed image (shown under its file name).
 String imageErrorText(Object error) {
-  final code = switch (error) {
-    ImageTooLarge() || ImageSnapshotTooLarge() => 'too-large',
-    ImageSnapshotMissing() || DshHttpException(statusCode: 404) => 'missing',
-    ArtifactError(:final code) => code,
-    PlatformException(:final code) => code,
-    DshRemoteException(:final code) => code,
-    DshTransportException() || DshCarrierLostException() => 'offline',
-    _ => '',
-  };
-  return switch (code) {
-    'missing' || 'workspace-file/not-found' => appL10n.chatImageNotFound,
-    'offline' => appL10n.chatImageOffline,
-    'too-large' || 'workspace-file/too-large' => appL10n.chatImageTooLarge,
-    'unsupported' || 'workspace-file/unsupported' || 'workspace-file/not-allowed' => appL10n.chatImageReadFailed,
-    _ => appL10n.chatImageDisplayFailed,
+  if (error is ImageTooLarge) return appL10n.chatImageTooLarge;
+  return switch (classifyArtifactError(error)) {
+    ArtifactErrorKind.missing => appL10n.chatImageNotFound,
+    ArtifactErrorKind.offline => appL10n.chatImageOffline,
+    ArtifactErrorKind.tooLarge || ArtifactErrorKind.snapshotTooLarge => appL10n.chatImageTooLarge,
+    ArtifactErrorKind.outsideWorkspace => appL10n.stateFileOutsideWorkspace,
+    ArtifactErrorKind.notAllowed => appL10n.stateFileNotAllowed,
+    ArtifactErrorKind.unsupported => appL10n.chatImageReadFailed,
+    ArtifactErrorKind.changed => appL10n.stateFileChanged,
+    ArtifactErrorKind.notLive => appL10n.stateFileSessionEnded,
+    ArtifactErrorKind.badRequest => appL10n.stateFileInvalidRequest,
+    ArtifactErrorKind.notRegularFile => appL10n.viewArtifactNotFile,
+    ArtifactErrorKind.notText || ArtifactErrorKind.permission || ArtifactErrorKind.noApp =>
+      appL10n.chatImageDisplayFailed,
+    ArtifactErrorKind.unknown => switch (safeArtifactErrorCode(error)) {
+      final code? => appL10n.stateUnknownErrorWithCode(code),
+      null => appL10n.chatImageDisplayFailed,
+    },
   };
 }
 

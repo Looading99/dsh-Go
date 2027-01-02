@@ -17745,6 +17745,29 @@ class L10nZh extends L10n {
   String get stateFileReadUnsupported => '这个连接不支持读取文件';
 
   @override
+  String get stateFileOutsideWorkspace => '文件不在当前工作区内，无法访问';
+
+  @override
+  String get stateFileNotAllowed => '受安全策略保护的文件，无法访问';
+
+  @override
+  String get stateFileChanged => '读取时文件已变化，请重试';
+
+  @override
+  String get stateFileSessionEnded => '对应对话已关闭或切换，请重新打开';
+
+  @override
+  String get stateFileInvalidRequest => '文件路径或读取参数无效';
+
+  @override
+  String get stateUnknownError => '出现未知错误';
+
+  @override
+  String stateUnknownErrorWithCode(String code) {
+    return '出现未知错误（$code）';
+  }
+
+  @override
   String get stateArtifactImage => '图片';
 
   @override

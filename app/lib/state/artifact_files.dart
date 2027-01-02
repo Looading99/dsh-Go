@@ -37,27 +37,106 @@ class ArtifactError implements Exception {
   String toString() => 'ArtifactError($code)';
 }
 
-/// A sentence for a failed artifact action.
-String artifactErrorText(Object error) {
-  final code = switch (error) {
-    ImageSnapshotMissing() => 'missing',
-    ImageSnapshotTooLarge() => 'workspace-file/too-large',
+/// Every known artifact / workspace-file failure mode, handled exhaustively so
+/// new error codes never silently degrade into a vague retry prompt.
+enum ArtifactErrorKind {
+  missing,
+  noApp,
+  permission,
+  tooLarge,
+  snapshotTooLarge,
+  notText,
+  notRegularFile,
+  outsideWorkspace,
+  notAllowed,
+  unsupported,
+  changed,
+  notLive,
+  badRequest,
+  offline,
+  unknown,
+}
+
+final _safeErrorCode = RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_./-]{0,63}$');
+
+/// Extracts a safe machine error code (never raw messages or file paths) for
+/// diagnostic display when an error falls into [ArtifactErrorKind.unknown].
+String? safeArtifactErrorCode(Object error) {
+  final raw = switch (error) {
     ArtifactError(:final code) => code,
     PlatformException(:final code) => code,
     DshRemoteException(:final code) => code,
-    DshTransportException() || DshCarrierLostException() || DshClosedException() => 'offline',
+    DshHttpException(:final statusCode) => 'HTTP $statusCode',
+    _ => null,
+  };
+  if (raw == null) return null;
+  final trimmed = raw.trim();
+  if (trimmed.startsWith('HTTP ')) return trimmed;
+  return _safeErrorCode.hasMatch(trimmed) ? trimmed : null;
+}
+
+/// Maps [error] to an exhaustive [ArtifactErrorKind].
+ArtifactErrorKind classifyArtifactError(Object error) {
+  if (error is ImageSnapshotMissing) return ArtifactErrorKind.missing;
+  if (error is ImageSnapshotTooLarge) return ArtifactErrorKind.snapshotTooLarge;
+  if (error is DshHttpException && error.statusCode == 404) return ArtifactErrorKind.missing;
+  if (error is DshTransportException ||
+      error is DshCarrierLostException ||
+      error is DshClosedException ||
+      error is DshHttpException) {
+    return ArtifactErrorKind.offline;
+  }
+  final code = switch (error) {
+    ArtifactError(:final code) => code,
+    PlatformException(:final code) => code,
+    DshRemoteException(:final code) => code,
     _ => '',
   };
   return switch (code) {
-    'missing' || 'workspace-file/not-found' => appL10n.stateFileMissing,
-    'no_app' => appL10n.stateFileNoApp,
-    'permission' => appL10n.stateStoragePermission,
-    'workspace-file/too-large' => appL10n.stateFileConnectionLimit,
-    'unsupported' || 'workspace-file/unsupported' || 'workspace-file/not-allowed' => appL10n.stateFileReadUnsupported,
-    'offline' => appL10n.commonEngineUnreachable,
-    _ => appL10n.commonFailedTryAgain,
+    'missing' || 'workspace-file/not-found' => ArtifactErrorKind.missing,
+    'no_app' => ArtifactErrorKind.noApp,
+    'permission' => ArtifactErrorKind.permission,
+    'workspace-file/too-large' => ArtifactErrorKind.tooLarge,
+    'snapshot-too-large' => ArtifactErrorKind.snapshotTooLarge,
+    'workspace-file/not-text' => ArtifactErrorKind.notText,
+    'workspace-file/not-regular-file' ||
+    'workspace-file/is-directory' ||
+    'workspace-file/not-directory' => ArtifactErrorKind.notRegularFile,
+    'workspace-file/outside-workspace' => ArtifactErrorKind.outsideWorkspace,
+    'workspace-file/not-allowed' || 'workspace-file/denied' => ArtifactErrorKind.notAllowed,
+    'unsupported' ||
+    'workspace-file/unsupported' ||
+    'workspace-file/watch-unsupported' ||
+    'gateway/method-not-found' ||
+    'METHOD_NOT_ALLOWED' => ArtifactErrorKind.unsupported,
+    'workspace-file/changed' => ArtifactErrorKind.changed,
+    'not-live' || 'workspace-file/unknown-workspace' || 'session/not-found' => ArtifactErrorKind.notLive,
+    'bad-request' || 'workspace-file/invalid-path' => ArtifactErrorKind.badRequest,
+    'offline' => ArtifactErrorKind.offline,
+    _ => ArtifactErrorKind.unknown,
   };
 }
+
+/// A sentence for a failed artifact action.
+String artifactErrorText(Object error) => switch (classifyArtifactError(error)) {
+  ArtifactErrorKind.missing => appL10n.stateFileMissing,
+  ArtifactErrorKind.noApp => appL10n.stateFileNoApp,
+  ArtifactErrorKind.permission => appL10n.stateStoragePermission,
+  ArtifactErrorKind.tooLarge || ArtifactErrorKind.snapshotTooLarge => appL10n.stateFileConnectionLimit,
+  ArtifactErrorKind.notText => appL10n.viewArtifactNotText,
+  ArtifactErrorKind.notRegularFile => appL10n.viewArtifactNotFile,
+  ArtifactErrorKind.outsideWorkspace => appL10n.stateFileOutsideWorkspace,
+  ArtifactErrorKind.notAllowed => appL10n.stateFileNotAllowed,
+  ArtifactErrorKind.unsupported => appL10n.stateFileReadUnsupported,
+  ArtifactErrorKind.changed => appL10n.stateFileChanged,
+  ArtifactErrorKind.notLive => appL10n.stateFileSessionEnded,
+  ArtifactErrorKind.badRequest => appL10n.stateFileInvalidRequest,
+  ArtifactErrorKind.offline => appL10n.commonEngineUnreachable,
+  ArtifactErrorKind.unknown => switch (safeArtifactErrorCode(error)) {
+    final code? => appL10n.stateUnknownErrorWithCode(code),
+    null => appL10n.stateUnknownError,
+  },
+};
 
 /// Artifact files of the active connection.
 ///

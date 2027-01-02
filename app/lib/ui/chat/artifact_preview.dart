@@ -26,7 +26,6 @@ import '../../plugins/native/native_model.dart' show NativeSurface;
 import '../../state/agent_workspace.dart' show isAgentWorkspace;
 import '../../state/artifact_files.dart';
 import '../../state/artifacts.dart';
-import '../../state/image_snapshots.dart';
 import '../../state/sheet_files.dart';
 import '../../state/workspace_state.dart';
 import '../common/breadcrumb_row.dart';
@@ -255,26 +254,38 @@ Future<Artifact> _absolute(WidgetRef ref, String sessionId, Artifact artifact) a
 
 /// A preview failure in words, and whether it is about the file itself.
 ({String title, String? message, _Fix fix}) _problemOf(Object error) {
-  final code = switch (error) {
-    ImageSnapshotMissing() => 'missing',
-    ImageSnapshotTooLarge() => 'snapshot-too-large',
-    DshRemoteException(:final code) => code,
-    ArtifactError(:final code) => code,
-    SheetFormatException() => 'sheet',
-    _ => '',
-  };
-  return switch (code) {
-    'snapshot-too-large' => (title: appL10n.viewArtifactLarge, message: null, fix: _Fix.none),
-    'sheet' => (title: appL10n.viewArtifactNoPreview, message: null, fix: _Fix.open),
-    'workspace-file/not-text' => (
+  if (error is SheetFormatException) {
+    return (title: appL10n.viewArtifactNoPreview, message: null, fix: _Fix.open);
+  }
+  return switch (classifyArtifactError(error)) {
+    ArtifactErrorKind.snapshotTooLarge => (title: appL10n.viewArtifactLarge, message: null, fix: _Fix.none),
+    ArtifactErrorKind.notText => (
       title: appL10n.viewArtifactNoPreview,
       message: appL10n.viewArtifactNotText,
       fix: _Fix.open,
     ),
-    'workspace-file/too-large' => (title: appL10n.viewArtifactLarge, message: null, fix: _Fix.open),
-    'workspace-file/not-found' || 'missing' => (title: appL10n.viewArtifactMissing, message: null, fix: _Fix.none),
-    'workspace-file/not-regular-file' => (title: appL10n.viewArtifactNotFile, message: null, fix: _Fix.none),
-    _ => (title: appL10n.viewArtifactOpenFailed, message: artifactErrorText(error), fix: _Fix.retry),
+    ArtifactErrorKind.tooLarge => (title: appL10n.viewArtifactLarge, message: null, fix: _Fix.open),
+    ArtifactErrorKind.missing => (title: appL10n.viewArtifactMissing, message: null, fix: _Fix.none),
+    ArtifactErrorKind.notRegularFile => (title: appL10n.viewArtifactNotFile, message: null, fix: _Fix.none),
+    ArtifactErrorKind.outsideWorkspace || ArtifactErrorKind.notAllowed => (
+      title: appL10n.viewArtifactNoPreview,
+      message: artifactErrorText(error),
+      fix: _Fix.none,
+    ),
+    ArtifactErrorKind.unsupported ||
+    ArtifactErrorKind.notLive ||
+    ArtifactErrorKind.badRequest ||
+    ArtifactErrorKind.permission ||
+    ArtifactErrorKind.noApp => (
+      title: appL10n.viewArtifactOpenFailed,
+      message: artifactErrorText(error),
+      fix: _Fix.none,
+    ),
+    ArtifactErrorKind.changed || ArtifactErrorKind.offline || ArtifactErrorKind.unknown => (
+      title: appL10n.viewArtifactOpenFailed,
+      message: artifactErrorText(error),
+      fix: _Fix.retry,
+    ),
   };
 }
 
