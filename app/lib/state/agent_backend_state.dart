@@ -2275,22 +2275,28 @@ class AgentChatController extends Notifier<AgentChatView> {
   static bool _notLive(Object error) => error is DshRemoteException && error.code == 'agent-backends/not-live';
 
   /// What went wrong, in the user's words; the Host's own where the App has none.
-  String _describe(Object error) => switch (_problemOf(_backend, error)) {
-    _Problem.tooMany => appL10n.agentOpenTooMany,
-    _Problem.notInstalled => appL10n.agentOpenNotInstalled(_label),
-    _Problem.cwdUnavailable => appL10n.agentOpenCwdMissing,
-    _Problem.signIn => appL10n.agentOpenSignIn(_label),
-    _Problem.timeout => appL10n.agentOpenTimeout,
-    _Problem.offline => appL10n.agentBackendOffline,
-    _Problem.gone => appL10n.agentOpenGone,
-    _Problem.ended => appL10n.agentSessionEnded,
-    _Problem.unsure => appL10n.agentSubmitUnsure,
-    _Problem.other => switch (error) {
-      DshException(:final message) when message.isNotEmpty => message,
-      _ => '$error',
-    },
-  };
+  String _describe(Object error) => describeAgentBackendError(_backend, _label, error, appL10n);
 }
+
+/// Maps an agent channel error into user-facing text, preserving host details
+/// when no structured explanation applies.
+String describeAgentBackendError(String backend, String label, Object error, L10n l10n) =>
+    switch (_problemOf(backend, error)) {
+      _Problem.tooMany => l10n.agentOpenTooMany,
+      _Problem.notInstalled => l10n.agentOpenNotInstalled(label),
+      _Problem.cwdUnavailable => l10n.agentOpenCwdMissing,
+      _Problem.signIn => l10n.agentOpenSignIn(label),
+      _Problem.timeout => l10n.agentOpenTimeout,
+      _Problem.offline => l10n.agentBackendOffline,
+      _Problem.gone => l10n.agentOpenGone,
+      _Problem.locked => l10n.agentOpenLocked,
+      _Problem.ended => l10n.agentSessionEnded,
+      _Problem.unsure => l10n.agentSubmitUnsure,
+      _Problem.other => switch (error) {
+        DshException(:final message) when message.isNotEmpty => message,
+        _ => '$error',
+      },
+    };
 
 /// What to do with a conversation that does not run on the Host: leave it
 /// asleep, resume it only when the phone kept nothing of it to show, or
@@ -2302,10 +2308,14 @@ class _Superseded implements Exception {
   const _Superseded();
 }
 
-enum _Problem { tooMany, notInstalled, cwdUnavailable, signIn, timeout, offline, gone, ended, unsure, other }
+enum _Problem { tooMany, notInstalled, cwdUnavailable, signIn, timeout, offline, gone, locked, ended, unsure, other }
 
 final _saysGone = RegExp(
   r'(找不到|未找到).*(会话|转录)|(session|thread|conversation|transcript)[^.]* not found|no conversation found',
+  caseSensitive: false,
+);
+final _saysLocked = RegExp(
+  r'already owned by an active write handle|session is already active|session\.lock',
   caseSensitive: false,
 );
 final _saysNotInstalled = RegExp(r'未安装|未找到|not installed|was not found|command not found|ENOENT', caseSensitive: false);
@@ -2336,6 +2346,7 @@ _Problem _problemOf(String backend, Object error) {
       case 'failed' || 'agents-unavailable':
         final message = error.message;
         if (AgentCliProblem.detect(backend, message) != null) return _Problem.other;
+        if (_saysLocked.hasMatch(message)) return _Problem.locked;
         if (_saysGone.hasMatch(message)) return _Problem.gone;
         if (_saysNotInstalled.hasMatch(message)) return _Problem.notInstalled;
         if (_saysSignIn.hasMatch(message)) return _Problem.signIn;

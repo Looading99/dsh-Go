@@ -16,6 +16,7 @@
 import { acceptUpgrade } from '../ws.js';
 import { AgentError } from './hub.js';
 import { agentString as str, createAgentCommands } from './commands.js';
+import { formatAgentError } from './diagnostics.js';
 import { readAgentImage } from './image-bytes.js';
 
 export const AGENTS_ROOT = '/dsh-go/v1/agent-backends';
@@ -88,7 +89,7 @@ export function createAgentRoutes({ send, getHub }) {
       }
     } catch (error) {
       send(res, (error instanceof AgentError && STATUS.get(error.code)) || 500, {
-        error: { code: error instanceof AgentError ? error.code : 'agents-unavailable', message: String(error?.message ?? error) },
+        error: { code: error instanceof AgentError ? error.code : 'agents-unavailable', message: formatAgentError(error) },
       });
     }
     return true;
@@ -233,7 +234,7 @@ export function serve(connection, hub) {
       push({ id, ok: true, result });
       snapshot?.release();
     } catch (error) {
-      push({ id, ok: false, error: { code: error instanceof AgentError ? error.code : 'failed', message: String(error?.message ?? error) } });
+      push({ id, ok: false, error: { code: error instanceof AgentError ? error.code : 'failed', message: formatAgentError(error) } });
     }
   });
   connection.once('close', () => {

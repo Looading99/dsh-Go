@@ -1156,6 +1156,7 @@
   "modelChannelRemoveBody": "正在用它的 Agent 会改回账号登录。",
   "agentSettingsChannels": "模型渠道",
   "agentOpenGone": "这个对话在主机上已经不在了，开个新对话吧",
+  "agentOpenLocked": "此对话正被主机上另一个进程占用（例如网页端或终端），关闭或释放后再试",
   "agentSessionEnded": "这个对话在主机上停了，再发消息会接着它继续",
   "agentOpeningSession": "正在打开对话",
   "agentAsleep": "已休眠",

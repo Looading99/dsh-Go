@@ -38,7 +38,7 @@ import { CliPaths } from './cli-paths.js';
 import { WslScanner, indexWslMatches } from './wsl-scan.js';
 import { hasManagedAgy, hasManagedNpm, installationOf, installAgent, removeManagedAgy, removeManagedNpm } from './agent-install.js';
 import { CustomAcpAgents, customAgentRow } from './custom-acp.js';
-import { cleanAgentDiagnostic } from './diagnostics.js';
+import { cleanAgentDiagnostic, formatAgentError } from './diagnostics.js';
 import { activeApiKey, agyApiKeyEnv, API_KEY_BACKENDS, hasActiveApiKey, listApiKeys, removeApiKey, saveApiKey, useApiKey } from './api-keys.js';
 import { codexCatalogOrigin, codexModelCatalog, codexModelIds } from './codex-models.js';
 import { attachCustomAcpEnv, attachPresetAcpChannel, channelHomeSlug, cleanChannelHome, resolveAcpChannelEnv, resolveQwenArgs } from './acp-env.js';
@@ -1863,7 +1863,7 @@ export class AgentHub {
       record(result.accepted ? 'accepted' : 'refused', { result });
       return result;
     }, error => {
-      const failure = new AgentError('submission-unknown', String(error?.message ?? error));
+      const failure = new AgentError('submission-unknown', formatAgentError(error));
       record('unknown', { error: { code: failure.code, message: failure.message } });
       throw failure;
     });
@@ -1883,7 +1883,7 @@ export class AgentHub {
     try {
       if (images.length > 0) staged = await live.staged.stage(images);
     } catch (error) {
-      return refuse(String(error?.message ?? error));
+      return refuse(formatAgentError(error));
     }
     if (this.#live.get(live.key) !== live) return refuse('this session is no longer running on the host', staged);
     if (live.cancellation) return refuse('a cancellation is still unsettled for this session', staged);

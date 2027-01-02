@@ -3464,6 +3464,12 @@ abstract class L10n {
   /// **'这个对话在主机上已经不在了，开个新对话吧'**
   String get agentOpenGone;
 
+  /// No description provided for @agentOpenLocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'此对话正被主机上另一个进程占用（例如网页端或终端），关闭或释放后再试'**
+  String get agentOpenLocked;
+
   /// No description provided for @agentSessionEnded.
   ///
   /// In zh, this message translates to:

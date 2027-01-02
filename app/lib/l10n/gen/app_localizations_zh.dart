@@ -1852,6 +1852,9 @@ class L10nZh extends L10n {
   String get agentOpenGone => '这个对话在主机上已经不在了，开个新对话吧';
 
   @override
+  String get agentOpenLocked => '此对话正被主机上另一个进程占用（例如网页端或终端），关闭或释放后再试';
+
+  @override
   String get agentSessionEnded => '这个对话在主机上停了，再发消息会接着它继续';
 
   @override

@@ -1925,6 +1925,10 @@ class L10nEn extends L10n {
   String get agentOpenGone => 'The host no longer has this session; start a new chat';
 
   @override
+  String get agentOpenLocked =>
+      'This session is locked by another process on the host (such as the web UI or terminal); close or release it there and try again';
+
+  @override
   String get agentSessionEnded => 'This session has stopped on the host; your next message picks it up again';
 
   @override
