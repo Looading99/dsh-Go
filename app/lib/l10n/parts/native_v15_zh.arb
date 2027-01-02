@@ -134,7 +134,7 @@
   "plugslotsCanvasUnavailable": "此平台暂不支持插件画布",
   "plugslotsCanvasFallbackAction": "改用原生面板",
   "plugslotsCanvasCrashed": "插件画布已停止响应",
-  "plugslotsCanvasCircuitOpen": "「{plugin}」画布多次异常，已暂时停用",
+  "plugslotsCanvasCircuitOpen": "「{plugin}」的画布连续出错，已停用",
   "@plugslotsCanvasCircuitOpen": {
     "placeholders": {
       "plugin": {
@@ -145,9 +145,9 @@
   "plugslotsCanvasOffline": "当前无法加载插件画布资源",
   "plugslotsCanvasRetry": "重新载入",
   "marketFlagBeforeSend": "发送前检查消息",
-  "marketFlagBeforeSendBody": "声明了发送前拦截钩子，需你手动授权后才能读取或修改待发草稿",
+  "marketFlagBeforeSendBody": "可以读取和修改你要发送的内容，要你先授权",
   "marketFlagCanvas": "离线沙箱画布",
-  "marketFlagCanvasBody": "包含仅加载本地静态资源、无外网权限的自定义画布视图",
+  "marketFlagCanvasBody": "带有自定义画面，不能联网",
   "marketFeatureNativeCanvas": "离线画布",
   "marketFeatureNativeTheme": "外观主题",
   "marketFeatureNativeHooks": "事件钩子"

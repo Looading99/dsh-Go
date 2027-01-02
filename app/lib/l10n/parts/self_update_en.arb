@@ -1,23 +1,23 @@
 {
-  "selfUpdateTransport": "Installation route",
-  "selfUpdateSystem": "Normal installation (default)",
+  "selfUpdateTransport": "Install method",
+  "selfUpdateSystem": "Default",
   "selfUpdateShizuku": "Shizuku",
   "selfUpdateNativeConfirm": "Installs only verified updates for this app, with system confirmation still required. Authorizing Shizuku doesn’t approve installation.",
-  "selfUpdateAuthorize": "Request Shizuku authorization for updates",
-  "selfUpdateRefresh": "Refresh transport status",
+  "selfUpdateAuthorize": "Authorize Shizuku",
+  "selfUpdateRefresh": "Refresh status",
   "selfUpdateShizukuStatus": "Shizuku: {status}",
   "selfUpdateReady": "Authorized",
-  "selfUpdatePermissionRequired": "Install, start, and authorize Shizuku first",
+  "selfUpdatePermissionRequired": "Not ready. Start and authorize it",
   "selfUpdateUnsupportedIdentity": "Shizuku supports only the shell UID 2000 identity",
-  "selfUpdatePendingTitle": "Verifying installation outcome",
-  "selfUpdatePendingMessage": "Installation may still be running (no auto-retry or route switch). Check system prompts, then refresh the installed status.",
-  "selfUpdateUnknownTitle": "Installation outcome unknown",
-  "selfUpdateUnknownMessage": "A timeout or disconnect doesn’t mean it failed (no auto-retry or route switch). Check the actual installed status first.",
-  "selfUpdateReadResult": "Read actual installed state",
-  "selfUpdateVerifiedTitle": "Installed version verified",
-  "selfUpdateVerifiedVersion": "Verified at {version} (build {code}).",
-  "selfUpdateFailedTitle": "Installation did not complete",
-  "selfUpdateFailedMessage": "Installation failed. Check the system prompt and error code, then pick an installation route to retry.",
+  "selfUpdatePendingTitle": "Installing",
+  "selfUpdatePendingMessage": "Respond to any system prompt, then check the result.",
+  "selfUpdateUnknownTitle": "Install result unknown",
+  "selfUpdateUnknownMessage": "The connection to the system was lost. Check the result.",
+  "selfUpdateReadResult": "Check result",
+  "selfUpdateVerifiedTitle": "Updated",
+  "selfUpdateVerifiedVersion": "Now on {version} ({code})",
+  "selfUpdateFailedTitle": "Couldn’t install",
+  "selfUpdateFailedMessage": "Try again or choose another install method.",
   "selfUpdateErrorCode": "Error code: {code}",
   "@selfUpdateShizukuStatus": {
     "placeholders": {
@@ -43,6 +43,6 @@
       }
     }
   },
-  "selfUpdateEndWaiting": "End this wait",
+  "selfUpdateEndWaiting": "Stop waiting",
   "selfUpdateEndWaitingNote": "Only end waiting once the system is done. This clears our wait state without cancelling the system install or auto-retrying; reinstalling still needs confirmation."
 }

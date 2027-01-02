@@ -6,5 +6,13 @@
   "hiveModeBypass": "Bypass",
   "roomMemberCwdFollowRoom": "Follow room folder",
   "hiveFilesTooBig": "Those over {size} were left out",
-  "@hiveFilesTooBig": {"placeholders": {"size": {"type": "String"}}}
+  "@hiveFilesTooBig": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "roomArchiveTitle": "Archive finished tasks?",
+  "roomArchiveConfirm": "Archive"
 }

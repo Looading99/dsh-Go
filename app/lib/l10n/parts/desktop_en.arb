@@ -9,8 +9,8 @@
   "desktopActivityTipShortcuts": "Press {keys} for all shortcuts",
   "desktopFoldersNotSupported": "Folders can't be attached directly",
   "desktopRelayUrlHint": "https://relay.example.com",
-  "desktopRelayInvalidUrl": "Enter a valid https:// relay URL (http:// is allowed only for local/private hosts)",
-  "desktopRelayTokenHint": "Only if the relay requires RELAY_TOKEN",
+  "desktopRelayInvalidUrl": "Enter an https:// address. http:// works for local and LAN hosts",
+  "desktopRelayTokenHint": "Only if the relay has one",
   "desktopRelayTokenKeepHint": "Configured — leave blank to keep",
   "desktopRelayTokenClear": "Clear token",
   "desktopRelayTokenWillClear": "Token will be cleared on save"

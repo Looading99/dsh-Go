@@ -6,12 +6,11 @@
   "botsWorkingFolder": "Working directory",
   "botsFolderTeamDefault": "Team workspace",
   "botsFolderRoomDefault": "Each Bot’s own directory",
-  "botsFolderHint": "Folders on the connected host.",
   "botsFolderCurrent": "Current directory",
   "botsFolderUnavailable": "The connection or folder changed. Reopen to continue.",
   "botsFolderNoChoices": "No other folders on the host.",
   "botsFolderConfirm": "Use this working directory?",
-  "botsFolderRefused": "The host refused this folder. It may be gone, inaccessible or protected. Choose another or retry.",
+  "botsFolderRefused": "That folder can't be used. Try another.",
   "botsChildCount": "{count, plural, =1{1 child agent} other{{count} child agents}}",
   "botsCurrentChat": "Current chat",
   "botsSubagentCount": "{count, plural, =1{1 subagent} other{{count} subagents}}",
@@ -158,7 +157,7 @@
   "botsDuplicate": "Duplicate Bot",
   "botsDuplicateHint": "Same settings, fresh chat and memory",
   "botsDuplicateNamed": "Duplicate {name}?",
-  "botsDuplicateBody": "The new Bot keeps its job, instructions and model settings, starts with a fresh chat and personal memory, and gets its name from the host. When a model is available, it opens with a greeting.",
+  "botsDuplicateBody": "Keeps its role, instructions and model. Chat and memory start fresh, and it opens with a greeting.",
   "@botsDuplicateNamed": {
     "placeholders": {
       "name": {
@@ -345,7 +344,7 @@
   "botsViewMetric": "{label}: {value}",
   "botsEffortXhigh": "Extra high",
   "botsRelayLimit": "Bot relay limit",
-  "botsRelayLimitHint": "Pause after this many Bot-to-Bot calls since your last message. Enter a whole number from 1 to 200, or leave empty for the default.",
+  "botsRelayLimitHint": "Bots pause after this many calls to each other. Your next message resets it.",
   "botsRelayLimitDefault": "Default: {count}",
   "botsRelayLimitInvalid": "Enter a whole number from 1 to 200.",
   "botsRelayLimitRestore": "Restore default",
@@ -360,9 +359,9 @@
   "botsMobileUnsupportedTitle": "DS Bot isn't on mobile yet",
   "botsMobileApiRequired": "Use it in DSH Web for now",
   "botsMobileApiMissing": "Not on mobile yet. Use it in DSH Web for now",
-  "botsCreationConnectionChanged": "The connection changed. Reopen this form to create on the current host.",
+  "botsCreationConnectionChanged": "The connection changed. Open this page again.",
   "botsTeamModeOff": "Team mode is off for this conversation",
-  "botsTeamModeHint": "With it on, the lead agent can bring in teammates to split the work, all sharing one task board.",
+  "botsTeamModeHint": "The main agent can recruit teammates on a shared board",
   "botsTeamModeKept": "Earlier teammates and tasks are still here.",
   "botsTeamModeOn": "Turn on team mode",
   "botsTeamModeTurnOff": "Turn off team mode",
@@ -373,12 +372,13 @@
   "botsTeamModeDetail": "Agents coordinate work on a shared task board. This may use more tokens. This switch also updates the default for new chats.",
   "botsTeamModeDisableWarning": "Turning this off disables shared task tools and coordination instructions for this chat. Teammates and tasks stay, but cache reuse may drop and token usage may rise.",
   "botsTeamModeDefaultFailed": "This chat was updated. The default for new chats could not be confirmed.",
-  "botsBatchTooLarge": "The host accepts up to {size} per message. Extra attachments were skipped.",
+  "botsBatchTooLarge": "Over the {size} limit. Extra files weren't added.",
   "@botsBatchTooLarge": {
     "placeholders": {
       "size": {
         "type": "String"
       }
     }
-  }
+  },
+  "botsFolderUse": "Use it"
 }

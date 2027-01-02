@@ -33,7 +33,7 @@
   "iconShortcutHint": "Drag or pinch to fit",
   "iconShortcutName": "Name",
   "iconShortcutAdd": "Add to home screen",
-  "iconShortcutNote": "Android doesn’t let an app use any picture as its icon, so this adds a separate shortcut that opens DSH Go. Some home screens put a small badge on its corner.",
+  "iconShortcutNote": "Adds a separate shortcut. The app icon stays the same",
   "iconShortcutAdded": "Added to your home screen",
   "iconShortcutConfirm": "Confirm in the dialog that appears",
   "iconShortcutNoDialog": "No dialog? Allow DSH Go to create home screen shortcuts in system settings.",
@@ -44,6 +44,6 @@
   "searchKwIconShortcut": "shortcut,custom icon,home screen picture",
   "iconShortcutChatUpdated": "Home screen shortcut updated",
   "iconShortcutUseCurrent": "Use current app icon",
-  "iconShortcutChatNote": "Tap the shortcut to open this conversation. Adding it again updates its picture shortcut. Some launchers add a small badge.",
+  "iconShortcutChatNote": "Tap it to open this chat. Adding it again updates the picture.",
   "iconShortcutChatUnavailable": "This conversation is unavailable. Try again from the conversation list."
 }

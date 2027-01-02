@@ -9,5 +9,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tavernPromptCleanupTitle": "清理旧请求详情？"
 }

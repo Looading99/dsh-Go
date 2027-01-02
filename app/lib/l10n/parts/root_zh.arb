@@ -3,8 +3,8 @@
   "rootTerminalRevokedTitle": "Root 权限已收回",
   "rootTerminalDenied": "Root 管理器拒绝了授权",
   "selfUpdateRootRiskTitle": "用 Root 静默安装更新？",
-  "selfUpdateRootRiskBody": "将以 UID 0 直接安装这个已校验签名的更新，不再弹出系统安装确认。Root 管理器可能会先请求授权。",
+  "selfUpdateRootRiskBody": "更新会直接安装，系统不再弹出确认。",
   "selfUpdateRootRiskAction": "用 Root 安装",
   "selfUpdateRoot": "Root",
-  "selfUpdateRootHint": "仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。"
+  "selfUpdateRootHint": "用 Root 直接安装，不弹系统确认"
 }

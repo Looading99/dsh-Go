@@ -26,5 +26,9 @@
   "phoneAccentGraphite": "Slate",
   "phoneAccentCustom": "Custom",
   "phoneLogLineCount": "{count, plural, =1{1 line} other{{count} lines}}",
-  "phoneLogCopiedLines": "{count, plural, =1{Copied 1 line} other{Copied {count} lines}}"
+  "phoneLogCopiedLines": "{count, plural, =1{Copied 1 line} other{Copied {count} lines}}",
+  "phoneFailureReinstallEngineAsk": "Reinstall the engine?",
+  "phoneFailureReinstallEngineStart": "Reinstall and start",
+  "phoneParkedDisplayCloseTitle": "Close this background screen?",
+  "phoneAlwaysAllowAsk": "Send without asking?"
 }

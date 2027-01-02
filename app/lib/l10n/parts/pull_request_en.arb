@@ -38,5 +38,5 @@
   "pullRequestOpenFailed": "Couldn't open the browser",
   "pullRequestRefresh": "Refresh",
   "pullRequestStale": "Can't reach GitHub right now. This is what it said last.",
-  "pullRequestRateLimited": "Without a sign-in, GitHub allows 60 requests an hour per network; more at {time}. Signed in, it’s 5000 an hour."
+  "pullRequestRateLimited": "GitHub’s request limit is reached until {time}. Signing in raises it"
 }

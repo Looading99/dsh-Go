@@ -378,7 +378,7 @@ ThemeData _build(
       surfaceTintColor: Colors.transparent,
       barrierColor: surfaces.scrim,
       shape: AppShape.outlined(hairline, radius: rXl, width: borderW),
-      titleTextStyle: textTheme.headlineSmall,
+      titleTextStyle: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
     ),
 
@@ -403,7 +403,8 @@ ThemeData _build(
       behavior: SnackBarBehavior.floating,
       backgroundColor: scheme.inverseSurface,
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: scheme.onInverseSurface),
-      actionTextColor: scheme.inversePrimary,
+      // On [AppMessenger]'s glass, not on [backgroundColor].
+      actionTextColor: scheme.primary,
       insetPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       shape: cardBorder,
     ),

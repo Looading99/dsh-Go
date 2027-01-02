@@ -174,7 +174,7 @@
   "shellSearchingMessages": "正在搜索消息内容…",
   "shellHostTitleSearchOnly": "这台主机仅支持按标题搜索",
   "shellContentSearchFailed": "内容搜索失败，仅显示标题匹配",
-  "shellContentSearchLimit": "内容匹配仅列出最相关的 20 个对话",
+  "shellContentSearchLimit": "显示最相关的 20 个对话",
   "shellMoveToOtherFolder": "移到其他文件夹",
   "shellArchiveStopsTurn": "进行中的一轮会停止",
   "shellRenameFailed": "没能重命名，稍后再试",
@@ -206,7 +206,7 @@
   },
   "shellLoadingChats": "正在加载对话",
   "shellWorkspaceNoChats": "这里还没有对话",
-  "shellWorkspaceNewChatsHint": "新对话会归入这里；旧对话不会自动移入，可在「全部对话」里找到。",
+  "shellWorkspaceNewChatsHint": "新对话放在这里，旧对话在「全部对话」",
   "shellNewChatsHint": "新对话会出现在这里",
   "shellHostUnreachable": "连不上「{name}」",
   "@shellHostUnreachable": {
@@ -574,7 +574,7 @@
     }
   },
   "autoResumeTitle": "重启后恢复",
-  "autoResumeWaiting": "主机重启过，{count} 个会话停在了半路",
+  "autoResumeWaiting": "主机重启过，{count} 个对话停在了半路",
   "@autoResumeWaiting": {
     "placeholders": {
       "count": {
@@ -582,8 +582,8 @@
       }
     }
   },
-  "autoResumeWaitingBody": "接着做的话，DSH 会从断开的地方继续",
-  "autoResumeMoving": "正在恢复 {count} 个会话",
+  "autoResumeWaitingBody": "可以从断开的地方继续",
+  "autoResumeMoving": "正在恢复 {count} 个对话",
   "@autoResumeMoving": {
     "placeholders": {
       "count": {
@@ -608,8 +608,8 @@
   "autoResumeDetails": "看看",
   "autoResumeClear": "知道了",
   "autoResumeFailed": "没发出去，请再试一次",
-  "autoResumeNothing": "现在没有要恢复的会话",
-  "autoResumeSheetHint": "主机重启时这些会话正在进行。选好要接着做的，一次最多 {limit} 个，没选的就放下。",
+  "autoResumeNothing": "没有要恢复的对话",
+  "autoResumeSheetHint": "选择要继续的对话，一次最多 {limit} 个，没选的不再继续。",
   "@autoResumeSheetHint": {
     "placeholders": {
       "limit": {
@@ -617,7 +617,7 @@
       }
     }
   },
-  "autoResumeSheetSettled": "这次重启后各个会话的恢复情况。",
+  "autoResumeSheetSettled": "这次重启后的恢复情况",
   "autoResumeGroupWaiting": "等你选",
   "autoResumeGroupNow": "这次",
   "autoResumeGroupEarlier": "之前",
@@ -635,5 +635,14 @@
   "autoResumeResumed": "已接着做",
   "autoResumeUnflushed": "已恢复，最后一点输出可能没保存下来",
   "autoResumeFailedItem": "没能恢复",
-  "autoResumeUntitled": "未命名会话"
+  "autoResumeUntitled": "未命名对话",
+  "shellArchiveChatConfirmation": "归档「{title}」？",
+  "@shellArchiveChatConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "shellCopySessionId": "复制对话 ID"
 }

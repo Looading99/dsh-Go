@@ -1,7 +1,7 @@
 {
   "webTitle": "DSH Web",
   "webSshAppOnly": "SSH tunnel links only open in the app",
-  "webRelayUnavailable": "DSH Web isn’t available through DSH Remote. Open it on that computer.",
+  "webRelayUnavailable": "DSH Web can’t open through DSH Remote here. Open it on the computer or connect over SSH.",
   "webSshHost": "SSH host",
   "webNativeFeatures": "Native features",
   "webSwitchToNative": "Switch to native",
@@ -30,13 +30,14 @@
   "webTargetPageFailed": "Couldn’t open this page. You’re on the DSH Web home page.",
   "webConnectHostFirst": "Connect to “{name}” to open DSH Web",
   "webTargetTabMissing": "Couldn’t find this tab. Its plugin may be off.",
-  "webLegacyEngine": "This browser engine may be too old for DSH Web. Update Android System WebView or switch to the native interface.",
-  "webMissingStructuredClone": "Plugins could not load because structuredClone is missing. Update Android System WebView and reopen this page.",
-  "webSshUnauthorized": "SSH is connected, but web sign-in failed. Check the DSH Web token for this instance. A desktop SSH token may work only in the native app.",
+  "webLegacyEngine": "The web engine may be too old. Update Android System WebView or switch to the native interface.",
+  "webMissingStructuredClone": "The web engine is too old (no structuredClone), so plugins didn’t load. Update Android System WebView.",
+  "webSshUnauthorized": "SSH is connected, but web sign-in failed. Check this instance’s DSH Web token; a desktop SSH token may not work.",
   "webPageBlank": "The page is still blank. Retry or switch back to the native interface.",
-  "webMicrophoneUnsupported": "This page can’t use the microphone directly. Use voice input in the native chat.",
-  "webPluginImportFailed": "A web plugin failed to load. Retry or check for plugin updates in the native app.",
+  "webMicrophoneUnsupported": "This page can’t use the microphone. Use voice input in the native chat.",
+  "webPluginImportFailed": "A web plugin failed to load. Retry or check for plugin updates.",
   "webReopenPage": "Reopen web page",
-  "webReopenConfirm": "Unsent text and attachments may be lost. Reopen this page?",
-  "webPluginBootSlow": "Web plugins haven’t made progress in a while. You can keep waiting or retry."
+  "webReopenConfirm": "Unsent text and attachments may be lost.",
+  "webPluginBootSlow": "Web plugins are taking a while. Keep waiting or retry.",
+  "webReopenTitle": "Reopen this page?"
 }

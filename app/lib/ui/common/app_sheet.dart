@@ -51,7 +51,7 @@ class _InAppSheet extends InheritedWidget {
 ///
 /// [dismissal] selects one affordance: drag handle, or an explicit title key.
 /// Fixed-height sheets default to button; content-sized sheets default to drag.
-/// Button-only sheets cannot be dismissed by a drag or barrier tap.
+/// A tap beside either closes it; a button-only sheet can't be dragged away.
 /// A draggable sheet holding unsaved input ([SheetDragHolds], e.g. a dirty
 /// `DiscardGuard`) asks before a drag closes it, like the handle and back do.
 ///
@@ -103,7 +103,7 @@ Future<T?> showAppSheet<T>(
     // One shared handle supplies the same dismiss action on both surfaces.
     showDragHandle: false,
     enableDrag: draggable,
-    isDismissible: draggable,
+    isDismissible: true,
     backgroundColor: glass ? Colors.transparent : null,
     elevation: 0,
     // 曲线也会被采纳(包括下拉松手后的剩余行程)。

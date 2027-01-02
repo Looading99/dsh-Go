@@ -40,5 +40,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "phoneFailureReinstallEngineAsk": "重装引擎层？",
+  "phoneFailureReinstallEngineStart": "重装并启动",
+  "phoneParkedDisplayCloseTitle": "关闭这个后台屏？",
+  "phoneAlwaysAllowAsk": "不再询问，直接发送？"
 }

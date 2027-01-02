@@ -23,8 +23,8 @@
   },
   "desktopFoldersNotSupported": "暂不支持直接附加文件夹",
   "desktopRelayUrlHint": "https://relay.example.com",
-  "desktopRelayInvalidUrl": "请输入有效的 https:// 中继地址（仅本机或局域网允许 http://）",
-  "desktopRelayTokenHint": "仅中继启用 RELAY_TOKEN 时填写",
+  "desktopRelayInvalidUrl": "请填 https:// 地址，本机和局域网可用 http://",
+  "desktopRelayTokenHint": "中继设了令牌才要填",
   "desktopRelayTokenKeepHint": "已配置，留空保持不变",
   "desktopRelayTokenClear": "清除令牌",
   "desktopRelayTokenWillClear": "保存后将清除已配置令牌"

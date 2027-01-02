@@ -166,7 +166,7 @@
       }
     }
   },
-  "plugslotsVoiceWhen": "Reading stops the moment you speak. Your voice is checked on this phone, never saved or sent",
+  "plugslotsVoiceWhen": "Stops reading when you speak. Your voice is checked on this phone only.",
   "plugslotsVoiceDeny": "Don't allow",
   "plugslotsVoiceSwitch": "Hear you speak",
   "plugslotsPickerUnavailable": "File selection is unavailable on this device",

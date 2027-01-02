@@ -58,6 +58,7 @@ abstract final class AppInfo {
 
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.
-  static const remoteProject = 'liguobao/ds-harness-remote';
+  static const remotePluginPackage = 'ds-harness-remote';
+  static const remoteProject = 'liguobao/$remotePluginPackage';
   static const remoteProjectUrl = 'https://github.com/$remoteProject';
 }

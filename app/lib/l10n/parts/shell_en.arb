@@ -91,7 +91,7 @@
   "shellUnreadCount": "{count, plural, =1{1 unread} other{{count} unread}}",
   "shellLoadingChats": "Loading chats",
   "shellWorkspaceNoChats": "No chats here yet",
-  "shellWorkspaceNewChatsHint": "New chats start here. Earlier ones stay put — find them in All chats.",
+  "shellWorkspaceNewChatsHint": "New chats go here. Earlier ones are in All chats",
   "shellNewChatsHint": "New chats appear here",
   "shellHostUnreachable": "Can’t reach “{name}”",
   "shellHostReconnecting": "Reconnecting to “{name}”…",
@@ -257,7 +257,7 @@
       }
     }
   },
-  "autoResumeWaitingBody": "Pick them up and DSH carries on where it stopped",
+  "autoResumeWaitingBody": "They can carry on where they stopped",
   "autoResumeMoving": "{count, plural, =1{Bringing 1 session back} other{Bringing {count} sessions back}}",
   "@autoResumeMoving": {
     "placeholders": {
@@ -284,7 +284,7 @@
   "autoResumeClear": "Got it",
   "autoResumeFailed": "That didn’t go through. Try again",
   "autoResumeNothing": "Nothing to recover right now",
-  "autoResumeSheetHint": "These sessions were mid-task when the host restarted. Choose which to pick up, up to {limit} at a time; the rest are let go.",
+  "autoResumeSheetHint": "Choose the chats to continue, up to {limit} at a time. The rest are let go.",
   "@autoResumeSheetHint": {
     "placeholders": {
       "limit": {
@@ -310,5 +310,7 @@
   "autoResumeResumed": "Picked up",
   "autoResumeUnflushed": "Back, though its last output may not have been saved",
   "autoResumeFailedItem": "Couldn’t be recovered",
-  "autoResumeUntitled": "Untitled session"
+  "autoResumeUntitled": "Untitled session",
+  "shellArchiveChatConfirmation": "Archive “{title}”?",
+  "shellCopySessionId": "Copy session ID"
 }

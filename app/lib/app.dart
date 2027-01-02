@@ -21,6 +21,7 @@ import 'themes/plugin_theme_mapper.dart' show isPluginThemeId;
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent, clearDshUiParseCache;
 import 'ui/chat/render/code_block.dart' show clearCodeHighlightCache;
 import 'ui/chat/run_info.dart' show runActivityProvider;
+import 'ui/common/app_messenger.dart';
 import 'ui/common/side_insets.dart';
 import 'ui/fx/bot_avatar/bot_avatar.dart' show BotAvatar;
 import 'ui/launch/launch_overlay.dart';
@@ -324,13 +325,15 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
             textShimmer: performance.textShimmer && !reduced,
             textScramble: performance.textScramble && !reduced,
             dynamicToolbar: performance.dynamicToolbar && !reduced,
-            child: ThemeRevealHost(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  LaunchUnder(child: MirroredSideInsets(child: child!)),
-                  const LaunchLayer(),
-                ],
+            child: AppMessenger(
+              child: ThemeRevealHost(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    LaunchUnder(child: MirroredSideInsets(child: child!)),
+                    const LaunchLayer(),
+                  ],
+                ),
               ),
             ),
           ),

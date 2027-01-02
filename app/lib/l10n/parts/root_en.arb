@@ -3,8 +3,8 @@
   "rootTerminalRevokedTitle": "Root access was revoked",
   "rootTerminalDenied": "The root manager denied access",
   "selfUpdateRootRiskTitle": "Install the update silently with Root?",
-  "selfUpdateRootRiskBody": "This signature-checked update will be installed directly as UID 0, without the system's install prompt. Your root manager may ask first.",
+  "selfUpdateRootRiskBody": "The update installs directly, without the system prompt.",
   "selfUpdateRootRiskAction": "Install with Root",
   "selfUpdateRoot": "Root",
-  "selfUpdateRootHint": "Installs only verified updates of this app, as UID 0. Your root manager may ask for access."
+  "selfUpdateRootHint": "Installs with Root, no system prompt"
 }

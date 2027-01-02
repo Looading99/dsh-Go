@@ -6,12 +6,11 @@
   "botsWorkingFolder": "工作目录",
   "botsFolderTeamDefault": "团队工作区",
   "botsFolderRoomDefault": "每位 Bot 各自的目录",
-  "botsFolderHint": "目录位于已连接的主机。",
   "botsFolderCurrent": "当前目录",
   "botsFolderUnavailable": "连接或目录已变化，请重新打开。",
   "botsFolderNoChoices": "主机上暂无其他目录。",
   "botsFolderConfirm": "使用此工作目录？",
-  "botsFolderRefused": "主机拒绝了此目录：它可能已不存在、无法访问或受保护。请另选目录或重试。",
+  "botsFolderRefused": "用不了这个目录，换一个试试。",
   "botsChildCount": "{count} 个下级",
   "@botsChildCount": {
     "placeholders": {
@@ -419,7 +418,7 @@
   "botsDuplicate": "复制 Bot",
   "botsDuplicateHint": "沿用设置，对话与记忆从头开始",
   "botsDuplicateNamed": "复制 {name}？",
-  "botsDuplicateBody": "新 Bot 沿用职责、指令和模型设置，对话与个人记忆从头开始，名称由主机分配。模型可用时，它会先发送一句问候。",
+  "botsDuplicateBody": "沿用职责、指令和模型，对话和记忆从头开始。它会先发一句问候。",
   "@botsDuplicateNamed": {
     "placeholders": {
       "name": {
@@ -842,7 +841,7 @@
   },
   "botsEffortXhigh": "超高",
   "botsRelayLimit": "Bot 互叫上限",
-  "botsRelayLimitHint": "从你最近一次发言起，Bot 之间互叫达到此次数后暂停。填写 1–200 的整数，留空使用默认值。",
+  "botsRelayLimitHint": "互叫到这个次数就暂停，你发言后重新计数。",
   "botsRelayLimitDefault": "默认：{count}",
   "botsRelayLimitInvalid": "请填写 1–200 的整数",
   "botsRelayLimitRestore": "恢复默认",
@@ -857,9 +856,9 @@
   "botsMobileUnsupportedTitle": "DS Bot 暂不支持手机端",
   "botsMobileApiRequired": "可先在网页版中使用",
   "botsMobileApiMissing": "手机端暂不支持，可先在网页版中使用",
-  "botsCreationConnectionChanged": "连接已变化，请重新打开创建页面后再操作。",
+  "botsCreationConnectionChanged": "连接变了，重新打开这个页面。",
   "botsTeamModeOff": "这个对话没开团队模式",
-  "botsTeamModeHint": "开启后，主智能体可以招募队友分工，大家共用一块任务板。",
+  "botsTeamModeHint": "主智能体可以招募队友，共用一块任务板",
   "botsTeamModeKept": "之前的队友和任务都还在。",
   "botsTeamModeOn": "开启团队模式",
   "botsTeamModeTurnOff": "关闭团队模式",
@@ -870,12 +869,13 @@
   "botsTeamModeDetail": "让多个智能体通过共享任务板协作，可能增加 Token 用量。此开关也会更新新对话的默认设置。",
   "botsTeamModeDisableWarning": "关闭后，当前对话将停用共享任务工具和团队协调指令。已有队友和任务会保留，但可能降低缓存复用率并增加后续 Token 用量。",
   "botsTeamModeDefaultFailed": "当前对话已切换，无法确认新对话的默认设置是否已保存。",
-  "botsBatchTooLarge": "附件合计超过主机上限 {size}，已跳过多出的附件。",
+  "botsBatchTooLarge": "附件超过上限 {size}，多出的没有加上。",
   "@botsBatchTooLarge": {
     "placeholders": {
       "size": {
         "type": "String"
       }
     }
-  }
+  },
+  "botsFolderUse": "使用"
 }

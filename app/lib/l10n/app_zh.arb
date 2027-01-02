@@ -897,7 +897,6 @@
   "agentBackendReady": "可用",
   "agentBackendNeedsLogin": "需要登录",
   "agentBackendNotInstalled": "未安装",
-  "agentBackendInstallComponent": "点按安装组件",
   "agentBackendInstalling": "正在安装…",
   "agentBackendInstallFailed": "安装失败：{detail}",
   "@agentBackendInstallFailed": {
@@ -925,7 +924,7 @@
       }
     }
   },
-  "agentBackendLoginHint": "{name} 还没登录。在主机上运行它登录一次，或者开始对话后按它的提示登录。",
+  "agentBackendLoginHint": "{name} 还没登录。在主机上登录一次，或开始对话后按提示登录",
   "@agentBackendLoginHint": {
     "placeholders": {
       "name": {
@@ -960,8 +959,8 @@
       }
     }
   },
-  "agentBackendHistory": "历史会话",
-  "agentBackendHistoryTitle": "{name} 的历史会话",
+  "agentBackendHistory": "历史对话",
+  "agentBackendHistoryTitle": "{name} 的历史对话",
   "@agentBackendHistoryTitle": {
     "placeholders": {
       "name": {
@@ -969,12 +968,12 @@
       }
     }
   },
-  "agentBackendHistoryEmpty": "还没有能继续的会话",
-  "agentBackendHistoryFailed": "读不到历史会话",
+  "agentBackendHistoryEmpty": "还没有能继续的对话",
+  "agentBackendHistoryFailed": "读不到历史对话",
   "agentBackendDetectFailed": "检测失败，点按重试",
   "agentBackendMore": "更多 Agent",
   "agentBackendUseAnyway": "仍然使用",
-  "agentOpenTooMany": "主机上同时运行的 Agent 会话满了，先结束一个",
+  "agentOpenTooMany": "主机上同时运行的 Agent 对话满了，先结束一个",
   "agentOpenNotInstalled": "主机上还没装好 {name}，装好再试",
   "@agentOpenNotInstalled": {
     "placeholders": {
@@ -992,7 +991,7 @@
     }
   },
   "agentOpenTimeout": "主机迟迟没有回应，稍后再试",
-  "agentSubmitUnsure": "不确定这条消息有没有送到。先看一下对话里有没有它，没有再发一次",
+  "agentSubmitUnsure": "没确认消息是否送到，先看看对话里有没有，再决定重发",
   "agentProvidersNone": "还没有连接任何模型服务",
   "agentProvidersReadyCount": "已连接 {count} 个服务",
   "@agentProvidersReadyCount": {
@@ -1015,7 +1014,7 @@
     }
   },
   "agentProvidersCustom": "自定义地址",
-  "agentProvidersCustomHint": "填 URL 和 Key，接兼容 OpenAI 或 Anthropic 接口的服务",
+  "agentProvidersCustomHint": "接兼容 OpenAI 或 Anthropic 的服务",
   "agentProvidersNote": "登录和 Key 都保存在主机上，新对话生效",
   "agentProvidersViaAccount": "账号",
   "agentProvidersViaHost": "由主机配置",
@@ -1057,7 +1056,7 @@
   "agentProviderOpen": "打开登录页",
   "agentProviderDeviceHint": "打开登录页，输入这串代码",
   "agentProviderBrowserHint": "在浏览器里完成登录，然后回到这里",
-  "agentProviderPasteHint": "登录完成后，把浏览器地址栏里的地址或页面给的代码粘贴到这里",
+  "agentProviderPasteHint": "登录后，把浏览器地址或页面上的代码粘贴到这里",
   "agentProviderDone": "{name} 已连接",
   "@agentProviderDone": {
     "placeholders": {
@@ -1071,21 +1070,13 @@
   "agentEndpointsSaved": "已添加的地址",
   "agentEndpointsAdd": "添加地址",
   "agentEndpointsEdit": "编辑地址",
-  "agentEndpointsHint": "兼容 OpenAI 或 Anthropic 接口的服务：填地址、Key 和模型名",
+  "agentEndpointsHint": "填地址、Key 和模型名，兼容 OpenAI 或 Anthropic",
   "agentEndpointsNote": "保存后，它的模型会出现在新对话的模型列表里",
   "agentEndpointName": "名称",
   "agentEndpointProtocol": "接口类型",
   "agentEndpointModels": "模型",
   "agentEndpointModelsHint": "服务商文档里的模型名；多个用逗号隔开",
   "agentEndpointModelsMissing": "至少填一个模型名",
-  "agentEndpointSaved": "已保存 {name}",
-  "@agentEndpointSaved": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "modelChannelsTitle": "模型渠道",
   "modelChannelsSubtitle": "Key 只填一次，能用它的 Agent 共用",
   "modelChannelsOf": "{name} 的模型渠道",
@@ -1096,16 +1087,12 @@
       }
     }
   },
-  "modelChannelsOneHint": "新对话走账号，或下面的一条渠道",
   "modelChannelsManyHint": "可以同时挂多条渠道，模型在对话里选",
   "modelChannelsKeys": "API 渠道",
   "modelChannelsAdd": "添加渠道",
   "modelChannelsAddHint": "填一个服务商的 Key，或自己的地址和 Key",
   "modelChannelsUnused": "还没有 Agent 在用",
   "modelChannelsAccounts": "各 Agent 走哪条路",
-  "modelChannelsAccountsNote": "账号登录是各家自己的，不能共用；点一下去登录或换渠道。",
-  "modelChannelsAccount": "账号登录",
-  "modelChannelsAll": "管理全部渠道",
   "modelChannelsDshHint": "DSH 自己的渠道和订阅",
   "modelChannelsRunsOn": "走 {name} 渠道",
   "@modelChannelsRunsOn": {
@@ -1125,10 +1112,8 @@
   },
   "modelChannelsLoadFailed": "读不到模型渠道",
   "modelChannelsUnsupported": "这台主机还不支持模型渠道，先更新它",
-  "modelChannelAddresses": "地址",
-  "modelChannelOfficial": "官方地址",
   "modelChannelGeminiUrlHint": "留空用 Google 官方地址",
-  "modelChannelKeyKeep": "留空保持现在的 Key（{tail}）；填新的会同步给正在用它的 Agent",
+  "modelChannelKeyKeep": "留空保持现在的 Key（{tail}），换了会同步给正在用它的 Agent",
   "@modelChannelKeyKeep": {
     "placeholders": {
       "tail": {
@@ -1136,25 +1121,15 @@
       }
     }
   },
-  "modelChannelUsers": "给谁用",
   "modelChannelNoUsers": "按现在填的，还没有 Agent 能用这条渠道",
   "modelChannelSwitches": "打开后，它的新对话改走这条渠道",
-  "modelChannelDshNote": "DSH 自己保管 Key：要打开，先在上面再填一次这个 Key",
+  "modelChannelDshNote": "DSH 自己保管 Key，打开前要在上面再填一次",
   "modelChannelDshNeedsKey": "给 DSH 用需要再填一次这个 Key",
   "modelChannelGiveFailed": "渠道已保存，但没能交给 {names}",
   "@modelChannelGiveFailed": {
     "placeholders": {
       "names": {
         "type": "String"
-      }
-    }
-  },
-  "modelChannelModelsWait": "填好地址和 Key 后自动获取",
-  "modelChannelModelsFound": "找到 {count} 个模型，点「选择」挑要用的",
-  "@modelChannelModelsFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -1168,7 +1143,7 @@
     }
   },
   "modelChannelModelsDefaultHint": "亮着的是默认模型，点别的可以换",
-  "modelChannelModelsManual": "没能自动获取（{reason}），可以手动填模型名，多个用逗号隔开",
+  "modelChannelModelsManual": "没能获取模型（{reason}），请手动填写，多个用逗号隔开",
   "@modelChannelModelsManual": {
     "placeholders": {
       "reason": {
@@ -1176,15 +1151,14 @@
       }
     }
   },
-  "modelChannelModelsPick": "选一下要用的模型",
   "modelChannelRemove": "删除渠道",
-  "modelChannelRemoveBody": "会从正在用它的 Agent 那里一并拿走，它们回到账号登录。",
+  "modelChannelRemoveBody": "正在用它的 Agent 会改回账号登录。",
   "agentSettingsChannels": "模型渠道",
-  "agentOpenGone": "这个会话在主机上已经不在了，开个新对话吧",
-  "agentSessionEnded": "这个会话在主机上停了，再发消息会接着它继续",
-  "agentOpeningSession": "正在打开会话",
+  "agentOpenGone": "这个对话在主机上已经不在了，开个新对话吧",
+  "agentSessionEnded": "这个对话在主机上停了，再发消息会接着它继续",
+  "agentOpeningSession": "正在打开对话",
   "agentAsleep": "已休眠",
-  "agentWake": "唤醒会话",
+  "agentWake": "唤醒对话",
   "agentWaking": "正在唤醒",
   "agentLoginTitle": "登录 {name}",
   "@agentLoginTitle": {
@@ -1229,8 +1203,8 @@
   "agentScanSourceEnv": "环境变量",
   "agentScanSourceNative": "官方安装",
   "agentScanOffPathTag": "不在 PATH 中",
-  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。DSH Go 可以直接调用它。",
-  "agentScanNeedsComponentHint": "已检测到本机 {name} CLI，补装运行组件后即可在 DSH Go 中使用。",
+  "agentScanOffPathHint": "不在终端 PATH 里，但 DSH Go 可以直接用",
+  "agentScanNeedsComponentHint": "装上运行组件就能用 {name}",
   "@agentScanNeedsComponentHint": {
     "placeholders": {
       "name": {
@@ -1239,20 +1213,20 @@
     }
   },
   "agentScanInstallComponent": "安装运行组件",
-  "agentScanBrokenFallback": "找到了程序，但检查版本或启动时出错。可以重试扫描，或在下方指定正确的可执行路径。",
+  "agentScanBrokenFallback": "找到了程序，但没能运行。重新扫描，或在下方指定路径",
   "agentScanCustomPath": "自定义 CLI 路径",
   "agentScanAutoDetect": "自动检测",
-  "agentScanCustomPathHint": "填入可执行文件的完整路径，留空将恢复自动检测。",
+  "agentScanCustomPathHint": "留空就自动检测",
   "agentScanBrowseFile": "选择文件",
   "agentScanSaveAndCheck": "保存并检测",
   "agentScanResetAuto": "恢复自动检测",
   "agentScanPathSaved": "已更新 CLI 路径",
   "agentScanPathReset": "已恢复自动检测",
   "agentScanManualConfig": "手动配置引擎路径",
-  "agentScanManualConfigHint": "为 Claude、Codex 等指定主机上的可执行文件路径",
+  "agentScanManualConfigHint": "自动检测不到时，指定程序路径",
   "agentWslTitle": "WSL 环境",
   "agentWslScanToggle": "扫描 WSL 中的 CLI",
-  "agentWslNoAutoWake": "仅扫描正在运行的发行版；休眠中的发行版显示上次快照，不会自动唤醒。",
+  "agentWslNoAutoWake": "只扫描运行中的发行版，休眠的显示上次结果",
   "agentWslRunning": "运行中",
   "agentWslAsleep": "休眠中 · 快照",
   "agentWslNoClis": "未发现 Agent CLI",
@@ -1268,11 +1242,11 @@
   },
   "agentStartupTitle": "默认启动项",
   "agentStartupSubtitle": "打开应用时直接进入的引擎",
-  "agentStartupNote": "按主机单独保存；临时切换聊天或打开历史会话不会覆盖此设置。",
+  "agentStartupNote": "每台主机单独保存",
   "agentStartupLastUsed": "跟随上次",
   "agentStartupLastUsedSubtitle": "启动时回到上次使用的引擎",
   "agentStartupUnavailable": "当前未检测到，可保留或重新选择",
-  "agentOpenCwdMissing": "主机上的工作目录不存在或无法访问。请恢复目录后重试。",
+  "agentOpenCwdMissing": "主机上的工作目录打不开，恢复后再试",
   "agentRemoveNpm": "卸载 {name} 的 npm 组件",
   "@agentRemoveNpm": {
     "placeholders": {
@@ -1281,7 +1255,7 @@
       }
     }
   },
-  "agentRemoveNpmConfirm": "只卸载 DSH Go 在这台主机上安装的全局 npm 包。其他应用和设备也会失去这些命令。独立安装的组件、登录信息和历史会话都会保留。",
+  "agentRemoveNpmConfirm": "DSH Go 装的全局 npm 包会删除，其他应用和设备也用不了这些命令。登录信息和历史对话会保留。",
   "agentSendSteer": "插话中",
   "agentQueued": "排队中",
   "agentCompactedTokens": "已压缩：{before} → {after} tokens",
@@ -1370,7 +1344,7 @@
   "agentSlashContextLabel": "上下文",
   "agentSlashContextHint": "看看上下文用了多少",
   "agentHandoffTitle": "换个 Agent 接着做",
-  "agentHandoffIntro": "选一个接手的 Agent。会先给你看要带过去的内容，你确认后才发出去。",
+  "agentHandoffIntro": "先看要带过去的内容，确认后才发送",
   "agentHandoffNone": "这台主机上还没有别的可用 Agent。",
   "agentHandoffTo": "交给 {name}",
   "@agentHandoffTo": {
@@ -1380,7 +1354,7 @@
       }
     }
   },
-  "agentHandoffPreview": "会作为第一条消息放进新对话的输入框，你可以改完再发。",
+  "agentHandoffPreview": "会放进新对话的输入框，改好再发",
   "agentHandoffStart": "在 {name} 里开始",
   "@agentHandoffStart": {
     "placeholders": {
@@ -1390,7 +1364,7 @@
     }
   },
   "agentHandoffBack": "换一个",
-  "agentHandoffFailed": "没取到这次会话的记录，稍后再试。",
+  "agentHandoffFailed": "没取到这次对话的记录，稍后再试。",
   "agentHandoffLead": "我们之前在 {source} 里做到一半，请接着做。下面是那边会话里原样记下的内容：",
   "@agentHandoffLead": {
     "placeholders": {
@@ -1416,8 +1390,8 @@
   "agentHandoffAsk": "先看看现在的状态，再告诉我你打算怎么继续。",
   "agentAlreadyAllowed": "已经在另一台设备上允许了",
   "agentAlreadyRefused": "已经在另一台设备上拒绝了",
-  "agentForkSession": "分叉会话",
-  "agentForkCreated": "已创建分叉，可在历史会话中查看。",
+  "agentForkSession": "分叉对话",
+  "agentForkCreated": "已创建分叉，可在历史对话中查看。",
   "agentControlModel": "模型",
   "agentControlMode": "权限模式",
   "agentControlModeSemantics": "权限模式：{mode}",
@@ -1439,9 +1413,9 @@
   "agentControlModeFullAccess": "不受沙箱限制，也不再请求同意，请谨慎使用",
   "agentControlModeCodexPlan": "先调研和规划，沿用当前的权限",
   "agentControlModeCustom": "沿用配置文件里的沙箱和审批设置",
-  "agentControlModeCodexPhone": "手机无沙箱，运行命令仍会询问；免确认请选「完全访问」",
+  "agentControlModeCodexPhone": "手机上没有沙箱，运行命令前会问你",
   "agentControlModeAsleepHint": "当前对话休眠中，切换仅在本对话唤醒后生效",
-  "agentControlModeSyntheticNote": "当前由主机自动放行工具权限，提问与方案确认仍会由你决定。",
+  "agentControlModeSyntheticNote": "主机会自动放行工具，提问和方案仍由你决定",
   "agentControlModeResetBypass": "关闭全部放行",
   "agentControlCompact": "压缩上下文",
   "agentControlCompactHint": "把之前的对话总结成摘要，腾出空间",
@@ -1512,7 +1486,7 @@
       }
     }
   },
-  "agentControlCost": "本会话花费",
+  "agentControlCost": "本对话花费",
   "agentControlAccount": "账号",
   "agentControlAccountLoading": "正在读取账号信息…",
   "agentControlAccountUnavailable": "读不到账号信息",
@@ -1589,12 +1563,12 @@
   },
   "agentModelDefault": "默认模型",
   "agentModelsRefresh": "刷新可用模型",
-  "agentModelsRefreshed": "已读取当前会话提供的模型列表",
+  "agentModelsRefreshed": "已读取当前对话提供的模型列表",
   "agentModelsRefreshFailed": "未能刷新模型，已保留原列表",
-  "agentModelsRefreshEmpty": "当前会话没有返回可选模型",
-  "agentModelStartEmpty": "启动空会话并读取模型",
-  "agentModelStartHint": "发消息前就能选择主机提供的模型和思考深度。启动会话不会发送草稿或附件。",
-  "agentModelLater": "开一次对话后，这里会列出 {name} 能用的模型和思考深度。在那之前，新对话用它自己的默认设置。",
+  "agentModelsRefreshEmpty": "当前对话没有返回可选模型",
+  "agentModelStartEmpty": "启动空对话并读取模型",
+  "agentModelStartHint": "先启动对话才能选模型，草稿不会发出去",
+  "agentModelLater": "和 {name} 开一次对话后，就能在这里选模型和思考深度",
   "@agentModelLater": {
     "placeholders": {
       "name": {
@@ -1602,7 +1576,7 @@
       }
     }
   },
-  "agentModelOwn": "{name} 没有给出可选的模型，用的是它自己的设置。",
+  "agentModelOwn": "{name} 没有可选模型，用它自己的设置",
   "@agentModelOwn": {
     "placeholders": {
       "name": {
@@ -1610,9 +1584,9 @@
       }
     }
   },
-  "agentPiChannelModels": "Pi 目前只列出了 DSH Go 渠道模型。若要使用 Pi 原生模型，请检查主机上 Pi 的登录状态和 API 密钥配置。",
-  "agentDshAcpModels": "此会话使用主机上的 DSH acp 配置方案。网页模型设置通常只修改 web 配置方案，两边可用的模型可能不同。",
-  "agentAgyGatewayModels": "可选模型和思考档位由 Antigravity 的 ACP 服务提供。切换网关不会自动添加渠道模型。若缺少模型，请检查主机上的 ACP 网关配置，再重新打开会话。",
+  "agentPiChannelModels": "这里只有 DSH Go 渠道的模型。要用 Pi 自己的，请在主机上检查 Pi 的登录和 API Key",
+  "agentDshAcpModels": "这里用主机的 DSH acp 配置，模型可能和网页版不同",
+  "agentAgyGatewayModels": "模型由 Antigravity 提供。缺少时，检查主机上的 ACP 网关配置，再重开对话",
   "agentImagesUnsupported": "{name} 这个对话收不了图片",
   "@agentImagesUnsupported": {
     "placeholders": {
@@ -1623,9 +1597,9 @@
   },
   "agentImagesTooLarge": "图片太多太大，一次发不过去，少放几张再发",
   "agentGatewayFallback": "未匹配时使用的网关模型",
-  "agentPiNoLevels": "Pi 没有返回这个渠道模型的思考档位。可在主机的 Pi models.json 中检查模型的推理设置。",
+  "agentPiNoLevels": "Pi 没给出这个模型的思考深度，可在主机的 models.json 里设置",
   "agentCustomTitle": "自定义 Agent",
-  "agentCustomIntro": "任何支持 ACP 的命令行 agent 都能加进来，在这台主机上运行。",
+  "agentCustomIntro": "添加支持 ACP 的命令行 Agent，在这台主机上运行。",
   "agentCustomEmpty": "还没有自定义 Agent",
   "agentCustomAdd": "添加 Agent",
   "agentCustomAdding": "正在添加…",
@@ -1633,7 +1607,7 @@
   "agentCustomPresets": "常用",
   "agentCustomCommand": "命令",
   "agentCustomHostMcp": "使用主机 MCP 服务",
-  "agentCustomHostMcpHint": "主机可为这个 Agent 提供协作等工具。如果命令只支持 ACP，请关闭此项。",
+  "agentCustomHostMcpHint": "提供协作等工具，只支持 ACP 的命令请关闭",
   "agentCustomHostMcpOff": "已关闭主机 MCP 服务",
   "agentCustomCommandHelper": "在主机上运行，要先在主机上装好它。",
   "agentCustomRuns": "将运行",
@@ -1646,7 +1620,7 @@
       }
     }
   },
-  "agentCustomRemoveBody": "只是从这台主机的 Agent 列表里拿掉，不会卸载程序。",
+  "agentCustomRemoveBody": "只从列表移除，程序还在主机上。",
   "agentCustomRemoveFailed": "没能删除：{detail}",
   "@agentCustomRemoveFailed": {
     "placeholders": {
@@ -1657,7 +1631,7 @@
   },
   "agentCustomEntryHint": "加一个支持 ACP 的命令行 agent",
   "agentHostUse": "在这台电脑上运行 Agent",
-  "agentHostUseHint": "Claude、Codex 等直接在电脑上工作，手机断开也会接着做",
+  "agentHostUseHint": "手机断开也会接着做",
   "agentHostTitle": "电脑上的 Agent 服务",
   "agentHostInstalling": "正在安装到电脑…",
   "agentHostStarting": "正在启动…",
@@ -1688,10 +1662,10 @@
   "agentHostAutoUpdateHint": "跟随 DSH Go，Agent 空闲时换上新版",
   "agentHostRemove": "从电脑上移除",
   "agentHostRemoveTitle": "从电脑上移除 Agent 服务？",
-  "agentHostRemoveBody": "正在运行的 Agent 会停止，程序和自动启动会删掉。对话记录、渠道和设置留在电脑上。",
+  "agentHostRemoveBody": "正在运行的 Agent 会停止，程序会删除。对话、渠道和设置会保留。",
   "agentHostRemoveAction": "移除",
   "agentHostStopTitle": "停止电脑上的 Agent？",
-  "agentHostStopBody": "有 Agent 还在工作，停止后这一轮不会做完。对话记录会留着。",
+  "agentHostStopBody": "正在进行的这一轮不会做完，对话记录会保留。",
   "agentHostStopAction": "停止",
   "agentHostNoNode": "电脑上没找到 Node.js，装好 22 或更新的版本再试",
   "agentHostOldNode": "电脑上的 Node.js 是 {version}，需要 22 或更新的版本",
@@ -1712,7 +1686,7 @@
       }
     }
   },
-  "agentInventoryAcpNote": "仅列出 DSH Go 提供的 MCP 服务，连接状态未知。尚未读取命令行工具自身的 MCP、技能、子代理和指令配置。",
+  "agentInventoryAcpNote": "这里只列出 DSH Go 提供的 MCP 服务，看不到连接状态",
   "agentInventoryUnread": "未读取",
   "agentMcpSupplied": "已提供",
   "agentInventoryGroup": "扩展与指令",
@@ -1817,7 +1791,7 @@
   "agentSettingsDefaults": "新对话默认值",
   "agentSettingsDefaultsUnknown": "模型、思考深度和权限模式",
   "agentSettingsDefaultsLater": "开一次对话后可选",
-  "agentSettingsDefaultsHint": "只对之后新开的对话生效；「默认」就是用 {name} 自己的设置。",
+  "agentSettingsDefaultsHint": "只影响新对话，「默认」用 {name} 自己的设置",
   "@agentSettingsDefaultsHint": {
     "placeholders": {
       "name": {
@@ -1837,9 +1811,9 @@
   "agentSettingsUpdateHint": "这个版本太旧，更新到 DSH Go 适配的版本",
   "agentSettingsUpdating": "正在更新…",
   "agentSettingsInstall": "安装",
-  "agentCodexPackageMissing": "Codex 缺少当前平台的程序包。请检查 npm 源是否提供这个包，再到 Agent 设置里重新探测，或在「自定义 CLI 路径」中指定可用的 Codex。",
+  "agentCodexPackageMissing": "Codex 缺少这个平台的程序包。检查 npm 源后重新扫描，或指定可用的 Codex 路径",
   "agentCodexReinstall": "重新安装 Codex",
-  "agentCodexReinstallConfirm": "将在本机用 npm 全局安装 @openai/codex@{version}，替换现有的全局版本。如果 npm 源缺少平台包，安装后仍可能无法启动。",
+  "agentCodexReinstallConfirm": "npm 会全局安装 @openai/codex@{version}，替换现有版本。",
   "@agentCodexReinstallConfirm": {
     "placeholders": {
       "version": {
@@ -1872,7 +1846,7 @@
   "agentSignInSwitchAccount": "换个账号",
   "agentSignInSwitchCodex": "先退出现在的账号，再用浏览器登录新的",
   "agentSignInSwitchTitle": "换个账号？",
-  "agentSignInSwitchBody": "{name} 会先退出现在的账号；新账号没登录完之前，主机上它就没有账号可用。",
+  "agentSignInSwitchBody": "{name} 会先退出现在的账号，登录新账号前暂时不能用。",
   "@agentSignInSwitchBody": {
     "placeholders": {
       "name": {
@@ -1884,7 +1858,7 @@
   "agentSignInSwitchOnHost": "在主机的终端里运行这条命令，登录另一个账号。",
   "agentSignInTerminal": "在主机的终端登录",
   "agentSignInTerminalOnce": "登录一次，之后的对话都能用",
-  "agentSignInTerminalHint": "{name} 只能在主机上登录：在主机的终端里运行这条命令，按提示登录后再开始对话。",
+  "agentSignInTerminalHint": "在主机的终端里运行这条命令，登录 {name} 后再开始对话",
   "@agentSignInTerminalHint": {
     "placeholders": {
       "name": {
@@ -1934,7 +1908,7 @@
   },
   "agentsInUse": "使用中",
   "agentsUse": "用它聊天",
-  "agentsNote": "编程 Agent 在这台主机上运行，各用自己的账号或 API Key。",
+  "agentsNote": "Agent 在这台主机上运行，各用自己的账号或 API Key",
   "agentsManage": "管理 Agent",
   "agentsManageHint": "安装、登录、API Key 和默认设置",
   "agentsInstallHint": "把 {name} 装到这台主机上",
@@ -1957,16 +1931,16 @@
   "agentControlModeAgyDefault": "改文件直接做，跑命令前先问你",
   "agentControlModeAgyAuto": "大多数操作直接做，不可逆的仍会问你",
   "agentSettingsDefaultsUnknownModels": "模型和思考深度",
-  "agentsAfterInstall": "装好以后，在这里登录、配置 API Key，并设置新对话用的模型和权限。",
+  "agentsAfterInstall": "装好后，在这里登录并选择模型和权限",
   "agentsPick": "选择 Agent",
   "agentLiveTitle": "正在运行",
   "agentLiveWaiting": "等你确认",
   "agentLiveIdle": "空闲",
   "agentLiveEnd": "结束",
   "agentLiveEndAll": "全部结束",
-  "agentLiveEndSession": "结束会话",
-  "agentLiveEndTitle": "结束这个会话？",
-  "agentLiveEndAllTitle": "{count, plural, other{结束这 {count} 个会话？}}",
+  "agentLiveEndSession": "结束对话",
+  "agentLiveEndTitle": "结束这个对话？",
+  "agentLiveEndAllTitle": "{count, plural, other{结束这 {count} 个对话？}}",
   "@agentLiveEndAllTitle": {
     "placeholders": {
       "count": {
@@ -1974,7 +1948,7 @@
       }
     }
   },
-  "agentLiveEndBody": "它还在工作，结束后这一轮不会做完。对话记录会留着，之后发消息可以接着聊。",
+  "agentLiveEndBody": "正在进行的这一轮不会做完，对话记录会保留。",
   "agentLiveEndFailed": "没能结束：{detail}",
   "@agentLiveEndFailed": {
     "placeholders": {
@@ -1983,7 +1957,7 @@
       }
     }
   },
-  "agentLiveNote": "Agent 只在对话用到时启动，空闲一阵后自动结束。结束后记录还在，发消息会接着它继续。",
+  "agentLiveNote": "空闲一阵会自动结束，发消息就能接着聊",
   "terminalOpenFailed": "现在打不开终端",
   "terminalRunThere": "在终端运行",
   "terminalCommandHint": "在这个对话的文件夹里打开终端",
@@ -2010,7 +1984,7 @@
     }
   },
   "agentLimitsMax": "最多同时运行",
-  "agentLimitsNote": "只有空闲、而且没有打开着的会话才会被结束；正在工作或等你确认的不会。",
+  "agentLimitsNote": "正在工作、等你确认或打开着的对话不会被结束",
   "agentLimitsFailed": "没能改：{detail}",
   "@agentLimitsFailed": {
     "placeholders": {
@@ -2019,13 +1993,22 @@
       }
     }
   },
-  "agentCodexServerCrash": "Codex 服务进程崩溃了（SIGSEGV / 139）。请在主机上核对 CLI 版本和启动环境，反馈时附上崩溃时间。",
-  "agentRemoveComponent": "卸载组件",
+  "agentCodexServerCrash": "Codex 服务崩溃了（SIGSEGV / 139），请检查主机上的 CLI 版本和启动环境",
+  "agentRemoveComponent": "卸载",
   "agentRemoveSdk": "卸载 Claude SDK",
-  "agentRemoveSdkConfirm": "只移除这台主机上由 DSH Go 安装的 Claude SDK 和随附程序。独立安装的 CLI、登录信息、渠道和历史会话都会保留。之后可以重新安装。",
-  "agentComponentBusy": "组件正在使用中。请先关闭相关会话，等登录或安装结束后再试。",
+  "agentRemoveSdkConfirm": "DSH Go 安装的 Claude SDK 会删除。登录信息和历史对话会保留，之后可以重装。",
+  "agentComponentBusy": "组件正在使用，先结束相关对话再试",
   "agentRemoveAgy": "卸载 Antigravity CLI",
-  "agentRemoveAgyConfirm": "只移除 DSH Go 下载到这台主机的 agy 程序。保留登录信息和历史对话。其他设备也要等重新安装后才能再用它。",
+  "agentRemoveAgyConfirm": "DSH Go 下载的 agy 会删除，其他设备也用不了。登录信息和历史对话会保留。",
+  "agentCodexReinstallTitle": "重新安装 Codex？",
+  "agentRemoveTitle": "卸载 {name}？",
+  "@agentRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "agentSlashGroupApp": "App",
   "agentSlashModelHint": "换模型和思考深度",
   "agentSlashDetailsLabel": "详情",
@@ -2077,7 +2060,7 @@
   "agentIntroAgy": "Google 的编程 Agent",
   "agentIntroPi": "轻量的开源编程 Agent",
   "agentTipDetails": "点顶部的标题，看进度、子代理和改动",
-  "agentTipHistory": "之前的会话在侧栏里，点一下就能接着做",
+  "agentTipHistory": "之前的对话在侧栏里，点一下就能接着做",
   "agentSuggestExplain": "讲讲这个项目",
   "agentSuggestExplainHint": "结构、入口和运行",
   "agentSuggestExplainPrompt": "读一下当前目录里的项目，讲讲它是做什么的、代码怎么组织、入口在哪，以及怎么在本地跑起来。",
@@ -2101,8 +2084,8 @@
   "backgroundProtectionLocation": "后台定位保护",
   "backgroundProtectionUpdateFailed": "后台保护更新失败，请查看状态后重试。",
   "remoteBackgroundProtectionTitle": "远程连接保活",
-  "remoteBackgroundAudioHint": "切后台时播静音保活，略增耗电；系统仍可能暂停连接。",
-  "remoteBackgroundLocationHint": "仅用粗略定位保活，需后台授权，略增耗电；不存也不发坐标。",
+  "remoteBackgroundAudioHint": "后台播放静音音频保持连接，略增耗电",
+  "remoteBackgroundLocationHint": "用粗略定位保持连接，略增耗电。坐标不保存、不发送",
   "remoteBackgroundLocationPermission": "请先给后台位置权限再开启。",
   "botsFolderGone": "这个文件夹已经不在了",
   "botsFolderReadFailed": "没能读取这个文件夹",
@@ -2118,12 +2101,11 @@
   "botsWorkingFolder": "工作目录",
   "botsFolderTeamDefault": "团队工作区",
   "botsFolderRoomDefault": "每位 Bot 各自的目录",
-  "botsFolderHint": "目录位于已连接的主机。",
   "botsFolderCurrent": "当前目录",
   "botsFolderUnavailable": "连接或目录已变化，请重新打开。",
   "botsFolderNoChoices": "主机上暂无其他目录。",
   "botsFolderConfirm": "使用此工作目录？",
-  "botsFolderRefused": "主机拒绝了此目录：它可能已不存在、无法访问或受保护。请另选目录或重试。",
+  "botsFolderRefused": "用不了这个目录，换一个试试。",
   "botsChildCount": "{count} 个下级",
   "@botsChildCount": {
     "placeholders": {
@@ -2538,7 +2520,7 @@
       }
     }
   },
-  "botsDuplicateBody": "新 Bot 沿用职责、指令和模型设置，对话与个人记忆从头开始，名称由主机分配。模型可用时，它会先发送一句问候。",
+  "botsDuplicateBody": "沿用职责、指令和模型，对话和记忆从头开始。它会先发一句问候。",
   "botsChooseModelStart": "选一个模型开始",
   "botsNoChats": "还没有对话",
   "botsUnreadCount": "{count} 条未读",
@@ -2947,7 +2929,7 @@
   },
   "botsEffortXhigh": "超高",
   "botsRelayLimit": "Bot 互叫上限",
-  "botsRelayLimitHint": "从你最近一次发言起，Bot 之间互叫达到此次数后暂停。填写 1–200 的整数，留空使用默认值。",
+  "botsRelayLimitHint": "互叫到这个次数就暂停，你发言后重新计数。",
   "botsRelayLimitDefault": "默认：{count}",
   "@botsRelayLimitDefault": {
     "placeholders": {
@@ -2962,9 +2944,9 @@
   "botsMobileUnsupportedTitle": "DS Bot 暂不支持手机端",
   "botsMobileApiRequired": "可先在网页版中使用",
   "botsMobileApiMissing": "手机端暂不支持，可先在网页版中使用",
-  "botsCreationConnectionChanged": "连接已变化，请重新打开创建页面后再操作。",
+  "botsCreationConnectionChanged": "连接变了，重新打开这个页面。",
   "botsTeamModeOff": "这个对话没开团队模式",
-  "botsTeamModeHint": "开启后，主智能体可以招募队友分工，大家共用一块任务板。",
+  "botsTeamModeHint": "主智能体可以招募队友，共用一块任务板",
   "botsTeamModeKept": "之前的队友和任务都还在。",
   "botsTeamModeOn": "开启团队模式",
   "botsTeamModeTurnOff": "关闭团队模式",
@@ -2975,7 +2957,7 @@
   "botsTeamModeDetail": "让多个智能体通过共享任务板协作，可能增加 Token 用量。此开关也会更新新对话的默认设置。",
   "botsTeamModeDisableWarning": "关闭后，当前对话将停用共享任务工具和团队协调指令。已有队友和任务会保留，但可能降低缓存复用率并增加后续 Token 用量。",
   "botsTeamModeDefaultFailed": "当前对话已切换，无法确认新对话的默认设置是否已保存。",
-  "botsBatchTooLarge": "附件合计超过主机上限 {size}，已跳过多出的附件。",
+  "botsBatchTooLarge": "附件超过上限 {size}，多出的没有加上。",
   "@botsBatchTooLarge": {
     "placeholders": {
       "size": {
@@ -2983,6 +2965,7 @@
       }
     }
   },
+  "botsFolderUse": "使用",
   "brandXiaomi": "小米 / Redmi",
   "brandHuawei": "华为",
   "brandHonor": "荣耀",
@@ -3100,7 +3083,7 @@
   "chatUnsent": "未发送",
   "chatFailedSubmission": "未送达 · 已保留",
   "chatEditFailedSubmission": "编辑后重发",
-  "chatErrReasoningEffortUnsupported": "当前模型不支持此推理档位，请调整档位或换模型",
+  "chatErrReasoningEffortUnsupported": "当前模型不支持这个思考深度，请换一档或换模型",
   "chatSteerNextStep": "插话 · 下一步生效",
   "chatQueuedAfterTurn": "排队中 · 本轮结束后发送",
   "chatSteering": "插话中",
@@ -3114,7 +3097,7 @@
   "chatReadOriginalImageFailed": "读取原图失败，请重试",
   "chatRegenerateFailed": "重新回答失败",
   "chatRegeneratedInNewChat": "正在重新回答",
-  "chatRegenerateQueueUnknown": "没能确认新对话里有没有带过来的排队消息，问题已放回输入框，确认后再发",
+  "chatRegenerateQueueUnknown": "新对话里可能带有排队消息，问题已放回输入框",
   "chatOpenedInNewChatReattach": "发送后保留为新版本，附件需重新添加",
   "chatOpenedInNewChat": "正在编辑，发送后保留为新版本",
   "chatForkQueuedLeft": "{message}（{left} 条排队消息未能带走）",
@@ -3649,7 +3632,7 @@
   "chatEditAndResend": "编辑后重发",
   "chatRegenerateHint": "保留原回答，在同一对话里切换版本",
   "chatBranchHint": "在新对话中继续，原对话不变",
-  "chatEditResendHint": "在输入框修改，重发后可切换版本；附件需重新添加",
+  "chatEditResendHint": "重发后可切换版本，附件要重新添加",
   "chatSaveToPhotos": "保存到相册",
   "chatCopyAll": "全部复制",
   "chatRequestRetrying": "请求失败，正在重试",
@@ -3972,10 +3955,10 @@
   "chatTimelineResume": "继续",
   "chatTimelinePausePlan": "暂停整个计划",
   "chatTimelineResumePlan": "继续整个计划",
-  "chatTimelinePauseHint": "DSH 会在安全的节点停下，已做的进度都保留",
+  "chatTimelinePauseHint": "在安全的节点停下，进度保留",
   "chatTimelineResumeHint": "DSH 会从停下的地方接着做",
   "chatTimelineDiscuss": "留言",
-  "chatTimelineDiscussHint": "留言存进时间线，DSH 会在安全的节点看并回复",
+  "chatTimelineDiscussHint": "DSH 会在安全的节点回复",
   "chatTimelinePriority": "优先级",
   "chatTimelinePriorityNone": "无",
   "chatTimelineActions": "更多操作",
@@ -3992,7 +3975,7 @@
   "chatTimelineYou": "你",
   "chatTimelineAsked": "已告诉 DSH，它会在安全的节点处理",
   "chatTimelineNoted": "留言已发给 DSH",
-  "chatTimelineSavedOnly": "已存进时间线，但没能告诉 DSH，稍后可以再说一次",
+  "chatTimelineSavedOnly": "已保存，但没能告诉 DSH，稍后再试",
   "chatTimelineUnavailable": "这台主机不能在手机上改时间线",
   "chatTimelineEditFailed": "没改成，请重试",
   "chatTimelineReceiptWaiting": "等 DSH 处理",
@@ -4161,14 +4144,14 @@
   "chatErrModelDisconnected": "与模型服务的连接中断了",
   "chatErrModelCertificate": "无法验证模型服务的证书，请检查域名和主机时间",
   "chatErrRequestTooLarge": "请求太大，请缩短内容或减少附件后重试",
-  "chatErrInvalidMessages": "服务商拒绝了消息格式。可换模型，或用新对话检查是否与历史消息有关",
-  "chatErrTooManyTools": "工具数量超过了渠道上限。可将 MCP 工具改为「用到时再加载」，或停用闲置工具",
+  "chatErrInvalidMessages": "服务商拒绝了消息格式，请换模型或新建对话",
+  "chatErrTooManyTools": "工具数量超过渠道上限。请停用一些，或把 MCP 工具设为「用到时再加载」",
   "chatDiscardSubmission": "丢弃",
   "chatDiscardSubmissionTitle": "丢弃这条未送达的消息？",
-  "chatDiscardSubmissionBody": "只会移除本机保留的副本，不会撤回主机已收到的消息。",
+  "chatDiscardSubmissionBody": "只删本机的副本，主机已收到的消息不受影响。",
   "chatPreviousPrompt": "跳到上一条提问",
   "chatFoldLongMessages": "长消息折叠",
-  "chatFoldLongMessagesHint": "折叠较长的提问和已完成的回答，点按可展开全文。",
+  "chatFoldLongMessagesHint": "先折叠，点按展开全文",
   "chatQuestionContinued": "仍可补答",
   "chatQuestionNoLongerPending": "这个问题已结束",
   "agentRunningHintQueue": "生成中 · 发送后排队",
@@ -4176,11 +4159,11 @@
   "chatBranchBeforePromptHint": "新对话只保留此前的记录，原对话不变",
   "chatPasteImage": "粘贴图片",
   "chatBranchCurrent": "带当前上下文另开对话",
-  "chatBranchCurrentHint": "只复制已保存的记录，不含正在输出的文字。新对话会出现在列表里，原对话继续运行。",
-  "chatBranchQueueCheck": "已另开对话，发送前请检查是否带入了排队消息",
+  "chatBranchCurrentHint": "不含正在输出的文字，原对话继续运行",
+  "chatBranchQueueCheck": "已另开对话，发送前看看有没有排队消息",
   "chatApplyPatch": "应用补丁",
   "chatShowMessageTimes": "始终显示消息时间",
-  "chatShowMessageTimesHint": "在提问和已完成的回答下方显示时间。关闭时点按消息即可查看。",
+  "chatShowMessageTimesHint": "关闭后，点按消息也能查看",
   "agentWakeForImages": "唤醒会话查看图片",
   "chatResumeQueue": "继续发送队列",
   "chatQuestionRejectCountdown": "{seconds} 秒后自动拒绝",
@@ -4316,7 +4299,7 @@
   "companionToolBadgeResetSession": "重开会话",
   "companionToolBadgeDefault": "恢复默认",
   "computerThisComputer": "这台电脑",
-  "computerErrUnknown": "{name} 已经不认识这台设备了，可能在电脑上被移除过。请重新扫码配对。",
+  "computerErrUnknown": "{name} 不认识这台设备了，请重新扫码配对",
   "@computerErrUnknown": {
     "placeholders": {
       "name": {
@@ -4324,7 +4307,7 @@
       }
     }
   },
-  "computerErrVersion": "{name} 的版本和这个 App 不兼容，请把两边都更新到最新。",
+  "computerErrVersion": "和 {name} 的版本不兼容，请把两边都更新",
   "@computerErrVersion": {
     "placeholders": {
       "name": {
@@ -4332,7 +4315,7 @@
       }
     }
   },
-  "computerErrUnreachable": "连不上 {name}。请确认它开着，并且和这台设备在同一个网络里。",
+  "computerErrUnreachable": "连不上 {name}，确认它开着并在同一个网络",
   "@computerErrUnreachable": {
     "placeholders": {
       "name": {
@@ -4340,8 +4323,8 @@
       }
     }
   },
-  "computerNoDshTitle": "这台电脑上没有 DSH。其他 Agent 和蜂巢照常可用，对话、文件这些要 DSH。",
-  "computerDshIdleTitle": "DSH 还没启动。其他 Agent 和蜂巢照常可用，对话和文件要先启动它。",
+  "computerNoDshTitle": "这台电脑上没有 DSH",
+  "computerDshIdleTitle": "DSH 还没启动",
   "computerNoChatsYet": "启动 DSH 后，对话会列在这里",
   "computerStartDsh": "启动 DSH",
   "computerInstallDsh": "安装 DSH",
@@ -4354,15 +4337,15 @@
     }
   },
   "computerSectionTitle": "电脑",
-  "computerSectionFooter": "装有 DSH Go 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。",
+  "computerSectionFooter": "扫电脑上 DSH Go 的配对码，不用账号",
   "computerPairEntry": "扫一扫连接电脑",
-  "computerPairSubtitle": "扫描电脑上 DSH Go 显示的二维码，或粘贴它的配对链接",
+  "computerPairSubtitle": "扫电脑上的二维码，或粘贴配对链接",
   "computerPairAddress": "地址",
-  "computerPairHint": "只配对你自己的电脑：这条链接让这台设备获得它的全部 Agent。",
+  "computerPairHint": "只配对自己的电脑，配对后能用它的全部 Agent",
   "computerPairErrNotLink": "这不是电脑的配对链接。",
-  "computerPairErrExpired": "配对码过期或已经用过了。请在电脑上重新生成一个。",
-  "computerPairErrUnreachable": "连不上这台电脑。请确认它开着，并且和这台设备在同一个网络里。",
-  "computerPairErrRefused": "这台电脑拒绝了配对（版本不兼容或不认识这个码）。",
+  "computerPairErrExpired": "配对码已失效，请在电脑上换一个",
+  "computerPairErrUnreachable": "连不上这台电脑，确认它开着并在同一个网络",
+  "computerPairErrRefused": "电脑拒绝了配对，更新两边版本后重新扫码",
   "computerRemoveTitle": "移除 {name}？",
   "@computerRemoveTitle": {
     "placeholders": {
@@ -4371,10 +4354,10 @@
       }
     }
   },
-  "computerRemoveBody": "移除后这台设备不再连它；要再连需要重新配对。电脑那边的记录不会自动删除。",
+  "computerRemoveBody": "再连要重新配对，电脑上的记录需在电脑上移除。",
   "computerRemove": "移除",
   "computerRename": "名称",
-  "computerScanConnectSubtitle": "支持桌面版配对码与 DSH Remote 二维码，自动识别",
+  "computerScanConnectSubtitle": "桌面版和 DSH Remote 的二维码都能扫",
   "computerErrRelayAuth": "{name} 的中继访问令牌无效或未提供，请检查令牌后重新配对。",
   "@computerErrRelayAuth": {
     "placeholders": {
@@ -4393,23 +4376,23 @@
   },
   "computerPairRelay": "中继",
   "computerPairRelayTokenTitle": "需要中继访问令牌",
-  "computerPairRelayTokenBody": "该自建中继启用了访问令牌校验。请输入中继令牌以继续配对，令牌仅保存在本机安全存储中。",
+  "computerPairRelayTokenBody": "这个中继需要访问令牌，令牌只存在本机。",
   "computerPairRelayTokenHint": "输入中继访问令牌",
   "computerPairRelayTokenSubmit": "继续配对",
   "computerPairErrRelayAuthInvalid": "中继访问令牌无效，请检查后重试。",
   "computerPairErrRelayBusy": "中继当前连接数已达上限，请稍后再试。",
   "computerPairErrRelayUnreachable": "连不上这台电脑。请确认它在线，且中继服务可用。",
   "computerRelayUrlLabel": "自建中继地址（可选）",
-  "computerRelayUrlHelp": "留空仅走局域网；免登录，不依赖 DSH Remote",
+  "computerRelayUrlHelp": "留空就只走局域网",
   "computerRelayTokenLabel": "中继访问令牌（可选）",
   "computerScopeLanOnly": "仅局域网",
   "computerScopeCrossNetwork": "支持跨网",
   "computerScopeRelay": "自建中继",
   "computerPairScope": "范围",
-  "computerPairLanOnlyHint": "当前二维码仅支持同一局域网直连；如需移动网络跨网访问，请在电脑端「设备」开启「自建中继（免登录）」或登录「DSH Remote」。",
-  "computerPairRelayCrossNetHint": "同一局域网优先直连，切到外部网络时自动经自建中继端到端加密连接。",
-  "computerSectionLanOnlyFooter": "标有「仅局域网」的电脑需与手机同 Wi-Fi；如需外出跨网，请在电脑端「设备」开启自建中继（免登录）或登录 DSH Remote，也可点右侧设置补填中继地址。",
-  "computerPairedLanOnlyNotice": "已连接「{name}」（仅局域网）· 跨网请在电脑端开启自建中继或 DSH Remote",
+  "computerPairLanOnlyHint": "这个码只能在同一局域网用。要在外面连，先在电脑「设备」里开启自建中继或 DSH Remote",
+  "computerPairRelayCrossNetHint": "同一局域网直连，在外走加密中继",
+  "computerSectionLanOnlyFooter": "「仅局域网」的电脑要连同一个 Wi-Fi。在外使用，先在电脑「设备」里开启自建中继或 DSH Remote",
+  "computerPairedLanOnlyNotice": "已连接「{name}」，仅限局域网",
   "@computerPairedLanOnlyNotice": {
     "placeholders": {
       "name": {
@@ -4441,8 +4424,8 @@
   },
   "desktopFoldersNotSupported": "暂不支持直接附加文件夹",
   "desktopRelayUrlHint": "https://relay.example.com",
-  "desktopRelayInvalidUrl": "请输入有效的 https:// 中继地址（仅本机或局域网允许 http://）",
-  "desktopRelayTokenHint": "仅中继启用 RELAY_TOKEN 时填写",
+  "desktopRelayInvalidUrl": "请填 https:// 地址，本机和局域网可用 http://",
+  "desktopRelayTokenHint": "中继设了令牌才要填",
   "desktopRelayTokenKeepHint": "已配置，留空保持不变",
   "desktopRelayTokenClear": "清除令牌",
   "desktopRelayTokenWillClear": "保存后将清除已配置令牌",
@@ -4450,19 +4433,19 @@
   "engineNewChatDefaultsFixed": "新对话默认（固定）",
   "engineNewChatUseLast": "沿用上次",
   "engineNewChatUseFixed": "固定默认",
-  "engineNewChatDefaultsHint": "保存在当前主机，仅影响新对话的模型与思考深度。\n\n权限维持独立默认，不继承临时会话授权。",
-  "engineNewChatDefaultsLegacy": "此引擎仅支持沿用上次选择，不支持固定默认，也无法确认切换时是否保存成功。",
+  "engineNewChatDefaultsHint": "只影响新对话的模型和思考深度，权限另设",
+  "engineNewChatDefaultsLegacy": "这个引擎会沿用上次的选择，不能设固定默认值。",
   "engineNewChatDefaultsUnsupported": "此主机没有可编辑的默认模型设置",
   "engineNewChatDefaultsSelectionUnavailable": "此模型或思考深度已不可用，请重新选择。",
-  "engineNewChatDefaultsInheritedEffort": "主机基础配置已固定思考深度，此处无法为无思考模型清除，请先修改主机配置。",
+  "engineNewChatDefaultsInheritedEffort": "主机配置固定了思考深度，但这个模型不支持思考。先改主机配置。",
   "engineNewChatDefaultsSaving": "正在保存并确认默认值…",
-  "engineNewChatDefaultsUnconfirmed": "未能确认完整默认值（可能被主机配置或其他客户端改过），请刷新检查模型与思考深度。",
-  "engineModelDefaultSaveFailed": "当前对话已切换模型，但新对话默认未保存，请到「设置 › 模型」重试。",
+  "engineNewChatDefaultsUnconfirmed": "默认值可能被别处改过，刷新后核对一下。",
+  "engineModelDefaultSaveFailed": "这个对话已切换，但新对话的默认模型没保存。到「设置 › 模型」重试。",
   "engineAccountSignedIn": "已登录 DeepSeek 账号",
   "engineAccountSignOutTitle": "退出 DeepSeek 账号？",
-  "engineAccountSignOutBusy": "退出会立即中断正在使用账号模型的任务，对话和文件会保留。",
-  "engineAccountSignOutBody": "退出后账号模型不可用；对话、文件和 API Key 均会保留，随时可重登。",
-  "engineAccountSignOutUnknown": "无法确认是否有运行中的账号模型任务；若有，退出会立即中断。",
+  "engineAccountSignOutBusy": "正在用账号模型的任务会立即中断，对话和文件保留。",
+  "engineAccountSignOutBody": "账号模型将不可用。对话、文件和 API Key 都保留。",
+  "engineAccountSignOutUnknown": "如果有任务在用账号模型，会立即中断。",
   "engineAccountSignOutFailed": "没能退出，稍后再试",
   "engineAccountTitle": "账号",
   "engineAccountRefresh": "刷新",
@@ -4482,7 +4465,7 @@
   "engineAccountAutoStart": "引擎未运行，登录时会自动启动",
   "engineAccountReplaceKey": "更换 Key",
   "engineAccountClearKeyTitle": "清除 API Key？",
-  "engineAccountClearKeyBody": "删除 App 内保存的 Key；若本机引擎正在运行，引擎里的 Key 也会一并清除。",
+  "engineAccountClearKeyBody": "App 和正在运行的本机引擎里的 Key 都会删除。",
   "engineAccountBrowserFailed": "没能打开浏览器",
   "engineAccountSignInSuccess": "登录成功",
   "engineAccountAlmostReady": "马上就好",
@@ -4665,7 +4648,7 @@
   "engineSubagentConnectModel": "接入模型",
   "engineSearchDeepSeek": "DeepSeek 搜索",
   "engineSearchNewApi": "新版搜索 API",
-  "engineProviderDeleteBody": "将一并删除该渠道及其 API Key，正在用它的对话需切换模型。",
+  "engineProviderDeleteBody": "渠道和它的 API Key 会删除，正在用它的对话需要换模型。",
   "engineProviderReadFailed": "没能读取渠道",
   "engineProviderGone": "这个渠道已不在",
   "engineProviderProtocol": "协议",
@@ -4674,15 +4657,15 @@
   "engineProviderRejectedConfig": "引擎拒绝了部分配置",
   "engineProviderConnection": "连接",
   "engineProviderHeaders": "请求头（可选）",
-  "engineProviderHeadersWarning": "请求头以明文保存且不做日志脱敏；敏感凭据请改用 API Key 或凭据引用。",
+  "engineProviderHeadersWarning": "请求头明文保存，也会写进日志。密钥请填在 API Key 里。",
   "engineProviderHeaderName": "名称",
   "engineProviderHeaderValue": "值",
   "engineProviderHeaderAdd": "添加请求头",
-  "engineProviderHeaderInvalidName": "名称仅限英文字母、数字和 HTTP 符号，不能含空格或冒号",
+  "engineProviderHeaderInvalidName": "名称只能用英文字母、数字和符号，不含空格和冒号",
   "engineProviderHeaderReserved": "User-Agent 由引擎设置，请移除此请求头",
   "engineProviderHeaderLocked": "由引擎管理，保留现有配置",
   "engineProviderHeaderDuplicate": "请求头名称重复（不区分大小写）",
-  "engineProviderHeaderInvalidValue": "值仅限单行 Latin-1 文本，不可含换行或控制字符（Tab 除外）",
+  "engineProviderHeaderInvalidValue": "只能填一行西文字符",
   "engineProviderDefaultUrl": "默认地址",
   "engineProviderKeyNotRequired": "不需要",
   "engineProviderNoModels": "还没有模型",
@@ -4722,7 +4705,7 @@
   "engineProvidersNotConnected": "没有连上引擎",
   "engineProvidersStartEngine": "引擎运行后可添加渠道",
   "engineProvidersUnsupported": "暂时读不到自定义渠道",
-  "engineProvidersUnavailableBody": "主机没有提供自定义渠道的设置。常见原因是模型插件没有启动成功，比如导入的模型配置有误；也可能是主机上的 DSH 低于 0.2.1。可以到插件页看看哪个插件没加载成功，或重启引擎后再试。",
+  "engineProvidersUnavailableBody": "通常是模型插件没启动，或主机的 DSH 低于 0.2.1。到插件页看看，或重启引擎。",
   "engineProvidersNotConfiguredHere": "未在这台主机上配置",
   "engineProvidersSigningIn": "正在登录…",
   "engineProvidersSignInOrKey": "登录账号或填写 API Key",
@@ -4731,7 +4714,7 @@
   "engineSubscriptionReconnectAccount": "登录原账号",
   "engineSubscriptionUseAnotherAccount": "使用其他账号",
   "engineSubscriptionPlanNotEnabled": "此授权无法使用 ChatGPT 订阅模型。",
-  "engineSubscriptionRevocationUnconfirmed": "本机已退出，但未能确认 OpenAI 是否已撤销授权。",
+  "engineSubscriptionRevocationUnconfirmed": "本机已退出。OpenAI 那边的授权可能还在，可到账号设置里撤销。",
   "engineProvidersSubscription": "订阅",
   "engineProvidersCustom": "自定义",
   "engineProvidersCompatibleHint": "OpenAI、Anthropic 兼容的服务",
@@ -5140,7 +5123,7 @@
   },
   "engineModelTokenLimits": "Token 上限",
   "engineModelContextLength": "上下文长度",
-  "engineModelContextOverrideHint": "留空则用渠道默认值；调大后引擎按新值计算上下文占用与压缩。",
+  "engineModelContextOverrideHint": "留空用渠道默认值。用于估算用量和决定何时压缩。",
   "engineModelMaxOutput": "最大输出",
   "engineModelDefaultSize": "默认 {size}",
   "@engineModelDefaultSize": {
@@ -5176,12 +5159,12 @@
   "enginePersonaTitle": "人设",
   "enginePersonaPrefix": "人设前缀",
   "enginePersonaSuffix": "人设后缀",
-  "enginePersonaFooter": "加在系统提示词的最前和最后，下一轮对话生效。可以用双花括号引用变量，变量名写错这一轮会失败。",
+  "enginePersonaFooter": "加在系统提示词的开头和结尾，下一轮生效。可用双花括号引用变量，名称写错会导致这一轮失败。",
   "engineActionCards": "个性化推荐",
   "engineActionCardsHint": "回答下方给出推荐卡片",
   "engineAccountAppearance": "本机头像与昵称",
   "engineAccountNickname": "昵称",
-  "engineAccountAppearanceHint": "仅在这台设备上显示，不会同步到 DeepSeek 账号。清空昵称可恢复原名。",
+  "engineAccountAppearanceHint": "只在这台设备上显示。清空昵称恢复原名。",
   "agentCustomAvatarPick": "选择头像（仅本机）",
   "agentCustomAvatarReset": "恢复默认头像",
   "agentCustomAvatarFailed": "没能更新头像，请重试。",
@@ -5817,7 +5800,7 @@
   "featuresView": "查看",
   "featuresSendFailed": "没能发送",
   "featuresScheduleDeleteTitle": "删除这个任务？",
-  "featuresScheduleDeleteHint": "会停止之后的运行，并删掉它的运行记录。原来的对话不受影响。",
+  "featuresScheduleDeleteHint": "之后不再运行，运行记录一并删除。原来的对话保留。",
   "featuresScheduleDeleted": "任务已删除",
   "featuresScheduleActive": "已开启",
   "featuresScheduleRun": "运行",
@@ -5844,7 +5827,7 @@
   "featuresExportTitle": "导出对话日志",
   "featuresExportSubtitle": "打包成一个 ZIP，用于反馈或备份",
   "featuresExportUnavailable": "这个连接导不了",
-  "featuresExportRemoteHint": "经 DSH Remote 中转时拿不到日志，可以在电脑上的网页版导出",
+  "featuresExportRemoteHint": "远程连接拿不到日志，请在电脑的网页版导出",
   "featuresExportShareHint": "附在问题反馈里，或发给自己",
   "featuresExportSaveDownloads": "存到「下载」",
   "featuresExportDownloadsHint": "存进 下载/DSH-Go",
@@ -6089,19 +6072,19 @@
   "featuresPermissionResetDefault": "恢复默认",
   "feelSection": "声音与触感",
   "feelHaptics": "触感反馈",
-  "feelHapticsHint": "点按和切换时轻震；完成、等你确认、提问、出错各有自己的节奏",
+  "feelHapticsHint": "点按、切换和回复完成时轻震",
   "feelStreamHaptics": "回复输出时轻震",
-  "feelStreamHapticsHint": "回复出来时跟着轻震：文字很轻，新段落稍重，代码更脆，工具开始和返回各一下",
-  "feelStreamHapticsCoarse": "这台手机的振动马达不够细腻，连着的轻震会糊成一片嗡嗡声，所以只保留点按、切换和完成这类震动",
+  "feelStreamHapticsHint": "回复出来时跟着轻震",
+  "feelStreamHapticsCoarse": "这台设备可能会一直震，默认关闭",
   "feelSounds": "界面音效",
-  "feelSoundsHint": "发送、回复完成或停下、等你确认、提问、出错、拨开关、长按和切换模式时的提示音；跟随媒体音量，在 App 里按音量键就能调，手机静音或振动时不响",
+  "feelSoundsHint": "发送、完成、提问和出错时的提示音。跟随媒体音量，静音时不响。",
   "feelLaunchSound": "启动音",
   "feelLaunchSoundHint": "打开 App 时，启动画面配一段短音",
   "searchKwFeelHaptics": "震动,振动,触感,触觉,马达,线性马达,haptic",
   "searchKwFeelSounds": "声音,音效,提示音,完成提示,静音,音量,媒体音量,铃声,sound",
   "searchKwFeelLaunchSound": "启动音,开机音,启动音效,启动动画,开屏,launch sound",
   "feelTouchStrength": "点击触感强度",
-  "feelTouchStrengthHint": "再次点按已选档位可试震。实际强度取决于设备。",
+  "feelTouchStrengthHint": "再点一次当前档位可试震",
   "feelTouchLight": "轻",
   "feelTouchStandard": "标准",
   "feelTouchStrong": "强",
@@ -6112,7 +6095,7 @@
   "fileSharedText": "分享的文字.txt",
   "fileChatFallback": "对话",
   "fileUploadToHost": "传文件到电脑",
-  "fileUploadToHostHint": "放进这个对话在电脑上的工作区，原文件不压缩",
+  "fileUploadToHostHint": "原文件放进对话的工作区",
   "fileUploadProgress": "正在传 {done}/{total}：{name}",
   "@fileUploadProgress": {
     "placeholders": {
@@ -6136,10 +6119,10 @@
     }
   },
   "fileUploadFailed": "没能传到电脑",
-  "harmonyUnknownResults": "有工具调用中断、结果未知（可能已执行）。先处理它们，才能继续在此对话调用工具。",
+  "harmonyUnknownResults": "有操作中断了，可能已经执行。处理后才能继续用工具。",
   "harmonyUnknownResultsReview": "处理",
   "harmonyUnknownResultsTitle": "这些工具调用的结果未知",
-  "harmonyUnknownResultsBody": "{tools}\n\n等待结果时应用中断，上述操作可能已执行，建议先核实（例如文件是否已改）。\n\n选择继续不会重跑这些调用，也不会将它们记为成功。",
+  "harmonyUnknownResultsBody": "{tools}\n\n这些操作可能已经执行，先看看结果。继续不会重新执行它们。",
   "@harmonyUnknownResultsBody": {
     "placeholders": {
       "tools": {
@@ -6150,13 +6133,13 @@
   "harmonyUnknownResultsContinue": "继续这个对话",
   "harmonyUnknownResultsChanged": "情况变了，请再看一遍。",
   "harmonyUnknownResultsFailed": "没有确认成功，请再试一次。",
-  "harmonyCallsNotRecorded": "本机引擎无法记录工具状态，工具调用已暂停，请重启引擎后重试。",
+  "harmonyCallsNotRecorded": "引擎记不住工具状态，已暂停调用。重启引擎后再试。",
   "harmonyAccessSubtitle": "各项功能用到的系统权限",
   "harmonyNotifyWhy": "应用在运行时，回复跑完、需要确认会提醒你",
   "harmonyKwSystemAccess": "权限一览,授权,麦克风,通知权限,回复提醒,语音输入,补开权限",
   "harmonyKwBackground": "后台,保活,挂起,暂停,被杀,杀后台",
-  "harmonyAlertsRequirement": "仅在应用运行时能发出提醒；切到后台很快会被系统挂起，期间无法提醒",
-  "harmonySchedulesLocal": "本机定时任务仅在应用运行时触发；应用挂起期间到点不会执行",
+  "harmonyAlertsRequirement": "App 切到后台后不久就收不到提醒",
+  "harmonySchedulesLocal": "只在 App 运行时触发，挂起期间会错过",
   "harmonyPageUnavailable": "这个版本没有这个页面",
   "harmonyNotificationSettingsFailed": "没能打开系统设置。到「设置 → 通知和状态栏 → DSH Go」里开启",
   "harmonySearchUnavailable": "这个版本没有这项功能",
@@ -6164,16 +6147,16 @@
   "harmonyCredentialsUnreadable": "已保存的密钥无法读取",
   "harmonyCredentialsUnreadableHint": "已保存的密钥无法读取。到「设置 → 隐私与分享」清除后再试",
   "harmonyCredentialsClear": "清除已保存的密钥",
-  "harmonyCredentialsClearBody": "重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、DSH Remote 登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。",
+  "harmonyCredentialsClearBody": "会删除本机的 API Key、DSH Remote 登录、SSH 密码和私钥、论坛登录，无法撤销。对话和主机列表保留；已分享的链接之后不能从本机删除。",
   "harmonyCredentialsClearAction": "清除密钥",
   "harmonyCredentialsCleared": "已清除，请重新填写或登录",
   "harmonyCredentialsClearFailed": "没能清除，再试一次",
-  "harmonyIconChangeFailed": "没能更换。使用自定义主题或应用分身时不能换桌面图标",
+  "harmonyIconChangeFailed": "没能更换。自定义主题或应用分身下不能换图标",
   "harmonyUpdateNoticeTitle": "到发布页看获取方式",
-  "harmonyUpdateNoticeText": "鸿蒙版不能在应用内更新。发布页可能还没有鸿蒙安装包。",
+  "harmonyUpdateNoticeText": "鸿蒙版要从发布页下载更新",
   "harmonyUpdateNoticeNoPage": "这个版本没有给出下载页，过些时候再看看。",
   "harmonyLiveSwitch": "显示进度通知",
-  "harmonyLockScreenPrivacy": "锁屏显示内容由系统控制，见「设置 › 通知和状态栏 › 锁屏通知」",
+  "harmonyLockScreenPrivacy": "锁屏内容在「设置 › 通知和状态栏」里改",
   "harmonyAlertsOffTitle": "提醒通知已关闭",
   "harmonyAlertsOffText": "回复跑完和等你确认都不会提醒",
   "harmonyEnableBanner": "横幅默认关闭，要弹出来请开启「横幅通知」",
@@ -6183,7 +6166,7 @@
   "harmonyPluginRemoveRefused": "这个引擎不能卸载插件",
   "harmonyPluginRefusedHint": "可以开关随包插件，或连接电脑管理插件",
   "harmonyPasswordStorageHelp": "只保存在这台手机上，由系统密钥库加密",
-  "harmonyKeyStorageHelp": "只保存在这台手机上，由系统密钥库加密。支持 Ed25519、RSA、ECDSA",
+  "harmonyKeyStorageHelp": "加密保存在本机，支持 Ed25519、RSA、ECDSA",
   "harmonyNetworkRelayOnly": "当前版本走 Relay 中继，全程端到端加密。",
   "harmonyNetworkFallbackRelayOnly": "当前版本只走 Relay 中继",
   "harmonyKwAccent": "颜色,主题色,强调色",
@@ -6193,7 +6176,7 @@
   "harmonySaved": "已保存",
   "harmonyCommandExportDescription": "把这个对话的完整记录打包成 ZIP，分享或保存到文件",
   "harmonyReminderSet": "已设提醒",
-  "harmonyReminderRefused": "系统未接受提醒，未设置（可能达上限或本版未开通）。",
+  "harmonyReminderRefused": "系统没有接受，提醒未设置。可能数量已达上限。",
   "harmonyPluginVoiceUnavailable": "这台设备不能听你开口",
   "hiveModeAsk": "每次询问",
   "hiveModeAuto": "自动编辑",
@@ -6209,8 +6192,10 @@
       }
     }
   },
+  "roomArchiveTitle": "归档已完成的任务？",
+  "roomArchiveConfirm": "归档",
   "hostDetailsConnectionType": "连接方式",
-  "hostDetailsSshNetworkHint": "通过 SSH 隧道连接。此连接不提供 LAN / P2P 路径检测或延迟测量。",
+  "hostDetailsSshNetworkHint": "SSH 隧道连接，不测延迟",
   "hubSessionDetails": "对话详情",
   "hubTerminal": "终端",
   "hubSessionNoTurns": "还没有完整的一轮",
@@ -6227,7 +6212,7 @@
   "hubSessionNoChanges": "还没有改过文件",
   "hubSessionShellChangesHint": "用 shell 命令改的文件不在这里",
   "hubSessionChanges": "对话改动",
-  "hubSessionChangesNote": "只统计已加载的记录里，用写入和编辑工具做的改动",
+  "hubSessionChangesNote": "已加载记录里，写入和编辑工具的改动",
   "hubSessionNoGoal": "还没有目标或待办",
   "hubSessionGoalHint": "复杂任务里 AI 会列出待办，进度在这里看",
   "hubSessionGoal": "目标",
@@ -6519,26 +6504,26 @@
   },
   "hubThemeLightDark": "明暗",
   "hubHardwareEnterSends": "外接键盘按 Enter 发送",
-  "hubHardwareEnterSendsHint": "开启后，Shift+Enter 换行。屏幕键盘仍换行；Ctrl/⌘+Enter 始终可发送。",
+  "hubHardwareEnterSendsHint": "实体键盘用，Shift+Enter 换行",
   "hubQuickPanel": "左滑快捷入口",
   "hubQuickPanelSwipe": "左滑打开",
-  "hubQuickPanelSwipeHint": "在对话里从右向左滑。代码块、表格这些能横向滚动的内容不受影响。",
+  "hubQuickPanelSwipeHint": "在对话里从右向左滑打开",
   "hubQuickPanelItems": "显示的入口",
   "hubQuickPanelItemsNone": "没有选择，左滑不会打开",
   "hubBackupTitle": "备份与恢复应用设置",
-  "hubBackupInfo": "导出主题模式、对话字号和输入、显示偏好。文件不含聊天记录、密钥或密码。",
+  "hubBackupInfo": "包含主题、字号和对话偏好，不含聊天记录和密钥",
   "hubBackupSsh": "导出时附带 SSH 主机地址",
-  "hubBackupSshHint": "主机名、地址和用户名将以明文保存。不会导出信任记录或启动命令。",
+  "hubBackupSshHint": "地址和用户名以明文保存",
   "hubBackupOpen": "从文件恢复",
   "hubBackupSave": "导出文件",
   "hubBackupRestore": "恢复设置",
-  "hubBackupConfirm": "将用备份中的主题模式、字号和对话偏好替换当前设置。",
-  "hubBackupHosts": "下列地址只会添加一次，不会覆盖已有主机。连接新主机时需要重新验证。",
+  "hubBackupConfirm": "主题、字号和对话偏好会被替换。",
+  "hubBackupHosts": "还会添加这些主机，已有的不变：",
   "hubBackupSaved": "应用设置已恢复",
   "hubBackupFailed": "未能完整恢复设置，请重试。",
-  "hubBackupInvalid": "请选择有效的 DSH Go 应用设置备份文件。",
+  "hubBackupInvalid": "这不是 DSH Go 的设置备份，换一个文件",
   "hubQueueDuringTurn": "生成中默认排队发送",
-  "hubQueueDuringTurnHint": "在 DSH 对话中，等本轮结束再发。关闭时默认插话。长按发送键可临时切换。",
+  "hubQueueDuringTurnHint": "等本轮结束再发，长按发送键可临时切换",
   "hubSessionTurnNotFound": "没有找到这一轮的提问",
   "hubSessionJumpByDate": "按日期跳转到已加载的轮次",
   "hubSessionJumpByTurn": "按轮次跳转",
@@ -6546,37 +6531,39 @@
   "hubSessionSearchLoadedEmpty": "已加载的提问和回复中没有匹配项。",
   "hubSessionQuestionIndex": "提问目录",
   "hubRecentsPreview": "在最近任务中隐藏预览",
-  "hubRecentsPreviewHint": "切换应用时隐藏本应用的缩略图，仍可在应用内正常截图。",
+  "hubRecentsPreviewHint": "切换应用时不显示本应用画面",
   "hubRecentsTask": "从最近任务中隐藏",
-  "hubRecentsTaskHint": "隐藏整张任务卡，仍可从桌面图标或通知打开。不会关闭常驻通知，也不能阻止系统结束应用。",
-  "themeFontBudget": "字体和图片合计最多 32 MiB。同一份字体用于多处只计一次。",
+  "hubRecentsTaskHint": "最近任务里不显示，从桌面或通知打开",
+  "themeFontBudget": "字体和图片合计最多 32 MiB",
   "themeApplyFontToUiAndTavern": "界面也用此字体",
   "hubHideReplyFork": "将“分叉”收进更多菜单",
   "hubHideReplyRegenerate": "将“重新回答”收进更多菜单",
   "hubCompactColumns": "小屏并排布局",
-  "hubCompactColumnsHint": "折叠屏展开或使用小平板时，空间够就常驻对话列表。打开右侧详情时，列表可能收成一列图标。",
+  "hubCompactColumnsHint": "空间够时，对话列表常驻左侧",
   "hubDetailPanelStart": "右侧对话详情",
   "hubDetailPanelStartHint": "宽屏下进入对话时生效，进入后仍可手动开合。",
   "hubPanelRemember": "记住上次",
   "hubDrawerFeaturesButton": "显示「全部功能」按钮",
   "hubDrawerFeaturesButtonHint": "隐藏后，可从设置页直接打开「全部功能」。",
   "hubDrawerSmallGroupIcons": "小号分组图标",
-  "hubDrawerSmallGroupIconsHint": "缩小置顶、文件夹和项目旁的图标，保留原有字号和点击区域。",
+  "hubDrawerSmallGroupIconsHint": "缩小置顶、文件夹和项目旁的图标",
   "hubAboutProjectLicense": "项目许可与素材",
-  "hubAboutProjectLicenseHint": "主体代码采用 AGPL-3.0，SDK 和示例采用 MIT。品牌与素材另有说明。",
+  "hubAboutProjectLicenseHint": "主体代码 AGPL-3.0，SDK 和示例 MIT",
   "hubAboutContributors": "项目贡献者",
+  "hubBackupRestoreTitle": "用备份替换当前设置？",
   "iosSaveToFiles": "存到「文件」",
   "iosFilesFolderHint": "文件 App 的 DSH Go 文件夹",
   "iosSavingToFiles": "正在存到「文件」…",
   "iosCommandExportDescription": "把这个对话的完整记录打包成 ZIP，分享或存到「文件」",
   "iosEnableBanners": "横幅不弹时，到系统设置打开「横幅」",
   "iosNotificationSettingsFailed": "没能打开系统设置。到「设置 → DSH Go → 通知」里开启",
-  "iosRemoteAlertsRequirement": "远程主机提醒需保持 App 在前台，切到后台片刻后会被系统挂起；本机任务可借助后台保活继续运行",
-  "iosPluginsPermissionLocalThirdParty": "插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 DSH 官方审核。",
-  "iosPluginsPermissionLocalTrusted": "插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。",
+  "iosRemoteAlertsRequirement": "远程主机的提醒要 App 开着才收得到；本机任务可在后台继续",
+  "iosPluginsPermissionLocalThirdParty": "这个第三方插件能读写文件、执行命令、读取 API Key，不受工作区限制。",
+  "iosPluginsPermissionLocalTrusted": "插件能读写文件、执行命令、读取 API Key，不受工作区限制。只装你信任的。",
   "iosIconChanged": "桌面图标已更换",
   "iosPhotosDenied": "没有相册权限，未能保存",
   "iosAccessSubtitle": "各项功能用到的系统权限",
+  "iosLinuxUninstallTitle": "卸载 Linux 环境？",
   "launchScreenTitle": "启动画面",
   "launchAnimation": "开屏动画",
   "launchAnimationHint": "关闭后不播放动画，停在第一帧，App 就绪即收起",
@@ -6618,7 +6605,7 @@
   "iconShortcutHint": "拖动或双指缩放",
   "iconShortcutName": "名称",
   "iconShortcutAdd": "添加到桌面",
-  "iconShortcutNote": "系统不允许把桌面图标换成任意图片，这里会另放一个打开 DSH Go 的快捷方式；部分桌面会在它的角上加一个小标",
+  "iconShortcutNote": "会在桌面另放一个快捷方式，应用图标不变",
   "iconShortcutAdded": "已添加到桌面",
   "iconShortcutConfirm": "在弹出的窗口里确认",
   "iconShortcutNoDialog": "没有弹窗？在系统设置里允许 DSH Go 创建桌面快捷方式",
@@ -6629,7 +6616,7 @@
   "searchKwIconShortcut": "快捷方式,自定义图标,桌面图片,换图标",
   "iconShortcutChatUpdated": "已更新桌面快捷方式",
   "iconShortcutUseCurrent": "使用当前桌面图标",
-  "iconShortcutChatNote": "点按快捷方式即可打开这个对话。再次添加会更新这个对话的图片快捷方式。部分桌面会在图标上加一个小标。",
+  "iconShortcutChatNote": "点按即可打开这个对话，再次添加会更新图片。",
   "iconShortcutChatUnavailable": "这个对话当前不可用，请回到对话列表重试。",
   "liveSettingsSwitch": "显示实时活动",
   "notifyHideDetails": "隐藏对话详情",
@@ -6660,10 +6647,10 @@
   "localeZh": "简体中文",
   "localeEn": "English",
   "marketInstallRefused": "这个引擎不能安装市场插件",
-  "marketDisclaimerTitle": "插件市场风险提示与免责声明",
-  "marketDisclaimerBody": "第三方插件由各自的开发者提交和维护。收录、上架或通过自动检查不代表 DSH Go 官方推荐，也不保证插件的安全性、隐私保护或兼容性。插件内的外部链接、推广及付费服务不是 DSH Go 官方服务。\n\n插件可能联网、加载远程内容，或在其运行权限范围内读取、修改或传输数据。安装或更新前，请核对开发者、插件来源、所需权限和隐私说明。不要向不可信的插件提供密码、API 密钥或其他敏感信息，也不要通过不明链接登录或付款。\n\n第三方开发者依法对其插件及服务承担相应责任。本声明不限制用户依法享有的权利，也不免除 DSH Go 依法应承担的责任。发现异常时，请停用插件并通过项目反馈渠道提交插件名称、版本和问题描述。请勿附带密钥或未脱敏的日志。",
+  "marketDisclaimerTitle": "插件来自第三方",
+  "marketDisclaimerBody": "插件由第三方开发者提供，装上后就能在本机运行代码。请只安装信得过的插件。出问题请联系插件作者。",
   "marketDisclaimerLeave": "暂不进入",
-  "marketDisclaimerAccept": "我已阅读，进入市场",
+  "marketDisclaimerAccept": "进入市场",
   "marketSectionOfficial": "官方",
   "marketSectionAdapted": "适配 DSH Go",
   "marketSectionAll": "全部",
@@ -6673,23 +6660,23 @@
   "marketRiskMedium": "中风险",
   "marketRiskHigh": "高风险",
   "marketFlagInstallScripts": "安装时运行脚本",
-  "marketFlagInstallScriptsBody": "安装时会自动运行包里的脚本（preinstall、install 或 postinstall）",
+  "marketFlagInstallScriptsBody": "安装时会自动运行包里的脚本",
   "marketFlagNativeCode": "含原生程序",
-  "marketFlagNativeCodeBody": "包里有编译好的原生程序（.node、binding.gyp 或二进制文件），没法直接阅读",
+  "marketFlagNativeCodeBody": "带有编译好的程序，看不到源码",
   "marketFlagShell": "执行命令",
-  "marketFlagShellBody": "代码里会调用系统命令（child_process）",
+  "marketFlagShellBody": "代码里疑似会调用系统命令",
   "marketFlagNetwork": "联网",
-  "marketFlagNetworkBody": "代码里会发起网络请求（fetch、http、WebSocket）",
+  "marketFlagNetworkBody": "代码里会发起网络请求",
   "marketFlagFilesystem": "写工作区外的文件",
-  "marketFlagFilesystemBody": "会写入工作区以外的路径",
+  "marketFlagFilesystemBody": "会写文件，位置可能在工作区之外",
   "marketFlagObfuscated": "代码难以审阅",
   "marketFlagObfuscatedBody": "有压缩或混淆过的大文件，看不出它做什么",
   "marketFlagNotAdapted": "未适配 DSH Go",
-  "marketFlagNotAdaptedBody": "没有声明 DSH Go 原生协议，在 App 里没有原生界面",
+  "marketFlagNotAdaptedBody": "没有发现原生界面，可能只提供工具",
   "marketFlagOtherBody": "自动检查报告的其他特征",
   "marketChecksTitle": "自动检查",
   "marketChecksClean": "没有发现风险特征",
-  "marketChecksNote": "自动检查发现的特征，不代表插件有恶意",
+  "marketChecksNote": "自动检查结果，可能误报",
   "marketCheckedOn": "检查于 {date}",
   "@marketCheckedOn": {
     "placeholders": {
@@ -6706,7 +6693,7 @@
       }
     }
   },
-  "marketRiskConfirmTitle": "「{name}」有风险特征",
+  "marketRiskConfirmTitle": "仍要安装「{name}」？",
   "@marketRiskConfirmTitle": {
     "placeholders": {
       "name": {
@@ -6727,7 +6714,7 @@
   },
   "marketUpdateAvailable": "有更新",
   "marketBlockedTitle": "这个版本已下架",
-  "marketBlockedMessage": "已安装的 {version} 已从插件市场下架，建议卸载",
+  "marketBlockedMessage": "已安装的 {version} 已从市场下架，建议卸载",
   "@marketBlockedMessage": {
     "placeholders": {
       "version": {
@@ -6739,7 +6726,7 @@
   "marketBlockedBadge": "已下架",
   "marketVerifying": "正在核对版本…",
   "marketMismatchTitle": "版本校验不一致",
-  "marketMismatchMessage": "npm 上的 {version} 和插件市场检查过的不是同一个包，已停止安装",
+  "marketMismatchMessage": "npm 上的 {version} 和市场检查过的不一致，已停止安装",
   "@marketMismatchMessage": {
     "placeholders": {
       "version": {
@@ -6758,7 +6745,7 @@
     }
   },
   "marketVerificationUnavailableTitle": "暂时无法核对版本",
-  "marketVerificationUnavailableBody": "没能取得 npm 的版本校验信息，尚未开始安装。请检查网络后重试。",
+  "marketVerificationUnavailableBody": "没能核对 npm 上的版本，还没开始安装。检查网络后重试。",
   "marketCombinedCount": "{count} 个插件",
   "@marketCombinedCount": {
     "placeholders": {
@@ -6775,8 +6762,8 @@
   "marketSourcePro": "DSH Market Pro",
   "marketSourceDshfind": "dshfind",
   "marketSwitchSource": "切换数据源",
-  "marketSourceNotePro": "第三方社区目录由 Bruce Van 以 MIT 协议维护，非 DSH Go 官方服务，收录不代表安全审查。",
-  "marketSourceNoteDshfind": "第三方社区目录来自 dshfind，非 DSH Go 官方服务，收录不代表安全审查。",
+  "marketSourceNotePro": "第三方社区目录，由 Bruce Van 维护（MIT），未经安全审查",
+  "marketSourceNoteDshfind": "第三方社区目录，来自 dshfind，未经安全审查",
   "marketOfficialEmpty": "官方目录暂时没有插件",
   "marketTagsTitle": "标签",
   "marketFeaturesTitle": "适配能力",
@@ -6785,7 +6772,7 @@
   "marketFeatureMedia": "媒体生成",
   "marketFeatureSettingsPage": "原生设置页",
   "marketGitBadge": "Git",
-  "marketGitInstallNote": "此插件来自 Git 仓库，安装时需要连接 GitHub。",
+  "marketGitInstallNote": "从 Git 仓库安装，需要能连上 GitHub",
   "marketSortLabel": "排序",
   "marketSortDefault": "默认",
   "marketSortTrending": "热门",
@@ -6811,7 +6798,7 @@
   "mcpUnrecognized": "无法识别的配置，只能在主机上改",
   "mcpNotEditable": "这个服务器由连接器提供，不能在这里改",
   "mcpEnableFailed": "没能打开连接器插件",
-  "mcpUnsupported": "这台主机的 DSH 不能在这里管理 MCP 服务器",
+  "mcpUnsupported": "这台主机的 DSH 不支持管理 MCP 服务器",
   "mcpChangedElsewhere": "这个服务器刚在别处改过，关掉重新打开再改",
   "mcpConflict": "服务器列表刚变过，请再试一次",
   "mcpSignIn": "登录",
@@ -6853,7 +6840,7 @@
   "mcpClientId": "Client ID（可选）",
   "mcpScope": "Scope（可选）",
   "mcpOAuthHelp": "保存并打开后，就在这一页登录",
-  "mcpInheritedNote": "这个服务器由插件加进来，可以改或关掉，不能删",
+  "mcpInheritedNote": "由插件添加，可以修改或关闭，不能删除",
   "mcpDelete": "删除服务器",
   "mcpDeleteTitle": "删除「{name}」？",
   "@mcpDeleteTitle": {
@@ -6863,29 +6850,29 @@
       }
     }
   },
-  "mcpDeleteBody": "它保存的密钥和 OAuth 授权会一起删掉",
+  "mcpDeleteBody": "它的密钥和 OAuth 授权会一起删除。",
   "mcpProblemNameInvalid": "名称只能用字母、数字、- 和 _，最多 32 个字符",
-  "mcpProblemNameTaken": "已经有同名的服务器（大小写、- 和 _ 不算区别）",
+  "mcpProblemNameTaken": "已有同名服务器（不区分大小写、- 和 _）",
   "mcpProblemUrlInvalid": "地址要以 http:// 或 https:// 开头",
   "mcpProblemRowKeyMissing": "每一行都要有名称",
   "mcpProblemRowKeyReserved": "名称不能是 __jsExpr",
   "mcpProblemRowKeyDuplicate": "有名称重复的行（大小写、- 和 _ 不算区别）",
   "mcpProblemRowSecretMissing": "标为密钥的行要填值",
-  "mcpProblemAuthorizationHeader": "用令牌或 OAuth 时，不要再加 Authorization 请求头",
-  "mcpProblemNameOAuth": "用 OAuth 时，名称只能用小写字母、数字和 -，并以字母开头",
+  "mcpProblemAuthorizationHeader": "已用令牌或 OAuth，请去掉 Authorization 请求头",
+  "mcpProblemNameOAuth": "用 OAuth 时，名称以字母开头，只能含小写字母、数字和 -",
   "connectorsOfficial": "官方连接器",
   "connectorFeishu": "飞书",
   "connectorWecom": "企业微信",
   "connectorDingtalk": "钉钉",
   "connectorTencentMeeting": "腾讯会议",
   "connectorTencentDocs": "腾讯文档",
-  "connectorFeishuHint": "在对话中使用飞书文档、消息及其他已授权的功能",
-  "connectorWecomHint": "在对话中使用企业微信的文档、日程、会议、待办和消息",
-  "connectorDingtalkHint": "在对话中使用钉钉的日程、待办、文档、AI 表格、群聊和通讯录",
-  "connectorTencentMeetingHint": "在对话中使用腾讯会议的会议、录制、纪要和会议报告",
-  "connectorNotionHint": "在对话中使用 Notion 页面、数据库及其他已授权的内容",
-  "connectorTencentDocsHint": "在对话中使用有权限的腾讯文档内容",
-  "connectorLinearHint": "在对话中使用 Linear 的问题、项目和评论",
+  "connectorFeishuHint": "文档、消息等已授权内容",
+  "connectorWecomHint": "文档、日程、会议、待办和消息",
+  "connectorDingtalkHint": "日程、待办、文档、AI 表格和群聊",
+  "connectorTencentMeetingHint": "会议、录制、纪要和报告",
+  "connectorNotionHint": "页面、数据库等已授权内容",
+  "connectorTencentDocsHint": "你有权限的文档",
+  "connectorLinearHint": "问题、项目和评论",
   "connectorStillRemoving": "「{title}」还在卸载，等它卸完再装",
   "@connectorStillRemoving": {
     "placeholders": {
@@ -6896,8 +6883,8 @@
   },
   "mcpHostAdd": "添加到主机设置",
   "mcpHostAddHint": "能设工具怎么加载、超时和断线重连",
-  "mcpHostHint": "写在主机设置里的 MCP 服务器，改动立刻生效。",
-  "mcpHostPlainValues": "请求头和环境变量按原样存在主机设置里，不进密钥库；令牌请用「添加 MCP 服务器」。",
+  "mcpHostHint": "存在主机设置里，改动立刻生效",
+  "mcpHostPlainValues": "请求头和环境变量会明文存在主机设置里。令牌请用「添加 MCP 服务器」。",
   "mcpHeaderLines": "每行一个，名称: 值",
   "mcpArgs": "参数",
   "mcpArgLines": "每行一个参数",
@@ -6905,7 +6892,7 @@
   "mcpToolLoading": "加载工具",
   "mcpToolLoadingEager": "启动时全部加载",
   "mcpToolLoadingOnDemand": "用到时再加载",
-  "mcpToolLoadingHint": "工具很多的服务器适合「用到时再加载」：模型先只看到目录，要用时再取。",
+  "mcpToolLoadingHint": "工具很多时，选「用到时再加载」更省",
   "mcpTimeouts": "超时（秒）",
   "mcpDefaultsHint": "不填就用框里浅色的值。",
   "mcpTimeoutToolCall": "每次工具调用",
@@ -6917,20 +6904,21 @@
   "mcpReconnectFirst": "第一次等待（秒）",
   "mcpReconnectLongest": "最长等待（秒）",
   "mcpUseOAuth": "用 OAuth 登录",
-  "mcpHostOAuthHelp": "这里只改 OAuth 选项。要在 App 里登录，请用「添加 MCP 服务器」添加这个服务器",
+  "mcpHostOAuthHelp": "这里只有 OAuth 选项。要登录，请用「添加 MCP 服务器」",
   "mcpOAuthRequestTimeout": "请求超时（秒）",
   "mcpOAuthWait": "等待授权（秒）",
   "mcpOpenAuthorization": "打开授权页",
-  "mcpHostInherited": "这个服务器来自主机的默认配置，可以改或关掉，不能删",
-  "mcpHostDeleteBody": "它会从主机设置里删掉，已保存的 OAuth 授权不受影响",
+  "mcpHostInherited": "主机自带，可以修改或关闭，不能删除",
+  "mcpHostDeleteBody": "会从主机设置里删除，已保存的 OAuth 授权保留。",
   "mcpWholeNumber": "重试次数要填正整数",
   "mcpPositiveSeconds": "时间要填大于 0 的秒数",
   "mcpSecondsTooLong": "时间太长了，最多约 24 天",
   "mcpAdvanced": "高级",
   "mcpAdvancedHint": "工具加载、超时和断线重连",
-  "mcpAdvancedUnavailable": "现在改不了这些：服务器没有在运行，或者这台主机还不支持。",
-  "mcpAdvancedReadOnly": "这台主机上，这些设置只能看，不能在 App 里改。",
+  "mcpAdvancedUnavailable": "暂时改不了：服务器没在运行，或主机不支持。",
+  "mcpAdvancedReadOnly": "这台主机上只能查看，不能修改。",
   "mcpReconnectOrder": "第一次等待不能比最长等待还长",
+  "mcpJsonUnsupported": "不支持这种配置",
   "mediaAiGenerated": "AI 生成",
   "mediaCostEstimate": "约 {amount}",
   "@mediaCostEstimate": {
@@ -7032,8 +7020,8 @@
   "mediaProvenanceVisible": "可见水印",
   "mediaParamDuration": "时长",
   "mediaVideoLoading": "正在加载视频…",
-  "mediaVideoCannotPlay": "无法在 App 内播放此视频，请重试或使用其他应用打开。",
-  "mediaVideoUnsupported": "此版本暂不支持在 App 内播放视频，可保存到相册或在其他应用中打开。",
+  "mediaVideoCannotPlay": "播放不了这个视频。重试，或用其他应用打开。",
+  "mediaVideoUnsupported": "这里还不能播放视频。可以保存到相册，或用其他应用打开。",
   "mediaVideoPlay": "播放",
   "mediaVideoPause": "暂停",
   "mediaVideoSaveFailed": "视频保存失败，请重试。",
@@ -7184,7 +7172,7 @@
   "plugslotsCanvasUnavailable": "此平台暂不支持插件画布",
   "plugslotsCanvasFallbackAction": "改用原生面板",
   "plugslotsCanvasCrashed": "插件画布已停止响应",
-  "plugslotsCanvasCircuitOpen": "「{plugin}」画布多次异常，已暂时停用",
+  "plugslotsCanvasCircuitOpen": "「{plugin}」的画布连续出错，已停用",
   "@plugslotsCanvasCircuitOpen": {
     "placeholders": {
       "plugin": {
@@ -7195,9 +7183,9 @@
   "plugslotsCanvasOffline": "当前无法加载插件画布资源",
   "plugslotsCanvasRetry": "重新载入",
   "marketFlagBeforeSend": "发送前检查消息",
-  "marketFlagBeforeSendBody": "声明了发送前拦截钩子，需你手动授权后才能读取或修改待发草稿",
+  "marketFlagBeforeSendBody": "可以读取和修改你要发送的内容，要你先授权",
   "marketFlagCanvas": "离线沙箱画布",
-  "marketFlagCanvasBody": "包含仅加载本地静态资源、无外网权限的自定义画布视图",
+  "marketFlagCanvasBody": "带有自定义画面，不能联网",
   "marketFeatureNativeCanvas": "离线画布",
   "marketFeatureNativeTheme": "外观主题",
   "marketFeatureNativeHooks": "事件钩子",
@@ -7235,7 +7223,7 @@
   "performanceAnimations": "界面动效",
   "performanceSystemMotion": "同时遵循系统的移除动画设置",
   "performanceFluid": "灵动动效",
-  "performanceFluidHint": "弹性回弹、按压光晕、卡片展开成页面。几乎不增加耗电",
+  "performanceFluidHint": "回弹、按压光晕和卡片展开",
   "performanceMotionDetails": "动效细节",
   "performanceMotionDetailsHint": "按需开启渐进模糊、扫光与文字出场",
   "performanceProgressiveBlur": "渐进边缘模糊",
@@ -7250,8 +7238,8 @@
   "performanceRefresh": "刷新率",
   "performanceRefreshMax": "最高",
   "performanceRefreshSystem": "系统",
-  "performanceRefreshHint": "自动：动时用最高刷新率，停下交回系统；系统：完全由系统决定。",
-  "performanceRefreshHintOhos": "自动：动画和滚动时用最高刷新率，停下交回系统；最高：一直最高，更耗电也更热；系统：不额外要求。",
+  "performanceRefreshHint": "自动：滑动时最高，停下后交给系统",
+  "performanceRefreshHintOhos": "自动：滑动时最高，停下后交给系统。一直最高会更耗电、更热。",
   "performanceFrameCache": "帧缓存",
   "performanceFrameCacheHint": "更顺滑，触摸响应略慢一点",
   "searchKwRefreshRate": "刷新率 高刷 120Hz 90Hz 流畅",
@@ -7299,6 +7287,10 @@
       }
     }
   },
+  "phoneFailureReinstallEngineAsk": "重装引擎层？",
+  "phoneFailureReinstallEngineStart": "重装并启动",
+  "phoneParkedDisplayCloseTitle": "关闭这个后台屏？",
+  "phoneAlwaysAllowAsk": "不再询问，直接发送？",
   "pluginConfigUnsaved": "未保存",
   "pluginConfigSecretSet": "已设置",
   "pluginConfigAdvanced": "高级",
@@ -7363,7 +7355,7 @@
   "pluginConfigNameWorktreeTools": "工作树工具",
   "pluginConfigNameRalphWorkflow": "工作流引擎",
   "pluginConfigNameRalphTools": "Ralph 工具",
-  "pluginConfigRelayHint": "将打开主机网页版首页，请在插件列表里选择此插件。",
+  "pluginConfigRelayHint": "在网页版的插件列表里选它",
   "plugInputRequired": "请填写此项",
   "plugInputInvalidValue": "此处的值无效",
   "plugInputNumber": "请输入有效数字",
@@ -7529,7 +7521,7 @@
   "pluginsHostInstallBlocked": "这台主机不能从这里安装插件",
   "pluginsInstallFailed": "安装失败",
   "pluginsAfterRestart": "重启后生效",
-  "pluginsPhoneSkillNotCarried": "已导入文件；手机技能不会随分享生效，要在这台手机上重新学",
+  "pluginsPhoneSkillNotCarried": "已导入。手机技能要在这台手机上重新学",
   "pluginsSettingsChanged": "设置刚被改过",
   "pluginsWriteFailed": "没能写入",
   "pluginsHostUnreachable": "没能连上主机",
@@ -7553,7 +7545,7 @@
   "pluginsListReadFailed": "没能读取插件列表",
   "pluginsReadingPlugins": "正在读取插件…",
   "pluginsDshOfficial": "DSH 官方",
-  "pluginsOfficialToggleOnly": "官方组件只能开关、不能卸载，对这台主机所有对话生效",
+  "pluginsOfficialToggleOnly": "开关对这台主机的所有对话生效",
   "pluginsOfficial": "官方",
   "pluginsNoThirdParty": "还没装第三方插件",
   "pluginsPluginsDescription": "插件能给 DSH 加工具、记忆和模型",
@@ -7643,8 +7635,7 @@
     }
   },
   "pluginsAllowBuildScripts": "允许构建脚本？",
-  "pluginsBuildScriptPackages": "下面这些包要在安装时运行脚本：",
-  "pluginsBuildScriptWarning": "脚本将以 DSH 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
+  "pluginsBuildScriptWarning": "这些包要在{host}运行脚本，可读写文件和联网。只对信任的插件允许。",
   "@pluginsBuildScriptWarning": {
     "placeholders": {
       "host": {
@@ -7670,7 +7661,7 @@
       }
     }
   },
-  "pluginsUninstallExplanation": "将从{host}移除该插件，数据和设置会保留。",
+  "pluginsUninstallExplanation": "会从{host}移除，数据和设置保留。",
   "@pluginsUninstallExplanation": {
     "placeholders": {
       "host": {
@@ -7766,7 +7757,7 @@
   "pluginsMissingFiles": "插件文件缺失，重新安装可修复",
   "pluginsNotDshPlugin": "不是 DSH 插件，无法加载",
   "pluginsIncompatible": "与当前 DSH 版本不兼容，未加载",
-  "pluginsRequiresDshVersion": "需要 DSH {requiredVersion}，当前 {currentVersion}，未加载",
+  "pluginsRequiresDshVersion": "未加载：需要 DSH {requiredVersion}，当前 {currentVersion}",
   "@pluginsRequiresDshVersion": {
     "placeholders": {
       "requiredVersion": {
@@ -7807,7 +7798,7 @@
   "pluginsMarketTitle": "插件市场",
   "pluginsConnectToManage": "连上引擎后管理插件",
   "pluginsSafeModeOperationsBlocked": "安全模式下不能安装或卸载插件",
-  "pluginsRelayToggleOnly": "{host} · 经中转只能开关，安装请在那台电脑上进行",
+  "pluginsRelayToggleOnly": "{host} · 这里只能开关，安装请到那台电脑上",
   "@pluginsRelayToggleOnly": {
     "placeholders": {
       "host": {
@@ -7954,7 +7945,7 @@
   "pluginsNotificationsBlocked": "系统已关闭",
   "pluginsTurnedOn": "已开启",
   "pluginsNotifications": "通知",
-  "pluginsNotificationSettingsFailed": "打不开系统设置，请前往「设置 › 应用 › DSH Go › 通知」开启",
+  "pluginsNotificationSettingsFailed": "打不开系统设置。请到「设置 › 应用 › DSH Go › 通知」开启",
   "pluginsSystemNotificationsOff": "系统通知已关闭",
   "pluginsBackgroundNoAlerts": "后台运行时收不到任何提醒",
   "pluginsApprovalNotificationsOff": "「等你确认」通知已关闭",
@@ -7976,7 +7967,7 @@
   "pluginsAllowNotifications": "允许通知",
   "pluginsNotificationsAndBanners": "系统通知与顶部横幅",
   "pluginsAlerts": "提醒",
-  "pluginsRemoteAlertsRequirement": "接收远程主机提醒，需保持 App 运行且在线",
+  "pluginsRemoteAlertsRequirement": "App 在后台运行并联网时才能收到",
   "pluginsTurnComplete": "一轮完成",
   "pluginsReplyPreview": "附带回复的开头",
   "pluginsErrorOrStopped": "出错或被停下",
@@ -8120,7 +8111,7 @@
   "pluginsGistPermissionNeeded": "需要 gist 权限",
   "pluginsGenerateGistLink": "用 Gist 生成链接",
   "pluginsShareQrCode": "分享码二维码",
-  "pluginsUpdateCurrentWarning": "更新会先卸载当前版本，再装 {to}。\n\n若安装失败，插件会被移除，需手动重装。",
+  "pluginsUpdateCurrentWarning": "会先卸载当前版本，再装 {to}。安装失败的话需要手动重装。",
   "@pluginsUpdateCurrentWarning": {
     "placeholders": {
       "to": {
@@ -8128,7 +8119,7 @@
       }
     }
   },
-  "pluginsUpdateVersionWarning": "更新会先卸载 {from}，再装 {to}。\n\n若安装失败，插件会被移除，需手动重装。",
+  "pluginsUpdateVersionWarning": "会先卸载 {from}，再装 {to}。安装失败的话需要手动重装。",
   "@pluginsUpdateVersionWarning": {
     "placeholders": {
       "from": {
@@ -8178,7 +8169,7 @@
       }
     }
   },
-  "pluginsRelayCommandInstruction": "经 DSH Remote 中转时仅支持开关插件，请在{host}终端运行：",
+  "pluginsRelayCommandInstruction": "在{host}的终端运行：",
   "@pluginsRelayCommandInstruction": {
     "placeholders": {
       "host": {
@@ -8186,10 +8177,10 @@
       }
     }
   },
-  "pluginsPermissionLocalThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionLocalTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
-  "pluginsPermissionRemoteThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionRemoteTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
+  "pluginsPermissionLocalThirdParty": "插件不受沙箱限制：可读写文件、执行命令、读取 API Key 和已授权的手机存储。\n第三方插件，未经 DSH 审核。",
+  "pluginsPermissionLocalTrusted": "插件不受沙箱限制：可读写文件、执行命令、读取 API Key 和已授权的手机存储。\n只安装你信任的插件。",
+  "pluginsPermissionRemoteThirdParty": "插件不受沙箱限制：可读写文件、执行命令、读取 API Key。\n第三方插件，未经 DSH 审核。",
+  "pluginsPermissionRemoteTrusted": "插件不受沙箱限制：可读写文件、执行命令、读取 API Key。\n只安装你信任的插件。",
   "pluginsSelectedQrCount": "已选 {count} 项 · 可生成二维码",
   "@pluginsSelectedQrCount": {
     "placeholders": {
@@ -8257,16 +8248,16 @@
     }
   },
   "pluginsLoadUnreported": "状态未报告",
-  "pluginsLoadNoRuntimeDetail": "主机未返回运行时错误详情，请查看引擎日志。",
+  "pluginsLoadNoRuntimeDetail": "没有错误详情，请查看引擎日志。",
   "pluginsLoadRemoteLogs": "请在这台主机上查看引擎日志。",
   "pluginsWorkshopNeedHostForPlugins": "需要连接可安装插件的主机",
   "connectorsTitle": "连接器与 MCP",
-  "connectorsEntrySubtitle": "官方连接器的账号，和主机上的 MCP 服务器",
-  "connectorsHint": "飞书、钉钉这些官方连接器，和主机上运行的 MCP 服务器。点开一个连接器登录它的账号。",
+  "connectorsEntrySubtitle": "官方连接器和 MCP 服务器",
+  "connectorsHint": "官方连接器和 MCP 服务器，点开即可登录",
   "connectorsAccounts": "账号",
   "connectorsServers": "MCP 服务器",
   "connectorsEmpty": "还没有连接器或 MCP 服务器",
-  "connectorsEmptyHint": "在插件里打开飞书、钉钉、Notion 这类官方连接器，或在主机配置里加 MCP 服务器",
+  "connectorsEmptyHint": "在「插件」里打开飞书、钉钉、Notion 等官方连接器",
   "connectorsFailed": "没成功，请重试",
   "connectorsActions": "更多操作",
   "connectorsProbe": "测试连接",
@@ -8306,9 +8297,10 @@
   "connectorsStateCredentials": "缺少凭据",
   "pluginsRestartNow": "立即重启",
   "pluginsRestartHelp": "如何重启",
-  "pluginsRemoteRestartHelp": "此 DSH 不由本应用托管，应用不会自动重启它。请先保存工作并确认无人使用。\n\n桌面端请完全退出并重新打开。若从终端启动，请在原终端按 Ctrl+C，等进程退出后重新执行原命令（如 dsh web），保留原参数。若由系统服务管理，请在服务管理器中重启对应服务。\n\n主机恢复后再重新连接。",
-  "pluginsRemoteNativeHint": "通过 DSH Remote 连接时，聊天里不显示主机插件的原生按钮和子代理状态。可在主机上打开桌面版查看。",
+  "pluginsRemoteRestartHelp": "先保存工作，确认没人在用，再到主机上重启 DSH：\n\n桌面版：完全退出后重新打开\n终端：按 Ctrl+C 退出，再运行原来的命令（如 dsh web）\n系统服务：在服务管理器里重启",
+  "pluginsRemoteNativeHint": "远程连接时，聊天里看不到插件按钮和子代理状态，可在主机的桌面版查看。",
   "pluginsRestartPending": "待重启",
+  "pluginsImportLocalWarning": "插件代码会在本机运行，只安装信得过的包。",
   "plugslotsSurfaceComposerTools": "加号面板",
   "plugslotsSurfaceSessionActions": "对话操作",
   "plugslotsSurfaceTurnNote": "回合尾注",
@@ -8476,7 +8468,7 @@
       }
     }
   },
-  "plugslotsVoiceWhen": "朗读时你一开口就停。声音只在手机上判断，不保存、不上传",
+  "plugslotsVoiceWhen": "朗读时你一开口就停。声音只在手机上判断。",
   "plugslotsVoiceDeny": "不允许",
   "plugslotsVoiceSwitch": "听你开口",
   "plugslotsPickerUnavailable": "此设备暂不支持文件选择",
@@ -8804,7 +8796,7 @@
   "pullRequestOpenFailed": "没能打开浏览器",
   "pullRequestRefresh": "刷新",
   "pullRequestStale": "暂时连不上 GitHub，下面是上次查到的。",
-  "pullRequestRateLimited": "没登录时 GitHub 对同一网络每小时只给 60 次请求，{time} 后恢复。登录后每小时 5000 次。",
+  "pullRequestRateLimited": "GitHub 限制了查询次数，{time} 后恢复。登录后额度更高",
   "@pullRequestRateLimited": {
     "placeholders": {
       "time": {
@@ -8819,24 +8811,23 @@
   "remoteManaged": "托管 DSH",
   "remoteAttachOnly": "已有 DSH",
   "remoteAgentsOnly": "仅 Agent",
-  "remoteManagedHelp": "自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。",
-  "remoteManagedStopFailed": "未能确认托管 DSH 已停止，请在远端检查进程。",
-  "remoteManagedRestartChanged": "主机或连接已变更，未继续重启。请确认目标后重新连接。",
-  "remoteManagedRestarting": "正在重启远端 DSH，重新连接后可以继续发送消息。",
+  "remoteManagedHelp": "自动启动，或接着用正在运行的",
+  "remoteManagedStopFailed": "没能确认 DSH 已停止，请在主机上检查",
+  "remoteManagedRestartChanged": "主机或连接变了，重启没有继续",
+  "remoteManagedRestarting": "正在重启 DSH…",
   "remoteSshCredentialsReadFailed": "无法读取这台主机的登录凭据。",
-  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。",
+  "remoteAttachOnlyHelp": "连接正在运行的 DSH，不启停它",
   "remoteAgentsOnlyConnected": "已连接 SSH（仅 Agent）",
   "remoteDshPort": "远端 DSH 端口",
   "remoteDshToken": "DSH 登录令牌",
-  "remoteDshTokenHelp": "填入既有实例启动链接中的 token，仅存于本机安全存储。",
-  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用 DSH 默认目录。",
+  "remoteDshTokenHelp": "启动链接里的 token，只存在本机",
+  "remoteAttachWorkingDirectoryHelp": "填远端绝对路径，留空用 DSH 的默认目录",
   "remoteSshCompression": "SSH 压缩",
-  "remoteSshCompressionHelp": "默认开启；认证后协商压缩，服务器不支持时自动回退无压缩。",
+  "remoteSshCompressionHelp": "网速慢时更省流量",
   "remoteRestartManaged": "重启托管 DSH",
-  "remoteRestartManagedWarning": "将停止并重启 App 记录的远端 DSH，可能中断其他客户端和进行中的对话。\n\n请确认无人使用后再继续。普通测试连接不会触发此操作。",
-  "remoteErrSharedInstance": "远端托管 DSH 仍在运行，但启动命令不一致或缺少启动日志。\n\n为保护共享实例未自动重启。请核对配置、改用「只连接」，或在「编辑主机」中手动选择「重启托管 DSH」。",
+  "remoteErrSharedInstance": "托管 DSH 正在运行，但没能接上它。\n\n改用「已有 DSH」，或在「编辑主机」里重启它。",
   "remoteErrAttachSettings": "请填写有效的远端 DSH 端口和登录令牌",
-  "remoteErrAttachTokenFile": "无法读取远端登录令牌。请检查 SFTP、文件路径和读取权限，文件中应只有一行令牌。",
+  "remoteErrAttachTokenFile": "读不到远端令牌文件，检查路径和读取权限",
   "remoteDshAttached": "已连接既有 DSH",
   "remoteConnectionSettings": "连接设置",
   "remoteAutoConnectOnStartup": "连接上次使用的主机",
@@ -8906,10 +8897,10 @@
       }
     }
   },
-  "remoteErrDshMissing": "主机未安装 dsh，请安装后重试，或在启动命令填完整路径",
+  "remoteErrDshMissing": "主机上没有 dsh，装好后重试，或在启动命令里填完整路径",
   "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
   "remoteErrDshStartTimeout": "远端 DSH 启动超时",
-  "remoteErrDshLaunchPending": "远端托管 DSH 正在运行，尚未读到启动地址。请稍候或检查启动日志。",
+  "remoteErrDshLaunchPending": "DSH 已在运行，还没读到地址，稍后再试",
   "remoteErrDshExited": "远端 DSH 启动后立即退出",
   "remoteErrDshStart": "没能在远端启动 DSH",
   "remoteExitCode": "退出码 {code}",
@@ -8928,7 +8919,6 @@
   "remoteErrDshPort": "远端 DSH 端口连不上",
   "remoteDshReused": "复用了远端已在运行的 DSH",
   "remoteDshStarted": "已在远端启动 DSH",
-  "remoteErrDshTokenRejected": "远端 DSH 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例",
   "remoteErrDshSignIn": "没能登录远端 DSH",
   "remoteErrDshTunnel": "没能通过隧道连接 DSH",
   "remoteErrDshSignInExpired": "远端 DSH 登录已失效",
@@ -9052,7 +9042,7 @@
     }
   },
   "remoteHostKeyTrustTitle": "信任这台主机？",
-  "remoteHostKeyFirstConnection": "首次连接「{name}」（{address}），请核对指纹确认是你的主机。",
+  "remoteHostKeyFirstConnection": "首次连接「{name}」（{address}），请核对指纹。",
   "@remoteHostKeyFirstConnection": {
     "placeholders": {
       "name": {
@@ -9065,7 +9055,7 @@
   },
   "remoteHostKeyTrustConnect": "信任并连接",
   "remoteHostKeyChangedTitle": "身份指纹变了",
-  "remoteRelayKeyChangedBody": "「{name}」的身份密钥已变化。\n\n仅在确认主机重装过远程插件时继续，否则可能存在冒充风险。",
+  "remoteRelayKeyChangedBody": "「{name}」的身份密钥变了，可能有人在冒充它。除非你重装过它的远程插件，否则不要继续。",
   "@remoteRelayKeyChangedBody": {
     "placeholders": {
       "name": {
@@ -9073,7 +9063,7 @@
       }
     }
   },
-  "remoteRelayKeyFirstBody": "首次连接「{name}」，请核对指纹与主机远程插件上一致再继续。",
+  "remoteRelayKeyFirstBody": "首次连接「{name}」，请核对指纹和主机远程插件上的一致。",
   "@remoteRelayKeyFirstBody": {
     "placeholders": {
       "name": {
@@ -9081,7 +9071,6 @@
       }
     }
   },
-  "remoteHostKeyChangeWarning": "之后指纹一旦变化，App 会拒绝连接。",
   "remoteHostKeyTrustAgain": "重新信任",
   "remoteHostKeyReading": "正在读取主机指纹…",
   "remoteHostSwitcherSemantics": "当前主机：{name}，{status}。切换主机",
@@ -9111,7 +9100,7 @@
   "remoteRelayLoginRequired": "填写服务器地址、邮箱和密码",
   "remoteErrSignIn": "没能登录",
   "remoteSelfHostedServer": "自建服务器",
-  "remoteSelfHostedSignInHelp": "填入服务器地址后，可直接用邮箱密码登录，或先切到该服务器再选其他登录方式。",
+  "remoteSelfHostedSignInHelp": "用邮箱登录，或先切到这台服务器",
   "remoteUseServer": "使用此服务器",
   "remoteServerAddress": "服务器地址",
   "remoteEmail": "邮箱",
@@ -9120,7 +9109,7 @@
   "remoteConsole": "远程控制台",
   "remoteHostsIntro": "在手机上接着用电脑或服务器上的 DSH",
   "remoteSshHosts": "SSH 主机",
-  "remoteSshRequirements": "只需远端开启 SSH 并安装 DSH",
+  "remoteSshRequirements": "主机开着 SSH 就能连，不装 DSH 也能用 Agent",
   "remoteAddSshHost": "添加 SSH 主机",
   "remoteSshDirect": "不经过第三方服务器",
   "remoteWebConsole": "网页版远程控制台",
@@ -9181,9 +9170,16 @@
   "remoteNoHosts": "还没有主机",
   "remoteRelaySetupHelp": "在主机的 DSH 里装好远程插件并登录",
   "remoteRelaySignOutTitle": "退出 DSH Remote？",
-  "remoteRelaySignOutBody": "将从账号移除这台手机；主机上的 DSH 和对话不受影响，随时可重登。",
+  "remoteRelaySignOutBody": "这台手机会从账号里移除，主机上的对话不受影响。",
   "remoteRelaySignInTitle": "登录 DSH Remote",
-  "remoteRelaySignInHelp": "用 DSH Remote 账号跨网同步多台电脑（可选）",
+  "remoteRelaySignInHelp": "在电脑的 DSH 中安装 {packageName}，跨网也能接着聊。",
+  "@remoteRelaySignInHelp": {
+    "placeholders": {
+      "packageName": {
+        "type": "String"
+      }
+    }
+  },
   "remoteBrowserSignIn": "在浏览器中登录",
   "remoteSignInWithProvider": "使用 {provider} 登录",
   "@remoteSignInWithProvider": {
@@ -9212,7 +9208,7 @@
       }
     }
   },
-  "remoteDeleteHostBody": "将删除这台主机的配置及手机上保存的密码与私钥；主机上的 DSH 和对话不受影响。",
+  "remoteDeleteHostBody": "配置和保存的密码、私钥会从手机删除，主机上的对话不受影响。",
   "remoteErrReadKey": "没能读取：{error}",
   "@remoteErrReadKey": {
     "placeholders": {
@@ -9232,10 +9228,8 @@
   "remoteUsername": "用户名",
   "remotePort": "端口",
   "remoteAuthentication": "登录方式",
-  "remotePasswordStorageHelp": "只保存在这台手机上，由 Android Keystore 加密",
-  "remoteKeyStorageHelp": "只保存在这台手机上，由 Android Keystore 加密。支持 Ed25519、RSA、ECDSA",
-  "remotePasswordStorageHelpIos": "只保存在这台手机上，由系统钥匙串加密",
-  "remoteKeyStorageHelpIos": "只保存在这台手机上，由系统钥匙串加密。支持 Ed25519、RSA、ECDSA",
+  "remotePasswordStorageHelp": "加密保存在这台设备上",
+  "remoteKeyStorageHelp": "加密保存在这台设备上，支持 Ed25519、RSA、ECDSA",
   "remotePrivateKey": "私钥",
   "remotePrivateKeySavedKeep": "已保存私钥（留空保持不变）",
   "remotePasswordSavedKeep": "已保存密码（留空保持不变）",
@@ -9416,7 +9410,7 @@
       }
     }
   },
-  "remoteHostKeyMismatchDetail": "确认主机重装或更换后，可在主机设置中重置指纹。\n已记住：{saved}\n这次收到：{received}（{type}）",
+  "remoteHostKeyMismatchDetail": "只有重装或更换过主机，才在主机设置里重置指纹。\n已记住：{saved}\n这次收到：{received}（{type}）",
   "@remoteHostKeyMismatchDetail": {
     "placeholders": {
       "saved": {
@@ -9469,7 +9463,7 @@
       }
     }
   },
-  "remoteHostKeyVerifyCommand": "在主机运行 {command} 可核对同一指纹。此后指纹若有变化，App 会拒绝连接。",
+  "remoteHostKeyVerifyCommand": "在主机上运行 {command} 核对",
   "@remoteHostKeyVerifyCommand": {
     "placeholders": {
       "command": {
@@ -9527,19 +9521,19 @@
   "remotePathLan": "LAN 局域网",
   "remotePathP2p": "P2P 点对点",
   "remoteNetworkDetails": "网络详情",
-  "remoteNetworkAutomatic": "自动依次尝试 LAN → P2P → TURN → Relay，连接全程端到端加密。",
+  "remoteNetworkAutomatic": "依次尝试 LAN → P2P → TURN → Relay，全程端到端加密",
   "remoteTransportTitle": "DSH Remote 连接方式",
   "remoteTransportAuto": "自动",
   "remoteTransportSkipTurn": "跳过 TURN",
   "remoteTransportTurn": "TURN 优先",
   "remoteTransportRelay": "仅 Relay",
-  "remoteTransportAutoHint": "下次连接时自动尝试直连、TURN 和 Relay。",
-  "remoteTransportSkipTurnHint": "下次连接先尝试局域网或 P2P 直连，失败直接使用 Relay。",
-  "remoteTransportTurnHint": "下次连接跳过直连，按 TURN → Relay 的顺序尝试。",
-  "remoteTransportRelayHint": "下次连接只使用 Relay 中继。",
+  "remoteTransportAutoHint": "依次尝试直连、TURN、Relay，下次连接生效",
+  "remoteTransportSkipTurnHint": "先试直连，失败直接使用 Relay，下次连接生效",
+  "remoteTransportTurnHint": "跳过直连，TURN → Relay，下次连接生效",
+  "remoteTransportRelayHint": "只使用 Relay，下次连接生效",
   "remoteCellularRelay": "蜂窝网络仅用 Relay",
-  "remoteCellularRelayHint": "下次用蜂窝网络连接时跳过直连和 TURN。Wi-Fi 和以太网沿用所选的连接方式。",
-  "remoteNetworkWifiRetry": "回到与主机相同的 Wi-Fi 后，点「重新连接」可再试直连，当前连接会短暂中断。",
+  "remoteCellularRelayHint": "蜂窝网络下跳过直连和 TURN，下次连接生效",
+  "remoteNetworkWifiRetry": "回到与主机相同的 Wi-Fi 后，重新连接可以再试直连",
   "remoteNetworkCurrentPath": "当前路径",
   "remoteNetworkConnectDuration": "连接耗时",
   "remoteNetworkRoundTripTime": "往返延迟（RTT）",
@@ -9553,9 +9547,9 @@
       }
     }
   },
-  "remoteNetworkMeasure": "刷新网络信息 / 测量延迟",
+  "remoteNetworkMeasure": "测量延迟",
   "remoteNetworkMeasuring": "正在测量…",
-  "remoteNetworkMeasureFailed": "暂时无法测量，可以稍后重试",
+  "remoteNetworkMeasureFailed": "没能测量，稍后再试",
   "remoteNetworkDisconnected": "连接已断开，重新连接后可测量",
   "remoteNetworkFallback": "回落原因",
   "remoteNetworkFallbackUnknown": "直连未成功，已自动切到可用路径",
@@ -9567,24 +9561,23 @@
   "remoteNetworkFallbackTurnFailed": "TURN 未能连接，已使用 Relay 中继",
   "remoteNetworkFallbackTurnTimeout": "TURN 连接超时，已使用 Relay 中继",
   "remoteNetworkFallbackPathUnverified": "尚未确认 WebRTC 路径类型",
-  "remoteNetworkSnapshotHint": "显示上次检测的路径与延迟，刷新可重测",
   "remoteNetworkObservedAt": "最近观测",
   "remoteHostedLoadFailed": "读不到已保存的分享链接，请重试",
   "remoteHostedSaveFailed": "分享链接改动未保存，请重试",
   "remoteHostedDeleteSaveFailed": "删除未生效，链接依然有效，请重试",
-  "remoteHostedUndoUnsaved": "本次删除已取消，但撤销未保存，重启后可能继续删除。请到「我的分享链接」重试保存。",
-  "remoteHostedUndoFailed": "无法恢复分享，删除可能已启动，请查看「我的分享链接」。",
-  "remoteHostedCreatedUnsaved": "链接已生成可用，但未存入本机。请先保存好链接，并到「我的分享链接」重试保存。",
+  "remoteHostedUndoUnsaved": "已取消删除，但没存下来，重启后可能继续删除。请到「我的分享链接」重试",
+  "remoteHostedUndoFailed": "没能恢复，链接可能已在删除。到「我的分享链接」看看",
+  "remoteHostedCreatedUnsaved": "链接已生成，但没存到本机。先复制保存，再到「我的分享链接」重试",
   "remoteHostedStopFailed": "没能停止分享，链接依然有效，请重试",
   "remoteNetworkLocalIpVersion": "手机 ICE IP 版本",
   "remoteNetworkRemoteIpVersion": "主机 ICE IP 版本",
   "remoteNetworkIceProtocol": "ICE 协议",
   "remoteCompactHistory": "精简历史",
-  "remoteErrHistoryModeChanged": "主机不再支持精简历史。请切到别的主机再切回，或重启 App 重新加载",
-  "remoteCompactHistoryHint": "精简历史消息里的工具详情，实时回复和审批不受影响。\n\n切换主机或重启 App 后生效；旧版主机仍传完整历史。",
+  "remoteErrHistoryModeChanged": "主机不再支持精简历史，切换主机或重启 App 后重试",
+  "remoteCompactHistoryHint": "省略旧消息里的工具详情，切换主机或重启 App 后生效",
   "searchKwRemoteCompactHistory": "精简 简洁 历史 工具 传输 流量 远程 compact slim lite",
   "devicesTitle": "已登录的设备",
-  "devicesHint": "登录过这台主机的手机、电脑和浏览器。不认识的设备可以让它退出。",
+  "devicesHint": "不认识的设备可以让它退出",
   "devicesEntryHint": "看看哪些设备连着这台主机",
   "devicesLoadFailed": "没能读取设备列表",
   "devicesUnavailable": "这台主机不提供设备列表",
@@ -9621,7 +9614,7 @@
       }
     }
   },
-  "devicesSignOutUnconfirmed": "没能确认「{name}」已完全退出，部分登录可能已失效，稍后再看看",
+  "devicesSignOutUnconfirmed": "没能确认「{name}」已完全退出，稍后再看看",
   "@devicesSignOutUnconfirmed": {
     "placeholders": {
       "name": {
@@ -9634,7 +9627,7 @@
   "devicesSignOutUnsupported": "这台设备的登录方式不能远程退出",
   "devicesSignOutFailed": "没能退出，请重试",
   "dsImportTitle": "从 DeepSeek 导入对话",
-  "dsImportHint": "DeepSeek 里的历史对话会导进这个工作区，每段成为一个会话，一次最多 {max} 段。",
+  "dsImportHint": "历史对话会导进这个工作区，一次最多 {max} 段",
   "@dsImportHint": {
     "placeholders": {
       "max": {
@@ -9644,9 +9637,9 @@
   },
   "dsImportUnavailable": "这台主机不支持导入 DeepSeek 对话",
   "dsImportFromAccount": "从主机登录的 DeepSeek 账号导入",
-  "dsImportFromAccountHint": "主机会请 DeepSeek 打包导出，再下载导入，可能要等几分钟",
+  "dsImportFromAccountHint": "由 DeepSeek 打包导出，可能要等几分钟",
   "dsImportFromArchive": "选择导出的 ZIP",
-  "dsImportFromArchiveHint": "在 DeepSeek 设置里「导出所有历史对话」得到的文件",
+  "dsImportFromArchiveHint": "DeepSeek 设置里「导出所有历史对话」的文件",
   "dsImportStarting": "正在开始…",
   "dsImportExporting": "DeepSeek 正在准备导出…",
   "dsImportDownloading": "正在下载导出 {received} / {total} MB",
@@ -9711,12 +9704,12 @@
   "dsImportPhaseExport": "导出",
   "dsImportPhaseDownload": "下载",
   "dsImportPhaseWrite": "写入",
-  "dsImportWriting": "正在写入会话",
+  "dsImportWriting": "正在写入对话",
   "devicesSignOutShort": "退出",
   "execHostTitle": "执行在",
   "execHostLocal": "这台主机",
   "execHostLocalHint": "命令和文件读写都在 DSH 所在的机器上",
-  "execHostHint": "这个会话的命令和文件读写在哪台机器上进行。其他电脑通过 SSH 连接，选好电脑再选目录。",
+  "execHostHint": "选命令和文件读写在哪台机器上进行",
   "execHostPickFolder": "选一个目录",
   "execHostFailed": "没换成，请重试",
   "execHostListFailed": "读不了这台电脑的目录",
@@ -9734,8 +9727,8 @@
   "execHostLocalPhone": "这台手机",
   "execHostLocalPhoneHint": "命令和文件读写都在这台手机上",
   "execHostEmptyTitle": "还没有可以用来执行的电脑",
-  "execHostEmptyRemote": "在 DSH 所在电脑的 ~/.ssh/config 里写一个 Host，它就会出现在这里。",
-  "execHostEmptyLocal": "在「远程」里添加的电脑会出现在这里。选中之后，命令在那台电脑上跑，对话还留在手机上。",
+  "execHostEmptyRemote": "在 DSH 所在电脑的 ~/.ssh/config 里加一个 Host，就会出现在这里",
+  "execHostEmptyLocal": "添加后，命令在那台电脑上跑，对话还留在手机上",
   "execHostAdd": "添加电脑",
   "execHostConnecting": "正在连接 {host}…",
   "@execHostConnecting": {
@@ -9745,7 +9738,7 @@
       }
     }
   },
-  "execHostPreparing": "第一次连接要在这台电脑上准备执行环境，可能要半分钟",
+  "execHostPreparing": "首次连接要准备环境，大约半分钟",
   "execHostHome": "主目录",
   "execHostEnterPath": "输入路径",
   "execHostPathHint": "完整路径",
@@ -9760,7 +9753,7 @@
   "execHostShowHidden": "显示",
   "execHostErrNoFolder": "这台电脑上没有这个目录",
   "execHostErrUnknownHost": "这台电脑已经不在可选列表里了",
-  "execHostErrRefused": "这个会话现在不能换执行的地方",
+  "execHostErrRefused": "这个对话现在不能换执行的地方",
   "execHostErrHostKey": "这台电脑的主机指纹和记下的对不上，没有连接",
   "execHostErrAuth": "登录被拒绝，检查用户名和密钥",
   "execHostErrNoHost": "找不到这台电脑，检查地址",
@@ -9769,8 +9762,8 @@
   "execHostErrPrepare": "没能在这台电脑上准备好执行环境",
   "execHostErrUnavailable": "连不上这台电脑",
   "remoteSshConnectionMode": "连接方式",
-  "remoteSshModeAgentHostHelp": "免装 DSH，只需远端有 Node 22+，自动托管 Agent",
-  "remoteSshAgentHostFooter": "仅需远端已安装 Node 22+，首次连接时自动部署轻量 Agent 主机。",
+  "remoteSshModeAgentHostHelp": "不用装 DSH，主机有 Node 22+ 就行",
+  "remoteSshAgentHostFooter": "首次连接时会在主机上装一个轻量 Agent 服务",
   "remoteSshCredentialsRequired": "这台服务器不接受免凭据登录，请改用密码或私钥",
   "remoteRemoveHost": "移除主机",
   "remoteRemoveHostTitle": "移除「{name}」？",
@@ -9781,7 +9774,7 @@
       }
     }
   },
-  "remoteRemoveHostBody": "将解除当前设备与该主机的连接授权，不影响账号下的其他设备。需要重连时可重新配对或登录。",
+  "remoteRemoveHostBody": "再连需要重新配对或登录，账号下的其他设备不受影响。",
   "remoteHostRemoved": "已移除「{name}」",
   "@remoteHostRemoved": {
     "placeholders": {
@@ -9828,27 +9821,27 @@
     }
   },
   "remoteDshHost": "远端 DSH 地址",
-  "remoteDshHostHint": "从 SSH 主机到此地址的连接使用 HTTP，登录令牌会发到该地址。仅连接可信网络中的 DSH。",
+  "remoteDshHostHint": "登录令牌会以 HTTP 明文发到这个地址，只用于可信网络",
   "remoteDirectServers": "直连服务器",
   "remoteDirectAdd": "添加直连服务器",
-  "remoteDirectIntro": "使用已有 DSH Web 的地址和登录令牌，无需 SSH 或中继。",
-  "remoteDirectAddress": "输入 HTTPS 地址，不要包含账号、参数或片段。本机回环也可使用 HTTP。",
-  "remoteDirectTokenHint": "只向此地址发送登录令牌，设备仅在安全存储中保留会话。请确认服务器可信。",
-  "remoteDirectExpired": "直连会话已失效，请在编辑主机里重新输入登录令牌。",
-  "remoteDirectRemove": "仅删除此设备上的直连配置和登录会话，服务器上的数据不受影响。",
+  "remoteDirectIntro": "用 DSH Web 的地址和登录令牌连接",
+  "remoteDirectAddress": "填 HTTPS 地址，不带账号和参数；连本机可用 HTTP",
+  "remoteDirectTokenHint": "登录令牌会发给这台服务器，请确认它可信",
+  "remoteDirectExpired": "登录已失效，请在编辑主机里重填登录令牌",
+  "remoteDirectRemove": "本机的配置和登录会删除，服务器上的数据不受影响。",
   "remoteDirectNative": "直连服务器可在原生模式下使用。",
   "remoteDirectSave": "登录并连接",
   "remotePasteDshLink": "粘贴启动链接",
-  "remotePasteDshSshError": "请粘贴 DSH Web 输出的 HTTP 启动链接。HTTPS 地址可使用直连服务器。",
-  "remoteManagedRestartConfirm": "即将停止并重新启动这台主机上由本应用启动的 DSH。其他客户端的对话和文件传输也可能中断。请先确认无人使用。重新连接后会保留当前对话。",
-  "remoteManagedRestartFailed": "未能重启远端 DSH。请在「远程主机」查看连接状态并重试。",
-  "remoteManagedRestarted": "远端 DSH 已重启并重新连接。",
+  "remotePasteDshSshError": "这里要 DSH Web 的 HTTP 启动链接；HTTPS 地址请用直连服务器",
+  "remoteManagedRestartConfirm": "正在进行的对话和传输会中断，其他设备也受影响。",
+  "remoteManagedRestartFailed": "没能重启 DSH，到「远程主机」查看连接后重试",
+  "remoteManagedRestarted": "DSH 已重启",
   "remoteManagedStopped": "已停止托管 DSH",
   "remoteNetworkAccepted": "请求获准",
   "remoteNetworkAnswer": "收到 Answer",
   "remoteNetworkDirectBudget": "直连超时设置",
   "remoteNetworkDirectDetails": "直连协商详情",
-  "remoteNetworkDirectExplain": "时间从发出连接请求算起。交换了本地网络候选地址，也可能因网络隔离等原因无法直连。",
+  "remoteNetworkDirectExplain": "从发出连接请求算起",
   "remoteNetworkIceLookup": "获取 ICE 服务耗时",
   "remoteNetworkLastError": "上次失败原因",
   "remoteNetworkLocalCandidate": "发出本机 host 候选",
@@ -9857,40 +9850,57 @@
   "remoteNetworkOffer": "发出 Offer",
   "remoteNetworkRemoteCandidate": "收到对端 host 候选",
   "remoteRetainSsh": "保留 SSH 连接",
-  "remoteRetainSshHint": "切换主机时复用已连接的 SSH。进入后台 5 分钟后释放闲置连接。",
+  "remoteRetainSshHint": "切换主机时不断开，后台 5 分钟后释放",
   "remoteSshNoCredentials": "免凭据",
-  "remoteSshNoCredentialsHelp": "仅适用于接受用户名直接登录的服务器。保存时移除此主机已存的 SSH 密码和私钥。",
+  "remoteSshNoCredentialsHelp": "服务器只凭用户名就能登录时用。保存后，已存的密码和私钥会删除",
   "remoteSshReenter": "重新填写凭据",
-  "remoteSshReenterHint": "应用会重试读取并保留能读到的凭据。请重新填写其余项目，尤其是私钥密码。保存时，未能读取且留空的项目会被移除。取消编辑不会改动已存的凭据。",
+  "remoteSshReenterHint": "读得到的凭据会保留，其余请重新填写。保存后，没读到又留空的会删除。",
   "remoteSshReleased": "已断开",
   "remoteStopManaged": "停止托管 DSH",
-  "remoteStopManagedWarning": "将断开 SSH，并停止这台主机上由应用启动的 DSH。其他客户端、进行中的对话和传输也会中断。下次连接时可以重新启动。",
+  "remoteStopManagedWarning": "正在进行的对话和传输会中断，其他设备也会断开。",
   "remoteTokenFile": "远端文件",
-  "remoteTokenFileHelp": "填写 SSH 主机上的文件路径。每次连接通过 SFTP 读取一行令牌，手机只保存路径。文件由你在远端更新。",
+  "remoteTokenFileHelp": "填 SSH 主机上的路径，文件里只放一行令牌",
   "remoteTokenFileRequired": "请填写远端令牌文件路径",
   "remoteTokenManual": "手动填写",
-  "devicesCurrentHint": "不能在这里退出当前设备。使用 DSH Remote 时，可回到「远程主机」的账号卡片退出，也可从另一台设备操作。",
-  "devicesReadOnly": "主机未识别当前设备，此列表只读。请用已登录的其他设备操作。",
-  "devicesSignOutBlocked": "当前连接不支持远程退出，请从另一台已登录的设备操作。",
+  "devicesCurrentHint": "当前设备请在「远程主机」的账号卡片里退出，或换一台设备操作",
+  "devicesReadOnly": "主机没认出这台设备，只能查看",
+  "devicesSignOutBlocked": "当前连接不能远程退出，请换一台已登录的设备操作",
   "remoteAttentionTitle": "远程收件箱",
   "remoteAttentionRead": "标为已读",
   "remoteAttentionEmpty": "当前主机没有待处理的对话",
-  "remoteAttentionChanged": "连接已变更，请从对话列表重新打开收件箱。",
+  "remoteAttentionChanged": "连接变了，请从对话列表重新打开",
   "remoteAttentionPending": "待处理",
   "remoteForumMarkAllRead": "全部已读",
   "remoteHostAliasHint": "仅本机可见，留空恢复原名",
+  "remoteRestartManagedTitle": "重启「{name}」上的 DSH？",
+  "@remoteRestartManagedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteStopManagedTitle": "停止「{name}」上的 DSH？",
+  "@remoteStopManagedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSshReenterTitle": "重新填写凭据？",
   "remotePairTitle": "扫码配对电脑",
-  "remotePairSubtitle": "免注册 Remote 账号，不传 DeepSeek 密码或登录凭据",
+  "remotePairSubtitle": "不用 Remote 账号，也不会传出密码",
   "remotePairNeedsDeepSeek": "先登录 DeepSeek 账号",
-  "remotePairNeedsDeepSeekBody": "请先在 DSH Go 登录 DeepSeek 账号。\n\n配对只附带账号 ID 来标记这台手机，不传密码、Cookie 或 Token。",
+  "remotePairNeedsDeepSeekBody": "配对用账号 ID 标记这台手机，不会传出密码。",
   "remotePairScanHint": "对准电脑 Remote 插件上的配对二维码",
   "remotePairPasteLink": "粘贴配对链接",
   "remotePairPasteEmpty": "剪贴板里没有配对链接",
   "remotePairScannerFailed": "扫码器不可用，可以粘贴配对链接继续",
   "remotePairFromImage": "从相册识别",
   "remotePairImageNoCode": "这张图里没找到二维码",
-  "remotePairCameraDenied": "没有相机权限。请在系统设置开启，或改用「从相册识别」「粘贴配对链接」",
-  "remotePairCameraFailed": "相机打不开，请改用「从相册识别」或「粘贴配对链接」",
+  "remotePairCameraDenied": "没有相机权限，可去系统设置开启，或从相册识别",
+  "remotePairCameraFailed": "相机打不开，可从相册识别或粘贴配对链接",
   "remotePairSystemScan": "扫码",
   "remotePairSystemScanHint": "用系统扫码，也支持从相册选截图",
   "remotePairReading": "正在读取配对信息…",
@@ -9898,7 +9908,7 @@
   "remotePairComputer": "电脑",
   "remotePairServer": "服务器",
   "remotePairFingerprint": "电脑指纹",
-  "remotePairFingerprintHint": "请核对与电脑 Remote 插件上的指纹一致后再继续",
+  "remotePairFingerprintHint": "和电脑 Remote 插件上的指纹一致再继续",
   "remotePairConfirm": "是这台电脑，开始配对",
   "remotePairNotThis": "不是这台，重新扫",
   "remotePairClaiming": "正在生成验证码…",
@@ -9911,8 +9921,8 @@
       }
     }
   },
-  "remotePairCodeHint": "在电脑 Remote 插件输入后点「确认绑定」，手机这边等着就行",
-  "remotePairOneAttempt": "仅一次机会：输错即作废，需在电脑重新生成二维码再扫",
+  "remotePairCodeHint": "填到电脑的 Remote 插件里，点「确认绑定」",
+  "remotePairOneAttempt": "只能输一次，输错要重新扫码",
   "remotePairWaiting": "等电脑确认 · 剩余 {countdown}",
   "@remotePairWaiting": {
     "placeholders": {
@@ -9932,7 +9942,7 @@
     }
   },
   "remotePairFailedTitle": "没能配对",
-  "remotePairOtherServerBody": "二维码来自 {server}，与当前 Remote 服务器不同。\n\n要切过去继续配对吗？两边登录各自保留。",
+  "remotePairOtherServerBody": "二维码来自 {server}。切换后，两边的登录都会保留。",
   "@remotePairOtherServerBody": {
     "placeholders": {
       "server": {
@@ -9946,9 +9956,9 @@
   "remotePairErrOtherServer": "这个二维码来自另一个 Remote 服务器",
   "remotePairErrUnsupported": "这个 Remote 服务器还不支持扫码配对",
   "remotePairErrExpired": "二维码已过期或已使用，请在电脑重新生成",
-  "remotePairErrCodeRejected": "验证码输错，本次配对已作废。请在电脑重新生成二维码再扫",
+  "remotePairErrCodeRejected": "验证码输错，配对已作废。请在电脑上换一个二维码",
   "remotePairErrCancelled": "配对已取消",
-  "remotePairErrAccountConflict": "手机已登录另一个 Remote 账号，与这台电脑不一致。\n\n原有登录会保留；如需换绑，请先退出当前 Remote 账号。",
+  "remotePairErrAccountConflict": "这台电脑用的是另一个 Remote 账号。要换绑，先退出现在的账号。",
   "remotePairErrIdentity": "设备校验不一致，配对已停止。请在电脑重新生成二维码",
   "remotePairErrHostLimit": "该账号绑定的电脑数量已达上限",
   "remotePairErrNetwork": "连不上 Remote 服务器，检查网络后重试",
@@ -9963,13 +9973,13 @@
   },
   "remotePairSwitchFailedBody": "但没能切过去。请重试，或在「远程主机」里手动点选",
   "remotePairDone": "完成",
-  "remotePairErrPinSave": "已配对，但电脑指纹保存失败。请在电脑重新生成二维码再扫一次",
+  "remotePairErrPinSave": "已配对，但没存下电脑指纹，请重新扫码",
   "stateWorkspaceFilesHint": "已上传到当前工作区的文件：",
-  "stateRemoteUploadNameInvalid": "文件名不受主机支持，请去掉特殊字符或缩短后再试",
+  "stateRemoteUploadNameInvalid": "主机不支持这个文件名，改短些或去掉特殊字符",
   "stateRemoteUploadWorkspaceUnavailable": "当前对话没有可写的工作目录",
   "stateRemoteUploadWorkspaceChanged": "工作目录已变化，请确认后重新上传",
   "stateRemoteUploadLimit": "主机拒绝了上传，请检查文件大小或稍后重试",
-  "stateRemoteUploadUnsupported": "这台主机不支持文件上传，请更新主机上的 Remote 插件后重连",
+  "stateRemoteUploadUnsupported": "主机还不支持上传，更新主机上的 Remote 插件",
   "stateRemoteUploadTooLarge": "文件超过远程上传协议的大小上限",
   "remoteWebTitle": "DSH Web",
   "remoteWebOpening": "正在打开 DSH Web…",
@@ -9977,7 +9987,7 @@
   "remoteWebRefresh": "刷新首页",
   "remoteWebBusy": "人太多了，请稍后重试",
   "remoteWebPairingRequired": "连接授权失效，请重新连接或配对主机。",
-  "remoteWebHostNotReady": "主机网页版尚未就绪。请启动 DSH Web，并将 Remote 插件更新到 0.6.6 或更新版本。",
+  "remoteWebHostNotReady": "主机的网页版没就绪。请启动 DSH Web，并把 Remote 插件更新到 0.6.6 或以上",
   "remoteWebReconnect": "连接已断开，请重新连接主机后再打开。",
   "remoteWebUnsafeUrl": "网页地址无法验证，已停止打开。请检查主机配置。",
   "remoteWebExchangeRejected": "访问验证没有通过，请重试。",
@@ -10020,10 +10030,10 @@
   "rootTerminalRevokedTitle": "Root 权限已收回",
   "rootTerminalDenied": "Root 管理器拒绝了授权",
   "selfUpdateRootRiskTitle": "用 Root 静默安装更新？",
-  "selfUpdateRootRiskBody": "将以 UID 0 直接安装这个已校验签名的更新，不再弹出系统安装确认。Root 管理器可能会先请求授权。",
+  "selfUpdateRootRiskBody": "更新会直接安装，系统不再弹出确认。",
   "selfUpdateRootRiskAction": "用 Root 安装",
   "selfUpdateRoot": "Root",
-  "selfUpdateRootHint": "仅以 UID 0 安装校验通过的本应用更新，Root 管理器可能会请求授权。",
+  "selfUpdateRootHint": "用 Root 直接安装，不弹系统确认",
   "scheduleEachNew": "每次都新建对话",
   "scheduleSpacing": "每次新建对话至少间隔 {seconds} 秒",
   "@scheduleSpacing": {
@@ -10154,12 +10164,12 @@
   "searchKwContributors": "作者,开发者,致谢,GitHub",
   "searchClearHistory": "清空搜索记录",
   "searchKwAgents": "Agent,Claude,Codex,Antigravity,agy,外部 Agent,权限模式,跳过权限",
-  "selfUpdateTransport": "安装路线",
-  "selfUpdateSystem": "正常安装（默认）",
+  "selfUpdateTransport": "安装方式",
+  "selfUpdateSystem": "默认",
   "selfUpdateShizuku": "Shizuku",
   "selfUpdateNativeConfirm": "仅安装校验通过的本应用更新，仍需系统弹窗确认。授权 Shizuku 不等于直接安装。",
-  "selfUpdateAuthorize": "申请更新用 Shizuku 授权",
-  "selfUpdateRefresh": "刷新通道状态",
+  "selfUpdateAuthorize": "授权 Shizuku",
+  "selfUpdateRefresh": "刷新状态",
   "selfUpdateShizukuStatus": "Shizuku：{status}",
   "@selfUpdateShizukuStatus": {
     "placeholders": {
@@ -10169,15 +10179,15 @@
     }
   },
   "selfUpdateReady": "已授权",
-  "selfUpdatePermissionRequired": "请先安装、启动并授权 Shizuku",
+  "selfUpdatePermissionRequired": "未就绪，先启动并授权",
   "selfUpdateUnsupportedIdentity": "Shizuku 只支持 shell (UID 2000) 身份",
-  "selfUpdatePendingTitle": "正在核实安装结果",
-  "selfUpdatePendingMessage": "系统可能还在安装，不会自动重试或换路线。看一眼系统提示，再点下方核实状态。",
-  "selfUpdateUnknownTitle": "安装结果未知",
-  "selfUpdateUnknownMessage": "超时或断开不代表安装失败，不会自动重试或换路线。先核实一下实际安装状态。",
-  "selfUpdateReadResult": "读取实际安装状态",
-  "selfUpdateVerifiedTitle": "已核实当前安装版本",
-  "selfUpdateVerifiedVersion": "当前已是 {version}（构建 {code}），原生层核验通过。",
+  "selfUpdatePendingTitle": "正在安装",
+  "selfUpdatePendingMessage": "先处理系统弹出的提示，再查看安装结果。",
+  "selfUpdateUnknownTitle": "还不知道装好没有",
+  "selfUpdateUnknownMessage": "和系统的连接断了，查看一下安装结果。",
+  "selfUpdateReadResult": "查看安装结果",
+  "selfUpdateVerifiedTitle": "已更新",
+  "selfUpdateVerifiedVersion": "当前版本 {version}（{code}）",
   "@selfUpdateVerifiedVersion": {
     "placeholders": {
       "version": {
@@ -10188,8 +10198,8 @@
       }
     }
   },
-  "selfUpdateFailedTitle": "安装未完成",
-  "selfUpdateFailedMessage": "本次安装失败。先看系统提示和错误码，再手动选一条安装路线重试。",
+  "selfUpdateFailedTitle": "没能安装",
+  "selfUpdateFailedMessage": "重试一次，或换一种安装方式。",
   "selfUpdateErrorCode": "错误码：{code}",
   "@selfUpdateErrorCode": {
     "placeholders": {
@@ -10198,15 +10208,15 @@
       }
     }
   },
-  "selfUpdateEndWaiting": "结束本次等待",
+  "selfUpdateEndWaiting": "不再等待",
   "selfUpdateEndWaitingNote": "确认系统已经不在安装再点结束。这只是清掉等待记录，不会取消系统安装或自动重试，重装仍需系统确认。",
-  "backupRecordFailed": "本地没存下恢复记录。请记好上面的对话 ID，先去目标主机核对，别重复导入。",
+  "backupRecordFailed": "没存下恢复记录。请记下上面的对话 ID，先去主机核对，别重复导入。",
   "backupSearchKeywords": "备份,恢复,迁移,复制对话,同步,backup,restore",
   "backupTitle": "对话备份",
-  "backupHint": "把对话存到手机，换台主机也能恢复到已有工作区。恢复时会新建对话，不含附件、源码和关联关系。",
-  "backupCancelled": "已取消，此前存好的备份照常可用。",
-  "backupUnknown": "恢复结果未知，不会自动重导。请连回目标主机查询，或直接去目标端确认。",
-  "backupPartial": "目标主机已创建对话（ID：{id}），但历史可能不完整。请先核对，别重复导入。",
+  "backupHint": "存到手机，可恢复到其他主机；不含附件和源码",
+  "backupCancelled": "已取消，存好的备份还在",
+  "backupUnknown": "不确定恢复是否完成，请连回原主机查询",
+  "backupPartial": "已创建对话（ID：{id}），但历史可能不完整。请先核对，别重复导入",
   "@backupPartial": {
     "placeholders": {
       "id": {
@@ -10214,7 +10224,7 @@
       }
     }
   },
-  "backupFailed": "操作失败（{code}），请检查网络和存储空间后重试。",
+  "backupFailed": "操作失败（{code}），检查网络和存储空间后重试",
   "@backupFailed": {
     "placeholders": {
       "code": {
@@ -10222,7 +10232,7 @@
       }
     }
   },
-  "backupSaved": "已保存 {count} 条备份。",
+  "backupSaved": "已保存 {count} 条备份",
   "@backupSaved": {
     "placeholders": {
       "count": {
@@ -10230,22 +10240,11 @@
       }
     }
   },
-  "backupSavedCloseFailed": "已存好 {count} 条备份。源主机导出会话未及时关闭，断线或闲置后会自动释放。",
+  "backupSavedCloseFailed": "已保存 {count} 条备份，主机稍后会结束导出",
   "@backupSavedCloseFailed": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "backupRestoreConfirm": "把「{title}」恢复到「{workspace}」？将新建对话，不会覆盖原有记录。",
-  "@backupRestoreConfirm": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "workspace": {
-        "type": "String"
       }
     }
   },
@@ -10257,7 +10256,7 @@
       }
     }
   },
-  "backupRestoredDetached": "历史已恢复，但未挂进工作区（ID：{id}）。请直接去目标端找，别重复导入。",
+  "backupRestoredDetached": "已恢复（ID：{id}），但没放进工作区，请在主机上查找",
   "@backupRestoredDetached": {
     "placeholders": {
       "id": {
@@ -10265,38 +10264,59 @@
       }
     }
   },
-  "backupOriginalDevice": "请用原来的 Remote 设备身份连回目标主机再查询。",
-  "backupStorageFailed": "读取备份失败，请检查存储和系统密钥。原有备份完好，不会被清空。",
-  "backupConnectHost": "连上已配对的 Remote 主机就能备份或恢复。",
-  "backupNoWorkspace": "正在拉取工作区…如果还没有，先在主机上建一个。",
+  "backupOriginalDevice": "请用当初恢复时的 Remote 登录查询",
+  "backupStorageFailed": "没能读取备份，原有备份还在",
+  "backupConnectHost": "连上 Remote 主机后才能备份和恢复",
+  "backupNoWorkspace": "主机上还没有工作区",
   "backupWorkspace": "整个工作区",
   "backupToPhone": "备份到手机",
-  "backupExportUnsupported": "这台主机暂不支持导出，请先更新它的 Remote 插件。",
-  "backupImportUnsupported": "这台主机暂不支持恢复，请先更新它的 Remote 插件。",
+  "backupExportUnsupported": "更新主机的 Remote 插件后才能备份",
+  "backupImportUnsupported": "更新主机的 Remote 插件后才能恢复",
   "backupPending": "待核对的恢复",
   "backupCheck": "查询",
-  "backupAcknowledge": "已在目标端核对",
-  "backupAcknowledgeConfirm": "确认已经在目标端核对好了？清掉这条待确认记录后可以再手动导入，但可能产生重复对话。",
+  "backupAcknowledge": "已在主机上核对",
   "backupOnPhone": "手机上的备份",
-  "backupEmpty": "这里空空的，还没有备份。备份只存在这台手机上，卸载 App 会一起丢掉。",
+  "backupEmpty": "备份只存在这台手机上，卸载 App 会一起删除",
   "backupRestore": "恢复到当前工作区",
-  "backupDeleteConfirm": "删掉手机上这条备份及恢复记录？主机上的原对话不会受影响。",
   "backupOfflineUpdated": "离线对话已是最新。",
   "backupNoNewMessages": "所选对话的备份已是最新。",
-  "backupOfflineSave": "保存或更新离线对话",
-  "backupOfflineHint": "选择一条对话，只在本机加密保存提问和回复的文字。电脑关机后也能读，重新连接后可手动更新。",
-  "backupOnlyNew": "跳过已备份且没有新消息的对话",
+  "backupOfflineSave": "保存离线对话",
+  "backupOfflineHint": "选一条对话，加密保存文字，断网也能看",
+  "backupOnlyNew": "跳过没有新消息的对话",
   "backupOfflineTitle": "离线对话",
-  "backupOfflineDelete": "删除本机上的离线副本？主机上的对话会保留。",
-  "backupOfflineFailed": "无法读取离线副本，请连回原主机更新。",
+  "backupOfflineDelete": "删除这份离线对话？",
+  "backupOfflineFailed": "没能读取，请连回主机更新",
   "backupOfflineSearch": "搜索提问和回复",
   "backupOfflineNoMatch": "没有匹配的消息",
   "backupOfflineAssistant": "助手",
+  "backupRestoreAction": "恢复",
+  "backupRestoreBody": "会在「{workspace}」里新建一个对话，不覆盖原有记录。",
+  "@backupRestoreBody": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreTitle": "恢复「{title}」？",
+  "@backupRestoreTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "backupAcknowledgeBody": "清除后可以重新导入，但可能多出一条重复的对话。",
+  "backupAcknowledgeTitle": "已经在主机上核对过了？",
+  "backupEmptyTitle": "还没有备份",
+  "backupDeleteBody": "恢复记录也会删除，主机上的对话不受影响。",
+  "backupDeleteTitle": "删除这条备份？",
+  "backupOfflineDeleteBody": "主机上的对话会保留。",
   "shellDeletePermanently": "永久删除",
-  "shellDeleteNoUndo": "无法撤销，与归档不同",
+  "shellDeleteNoUndo": "无法撤销",
   "shellDeleteChecking": "正在检查此主机是否支持永久删除…",
-  "shellDeleteUnsupported": "这台主机不支持永久删除，可以先用归档。",
-  "shellDeleteUnavailable": "永久删除暂不可用，请重连或更新主机（未自动归档）。",
+  "shellDeleteUnsupported": "这台主机不支持永久删除，可以归档",
+  "shellDeleteUnavailable": "暂时无法删除，请重连或更新主机",
   "shellDeleteChatConfirmation": "永久删除「{title}」？",
   "@shellDeleteChatConfirmation": {
     "placeholders": {
@@ -10313,8 +10333,8 @@
       }
     }
   },
-  "shellDeleteWarning": "将永久删除所选对话及其子代理对话，无法撤销。\n\n工作目录、文件、分叉对话、共享附件和云端分享都会保留（云端分享需单独删）。运行中或带定时任务的对话会被拒绝删除。",
-  "shellDeleteOwnerChanged": "主机或连接变了，原确认已失效，请取消后重新操作。",
+  "shellDeleteWarning": "所选对话和子代理对话会被删除，无法撤销。文件、分叉对话和共享附件会保留，云端分享需单独删除。",
+  "shellDeleteOwnerChanged": "主机或连接变了，请取消后重新操作",
   "shellDeletingChats": "正在删除对话…",
   "shellChatsDeleted": "已永久删除 {count} 个对话",
   "@shellChatsDeleted": {
@@ -10335,21 +10355,21 @@
       }
     }
   },
-  "shellDeleteRunning": "请先停掉正在跑的任务（含活动任务和定时任务）。",
-  "shellDeleteRelated": "这个对话还挂着定时任务，主机已拦下删除。",
-  "shellDeleteWriterHeld": "别的进程正占着这个对话，先关掉再试。",
-  "shellDeleteNotFound": "主机上找不到这个对话了，刷新一下列表吧。",
-  "shellDeleteConnectionLost": "连接断了，不确定删没删掉。请刷新列表后再看。",
-  "shellDeleteArchivePending": "这个对话正在归档，先等它完成或撤销后再删。",
+  "shellDeleteRunning": "请先停止运行中的任务和定时任务",
+  "shellDeleteRelated": "请先处理关联的定时任务。子代理对话只能随主对话删除。",
+  "shellDeleteWriterHeld": "其他进程正在使用，请关闭后重试。",
+  "shellDeleteNotFound": "主机上找不到这个对话，请刷新列表。",
+  "shellDeleteConnectionLost": "连接断了，请刷新列表确认是否已删除。",
+  "shellDeleteArchivePending": "正在归档，完成或撤销后再删除。",
   "shellDeleteInventoryChanged": "对话列表刚变过，刷新一下重选吧。",
-  "shellDeleteProtocolError": "不确定有没有删掉，刷新列表确认一下吧。",
+  "shellDeleteProtocolError": "不确定是否已删除，请刷新列表确认。",
   "shellDeleteNotAttempted": "还没执行删除，核对列表后再试。",
-  "shellDeleteFailed": "主机没确认删没删成，先刷新看看再决定。",
-  "shellDeleteStorageFull": "主机存储空间不足。请清理空间后刷新对话列表，确认删除结果。",
-  "shellDeleteStorageDenied": "主机存储只读或权限不足。请检查写入权限后刷新对话列表，确认删除结果。",
-  "shellDeleteSchedule": "请先移除关联的定时任务，再重试删除。",
-  "shellDeleteSubagent": "这是子代理对话，会随主对话一起删除。",
-  "shellDeleteGoal": "对话树中还有进行中的目标。请先结束目标，再重试删除。",
+  "shellDeleteFailed": "主机没有确认删除，请刷新列表查看。",
+  "shellDeleteStorageFull": "主机存储空间不足，请清理后刷新列表确认。",
+  "shellDeleteStorageDenied": "主机存储只读或权限不足，请检查后刷新列表确认。",
+  "shellDeleteSchedule": "请先移除关联的定时任务。",
+  "shellDeleteSubagent": "这是子代理对话，会随主对话删除。",
+  "shellDeleteGoal": "还有进行中的目标，请先结束目标。",
   "shellApiKeyPrefixWarning": "DeepSeek Key 通常以 sk- 开头，请确认没复制错",
   "shellApiKeyIncompleteWarning": "Key 似乎不完整，确认复制了整串",
   "shellBrowserUrlCopied": "没能打开浏览器，网址已复制",
@@ -10525,7 +10545,7 @@
   "shellSearchingMessages": "正在搜索消息内容…",
   "shellHostTitleSearchOnly": "这台主机仅支持按标题搜索",
   "shellContentSearchFailed": "内容搜索失败，仅显示标题匹配",
-  "shellContentSearchLimit": "内容匹配仅列出最相关的 20 个对话",
+  "shellContentSearchLimit": "显示最相关的 20 个对话",
   "shellMoveToOtherFolder": "移到其他文件夹",
   "shellArchiveStopsTurn": "进行中的一轮会停止",
   "shellRenameFailed": "没能重命名，稍后再试",
@@ -10557,7 +10577,7 @@
   },
   "shellLoadingChats": "正在加载对话",
   "shellWorkspaceNoChats": "这里还没有对话",
-  "shellWorkspaceNewChatsHint": "新对话会归入这里；旧对话不会自动移入，可在「全部对话」里找到。",
+  "shellWorkspaceNewChatsHint": "新对话放在这里，旧对话在「全部对话」",
   "shellNewChatsHint": "新对话会出现在这里",
   "shellHostUnreachable": "连不上「{name}」",
   "@shellHostUnreachable": {
@@ -10925,7 +10945,7 @@
     }
   },
   "autoResumeTitle": "重启后恢复",
-  "autoResumeWaiting": "主机重启过，{count} 个会话停在了半路",
+  "autoResumeWaiting": "主机重启过，{count} 个对话停在了半路",
   "@autoResumeWaiting": {
     "placeholders": {
       "count": {
@@ -10933,8 +10953,8 @@
       }
     }
   },
-  "autoResumeWaitingBody": "接着做的话，DSH 会从断开的地方继续",
-  "autoResumeMoving": "正在恢复 {count} 个会话",
+  "autoResumeWaitingBody": "可以从断开的地方继续",
+  "autoResumeMoving": "正在恢复 {count} 个对话",
   "@autoResumeMoving": {
     "placeholders": {
       "count": {
@@ -10959,8 +10979,8 @@
   "autoResumeDetails": "看看",
   "autoResumeClear": "知道了",
   "autoResumeFailed": "没发出去，请再试一次",
-  "autoResumeNothing": "现在没有要恢复的会话",
-  "autoResumeSheetHint": "主机重启时这些会话正在进行。选好要接着做的，一次最多 {limit} 个，没选的就放下。",
+  "autoResumeNothing": "没有要恢复的对话",
+  "autoResumeSheetHint": "选择要继续的对话，一次最多 {limit} 个，没选的不再继续。",
   "@autoResumeSheetHint": {
     "placeholders": {
       "limit": {
@@ -10968,7 +10988,7 @@
       }
     }
   },
-  "autoResumeSheetSettled": "这次重启后各个会话的恢复情况。",
+  "autoResumeSheetSettled": "这次重启后的恢复情况",
   "autoResumeGroupWaiting": "等你选",
   "autoResumeGroupNow": "这次",
   "autoResumeGroupEarlier": "之前",
@@ -10986,7 +11006,16 @@
   "autoResumeResumed": "已接着做",
   "autoResumeUnflushed": "已恢复，最后一点输出可能没保存下来",
   "autoResumeFailedItem": "没能恢复",
-  "autoResumeUntitled": "未命名会话",
+  "autoResumeUntitled": "未命名对话",
+  "shellArchiveChatConfirmation": "归档「{title}」？",
+  "@shellArchiveChatConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "shellCopySessionId": "复制对话 ID",
   "stateDiagnosticsSubject": "DSH Go 诊断包",
   "stateStoragePermission": "没有存储权限，存不进「下载」",
   "stateDiagnosticsStorageFull": "存储空间不足，没能生成诊断包",
@@ -11066,13 +11095,13 @@
   "stateGroupChat": "群聊",
   "stateBotNewMessage": "Bot 有新消息",
   "stateChatAgentBusy": "AI 正忙，稍后再试",
-  "stateChatWriterHeld": "这个对话正在别处使用",
+  "stateChatWriterHeld": "另一个 DSH 正在使用这个对话，请等它完成并关闭后重试。",
   "stateChatModelUnavailable": "这个模型现在用不了",
   "stateChatAttachmentInvalid": "这个附件发不了",
   "stateChatForkUnavailable": "这里不能分叉",
   "stateChatPresetBroken": "当前预设里有插件没加载成功",
   "stateChatPresetMissing": "找不到当前预设",
-  "stateChatPresetGone": "找不到预设「{preset}」，提供它的插件可能已移除，或和当前引擎版本不兼容",
+  "stateChatPresetGone": "找不到预设「{preset}」，它的插件可能已移除或不兼容",
   "@stateChatPresetGone": {
     "placeholders": {
       "preset": {
@@ -11089,9 +11118,9 @@
   "stateCommandMissing": "没有这个指令",
   "stateCommandFailed": "指令没有执行",
   "stateChatStopSteered": "没能停下本轮，已作为插话发送",
-  "stateChatTextOnlyModel": "模型未声明识图，已按文件发送。可换模型，或将其输入设为「文本和图片」",
+  "stateChatTextOnlyModel": "模型未标明支持图片，已按文件发送。可换模型，或把输入设为「文本和图片」",
   "stateAttachmentUploadFailed": "附件上传失败",
-  "stateChatImageModelRequired": "模型未声明识图。请换模型，或将其输入设为「文本和图片」后再发",
+  "stateChatImageModelRequired": "模型未标明支持图片。请换模型，或把输入设为「文本和图片」",
   "stateSendFailed": "发送失败",
   "stateChatStopFailed": "没能停下，再试一次",
   "stateChatTurnEnded": "这一轮已经结束，消息会作为新一轮发送",
@@ -11254,7 +11283,7 @@
   "stateProviderConflict": "渠道刚被改过，返回后重试",
   "stateProviderUnsupported": "当前引擎版本不支持这个操作",
   "stateProviderKeyRejected": "API Key 无效或没有权限",
-  "stateProviderModelsMissing": "未找到模型列表。请检查 Base URL，若服务不提供列表可手动添加",
+  "stateProviderModelsMissing": "没找到模型列表，请检查 Base URL，或手动添加模型",
   "stateProviderRateLimited": "请求太频繁，稍后再试",
   "stateProviderResponseTooLarge": "返回的内容过大",
   "stateProviderUnreachable": "连不上这个地址，检查 Base URL 和网络",
@@ -11277,7 +11306,7 @@
   "stateSubscriptionDisconnected": "和引擎的连接断开了，稍后重试",
   "stateTerminalLimit": "终端数量已达上限",
   "stateTerminalStartFailed": "没能启动终端",
-  "stateTerminalDisabledOnHost": "电脑关闭了远程终端。请在电脑 Remote 设置里开启「终端」后重试",
+  "stateTerminalDisabledOnHost": "电脑关闭了远程终端，请在电脑的 Remote 设置里开启「终端」",
   "stateTileDuotone": "扁平双色",
   "stateTileGeometric": "极简几何",
   "stateTileGlassy": "玻璃渐变",
@@ -11673,33 +11702,33 @@
   "statePasteDenied": "未获粘贴权限，请再点一次「粘贴」",
   "statePasteBusy": "粘贴弹窗还没关好，请先完成或取消再试",
   "statePasteFailed": "读不到剪贴板，请重试或手动输入",
-  "stateChatSubagentOwned": "此会话由子代理管理，请在父会话中操作。",
+  "stateChatSubagentOwned": "由子代理管理，请在主对话中操作。",
   "stateChatSubagentModelUnavailable": "子代理暂时不能切换模型",
   "stateChatSubagentModelUnconfirmed": "模型可能已切换，请重新打开子对话确认",
   "stateAttachmentWriteFailed": "引擎未能保存附件，请检查主机的可用空间和写入权限",
   "stateAttachmentCodecUnavailable": "引擎的图片编解码器不可用",
   "stateSignInExpired": "登录已失效，请重新登录",
-  "stateChatSendUnconfirmed": "等待回复超时，主机可能已收到消息。请查看对话后再决定是否重试。",
+  "stateChatSendUnconfirmed": "等待超时，消息可能已送达。重试前请先查看对话。",
   "statePluginStopProfile": "请在详情中停用插件，重启这台主机的引擎后再试。",
   "statePluginPackageMismatch": "插件依赖不兼容",
-  "statePluginPackageEngine": "当前主机的 Node.js 或 pnpm 版本不符合要求。请查看详情中的版本要求，或选择兼容的插件版本。",
-  "statePluginPackagePlatform": "这个软件包不支持当前主机的系统或处理器架构。请选择兼容的版本或换一台主机。",
-  "statePluginPackagePeers": "主机缺少配套依赖，或版本不匹配。请在详情里查看缺少的软件包和所需版本。",
+  "statePluginPackageEngine": "主机的 Node.js 或 pnpm 版本不符合要求，所需版本见详情。",
+  "statePluginPackagePlatform": "不支持这台主机的系统或处理器，请换个版本或换一台主机。",
+  "statePluginPackagePeers": "主机缺少配套依赖或版本不匹配，所需软件包见详情。",
   "stateCredentialWriteRejected": "引擎没能保存这个凭据。请检查凭据文件及写入权限。",
-  "stateChatCorrupt": "这段对话的历史已损坏。请保留原记录、导出诊断包，暂时新建对话继续。",
+  "stateChatCorrupt": "这段对话的记录已损坏。请先保留它并导出诊断包，在新对话中继续。",
   "systemActionsOpenedUi": "已打开界面",
   "systemActionsResultUnknown": "结果未知",
   "systemActionsNotSupported": "不支持",
   "systemActionsNotRun": "没有执行",
-  "systemActionsResultOpened": "已打开界面，但无法确认后续是否办完。",
-  "systemActionsResultContinued": "你点了「继续」——仅表示你已确认，不代表其他应用里的步骤已完成。",
-  "systemActionsResultNotified": "通知已发出，不确定你有没有看到。",
-  "systemActionsResultReminder": "已交给系统提醒，到点由系统触发，不会唤醒引擎。",
+  "systemActionsResultOpened": "已打开，后面的步骤由你完成",
+  "systemActionsResultContinued": "你点了「继续」",
+  "systemActionsResultNotified": "通知已发出",
+  "systemActionsResultReminder": "已交给系统，到点会提醒你",
   "systemActionsResultClipboard": "文字已写入剪贴板。",
-  "systemActionsResultUnknownDetail": "调用可能已发出但结果未知。不会自动重试，请自行确认实际状态。",
+  "systemActionsResultUnknownDetail": "可能已经执行，请自己确认一下，不会自动重试。",
   "systemActionsResultUnsupported": "鸿蒙版不支持这个动作，没有执行。",
   "systemActionsResultOffScreen": "DSH Go 不在屏幕上，没有执行。",
-  "systemActionsResultUnavailable": "系统操作未开或暂连不上，未执行。请到「设置 → 系统操作」查看。",
+  "systemActionsResultUnavailable": "系统操作没有开启或暂时不可用，没有执行。到「设置 → 系统操作」看看。",
   "systemActionsResultStopped": "已停止。",
   "systemActionsResultTimeout": "等待超时，没有结果。",
   "systemActionsResultNotRun": "没有执行。",
@@ -11714,6 +11743,7 @@
       }
     }
   },
+  "tavernPromptCleanupTitle": "清理旧请求详情？",
   "updateCheck": "检查更新",
   "updateAutoCheck": "自动检查更新",
   "updateAutoCheckDaily": "每天检查一次",
@@ -14117,8 +14147,8 @@
   "wallpaperPreviewPaused": "预览 · 已暂停动态播放",
   "wallpaperPreviewReducedMotion": "预览 · 减少动效仅显示首帧",
   "wallpaperPreviewLightweight": "预览 · 轻量模式仅显示首帧",
-  "wallpaperFooter": "用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。PNG、JPEG、WebP、GIF，25 MB 以内",
-  "wallpaperFooterMedia": "用于首页、对话和抽屉。提亮在浅色模式、压暗在深色模式下各自生效。图片（PNG、JPEG、WebP、GIF）25 MB 以内，MP4 视频 30 MB 以内，循环播放，声音默认关闭",
+  "wallpaperFooter": "用于首页、对话和抽屉。图片 25 MB 以内。",
+  "wallpaperFooterMedia": "用于首页、对话和抽屉。图片 25 MB、MP4 视频 30 MB 以内。",
   "wallpaperChanged": "壁纸已更换",
   "wallpaperTooLarge": "图片超过 25 MB",
   "wallpaperOverLimit": "文件超过 30 MB",
@@ -14138,7 +14168,7 @@
   "searchKwWallpaper": "背景,背景图,聊天背景,自定义背景,换背景,模糊,壁纸图片,动图,动态壁纸,GIF,视频壁纸,MP4,壁纸声音",
   "webTitle": "DSH 网页版",
   "webSshAppOnly": "经 SSH 隧道的地址只能在 App 内打开",
-  "webRelayUnavailable": "经 DSH Remote 中转时打不开网页版，请在那台电脑上打开",
+  "webRelayUnavailable": "这里还不能通过 DSH Remote 打开网页版。请在电脑上打开，或改用 SSH 连接。",
   "webSshHost": "SSH 主机",
   "webNativeFeatures": "原生功能",
   "webSwitchToNative": "切回原生界面",
@@ -14174,13 +14204,14 @@
     }
   },
   "webTargetTabMissing": "没找到这个标签页，可能它的插件没开",
-  "webLegacyEngine": "这个网页内核可能无法加载 DSH 网页版。请更新 Android 系统 WebView，或切回原生界面。",
-  "webMissingStructuredClone": "当前网页内核缺少 structuredClone，插件加载失败。请更新 Android 系统 WebView 后重新打开。",
-  "webSshUnauthorized": "SSH 已连接，但网页版未能登录。请核对同一实例的 DSH Web 登录令牌。桌面端的 SSH 令牌可能只适用于原生界面。",
+  "webLegacyEngine": "网页内核可能太旧。请更新 Android 系统 WebView，或切回原生界面。",
+  "webMissingStructuredClone": "网页内核太旧（缺少 structuredClone），插件加载失败。请更新 Android 系统 WebView。",
+  "webSshUnauthorized": "SSH 已连接，但网页版登录失败。请检查这个实例的 DSH Web 令牌，桌面端的 SSH 令牌可能不适用。",
   "webPageBlank": "网页仍未显示内容。可以重试，或切回原生界面。",
-  "webMicrophoneUnsupported": "当前页面暂不支持直接使用麦克风。请在原生聊天界面使用语音输入。",
-  "webPluginImportFailed": "网页插件加载失败。请重试，或在原生界面检查插件是否有更新。",
+  "webMicrophoneUnsupported": "这个页面不能使用麦克风，请在原生聊天里语音输入。",
+  "webPluginImportFailed": "网页插件加载失败，请重试或检查插件更新。",
   "webReopenPage": "重新打开网页",
-  "webReopenConfirm": "未发送的文字和附件可能会丢失。确定要重新打开当前网页吗？",
-  "webPluginBootSlow": "网页插件加载进度长时间没有变化。可以继续等待或重试。"
+  "webReopenConfirm": "未发送的文字和附件可能会丢失。",
+  "webPluginBootSlow": "网页插件加载得有点久，可以继续等或重试。",
+  "webReopenTitle": "重新打开网页？"
 }

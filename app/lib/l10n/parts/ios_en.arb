@@ -6,10 +6,11 @@
   "iosCommandExportDescription": "Export this chat’s full history as a ZIP to share or save to Files",
   "iosEnableBanners": "Turn on Banners in Settings if they don’t appear",
   "iosNotificationSettingsFailed": "Couldn’t open system settings. Turn on notifications in Settings → DSH Go → Notifications.",
-  "iosRemoteAlertsRequirement": "Remote host alerts need the app open — iOS suspends remote connections shortly after leaving; local tasks keep running with background protection",
-  "iosPluginsPermissionLocalThirdParty": "Runs with DSH's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nThird-party; not reviewed by DSH.",
-  "iosPluginsPermissionLocalTrusted": "Runs with DSH's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nOnly install plugins you trust.",
+  "iosRemoteAlertsRequirement": "Remote host alerts need the app open; local tasks can continue in the background",
+  "iosPluginsPermissionLocalThirdParty": "This third-party plugin can change files, run commands and read API keys, even outside the workspace.",
+  "iosPluginsPermissionLocalTrusted": "Plugins can change files, run commands and read API keys, even outside the workspace. Install only ones you trust.",
   "iosIconChanged": "Icon changed",
   "iosPhotosDenied": "Couldn’t save. Photos access is off.",
-  "iosAccessSubtitle": "What each feature needs from iOS"
+  "iosAccessSubtitle": "What each feature needs from iOS",
+  "iosLinuxUninstallTitle": "Uninstall the Linux environment?"
 }

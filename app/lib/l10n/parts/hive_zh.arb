@@ -6,5 +6,13 @@
   "hiveModeBypass": "全部放行",
   "roomMemberCwdFollowRoom": "跟随群目录",
   "hiveFilesTooBig": "超过 {size} 的没有加上",
-  "@hiveFilesTooBig": {"placeholders": {"size": {"type": "String"}}}
+  "@hiveFilesTooBig": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "roomArchiveTitle": "归档已完成的任务？",
+  "roomArchiveConfirm": "归档"
 }

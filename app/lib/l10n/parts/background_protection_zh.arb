@@ -4,7 +4,7 @@
   "backgroundProtectionLocation": "后台定位保护",
   "backgroundProtectionUpdateFailed": "后台保护更新失败，请查看状态后重试。",
   "remoteBackgroundProtectionTitle": "远程连接保活",
-  "remoteBackgroundAudioHint": "切后台时播静音保活，略增耗电；系统仍可能暂停连接。",
-  "remoteBackgroundLocationHint": "仅用粗略定位保活，需后台授权，略增耗电；不存也不发坐标。",
+  "remoteBackgroundAudioHint": "后台播放静音音频保持连接，略增耗电",
+  "remoteBackgroundLocationHint": "用粗略定位保持连接，略增耗电。坐标不保存、不发送",
   "remoteBackgroundLocationPermission": "请先给后台位置权限再开启。"
 }
