@@ -207,9 +207,16 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   }
 
+  Future<void> pumpFrames(WidgetTester tester, [int count = 6]) async {
+    for (var i = 0; i < count; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
   Future<void> open(WidgetTester tester) async {
     await tester.tap(find.text(appL10n.remoteAttentionTitle));
-    await tester.pumpAndSettle();
+    // Not pumpAndSettle: a running item's dot breathes for as long as it runs.
+    await pumpFrames(tester, 12);
   }
 
   testWidgets('legacy Hosts get no inbox or subscription and a replacement can opt in', (tester) async {
@@ -221,6 +228,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(appL10n.remoteAttentionTitle), findsOneWidget);
     expect(rpc.methods, ['attention.follow']);
+  });
+
+  testWidgets('the drawer row keeps the list\'s lines: title on 20, marker ending 20 in', (tester) async {
+    await pump(tester);
+    final row = tester.getRect(find.byType(RemoteAttentionRow));
+    expect(tester.getRect(find.text(appL10n.remoteAttentionTitle)).left - row.left, 20);
+    expect(row.right - tester.getRect(find.text('待处理 2')).right, 20);
+    final ink = tester.getRect(find.descendant(of: find.byType(RemoteAttentionRow), matching: find.byType(InkWell)));
+    expect(ink.left - row.left, 10);
+    expect(row.right - ink.right, 10);
   });
 
   testWidgets('an agents-only Host shows the inbox with a copy action instead of opening DSH', (tester) async {
@@ -273,7 +290,7 @@ void main() {
     expect(rpc.methods.last, 'attention.ackUnread');
     expect(rpc.receipt, {'itemIds': ['done']});
     rpc.send({'revision': 2, 'type': 'remove', 'itemId': 'done'});
-    await tester.pumpAndSettle();
+    await pumpFrames(tester);
     expect(find.text('Title done'), findsNothing);
     expect(find.byTooltip(appL10n.remoteAttentionRead), findsNothing);
     String? copied;
@@ -327,7 +344,7 @@ void main() {
     await open(tester);
     expect(find.byTooltip(appL10n.remoteForumMarkAllRead), findsNothing);
     rpc.send({'revision': 2, 'type': 'upsert', 'item': _item('failed', 'failed_unread')});
-    await tester.pumpAndSettle();
+    await pumpFrames(tester);
     await tester.tap(find.byTooltip(appL10n.remoteForumMarkAllRead));
     await tester.pump();
     expect(rpc.methods, ['attention.follow', 'attention.ackUnread']);
@@ -336,7 +353,7 @@ void main() {
     });
     rpc.send({'revision': 3, 'type': 'remove', 'itemId': 'done'});
     rpc.send({'revision': 3, 'type': 'remove', 'itemId': 'failed'});
-    await tester.pumpAndSettle();
+    await pumpFrames(tester);
     expect(find.byTooltip(appL10n.remoteForumMarkAllRead), findsNothing);
     expect(find.text('Title ask'), findsOneWidget);
     expect(find.text('Title approve'), findsOneWidget);
@@ -348,7 +365,9 @@ void main() {
     final buttons = tester.widgetList<IconButton>(find.byType(IconButton));
     final copy = buttons.firstWhere((b) => b.tooltip == appL10n.commonCopy);
     final read = buttons.singleWhere((b) => b.tooltip == appL10n.remoteAttentionRead);
-    final tile = tester.widget<ListTile>(find.byKey(const ValueKey('ask')));
+    final tile = tester.widget<InkWell>(
+      find.descendant(of: find.byKey(const ValueKey('ask')), matching: find.byType(InkWell)).first,
+    );
     var clipboardWrites = 0;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') clipboardWrites++;

@@ -202,7 +202,7 @@ void main() {
     );
     await pumpFrames(tester, 6);
     final container = ProviderScope.containerOf(tester.element(find.byType(TrajectoryTab)));
-    await tester.tap(find.text('按日期跳转到已加载的轮次'));
+    await tester.tap(find.byTooltip('按日期跳转到已加载的轮次'));
     await pumpFrames(tester, 8);
     final picker = tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker));
     expect(picker.selectableDayPredicate!(DateTime(2026, 4, 3)), isFalse);
