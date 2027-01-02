@@ -2,6 +2,8 @@ import 'package:gpt_markdown/plusparse/entities.dart' show decodeEntities;
 import 'package:gpt_markdown/plusparse/plusparse.dart';
 import 'package:gpt_markdown/plusparse/scanner.dart' show isAsciiPunctuation;
 
+import '../../../state/artifacts.dart' show splitWorkspaceLinkLocationSuffix;
+
 final _driveTarget = RegExp(r'\][(:][ \t]*<?[A-Za-z]:\\');
 final _destinationStart = RegExp(r'(?:\[((?:\\[^\r\n]|[^\[\]\\\r\n]){1,999})\]:|\]\()[ \t]*(<)?[A-Za-z]:\\');
 
@@ -54,7 +56,10 @@ String normalizeWindowsMarkdownPaths(String text, {required String Function(Stri
     }
     final raw = text.substring(start, end);
     if (raw.endsWith(r'\') || _ambiguousSeparators.any(raw.contains)) continue;
-    if (_invalidFilename.hasMatch(raw.substring(3))) continue;
+    final tail = raw.substring(3);
+    final hash = tail.indexOf('#');
+    final candidatePath = hash >= 0 ? tail.substring(0, hash) : splitWorkspaceLinkLocationSuffix(tail).path;
+    if (_invalidFilename.hasMatch(candidatePath)) continue;
     // The snapshot key includes the exact path. Shield only the separators
     // Markdown would eat. Its entity decoder restores their original spelling.
     final path = raw.replaceAllMapped(r'\', (slash) => isAsciiPunctuation(raw.codeUnitAt(slash.end)) ? '&#92;' : r'\');

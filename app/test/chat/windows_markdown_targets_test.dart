@@ -128,4 +128,18 @@ void main() {
     expect(_inlines(unfinished, streaming: true).whereType<MdImage>(), isEmpty);
     expect(_inlines('$unfinished)', streaming: true).whereType<MdImage>().single.url, r'E:\work\.tmp\a.png');
   });
+
+  test('Windows links with :line or #L suffixes preserve backslash-escaped directories', () {
+    const source =
+        r'[one](C:\work\.tmp\foo.dart:42) [two](<D:\中文\.cache\a b.dart:10-20>) [three](E:\work\.tmp\bar.dart#L8)';
+    final links = _inlines(source).whereType<MdLink>().toList();
+    expect(links.map((link) => link.url), [
+      r'C:\work\.tmp\foo.dart:42',
+      r'D:\中文\.cache\a b.dart:10-20',
+      r'E:\work\.tmp\bar.dart#L8',
+    ]);
+    expect(MarkdownBody.workspaceLinkPath(links[0].url), r'C:\work\.tmp\foo.dart');
+    expect(MarkdownBody.workspaceLinkPath(links[1].url), r'D:\中文\.cache\a b.dart');
+    expect(MarkdownBody.workspaceLinkPath(links[2].url), r'E:\work\.tmp\bar.dart');
+  });
 }

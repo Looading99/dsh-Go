@@ -378,134 +378,13 @@ class MarkdownBody extends StatefulWidget {
     }
   }
 
-  /// File endings a bare `name.ext` link reads as a file by, even where the
-  /// ending is also a country's domain (`.md`, `.py`, `.rs`, `.sh`, `.pl`…).
-  static const _fileEndings = {
-    'md',
-    'py',
-    'rs',
-    'sh',
-    'pl',
-    'pm',
-    'so',
-    'cc',
-    'ps',
-    'ml',
-    'mk',
-    'sv',
-    'tf',
-    'bz',
-    'gz',
-    'xz',
-    'js',
-    'ts',
-    'go',
-    'rb',
-    'cs',
-    'kt',
-    'hs',
-    'el',
-    'ex',
-    'fs',
-    'jl',
-    'db',
-    'hh',
-    'cp',
-    'vb',
-    'nb',
-    'zip',
-    'mov',
-    'pro',
-  };
-
-  /// Endings of three letters or more that read as a website.
-  static const _siteEndings = {
-    'com',
-    'net',
-    'org',
-    'edu',
-    'gov',
-    'mil',
-    'int',
-    'info',
-    'biz',
-    'dev',
-    'app',
-    'xyz',
-    'top',
-    'site',
-    'online',
-    'tech',
-    'cloud',
-    'page',
-    'blog',
-    'shop',
-    'store',
-    'art',
-    'wiki',
-    'news',
-    'live',
-    'life',
-    'world',
-    'today',
-    'space',
-    'website',
-    'link',
-    'club',
-    'name',
-    'mobi',
-    'asia',
-    'email',
-    'studio',
-    'design',
-    'media',
-    'network',
-    'games',
-    'chat',
-    'fun',
-    'icu',
-    'vip',
-    'ltd',
-    'group',
-    'global',
-    'run',
-    'codes',
-    'tools',
-    'software',
-    'one',
-    'plus',
-    'social',
-    'ink',
-  };
-
-  static final _hostLabel = RegExp(r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
-  static final _whitespace = RegExp(r'\s');
   static final _whitespaceRun = RegExp(r'\s+');
-  static final _hostTerminator = RegExp('[/?#]');
-  static final _alphaEnding = RegExp(r'^[a-z]{2,}$');
 
   /// `example.com`, `www.example.com/docs`, `github.io` — a link target that
   /// names a website without `https://` — as the https URL; null for
   /// anything else, a file name like `notes.md` or `main.py` included.
   @visibleForTesting
-  static Uri? bareDomainLink(String url) {
-    var target = url.trim();
-    if (target.startsWith('<') && target.endsWith('>')) {
-      target = target.substring(1, target.length - 1).trim();
-    }
-    if (target.isEmpty || target.contains(_whitespace)) return null;
-    final uri = Uri.tryParse(target);
-    if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
-    // The host as written: Uri drops a leading `./`, which makes it a path.
-    final end = target.indexOf(_hostTerminator);
-    final host = (end < 0 ? target : target.substring(0, end)).toLowerCase();
-    final labels = host.split('.');
-    if (labels.length < 2 || !labels.every(_hostLabel.hasMatch)) return null;
-    final ending = labels.last;
-    if (!_alphaEnding.hasMatch(ending) || _fileEndings.contains(ending)) return null;
-    final site = ending.length == 2 || _siteEndings.contains(ending) || labels.first == 'www';
-    return site ? Uri.tryParse('https://$target') : null;
-  }
+  static Uri? bareDomainLink(String url) => bareDomainLinkOf(url);
 
   /// External links open only on the web or as an email: the text is
   /// model-written (and can echo a web page), so `tel:`, `sms:`, `intent:`

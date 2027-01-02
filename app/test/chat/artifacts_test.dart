@@ -202,16 +202,19 @@ void main() {
       }
     });
 
-    test('reply links: local paths only, resolved, anchors dropped', () {
+    test('reply links: local paths only, resolved, anchors and line suffixes dropped', () {
       const reply =
           '见 [报告](<out/Q3 report.pdf>) 和 ![图](chart%20v2.png "趋势")、'
           '[年报](https://example.com/a.pdf)、[锚点](#top)、[行](<src/a.py#L3-L9>)、'
+          '[带行号](src/b.py:12:4)、[行范围](/root/workspace/src/c.py:10-20)、'
           '[绝对](/sdcard/Download/DSH/x.xlsx)、[再提一次](<out/Q3 report.pdf>)、'
           '[手机](/sdcard/Download/DSH-Go/y.pdf)。';
       expect(linkedPaths(reply, cwd: _ws), [
         '$_ws/out/Q3 report.pdf',
         '$_ws/chart v2.png',
         '$_ws/src/a.py',
+        '$_ws/src/b.py',
+        '$_ws/src/c.py',
         '/sdcard/Download/DSH/x.xlsx',
         '$phoneOutputDir/y.pdf',
       ]);

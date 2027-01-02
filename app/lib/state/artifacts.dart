@@ -273,20 +273,315 @@ class PhoneOutput {
 final _linkTarget = RegExp(r'\]\(\s*(?:<([^>\n]+)>|([^)\s]+))');
 final _scheme = RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*:');
 final _drive = RegExp(r'^[A-Za-z]:[\\/]');
+final _fileUriDrive = RegExp(r'^/[A-Za-z]:/');
+final _ipv4OrNumeric = RegExp(r'^[\d.]+$');
+final _controlChars = RegExp(r'[\x00-\x1f]');
+
+/// File endings a bare `name.ext` link reads as a file by, even where the
+/// ending is also a country's domain (`.md`, `.py`, `.rs`, `.sh`, `.pl`…).
+const _fileEndings = {
+  'md',
+  'py',
+  'rs',
+  'sh',
+  'pl',
+  'pm',
+  'so',
+  'cc',
+  'ps',
+  'ml',
+  'mk',
+  'sv',
+  'tf',
+  'bz',
+  'gz',
+  'xz',
+  'js',
+  'ts',
+  'go',
+  'rb',
+  'cs',
+  'kt',
+  'hs',
+  'el',
+  'ex',
+  'fs',
+  'jl',
+  'db',
+  'hh',
+  'cp',
+  'vb',
+  'nb',
+  'zip',
+  'mov',
+  'pro',
+};
+
+/// Endings of three letters or more that read as a website.
+const _siteEndings = {
+  'com',
+  'net',
+  'org',
+  'edu',
+  'gov',
+  'mil',
+  'int',
+  'info',
+  'biz',
+  'dev',
+  'app',
+  'xyz',
+  'top',
+  'site',
+  'online',
+  'tech',
+  'cloud',
+  'page',
+  'blog',
+  'shop',
+  'store',
+  'art',
+  'wiki',
+  'news',
+  'live',
+  'life',
+  'world',
+  'today',
+  'space',
+  'website',
+  'link',
+  'club',
+  'name',
+  'mobi',
+  'asia',
+  'email',
+  'studio',
+  'design',
+  'media',
+  'network',
+  'games',
+  'chat',
+  'fun',
+  'icu',
+  'vip',
+  'ltd',
+  'group',
+  'global',
+  'run',
+  'codes',
+  'tools',
+  'software',
+  'one',
+  'plus',
+  'social',
+  'ink',
+};
+
+/// Common extensionless filenames that may appear bare with `:line` (e.g. `Makefile:5`),
+/// kept distinct from URI schemes such as `tel:123` or `localhost:3000`.
+const _bareExtensionlessFiles = {
+  'makefile',
+  'dockerfile',
+  'readme',
+  'license',
+  'licence',
+  'changelog',
+  'authors',
+  'notice',
+  'gemfile',
+  'podfile',
+  'rakefile',
+  'procfile',
+  'vagrantfile',
+  'justfile',
+  'brewfile',
+  'jenkinsfile',
+};
+
+final _hostLabel = RegExp(r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
+final _whitespace = RegExp(r'\s');
+final _hostTerminator = RegExp('[/?#]');
+final _alphaEnding = RegExp(r'^[a-z]{2,}$');
+
+/// `example.com`, `www.example.com/docs`, `github.io` — a link target that
+/// names a website without `https://` — as the https URL; null for
+/// anything else, a file name like `notes.md` or `main.py` included.
+Uri? bareDomainLinkOf(String url) {
+  var target = url.trim();
+  if (target.startsWith('<') && target.endsWith('>')) {
+    target = target.substring(1, target.length - 1).trim();
+  }
+  if (target.isEmpty || target.contains(_whitespace)) return null;
+  final uri = Uri.tryParse(target);
+  if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
+  // The host as written: Uri drops a leading `./`, which makes it a path.
+  final end = target.indexOf(_hostTerminator);
+  final host = (end < 0 ? target : target.substring(0, end)).toLowerCase();
+  final labels = host.split('.');
+  if (labels.length < 2 || !labels.every(_hostLabel.hasMatch)) return null;
+  final ending = labels.last;
+  if (!_alphaEnding.hasMatch(ending) || _fileEndings.contains(ending)) return null;
+  final site = ending.length == 2 || _siteEndings.contains(ending) || labels.first == 'www';
+  return site ? Uri.tryParse('https://$target') : null;
+}
+
+/// Optional 1-based line/column location parsed from a Markdown file link.
+class WorkspaceLinkLocation {
+  const WorkspaceLinkLocation({required this.startLine, this.startColumn, this.endLine, this.endColumn});
+
+  final int startLine;
+  final int? startColumn;
+  final int? endLine;
+  final int? endColumn;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WorkspaceLinkLocation &&
+      other.startLine == startLine &&
+      other.startColumn == startColumn &&
+      other.endLine == endLine &&
+      other.endColumn == endColumn;
+
+  @override
+  int get hashCode => Object.hash(startLine, startColumn, endLine, endColumn);
+
+  @override
+  String toString() =>
+      'WorkspaceLinkLocation($startLine${startColumn == null ? '' : ':$startColumn'}'
+      '${endLine == null ? '' : '-$endLine${endColumn == null ? '' : ':$endColumn'}'})';
+}
+
+/// Resolved local workspace file path plus any optional line/column coordinate.
+typedef WorkspaceLinkTarget = ({String path, WorkspaceLinkLocation? location});
+
+// Trailing `:line`, `:line:col`, `:line-endLine`, `:line:col-endLine:endCol`
+// (also allowing `:L42`, en-dash `–` including its URI-encoded `%E2%80%93`, and a trailing `:` from compiler output).
+// Leading zeros (`:00`, `:05`) are rejected so POSIX timestamps like `12:30:00` stay intact.
+final _colonLocationSuffix = RegExp(
+  r':[Ll]?([1-9]\d*)(?::([1-9]\d*))?(?:(?:[-–]|%[Ee]2%80%93)[Ll]?([1-9]\d*)(?::([1-9]\d*))?)?:?$',
+);
+
+// MSBuild / compiler parenthetical suffix right after a file extension, e.g. `foo.cs(42,10)` or `foo.cs(42, 10)`.
+final _parenLocationSuffix = RegExp(r'(?<=\.[A-Za-z][A-Za-z0-9]*)\(([1-9]\d*)(?:,(?: |%20)?([1-9]\d*))?\):?$');
+
+// URI fragment locations: `#L42`, `#L42C3`, `#L42,3`, `#L42-L50`, `#L42C3-L50C9`, `#42`, `#42,3-50,9`.
+final _hashLocationFragment = RegExp(
+  r'^[Ll]?([1-9]\d*)(?:(?:[Cc]|,)([1-9]\d*))?(?:(?:[-–]|%[Ee]2%80%93)[Ll]?([1-9]\d*)(?:(?:[Cc]|,)([1-9]\d*))?)?$',
+);
+
+WorkspaceLinkLocation? _buildLocation(String? sLine, String? sCol, String? eLine, String? eCol) {
+  final startLine = sLine == null ? null : int.tryParse(sLine);
+  if (startLine == null) return null;
+  final startColumn = sCol == null ? null : int.tryParse(sCol);
+  if (sCol != null && startColumn == null) return null;
+  final endLine = eLine == null ? null : int.tryParse(eLine);
+  if (eLine != null && endLine == null) return null;
+  final endColumn = eCol == null ? null : int.tryParse(eCol);
+  if (eCol != null && endColumn == null) return null;
+  if (endLine != null) {
+    if (endLine < startLine) return null;
+    if (endLine == startLine && startColumn != null && endColumn != null && endColumn < startColumn) return null;
+  }
+  return WorkspaceLinkLocation(
+    startLine: startLine,
+    startColumn: startColumn,
+    endLine: endLine,
+    endColumn: endColumn,
+  );
+}
+
+WorkspaceLinkLocation? _parseHashLocation(String fragment) {
+  final match = _hashLocationFragment.firstMatch(fragment);
+  if (match == null) return null;
+  return _buildLocation(match.group(1), match.group(2), match.group(3), match.group(4));
+}
+
+/// Strips a trailing `:line[:col][-endLine[:endCol]]` or `.ext(line[,col])` location
+/// suffix from the final path segment only, leaving directories and Windows drive letters alone.
+({String path, WorkspaceLinkLocation? location}) splitWorkspaceLinkLocationSuffix(String rawPath) {
+  final sep = rawPath.lastIndexOf(RegExp(r'[/\\]'));
+  final segment = sep < 0 ? rawPath : rawPath.substring(sep + 1);
+  if (segment.isEmpty) return (path: rawPath, location: null);
+  final colon = _colonLocationSuffix.firstMatch(segment);
+  if (colon != null && colon.start > 0) {
+    final location = _buildLocation(colon.group(1), colon.group(2), colon.group(3), colon.group(4));
+    if (location != null) {
+      return (path: rawPath.substring(0, sep + 1 + colon.start), location: location);
+    }
+  }
+  final paren = _parenLocationSuffix.firstMatch(segment);
+  if (paren != null && paren.start > 0) {
+    final location = _buildLocation(paren.group(1), paren.group(2), null, null);
+    if (location != null) {
+      return (path: rawPath.substring(0, sep + 1 + paren.start), location: location);
+    }
+  }
+  return (path: rawPath, location: null);
+}
+
+/// Whether a bare filename (no `/` or `\`) before `:line` looks like a local file
+/// rather than a URI scheme (`tel:123`), `localhost:3000`, IPv4, or `example.com:8080`.
+bool _looksLikeBareFilename(String name, {required bool allowSpaces}) {
+  if (name.isEmpty || _controlChars.hasMatch(name)) return false;
+  if (!allowSpaces && _whitespace.hasMatch(name)) return false;
+  if (name.contains(':')) return false;
+  if (name.contains('.')) {
+    if (_ipv4OrNumeric.hasMatch(name)) return false;
+    if (bareDomainLinkOf(name) != null) return false;
+    return true;
+  }
+  return _bareExtensionlessFiles.contains(name.toLowerCase());
+}
 
 /// A local Markdown destination, shared by artifact cards and inline links.
-/// Decode the URI path once; query strings and fragments are not filenames.
-String? resolveWorkspaceLink(String url, {String? baseDir}) {
+/// Decode the URI path once; query strings, fragments and `:line` suffixes are not filenames.
+String? resolveWorkspaceLink(String url, {String? baseDir}) =>
+    resolveWorkspaceLinkTarget(url, baseDir: baseDir)?.path;
+
+/// Resolves a local Markdown link destination into its workspace file path and optional
+/// line/column location (from `#L...` fragments or trailing `:line[:col][-end]` suffixes).
+WorkspaceLinkTarget? resolveWorkspaceLinkTarget(String url, {String? baseDir, bool? bracketedOverride}) {
   var target = url.trim();
-  final bracketed = target.startsWith('<') && target.endsWith('>');
-  if (bracketed) target = target.substring(1, target.length - 1).trim();
+  final bracketed = bracketedOverride ?? (target.startsWith('<') && target.endsWith('>'));
+  if (bracketedOverride == null && bracketed) {
+    target = target.substring(1, target.length - 1).trim();
+  }
   // `C:/A/b.png` would parse as a URI with the scheme `c` (#1430).
-  if (_drive.hasMatch(target)) return _drivePath(target, decode: !bracketed, cwd: baseDir);
+  if (_drive.hasMatch(target)) return _driveTarget(target, decode: !bracketed, cwd: baseDir);
   if (target.isEmpty || target.startsWith('#') || target.startsWith('?') || target.startsWith('//')) return null;
+
+  // Strip trailing `:line` / `.ext(line,col)` before Uri.tryParse for non-URI paths:
+  // 1) bare filenames (`foo.dart:42`, `Makefile:5`) would otherwise parse as a URI scheme;
+  // 2) `./foo.dart:42` would otherwise have `./` folded by Uri.tryParse and `:` encoded as `%3A`.
+  WorkspaceLinkLocation? preParsedLocation;
+  final hashIndex = target.indexOf('#');
+  if (hashIndex < 0) {
+    final queryIndex = target.indexOf('?');
+    final pathPart = queryIndex < 0 ? target : target.substring(0, queryIndex);
+    final queryPart = queryIndex < 0 ? '' : target.substring(queryIndex);
+    final slashIndex = pathPart.indexOf('/');
+    final colonIndex = pathPart.indexOf(':');
+    final hasSchemePrefix = colonIndex >= 0 && (slashIndex < 0 || colonIndex < slashIndex);
+    if (!hasSchemePrefix && slashIndex >= 0) {
+      final split = splitWorkspaceLinkLocationSuffix(pathPart);
+      if (split.location != null) {
+        target = '${split.path}$queryPart';
+        preParsedLocation = split.location;
+      }
+    } else if (slashIndex < 0 && !pathPart.contains(r'\')) {
+      final split = splitWorkspaceLinkLocationSuffix(pathPart);
+      if (split.location != null && _looksLikeBareFilename(split.path, allowSpaces: bracketed)) {
+        target = '${split.path}$queryPart';
+        preParsedLocation = split.location;
+      }
+    }
+  }
+
   final uri = Uri.tryParse(target);
   if (uri == null) return null;
+  final isFileScheme = uri.hasScheme && uri.scheme.toLowerCase() == 'file';
   if (uri.hasScheme) {
-    if (uri.scheme.toLowerCase() != 'file' ||
+    if (!isFileScheme ||
         (uri.host.isNotEmpty && uri.host.toLowerCase() != 'localhost') ||
         uri.userInfo.isNotEmpty ||
         uri.hasPort) {
@@ -295,26 +590,60 @@ String? resolveWorkspaceLink(String url, {String? baseDir}) {
   } else if (uri.hasAuthority) {
     return null;
   }
-  final String path;
+
+  // Strip `:line` before percent-decoding (for `file://` URIs) so literal `%3A42` stays `:42`,
+  // and skip colon stripping when a `#fragment` is present (e.g. `14:54:42-debug#L12`).
+  var rawPath = uri.path;
+  WorkspaceLinkLocation? location = preParsedLocation;
+  if (uri.hasFragment) {
+    location ??= _parseHashLocation(uri.fragment);
+  } else if (location == null) {
+    final split = splitWorkspaceLinkLocationSuffix(rawPath);
+    rawPath = split.path;
+    location = split.location;
+  }
+
+  final String decoded;
   try {
-    path = Uri.decodeComponent(uri.path);
+    decoded = Uri.decodeComponent(rawPath);
   } on FormatException {
     return null;
   }
+  // `file:///C:/work/a.dart` decodes to `/C:/work/a.dart` (RFC 8089); strip the leading `/`.
+  final path = isFileScheme && _fileUriDrive.hasMatch(decoded) ? decoded.substring(1) : decoded;
   // resolveSessionPath also accepts file:// input. Do not feed it a decoded
   // scheme and accidentally decode a literal percent escape a second time.
-  if (path.isEmpty || _scheme.hasMatch(path)) return null;
-  if (!path.startsWith('/') && baseDir != null && baseDir.isNotEmpty && !baseDir.startsWith('/')) {
-    return '$baseDir/$path';
+  if (path.isEmpty || (!_drive.hasMatch(path) && _scheme.hasMatch(path))) return null;
+  if (!_drive.hasMatch(path) &&
+      !path.startsWith('/') &&
+      baseDir != null &&
+      baseDir.isNotEmpty &&
+      !baseDir.startsWith('/')) {
+    return (path: '$baseDir/$path', location: location);
   }
-  return resolveSessionPath(path, cwd: baseDir);
+  return (path: resolveSessionPath(path, cwd: baseDir), location: location);
 }
 
 /// A Windows drive path as a Markdown destination (`C:/A/b.png`): no query or fragment (a
 /// Windows name can't hold `?`), and percent escapes decoded unless it was written in `<>`.
-String? _drivePath(String target, {required bool decode, String? cwd}) {
-  final cut = target.indexOf(RegExp('[?#]'));
-  if (cut >= 0) target = target.substring(0, cut);
+WorkspaceLinkTarget? _driveTarget(String target, {required bool decode, String? cwd}) {
+  WorkspaceLinkLocation? location;
+  var hasFragment = false;
+  final hash = target.indexOf('#');
+  if (hash >= 0) {
+    hasFragment = true;
+    location = _parseHashLocation(target.substring(hash + 1));
+    target = target.substring(0, hash);
+  }
+  final query = target.indexOf('?');
+  if (query >= 0) target = target.substring(0, query);
+  if (!hasFragment && target.length > 3) {
+    final split = splitWorkspaceLinkLocationSuffix(target.substring(3));
+    if (split.location != null) {
+      target = target.substring(0, 3) + split.path;
+      location = split.location;
+    }
+  }
   if (decode) {
     try {
       target = Uri.decodeFull(target);
@@ -324,7 +653,7 @@ String? _drivePath(String target, {required bool decode, String? cwd}) {
       return null;
     }
   }
-  return resolveSessionPath(target, cwd: cwd);
+  return (path: resolveSessionPath(target, cwd: cwd), location: location);
 }
 
 /// Code in a reply: fenced blocks (fences start a line; closed by one at least as long, or
@@ -339,9 +668,7 @@ List<String> linkedPaths(String text, {String? cwd}) {
   final out = <String>{};
   for (final match in _linkTarget.allMatches(text.replaceAll(_code, ' '))) {
     final target = (match.group(1) ?? match.group(2) ?? '').trim();
-    final path = _drive.hasMatch(target)
-        ? _drivePath(target, decode: match.group(1) == null, cwd: cwd)
-        : resolveWorkspaceLink(target, baseDir: cwd);
+    final path = resolveWorkspaceLinkTarget(target, baseDir: cwd, bracketedOverride: match.group(1) != null)?.path;
     if (path != null) out.add(path);
   }
   return out.toList();

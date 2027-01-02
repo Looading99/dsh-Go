@@ -1,3 +1,5 @@
+import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/state/artifacts.dart';
 import 'package:dsh_app/state/workspace_state.dart';
 import 'package:dsh_app/ui/chat/artifact_preview.dart';
 import 'package:dsh_app/ui/chat/render/markdown_body.dart';
@@ -58,6 +60,201 @@ void main() {
     expect(MarkdownBody.workspaceLinkPath('code/a.js', baseDir: 'docs'), 'docs/code/a.js');
     expect(MarkdownBody.workspaceLinkPath('../a.js', baseDir: 'docs/chapter'), 'docs/chapter/../a.js');
     expect(MarkdownBody.workspaceLinkPath('/root/a.js', baseDir: 'docs'), '/root/a.js');
+  });
+
+  test('workspace destinations strip line/column suffixes while keeping safety checks', () {
+    for (final (target, expectedPath, expectedLocation) in [
+      (
+        '/root/work/lib/foo.dart:42',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        '/root/work/lib/foo.dart:42:10',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 10),
+      ),
+      (
+        '/root/work/lib/foo.dart:42-50',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, endLine: 50),
+      ),
+      (
+        '/root/work/lib/foo.dart:42–50',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, endLine: 50),
+      ),
+      (
+        '/root/work/lib/foo.dart:42:10-50:20',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 10, endLine: 50, endColumn: 20),
+      ),
+      (
+        '/root/work/lib/foo.dart:42-42',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, endLine: 42),
+      ),
+      (
+        '/root/work/lib/foo.dart:42:',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        '/root/work/lib/foo.dart:L42',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        '/root/work/lib/foo.dart:L42-L50',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, endLine: 50),
+      ),
+      (
+        'lib/foo.dart:42',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        './foo.dart:42',
+        '/root/work/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        '../foo.dart:42:5',
+        '/root/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 5),
+      ),
+      (
+        'foo.dart:42',
+        '/root/work/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        'README.md:12-20',
+        '/root/work/README.md',
+        const WorkspaceLinkLocation(startLine: 12, endLine: 20),
+      ),
+      (
+        'Makefile:5',
+        '/root/work/Makefile',
+        const WorkspaceLinkLocation(startLine: 5),
+      ),
+      (
+        '.gitignore:3',
+        '/root/work/.gitignore',
+        const WorkspaceLinkLocation(startLine: 3),
+      ),
+      (
+        '<my notes.md:12>',
+        '/root/work/my notes.md',
+        const WorkspaceLinkLocation(startLine: 12),
+      ),
+      (
+        '<dir/a b.dart:42>',
+        '/root/work/dir/a b.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        'dir/a%20b.dart:42:3',
+        '/root/work/dir/a b.dart',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 3),
+      ),
+      (
+        'file:///root/work/lib/foo.dart:42',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        'file://localhost/root/work/lib/foo.dart:42:10',
+        '/root/work/lib/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 10),
+      ),
+      (
+        'file:///C:/work/foo.dart:42',
+        'C:/work/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        'C:/work/foo.dart:42',
+        'C:/work/foo.dart',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        r'C:\work\foo.dart:42:10',
+        r'C:\work\foo.dart',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 10),
+      ),
+      (
+        'src/foo.cs(42,10)',
+        '/root/work/src/foo.cs',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 10),
+      ),
+      (
+        '<src/foo.cs(42, 10)>',
+        '/root/work/src/foo.cs',
+        const WorkspaceLinkLocation(startLine: 42, startColumn: 10),
+      ),
+      (
+        'foo.cs(42)',
+        '/root/work/foo.cs',
+        const WorkspaceLinkLocation(startLine: 42),
+      ),
+      (
+        './logs/14:54:42-debug#L12C3',
+        '/root/work/logs/14:54:42-debug',
+        const WorkspaceLinkLocation(startLine: 12, startColumn: 3),
+      ),
+      (
+        'src/a.dart#L12–L20',
+        '/root/work/src/a.dart',
+        const WorkspaceLinkLocation(startLine: 12, endLine: 20),
+      ),
+      (
+        'src/a.dart#L12,3-L20,9',
+        '/root/work/src/a.dart',
+        const WorkspaceLinkLocation(startLine: 12, startColumn: 3, endLine: 20, endColumn: 9),
+      ),
+      (
+        'dir/literal%3A42',
+        '/root/work/dir/literal:42',
+        null,
+      ),
+      (
+        'dir/2026-01-01T12:30:00',
+        '/root/work/dir/2026-01-01T12:30:00',
+        null,
+      ),
+      (
+        'dir/report(1).pdf',
+        '/root/work/dir/report(1).pdf',
+        null,
+      ),
+      (
+        'dir/foo.dart:50-42',
+        '/root/work/dir/foo.dart:50-42',
+        null,
+      ),
+    ]) {
+      final resolved = resolveWorkspaceLinkTarget(target, baseDir: '/root/work');
+      expect(resolved?.path, expectedPath, reason: target);
+      expect(resolved?.location, expectedLocation, reason: target);
+      expect(MarkdownBody.workspaceLinkPath(target, baseDir: '/root/work'), expectedPath, reason: target);
+    }
+
+    for (final blocked in [
+      'tel:123',
+      'sms:10086',
+      'localhost:3000',
+      '127.0.0.1:8080',
+      'example.com:8080',
+      'docs.python.org:443',
+      'file://example.com/root/a.dart:42',
+      'file://localhost:80/root/a.dart:42',
+      'https://example.com/a.dart:42',
+      'javascript:alert(1)',
+    ]) {
+      expect(MarkdownBody.workspaceLinkPath(blocked, baseDir: '/root/work'), isNull, reason: blocked);
+    }
   });
 
   test('external URL allowlist remains unchanged', () {
@@ -244,5 +441,40 @@ void main() {
     tap(tester, 'example.com');
     await tester.pumpAndSettle();
     expect(find.text('在浏览器打开 example.com？'), findsOneWidget);
+  });
+
+  testWidgets('tapping a file link with :line suffix previews the actual workspace file', (tester) async {
+    final workspace = MemoryWorkspace(
+      files: {'lib/foo.dart': 'final a = 1;\nfinal b = 2;\n'},
+      root: '/root/work',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [workspaceSourceProvider.overrideWith((ref, id) => workspace)],
+        child: MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: L10n.localizationsDelegates,
+          supportedLocales: L10n.supportedLocales,
+          theme: buildLightTheme(),
+          home: const Scaffold(
+            body: MarkdownImageScope(
+              sessionId: 's1',
+              baseDir: '/root/work',
+              child: MarkdownBody(
+                text: '[foo.dart](/root/work/lib/foo.dart:2)',
+                selectable: false,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    tap(tester, '/root/work/lib/foo.dart:2');
+    await tester.pumpAndSettle();
+    expect(find.byType(ArtifactPreviewPage), findsOneWidget);
+    expect(find.text('文件已经不在了'), findsNothing);
+    expect(workspace.calls, contains('read lib/foo.dart'));
+    expect(find.text('foo.dart'), findsWidgets);
   });
 }
