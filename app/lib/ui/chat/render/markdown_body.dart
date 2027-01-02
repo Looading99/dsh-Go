@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:dsh_client/dsh_client.dart' show DshRemoteException;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderTable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 
@@ -112,6 +113,9 @@ class MarkdownBody extends StatefulWidget {
 
   /// 表格单列最宽多少;更长的单元格在列内换行,而不是把整表拉得很长。
   static const _maxColumnWidth = 260.0;
+
+  /// 首列在手机上约半屏为止,后面的列才露得出来。
+  static const _maxFirstColumnWidth = 180.0;
 
   /// The HTML block table shared with Markdown preview line mapping.
   static final MarkdownHtml markdownHtml = _markdownHtml;
@@ -266,7 +270,7 @@ class MarkdownBody extends StatefulWidget {
           headerBackground: tableFills.header,
           rowStripeColor: tableFills.stripe,
           cellPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          columnWidth: const _CappedIntrinsicColumnWidth(_maxColumnWidth),
+          columnWidth: const _CappedIntrinsicColumnWidth(_maxColumnWidth, first: _maxFirstColumnWidth),
           overflow: TableOverflow.scroll,
         ),
       ),
@@ -792,11 +796,16 @@ class _MarkdownBodyState extends State<MarkdownBody> {
 
 /// Content-sized like an intrinsic column, bounded by the chat's width limit.
 class _CappedIntrinsicColumnWidth extends TableColumnWidth {
-  const _CappedIntrinsicColumnWidth(this.limit);
+  const _CappedIntrinsicColumnWidth(this.limit, {required this.first});
 
   final double limit;
+  final double first;
 
   double _widest(Iterable<RenderBox> cells, double Function(RenderBox) measure) {
+    // HTML 表格有自己的渲染对象,列里也可能没有单元格:不分首列。
+    final table = cells.firstOrNull?.parent;
+    final leads = table is RenderTable && table.columns > 1 && identical(table.column(0).first, cells.first);
+    final limit = leads ? first : this.limit;
     var widest = 0.0;
     for (final cell in cells) {
       final width = measure(cell);
