@@ -17,7 +17,7 @@
   "agentControlModeCustom": "Uses the sandbox and approval settings from its config",
   "agentControlModeCodexPhone": "No sandbox on the phone; asks before running commands",
   "agentControlModeAsleepHint": "This chat is asleep — applies to this chat when it resumes",
-  "agentControlModeSyntheticNote": "The host approves tools itself; questions and plans still come to you",
+  "agentControlModeSyntheticNote": "Auto-approves permission prompts without lifting the sandbox; questions and plans still come to you",
   "agentControlModeResetBypass": "Turn off bypass",
   "agentControlCompact": "Compact context",
   "agentControlCompactHint": "Summarizes earlier messages to free up room",

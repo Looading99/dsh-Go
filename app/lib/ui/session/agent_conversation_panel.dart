@@ -714,9 +714,16 @@ class _Basics extends ConsumerWidget {
     final modeOptions = controls.capabilities.modes;
     final modeId = controls.mode;
     final mode = switch (modeId) {
-      final id? => modeOptions.where((o) => o.id == id).firstOrNull?.label ?? id,
-      null when modeOptions.isNotEmpty =>
-        agentActiveModeOption(controls)?.label ?? l10n.commonDefault,
+      final id? => agentModeLabelFor(
+        l10n,
+        controls.backendId,
+        id,
+        modeOptions.where((o) => o.id == id).firstOrNull?.label,
+      ),
+      null when modeOptions.isNotEmpty => switch (agentActiveModeOption(controls)) {
+        final active? => agentModeLabel(l10n, controls.backendId, active),
+        null => l10n.commonDefault,
+      },
       null => null,
     };
     AgentRateWindow? limit;

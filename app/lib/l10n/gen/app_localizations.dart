@@ -4337,7 +4337,7 @@ abstract class L10n {
   /// No description provided for @agentControlModeSyntheticNote.
   ///
   /// In zh, this message translates to:
-  /// **'主机会自动放行工具，提问和方案仍由你决定'**
+  /// **'自动放行权限弹窗，不解除沙箱限制；提问和方案仍由你决定'**
   String get agentControlModeSyntheticNote;
 
   /// No description provided for @agentControlModeResetBypass.
@@ -5423,14 +5423,14 @@ abstract class L10n {
   /// No description provided for @agentSettingsDefaultsHint.
   ///
   /// In zh, this message translates to:
-  /// **'只影响新对话，「默认」用 {name} 自己的设置'**
-  String agentSettingsDefaultsHint(String name);
+  /// **'只影响新对话，「默认」表示不额外指定，跟随后端启动默认'**
+  String get agentSettingsDefaultsHint;
 
   /// No description provided for @agentSettingsDefaultChoice.
   ///
   /// In zh, this message translates to:
-  /// **'用 {name} 自己的设置'**
-  String agentSettingsDefaultChoice(String name);
+  /// **'跟随后端默认'**
+  String get agentSettingsDefaultChoice;
 
   /// No description provided for @agentSettingsUpdate.
   ///
@@ -5774,6 +5774,18 @@ abstract class L10n {
   /// **'自动'**
   String get agentModeAuto;
 
+  /// No description provided for @agentModeDontAsk.
+  ///
+  /// In zh, this message translates to:
+  /// **'不询问'**
+  String get agentModeDontAsk;
+
+  /// No description provided for @agentModeCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义'**
+  String get agentModeCustom;
+
   /// No description provided for @agentModeFullAccess.
   ///
   /// In zh, this message translates to:
@@ -5783,7 +5795,7 @@ abstract class L10n {
   /// No description provided for @agentControlModeAgyDefault.
   ///
   /// In zh, this message translates to:
-  /// **'改文件直接做，跑命令前先问你'**
+  /// **'改文件、跑命令前都先问你'**
   String get agentControlModeAgyDefault;
 
   /// No description provided for @agentControlModeAgyAuto.

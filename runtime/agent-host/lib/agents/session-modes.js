@@ -9,7 +9,11 @@ const BYPASS_MODES = new Set(['bypassPermissions', 'full-access', 'danger-full-a
 const INTERACTIVE_TOOLS = new Set(['ExitPlanMode', 'AskUserQuestion']);
 
 export const DEFAULT_MODE_OPTION = Object.freeze({ id: 'default', label: 'Default' });
-export const SYNTHETIC_BYPASS_OPTION = Object.freeze({ id: 'bypassPermissions', label: 'Bypass permissions' });
+export const SYNTHETIC_BYPASS_OPTION = Object.freeze({
+  id: 'bypassPermissions',
+  label: 'Bypass permissions',
+  synthetic: true,
+});
 
 export const isBypassMode = mode => typeof mode === 'string' && BYPASS_MODES.has(mode);
 

@@ -24,7 +24,7 @@
   "agentControlModeCustom": "沿用配置文件里的沙箱和审批设置",
   "agentControlModeCodexPhone": "手机上没有沙箱，运行命令前会问你",
   "agentControlModeAsleepHint": "当前对话休眠中，切换仅在本对话唤醒后生效",
-  "agentControlModeSyntheticNote": "主机会自动放行工具，提问和方案仍由你决定",
+  "agentControlModeSyntheticNote": "自动放行权限弹窗，不解除沙箱限制；提问和方案仍由你决定",
   "agentControlModeResetBypass": "关闭全部放行",
   "agentControlCompact": "压缩上下文",
   "agentControlCompactHint": "把之前的对话总结成摘要，腾出空间",

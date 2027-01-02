@@ -15,22 +15,8 @@
   "agentSettingsDefaults": "New chat defaults",
   "agentSettingsDefaultsUnknown": "Model, thinking and permissions",
   "agentSettingsDefaultsLater": "Available after your first chat",
-  "agentSettingsDefaultsHint": "New chats only. “Default” leaves it to {name}",
-  "@agentSettingsDefaultsHint": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "agentSettingsDefaultChoice": "Whatever {name} uses",
-  "@agentSettingsDefaultChoice": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "agentSettingsDefaultsHint": "New chats only. “Default” follows the backend’s startup default",
+  "agentSettingsDefaultChoice": "Follow backend default",
   "agentSettingsUpdate": "Update",
   "agentSettingsUpdateHint": "This version is too old; update to the one DSH Go supports",
   "agentSettingsUpdating": "Updating…",
@@ -137,8 +123,10 @@
   "agentModeBypass": "Bypass permissions",
   "agentModeReadOnly": "Read only",
   "agentModeAuto": "Auto",
+  "agentModeDontAsk": "Don't ask",
+  "agentModeCustom": "Custom",
   "agentModeFullAccess": "Full access",
-  "agentControlModeAgyDefault": "Edits files on its own; asks before running commands",
+  "agentControlModeAgyDefault": "Asks before editing files or running commands",
   "agentControlModeAgyAuto": "Does most things on its own; still asks before what can't be undone",
   "agentSettingsDefaultsUnknownModels": "Model and thinking depth",
   "agentsAfterInstall": "Once installed, sign in and choose the model and permissions here",

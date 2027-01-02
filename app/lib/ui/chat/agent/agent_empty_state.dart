@@ -26,7 +26,7 @@ import '../../workspace/workspaces_page.dart';
 import '../empty_actions.dart';
 import '../empty_state.dart';
 import 'agent_mark.dart';
-import 'agent_mode_sheet.dart' show showAgentModeSheet;
+import 'agent_mode_sheet.dart' show agentActiveModeOption, agentModeLabel, showAgentModeSheet;
 
 /// What the agent is, in a few words; null says nothing (a custom agent).
 String? agentIntro(L10n l10n, String backendId) => switch (backendId) {
@@ -67,7 +67,8 @@ class AgentEmptyState extends ConsumerWidget {
     // permissions: light items in one line.
     final controls = ref.watch(agentChatControlsProvider).view;
     final modes = controls.capabilities.modes;
-    final mode = modes.where((m) => m.id == controls.mode).firstOrNull?.label ?? l10n.commonDefault;
+    final activeMode = agentActiveModeOption(controls);
+    final mode = activeMode != null ? agentModeLabel(l10n, controls.backendId, activeMode) : l10n.commonDefault;
     void pickFolder() => showWorkspaceSheet(
       context,
       onManage: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WorkspacesPage())),

@@ -458,6 +458,7 @@ class AgentOption {
     this.group,
     this.groupName,
     this.efforts,
+    this.synthetic = false,
   });
 
   factory AgentOption.fromJson(Object? json) {
@@ -470,6 +471,7 @@ class AgentOption {
       group: asString(map['group']),
       groupName: asString(map['groupName']),
       efforts: asList(map['efforts'])?.map(AgentOption.fromJson).toList(growable: false),
+      synthetic: asBool(map['synthetic']) ?? false,
     );
   }
 
@@ -484,6 +486,10 @@ class AgentOption {
   /// Null on older hosts. An empty list explicitly means no reasoning control.
   final List<AgentOption>? efforts;
 
+  /// True when the host synthesized this option (e.g. proxy auto-approval
+  /// without lifting the backend's own sandbox).
+  final bool synthetic;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'label': label,
@@ -491,6 +497,7 @@ class AgentOption {
     'group': ?group,
     'groupName': ?groupName,
     'efforts': ?efforts?.map((e) => e.toJson()).toList(),
+    if (synthetic) 'synthetic': true,
   };
 }
 

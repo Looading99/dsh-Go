@@ -2393,7 +2393,8 @@ class L10nEn extends L10n {
   String get agentControlModeAsleepHint => 'This chat is asleep — applies to this chat when it resumes';
 
   @override
-  String get agentControlModeSyntheticNote => 'The host approves tools itself; questions and plans still come to you';
+  String get agentControlModeSyntheticNote =>
+      'Auto-approves permission prompts without lifting the sandbox; questions and plans still come to you';
 
   @override
   String get agentControlModeResetBypass => 'Turn off bypass';
@@ -3015,14 +3016,10 @@ class L10nEn extends L10n {
   String get agentSettingsDefaultsLater => 'Available after your first chat';
 
   @override
-  String agentSettingsDefaultsHint(String name) {
-    return 'New chats only. “Default” leaves it to $name';
-  }
+  String get agentSettingsDefaultsHint => 'New chats only. “Default” follows the backend’s startup default';
 
   @override
-  String agentSettingsDefaultChoice(String name) {
-    return 'Whatever $name uses';
-  }
+  String get agentSettingsDefaultChoice => 'Follow backend default';
 
   @override
   String get agentSettingsUpdate => 'Update';
@@ -3219,10 +3216,16 @@ class L10nEn extends L10n {
   String get agentModeAuto => 'Auto';
 
   @override
+  String get agentModeDontAsk => 'Don\'t ask';
+
+  @override
+  String get agentModeCustom => 'Custom';
+
+  @override
   String get agentModeFullAccess => 'Full access';
 
   @override
-  String get agentControlModeAgyDefault => 'Edits files on its own; asks before running commands';
+  String get agentControlModeAgyDefault => 'Asks before editing files or running commands';
 
   @override
   String get agentControlModeAgyAuto => 'Does most things on its own; still asks before what can\'t be undone';

@@ -162,10 +162,14 @@ String agentBypassModeFor(String backendId, [List<AgentOption> modes = const []]
 /// be picked for new chats before a session of theirs has listed its own.
 List<AgentOption> agentKnownModes(String backend, {bool phone = false}) {
   final l10n = appL10n;
-  AgentOption mode(String id, String label) => AgentOption(id: id, label: label);
+  AgentOption mode(String id, String label, {bool synthetic = false}) =>
+      AgentOption(id: id, label: label, synthetic: synthetic);
   return switch (backend) {
+    'acp:dsh' => [
+      mode('default', l10n.commonDefault),
+      mode('bypassPermissions', l10n.agentModeBypass, synthetic: true),
+    ],
     'dsh' ||
-    'acp:dsh' ||
     'dsh-desktop' => [mode('default', l10n.commonDefault), mode('bypassPermissions', l10n.agentModeBypass)],
     'claude' => [
       mode('default', l10n.commonDefault),

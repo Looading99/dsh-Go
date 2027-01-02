@@ -33,7 +33,7 @@ import '../../state/agent_settings_state.dart';
 import '../../state/hosts_state.dart';
 import '../bots/bots_page.dart' show BotTag;
 import '../chat/agent/agent_mark.dart';
-import '../chat/agent/agent_mode_sheet.dart' show agentModeSubtitle;
+import '../chat/agent/agent_mode_sheet.dart' show agentModeLabel, agentModeLabelFor, agentModeSubtitle;
 import '../chat/agent/agent_model_sheet.dart' show agentShortModel;
 import '../chat/model_sheet.dart' show effortLabel;
 import '../common/confirm_dialog.dart';
@@ -404,7 +404,7 @@ class _NewChatDefaults extends ConsumerWidget {
         title: title,
         selected: current ?? '',
         choices: [
-          Choice('', l10n.commonDefault, subtitle: l10n.agentSettingsDefaultChoice(label)),
+          Choice('', l10n.commonDefault, subtitle: l10n.agentSettingsDefaultChoice),
           for (final option in options)
             Choice(
               option.id,
@@ -474,13 +474,17 @@ class _NewChatDefaults extends ConsumerWidget {
                 ListPageRow(
                   icon: AppIcons.permissions,
                   title: l10n.agentControlMode,
-                  value: valueOf(defaults.mode, defaults.modes, (id, name) => name ?? id),
+                  value: valueOf(
+                    defaults.mode,
+                    defaults.modes,
+                    (id, name) => agentModeLabelFor(l10n, backendId, id, name),
+                  ),
                   onTap: () => unawaited(
                     pick(
                       title: l10n.agentControlMode,
                       options: defaults.modes,
                       current: defaults.mode,
-                      labelOf: (o) => o.label,
+                      labelOf: (o) => agentModeLabel(l10n, backendId, o),
                       subtitleOf: (o) => agentModeSubtitle(l10n, backendId, o, phone: phone),
                       onPicked: (mode) async {
                         if (agentModeIsBypass(mode) && !await confirmRisk(context, RiskNotices.fullAccess)) return;
@@ -491,7 +495,7 @@ class _NewChatDefaults extends ConsumerWidget {
                 ),
             ],
           ),
-          FeatureNote(l10n.agentSettingsDefaultsHint(label)),
+          FeatureNote(l10n.agentSettingsDefaultsHint),
         ],
       ),
     );

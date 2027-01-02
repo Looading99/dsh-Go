@@ -57,8 +57,32 @@ AgentOption? agentActiveModeOption(AgentChatView view) {
   return modes.where((o) => o.id == target).firstOrNull ?? AgentOption(id: target, label: target);
 }
 
-/// What a mode does, for DSH, Claude, Codex, agy and generic ACP backends when
-/// the backend sent no description (or when phone has no sandbox for Codex).
+/// Localized display title for a known permission mode [option] on [backend],
+/// falling back to the backend's own label for custom or unknown modes.
+String agentModeLabel(L10n l10n, String backend, AgentOption option) =>
+    agentModeLabelFor(l10n, backend, option.id, option.label);
+
+/// Localized display title for permission mode [id] on [backend], falling back
+/// to [fallback] (the backend's own label) or [id].
+String agentModeLabelFor(L10n l10n, String backend, String id, [String? fallback]) {
+  final known = switch ((backend, id)) {
+    (_, 'default') => l10n.commonDefault,
+    (_, 'acceptEdits' || 'accept-edits') => l10n.agentModeAcceptEdits,
+    (_, 'plan') => l10n.agentModePlan,
+    (_, 'auto') => l10n.agentModeAuto,
+    (_, 'dontAsk') => l10n.agentModeDontAsk,
+    (_, 'bypassPermissions') => l10n.agentModeBypass,
+    (_, 'read-only') => l10n.agentModeReadOnly,
+    (_, 'full-access' || 'danger-full-access') => l10n.agentModeFullAccess,
+    ('codex', 'custom') => l10n.agentModeCustom,
+    _ => null,
+  };
+  if (known != null) return known;
+  final trimmed = fallback?.trim();
+  return (trimmed != null && trimmed.isNotEmpty) ? trimmed : id;
+}
+
+/// What a mode does, for DSH, Claude, Codex, agy and generic ACP backends.
 String? agentModeHint(L10n l10n, String backend, String mode) => switch ((backend, mode)) {
   ('claude', 'default') => l10n.agentControlModeDefault,
   ('claude', 'acceptEdits') => l10n.agentControlModeAcceptEdits,
@@ -77,17 +101,40 @@ String? agentModeHint(L10n l10n, String backend, String mode) => switch ((backen
   ('acp:agy', 'plan') => l10n.agentControlModePlan,
   ('acp:agy', 'bypassPermissions') => l10n.agentControlModeBypass,
   (_, 'default') => l10n.agentControlModeDefault,
+  (_, 'acceptEdits' || 'accept-edits') => l10n.agentControlModeAcceptEdits,
+  (_, 'plan') => l10n.agentControlModePlan,
+  (_, 'auto') => l10n.agentControlModeAuto,
+  (_, 'dontAsk') => l10n.agentControlModeDontAsk,
   (_, 'bypassPermissions') => l10n.agentControlModeBypass,
+  (_, 'read-only') => l10n.agentControlModeReadOnly,
+  (_, 'full-access' || 'danger-full-access') => l10n.agentControlModeFullAccess,
   _ => null,
 };
 
+/// Whether [option] on [backend] is a host-synthesized proxy auto-approval
+/// mode (auto-approves prompts without lifting the backend's own sandbox).
+bool agentModeIsSyntheticBypass(String backend, AgentOption option) =>
+    agentModeIsBypass(option.id) && (option.synthetic || backend == 'acp:dsh');
+
 /// Subtitle for [option] on [backend]: prefers the phone-specific Codex warning
-/// on `auto`, else any backend description, else [agentModeHint].
-String? agentModeSubtitle(L10n l10n, String backend, AgentOption option, {required bool phone}) {
+/// on `auto`, then the synthetic-bypass sandbox note when applicable, then the
+/// localized [agentModeHint] for known modes so English-only ACP descriptions
+/// do not override the app language, else any backend description.
+String? agentModeSubtitle(
+  L10n l10n,
+  String backend,
+  AgentOption option, {
+  required bool phone,
+  bool syntheticBypass = false,
+}) {
   if (phone && backend == 'codex' && option.id == 'auto') return l10n.agentControlModeCodexPhone;
+  if (agentModeIsSyntheticBypass(backend, option) || (syntheticBypass && agentModeIsBypass(option.id))) {
+    return l10n.agentControlModeSyntheticNote;
+  }
+  final hint = agentModeHint(l10n, backend, option.id);
+  if (hint != null) return hint;
   final desc = option.description?.trim();
-  if (desc != null && desc.isNotEmpty) return desc;
-  return agentModeHint(l10n, backend, option.id);
+  return (desc != null && desc.isNotEmpty) ? desc : null;
 }
 
 /// Whether the permission mode entry should appear for [view]: always visible
@@ -129,6 +176,7 @@ class _AgentModeCapsuleState extends ConsumerState<AgentModeCapsule> {
     final option = agentActiveModeOption(view);
     if (option == null) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final label = agentModeLabel(l10n, view.backendId, option);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final dsh = DshColors.of(context);
@@ -158,7 +206,7 @@ class _AgentModeCapsuleState extends ConsumerState<AgentModeCapsule> {
               Flexible(
                 child: Semantics(
                   button: true,
-                  label: l10n.agentControlModeSemantics(option.label),
+                  label: l10n.agentControlModeSemantics(label),
                   onTap: open,
                   excludeSemantics: true,
                   child: InkWell(
@@ -174,7 +222,7 @@ class _AgentModeCapsuleState extends ConsumerState<AgentModeCapsule> {
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                option.label,
+                                label,
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.ellipsis,
@@ -238,7 +286,7 @@ class _AgentModeCapsuleState extends ConsumerState<AgentModeCapsule> {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  option.label,
+                  label,
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
@@ -253,7 +301,7 @@ class _AgentModeCapsuleState extends ConsumerState<AgentModeCapsule> {
       );
       capsule = Semantics(
         button: true,
-        label: l10n.agentControlModeSemantics(option.label),
+        label: l10n.agentControlModeSemantics(label),
         onTap: open,
         excludeSemantics: true,
         child: GlassSurface(tier: GlassTier.chrome, stadium: true, onTap: open, child: content),
@@ -286,12 +334,13 @@ class AgentModeStripChip extends StatelessWidget {
     final option = agentActiveModeOption(view);
     if (option == null) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final label = agentModeLabel(l10n, view.backendId, option);
     void open() => unawaited(showAgentModeSheet(context));
     if (agentModeIsBypass(option.id)) {
       return StripRiskChip(
         icon: AppIcons.permissionRisky,
-        label: option.label,
-        semanticsLabel: l10n.agentControlModeSemantics(option.label),
+        label: label,
+        semanticsLabel: l10n.agentControlModeSemantics(label),
         onTap: open,
       );
     }
@@ -299,7 +348,7 @@ class AgentModeStripChip extends StatelessWidget {
     final plan = option.id == 'plan';
     return Semantics(
       button: true,
-      label: l10n.agentControlModeSemantics(option.label),
+      label: l10n.agentControlModeSemantics(label),
       onTap: open,
       excludeSemantics: true,
       child: GlassSurface(
@@ -338,7 +387,8 @@ class _ModeSheetState extends ConsumerState<_ModeSheet> {
 
   bool _savingDefault = false;
 
-  Future<void> _pick(String mode, String? current) async {
+  Future<void> _pick(AgentOption option, String? current, String backendId) async {
+    final mode = option.id;
     if (_picked != null) return;
     if (mode == current) {
       Navigator.of(context).pop();
@@ -346,6 +396,7 @@ class _ModeSheetState extends ConsumerState<_ModeSheet> {
     }
     if (agentModeIsBypass(mode) && !await confirmRisk(context, RiskNotices.fullAccess)) return;
     if (!mounted) return;
+    final alreadyShownSynthetic = agentModeIsSyntheticBypass(backendId, option);
     Feel.tick();
     setState(() {
       _picked = mode;
@@ -360,7 +411,14 @@ class _ModeSheetState extends ConsumerState<_ModeSheet> {
       });
       return;
     }
+    final fellBackToSynthetic =
+        agentModeIsBypass(mode) && !alreadyShownSynthetic && ref.read(agentChatProvider).syntheticBypass;
+    final messenger = fellBackToSynthetic ? ScaffoldMessenger.maybeOf(context) : null;
+    final note = fellBackToSynthetic ? context.l10n.agentControlModeSyntheticNote : null;
     Navigator.of(context).pop();
+    if (messenger != null && note != null) {
+      messenger.showSnackBar(SnackBar(content: Text(note)));
+    }
   }
 
   Future<void> _saveAsDefault(String backendId, String mode) async {
@@ -384,18 +442,11 @@ class _ModeSheetState extends ConsumerState<_ModeSheet> {
     final phone = ref.watch(activeHostProvider).isLocal;
     final asleep = !view.started && view.saved != null;
     final current = _picked ?? view.mode ?? (asleep ? null : agentSafeDefaultMode(view.backendId, modes));
-    final agent =
-        ref.watch(
-          agentBackendsProvider.select(
-            (s) => s.value?.backends.where((b) => b.id == view.backendId).firstOrNull?.label,
-          ),
-        ) ??
-        view.backendId;
     // What new chats start on (agent_settings_page's 新对话默认值).
     final defaults = ref.watch(agentChatDefaultsProvider(view.backendId));
     final startsOn = switch (defaults.mode) {
-      final id? => modes.where((o) => o.id == id).firstOrNull?.label ?? id,
-      null => l10n.agentSettingsDefaultChoice(agent),
+      final id? => agentModeLabelFor(l10n, view.backendId, id, modes.where((o) => o.id == id).firstOrNull?.label),
+      null => l10n.agentSettingsDefaultChoice,
     };
     final canDefault =
         (view.started || asleep) && current != null && current != defaults.mode && _picked == null && !_savingDefault;
@@ -461,10 +512,16 @@ class _ModeSheetState extends ConsumerState<_ModeSheet> {
                     selected: option.id == current,
                     inMutuallyExclusiveGroup: true,
                     child: ListPageRow(
-                      title: option.label,
-                      subtitle: agentModeSubtitle(l10n, view.backendId, option, phone: phone),
+                      title: agentModeLabel(l10n, view.backendId, option),
+                      subtitle: agentModeSubtitle(
+                        l10n,
+                        view.backendId,
+                        option,
+                        phone: phone,
+                        syntheticBypass: view.syntheticBypass,
+                      ),
                       subtitleMaxLines: 2,
-                      onTap: _picked == null ? () => unawaited(_pick(option.id, current)) : null,
+                      onTap: _picked == null ? () => unawaited(_pick(option, current, view.backendId)) : null,
                       trailing: _picked == option.id
                           ? busyGlyph()
                           : option.id == current
@@ -476,7 +533,7 @@ class _ModeSheetState extends ConsumerState<_ModeSheet> {
                   ),
               ],
             ),
-            if (view.syntheticBypass)
+            if (view.syntheticBypass && !modes.any((o) => agentModeIsBypass(o.id)))
               Padding(
                 padding: const EdgeInsets.fromLTRB(kSheetGutter, 10, kSheetGutter, 0),
                 child: Text(

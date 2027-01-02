@@ -2319,7 +2319,7 @@ class L10nZh extends L10n {
   String get agentControlModeAsleepHint => '当前对话休眠中，切换仅在本对话唤醒后生效';
 
   @override
-  String get agentControlModeSyntheticNote => '主机会自动放行工具，提问和方案仍由你决定';
+  String get agentControlModeSyntheticNote => '自动放行权限弹窗，不解除沙箱限制；提问和方案仍由你决定';
 
   @override
   String get agentControlModeResetBypass => '关闭全部放行';
@@ -2919,14 +2919,10 @@ class L10nZh extends L10n {
   String get agentSettingsDefaultsLater => '开一次对话后可选';
 
   @override
-  String agentSettingsDefaultsHint(String name) {
-    return '只影响新对话，「默认」用 $name 自己的设置';
-  }
+  String get agentSettingsDefaultsHint => '只影响新对话，「默认」表示不额外指定，跟随后端启动默认';
 
   @override
-  String agentSettingsDefaultChoice(String name) {
-    return '用 $name 自己的设置';
-  }
+  String get agentSettingsDefaultChoice => '跟随后端默认';
 
   @override
   String get agentSettingsUpdate => '更新';
@@ -3119,10 +3115,16 @@ class L10nZh extends L10n {
   String get agentModeAuto => '自动';
 
   @override
+  String get agentModeDontAsk => '不询问';
+
+  @override
+  String get agentModeCustom => '自定义';
+
+  @override
   String get agentModeFullAccess => '完全访问';
 
   @override
-  String get agentControlModeAgyDefault => '改文件直接做，跑命令前先问你';
+  String get agentControlModeAgyDefault => '改文件、跑命令前都先问你';
 
   @override
   String get agentControlModeAgyAuto => '大多数操作直接做，不可逆的仍会问你';
