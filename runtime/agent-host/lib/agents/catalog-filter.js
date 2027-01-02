@@ -2,7 +2,9 @@
 //   1. Non-positive or non-finite timestamps become undefined so clients never display 1970-01-01.
 //   2. acp:dsh rows are enriched from local DSH storage (archived/blank filtering, title, timestamps,
 //      model) because upstream @deepseek-ai/dsh-acp session/list only returns {sessionId, cwd}.
-//   3. All-projects ACP listings drop one-shot sessions whose cwd is under a system temp root and
+//   3. acp:agy rows drop conversations marked `archived:true` in local Antigravity annotations
+//      (`~/.gemini/antigravity-cli/annotations/<id>.pbtxt`) and decode URI-encoded cwds.
+//   4. All-projects ACP listings drop one-shot sessions whose cwd is under a system temp root and
 //      no longer exists on disk (never normal project dirs, never still-existing dirs).
 import { readFile, stat } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
@@ -195,6 +197,27 @@ export async function agyWorkspace(cwd, platform = process.platform) {
   return windows ? win32.normalize(cwd) : cwd;
 }
 
+export function agyAnnotationsDir(home = homedir()) {
+  return join(home, '.gemini', 'antigravity-cli', 'annotations');
+}
+
+export function isAgyAnnotationArchived(text) {
+  if (typeof text !== 'string' || !text) return false;
+  // Strip quoted string literals so a title mentioning `archived:true` never false-positives.
+  const stripped = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+  return /\barchived\s*:\s*true\b/.test(stripped);
+}
+
+async function isAgyArchived(id, annotationsDir) {
+  if (typeof id !== 'string' || !id || id === '.' || id === '..' || /[/\\]/.test(id)) return false;
+  try {
+    const raw = await readFile(join(annotationsDir, `${id}.pbtxt`), 'utf8');
+    return isAgyAnnotationArchived(raw);
+  } catch {
+    return false;
+  }
+}
+
 function mapRow(row) {
   return {
     id: row.id,
@@ -206,12 +229,18 @@ function mapRow(row) {
   };
 }
 
-export async function normalizeCatalogRows(rawRows, { backendId, cwd, dshHome, dshCache, tempRoots } = {}) {
+export async function normalizeCatalogRows(rawRows, { backendId, cwd, dshHome, dshCache, tempRoots, agyAnnotations } = {}) {
   let rows = backendId === 'acp:dsh'
     ? await enrichDshRows(rawRows, dshStoreHome(dshHome), dshCache ?? new Map())
     : rawRows.map(mapRow);
   if (backendId === 'acp:agy') {
-    await Promise.all(rows.map(async row => { row.cwd = await agyWorkspace(row.cwd); }));
+    const annotationsDir = agyAnnotations ?? agyAnnotationsDir();
+    const kept = await Promise.all(rows.map(async row => {
+      if (await isAgyArchived(row.id, annotationsDir)) return null;
+      row.cwd = await agyWorkspace(row.cwd);
+      return row;
+    }));
+    rows = kept.filter(row => row !== null);
   }
   if (typeof backendId === 'string' && backendId.startsWith('acp:') && !cwd) {
     rows = await dropDeadTempRows(rows, tempRoots);
