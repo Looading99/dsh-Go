@@ -175,7 +175,8 @@ class _AgentLiveCardState extends ConsumerState<AgentLiveCard> {
                 ),
             ],
           ),
-          FeatureNote(l10n.agentLiveNote),
+          if (ref.watch(agentHostSettingsProvider).value?.idleMinutes != AgentHostSettings.neverIdle)
+            FeatureNote(l10n.agentLiveNote),
         ],
       ),
     );
@@ -193,7 +194,11 @@ class AgentHostLimitsCard extends ConsumerWidget {
     final settings = ref.watch(agentHostSettingsProvider).value;
     if (settings == null) return const SizedBox.shrink();
     final messenger = ScaffoldMessenger.maybeOf(context);
-    String idle(int minutes) => minutes == 0 ? l10n.agentLimitsIdleNow : l10n.agentLimitsIdleMinutes(minutes);
+    String idle(int minutes) => switch (minutes) {
+      0 => l10n.agentLimitsIdleNow,
+      AgentHostSettings.neverIdle => l10n.agentLimitsIdleNever,
+      _ => l10n.agentLimitsIdleMinutes(minutes),
+    };
 
     Future<void> set({int? idleMinutes, int? maxLive}) async {
       Feel.tick();
@@ -218,7 +223,14 @@ class AgentHostLimitsCard extends ConsumerWidget {
                     context,
                     title: l10n.agentLimitsIdle,
                     selected: settings.idleMinutes,
-                    choices: [for (final m in AgentHostSettings.idleChoices) Choice(m, idle(m))],
+                    choices: [
+                      for (final m in AgentHostSettings.idleChoices)
+                        Choice(
+                          m,
+                          idle(m),
+                          subtitle: m == AgentHostSettings.neverIdle ? l10n.agentLimitsIdleNeverHint : null,
+                        ),
+                    ],
                   );
                   if (picked != null && picked != settings.idleMinutes) await set(idleMinutes: picked);
                 },

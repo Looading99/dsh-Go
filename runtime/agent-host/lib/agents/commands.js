@@ -7,6 +7,7 @@ import { AgentError } from './hub.js';
 
 const MAX_MESSAGE = 4 * 1024 * 1024;
 const HISTORY_TURNS = 30;
+const NEVER_IDLE = 525_600; // a year of minutes: AgentHostSettings.neverIdle in the app
 const requestedTurns = n => Number.isSafeInteger(n) && n > 0 ? Math.min(HISTORY_TURNS, n) : undefined;
 const TARGET_KINDS = new Set(['create', 'resume']);
 const PLACEMENTS = new Set(['turn', 'steer', 'followup', 'now']);
@@ -441,7 +442,7 @@ export function createAgentCommands(hub, {
     },
     settings(message) {
       const { idleMinutes, maxLive, scanWsl } = message;
-      if (idleMinutes !== undefined && ![0, 5, 10, 30, 60].includes(idleMinutes)) throw bad('idleMinutes must be 0, 5, 10, 30 or 60');
+      if (idleMinutes !== undefined && ![0, 5, 10, 30, 60, NEVER_IDLE].includes(idleMinutes)) throw bad(`idleMinutes must be 0, 5, 10, 30, 60 or ${NEVER_IDLE}`);
       if (maxLive !== undefined && (!Number.isInteger(maxLive) || maxLive < 1 || maxLive > 16)) throw bad('maxLive must be an integer from 1 to 16');
       if (scanWsl !== undefined && typeof scanWsl !== 'boolean') throw bad('scanWsl must be a boolean');
       return hub.settings({ idleMinutes, maxLive, scanWsl });
