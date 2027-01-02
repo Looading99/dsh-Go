@@ -34,9 +34,9 @@ import '../../state/reply_versions_state.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
 import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
-import '../common/app_dialog.dart';
 import '../common/bleed.dart';
 import '../common/brief_notice.dart';
+import '../common/confirm_dialog.dart';
 import '../common/fluid_bits.dart';
 import '../common/smooth_size.dart';
 import '../common/ui_trace.dart';
@@ -65,6 +65,7 @@ import 'widgets/message_stamp.dart';
 import 'widgets/notice_row.dart';
 import 'widgets/question_card.dart';
 import 'widgets/stream_motion.dart';
+import 'widgets/text_sheet.dart';
 import 'widgets/tool_row.dart';
 import 'widgets/turn_failure_text.dart' show modelRefusalCodes;
 import 'widgets/turn_footnote.dart';
@@ -1307,18 +1308,14 @@ class _ChatListState extends ConsumerState<ChatList>
 
   Future<void> _discardFailedSubmission(PendingPrompt prompt) async {
     final sessionId = widget.sessionId;
-    final discard = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(appL10n.chatDiscardSubmissionTitle),
-        content: Text(appL10n.chatDiscardSubmissionBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(appL10n.commonCancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(appL10n.chatDiscardSubmission)),
-        ],
-      ),
+    final discard = await showConfirm(
+      context,
+      title: appL10n.chatDiscardSubmissionTitle,
+      body: appL10n.chatDiscardSubmissionBody,
+      action: appL10n.chatDiscardSubmission,
+      danger: true,
     );
-    if (discard == true && mounted && widget.sessionId == sessionId) {
+    if (discard && mounted && widget.sessionId == sessionId) {
       ref.read(chatProvider(sessionId).notifier).discardFailed(prompt);
     }
   }
@@ -1332,33 +1329,14 @@ class _ChatListState extends ConsumerState<ChatList>
     final connection = ref.listenManual(activeConnectionProvider.select((c) => c.value?.client), (_, next) {
       if (!identical(next, client)) retired = true;
     });
-    var text = withoutAppNotes(prompt.text);
     try {
-      final edited = await showAppDialog<String>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(appL10n.chatEditFailedSubmission),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextFormField(
-                  initialValue: text,
-                  onChanged: (value) => text = value,
-                  autofocus: true,
-                  minLines: 2,
-                  maxLines: 8,
-                ),
-                if (prompt.attachments.isNotEmpty) SentAttachments.pending(prompt.attachments),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(appL10n.commonCancel)),
-            TextButton(onPressed: () => Navigator.pop(dialog, text), child: Text(appL10n.commonSend)),
-          ],
-        ),
+      final edited = await showTextSheet(
+        context,
+        title: appL10n.chatEditFailedSubmission,
+        initial: withoutAppNotes(prompt.text),
+        action: appL10n.commonSend,
+        icon: AppIcons.send,
+        below: prompt.attachments.isEmpty ? null : SentAttachments.pending(prompt.attachments),
       );
       if (edited == null ||
           !mounted ||

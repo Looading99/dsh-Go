@@ -14,9 +14,10 @@ import '../../../state/agent_backend_state.dart';
 import '../../../state/agent_drawer_view_state.dart';
 import '../../../state/drawer_view_state.dart' show DrawerFolder, DrawerSort, sameWorkspacePath;
 import '../../../state/workspaces_state.dart';
-import '../../common/app_dialog.dart';
+import '../../chat/widgets/clip_words.dart';
 import '../../common/app_sheet.dart';
 import '../../common/brief_notice.dart';
+import '../../common/confirm_dialog.dart';
 import '../../common/empty_view.dart';
 import '../../common/list_page_row.dart';
 import '../../common/segmented_pill.dart';
@@ -711,25 +712,14 @@ class _AgentSelectionActionBarState extends ConsumerState<AgentSelectionActionBa
   Future<void> _bulkRemove(List<AgentSessionSummary> targets, {required bool delete, required String? cwd}) async {
     if (targets.isEmpty) return;
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(delete ? l10n.shellDeletePermanently : l10n.shellArchive),
-        content: Text(delete ? l10n.shellDeleteNoUndo : l10n.shellArchiveStopsTurn),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(l10n.commonCancel)),
-          FilledButton(
-            style: delete
-                ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
-                : null,
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(delete ? l10n.shellDeletePermanently : l10n.shellArchive),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirm(
+      context,
+      title: delete ? l10n.shellDeleteChatsConfirmation(targets.length) : l10n.shellArchive,
+      body: delete ? l10n.shellDeleteNoUndo : l10n.shellArchiveStopsTurn,
+      action: delete ? l10n.shellDeletePermanently : l10n.shellArchive,
+      danger: delete,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     setState(() => _busy = true);
     var done = 0;
     try {
@@ -1068,24 +1058,14 @@ Future<void> showAgentSessionActionSheet(
     case _AgentSessionSheetAction.archive || _AgentSessionSheetAction.delete:
       final delete = action == _AgentSessionSheetAction.delete;
       final l10n = context.l10n;
-      final scheme = Theme.of(context).colorScheme;
-      final confirmed = await showAppDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-          content: Text(delete ? l10n.shellDeleteNoUndo : l10n.shellArchiveStopsTurn),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.commonCancel)),
-            FilledButton(
-              style: delete
-                  ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
-                  : null,
-              onPressed: () => Navigator.pop(dialog, true),
-              child: Text(delete ? l10n.shellDeletePermanently : l10n.shellArchive),
-            ),
-          ],
-        ),
+      final name = clipWords(title);
+      final confirmed = await showConfirm(
+        context,
+        title: delete ? l10n.shellDeleteChatConfirmation(name) : l10n.shellArchiveChatConfirmation(name),
+        body: delete ? l10n.shellDeleteNoUndo : l10n.shellArchiveStopsTurn,
+        action: delete ? l10n.shellDeletePermanently : l10n.shellArchive,
+        danger: delete,
       );
-      if (confirmed == true && context.mounted) await (delete ? onDelete() : onArchive());
+      if (confirmed && context.mounted) await (delete ? onDelete() : onArchive());
   }
 }

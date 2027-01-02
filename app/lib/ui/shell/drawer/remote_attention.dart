@@ -250,7 +250,7 @@ class _Inbox extends ConsumerWidget {
         if (!canOpen || agent != null)
           (
             AppIcons.copy,
-            l.commonCopy,
+            l.shellCopySessionId,
             () {
               if (_current(ref, session)) unawaited(_copySessionId(context, item.sessionId));
             },

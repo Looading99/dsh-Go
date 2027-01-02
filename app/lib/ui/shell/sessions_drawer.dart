@@ -43,6 +43,7 @@ import '../remote/agent_engine_bar.dart';
 import '../remote/host_status.dart';
 import '../remote/host_switcher.dart' show showHostSheet;
 import '../remote/network_details_sheet.dart' show showRemoteNetworkDetails;
+import '../settings/settings_widgets.dart' show SettingsTile;
 import '../share/share_entry.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -622,35 +623,51 @@ class DrawerSessionList extends ConsumerWidget {
                   children: [
                     // Pinning lives in the host's workspace registry.
                     if (workspaces.ready)
-                      ListTile(
-                        leading: Icon(pinned ? AppIcons.pinActive : AppIcons.pin),
-                        title: Text(pinned ? context.l10n.shellUnpin : context.l10n.commonPin),
+                      SettingsTile(
+                        icon: pinned ? AppIcons.pinActive : AppIcons.pin,
+                        tinted: false,
+                        chevron: false,
+                        title: pinned ? context.l10n.shellUnpin : context.l10n.commonPin,
                         onTap: () => Navigator.pop(sheet, pinned ? 'unpin' : 'pin'),
                       ),
-                    ListTile(
-                      leading: const Icon(AppIcons.rename),
-                      title: Text(context.l10n.commonRename),
+                    SettingsTile(
+                      icon: AppIcons.rename,
+                      tinted: false,
+                      chevron: false,
+                      title: context.l10n.commonRename,
                       onTap: () => Navigator.pop(sheet, 'rename'),
                     ),
-                    ListTile(
-                      leading: const Icon(AppIcons.moveToFolder),
-                      title: Text(inFolder ? context.l10n.shellMoveToOtherFolder : context.l10n.shellMoveToFolder),
+                    SettingsTile(
+                      icon: AppIcons.moveToFolder,
+                      tinted: false,
+                      chevron: false,
+                      title: inFolder ? context.l10n.shellMoveToOtherFolder : context.l10n.shellMoveToFolder,
                       onTap: () => Navigator.pop(sheet, 'folder'),
                     ),
-                    ListTile(
-                      leading: const Icon(AppIcons.share),
-                      title: Text(context.l10n.commonShare),
+                    SettingsTile(
+                      icon: AppIcons.share,
+                      tinted: false,
+                      chevron: false,
+                      title: context.l10n.commonShare,
                       onTap: () => Navigator.pop(sheet, 'share'),
                     ),
-                    ListTile(
-                      leading: const Icon(AppIcons.multiSelect),
-                      title: Text(context.l10n.shellMultiSelect),
+                    SettingsTile(
+                      icon: AppIcons.multiSelect,
+                      tinted: false,
+                      chevron: false,
+                      title: context.l10n.shellMultiSelect,
                       onTap: () => Navigator.pop(sheet, 'select'),
                     ),
-                    ListTile(
-                      leading: const Icon(AppIcons.archive),
-                      title: Text(context.l10n.shellArchive),
-                      subtitle: Text(context.l10n.shellArchiveStopsTurn),
+                  ],
+                ),
+                SheetGroup(
+                  children: [
+                    SettingsTile(
+                      icon: AppIcons.archive,
+                      tinted: false,
+                      chevron: false,
+                      title: context.l10n.shellArchive,
+                      subtitle: s.running ? context.l10n.shellArchiveStopsTurn : null,
                       onTap: () => Navigator.pop(sheet, 'archive'),
                     ),
                     SessionDeleteTile(
@@ -776,18 +793,23 @@ class _SessionPluginActionGroups extends ConsumerWidget {
         : null;
     final busy = work != null;
     final enabled = current && !busy;
-    return ListTile(
+    final tile = SettingsTile(
       key: ValueKey('drawer-session-action|${action.package}|${action.id}'),
-      enabled: enabled,
-      leading: Icon(action.icon ?? AppIcons.plugin),
-      title: Text(action.label),
-      subtitle: busy ? Text(work.label ?? context.l10n.plugslotsWorking) : null,
+      icon: action.icon ?? AppIcons.plugin,
+      tinted: false,
+      chevron: false,
+      title: action.label,
+      subtitle: busy ? work.label ?? context.l10n.plugslotsWorking : null,
       trailing: busy ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 1.8)) : null,
       onTap: enabled
           ? () {
               if (owner?.isCurrent(ref) != false) onPick(action);
             }
           : null,
+    );
+    return Semantics(
+      enabled: enabled,
+      child: Opacity(opacity: enabled ? 1 : 0.6, child: tile),
     );
   }
 }

@@ -10,8 +10,13 @@ import '../../../l10n/l10n.dart';
 import '../../../state/drawer_view_state.dart';
 import '../../../state/session_deletion_state.dart';
 import '../../../state/sessions_state.dart';
+import '../../chat/widgets/action_dialog.dart';
+import '../../chat/widgets/clip_words.dart';
 import '../../common/app_dialog.dart';
+import '../../common/app_sheet.dart';
+import '../../settings/settings_widgets.dart' show SettingsTile;
 import '../../theme/app_icons.dart';
+import '../../theme/theme.dart';
 import '../sessions_drawer.dart' show sessionTitle;
 
 /// A disabled destructive control always explains why it cannot be used.
@@ -78,14 +83,19 @@ class SessionDeleteTile extends ConsumerWidget {
     );
     final current = owner?.isCurrent(ref) == true;
     final enabled = current && reason == null && scope?.readOnly == false;
-    final color = Theme.of(context).colorScheme.error;
-    return ListTile(
+    final tile = SettingsTile(
       key: const ValueKey('session-delete-action'),
-      enabled: enabled,
-      leading: Icon(AppIcons.delete, color: enabled ? color : null),
-      title: Text(context.l10n.shellDeletePermanently, style: TextStyle(color: enabled ? color : null)),
-      subtitle: Text(!current ? context.l10n.shellDeleteOwnerChanged : reason ?? context.l10n.shellDeleteNoUndo),
+      icon: AppIcons.delete,
+      tinted: false,
+      chevron: false,
+      danger: enabled,
+      title: context.l10n.shellDeletePermanently,
+      subtitle: !current ? context.l10n.shellDeleteOwnerChanged : reason ?? context.l10n.shellDeleteNoUndo,
       onTap: enabled ? onTap : null,
+    );
+    return Semantics(
+      enabled: enabled,
+      child: Opacity(opacity: enabled ? 1 : 0.6, child: tile),
     );
   }
 }
@@ -144,31 +154,27 @@ Future<void> deleteSessionsFlow(
           ids: ids,
         );
         final current = owner.isCurrent(ref);
-        return AlertDialog(
+        final problem = current ? reason : null;
+        final colors = DshColors.of(context);
+        return ActionDialog(
           key: const ValueKey('session-delete-confirmation'),
-          title: Text(
-            ids.length == 1
-                ? context.l10n.shellDeleteChatConfirmation(titles[ids.single] ?? ids.single)
-                : context.l10n.shellDeleteChatsConfirmation(ids.length),
-          ),
-          content: SingleChildScrollView(
-            child: Text(
-              current
-                  ? [context.l10n.shellDeleteWarning, ?reason].join('\n\n')
-                  : context.l10n.shellDeleteOwnerChanged,
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
-            FilledButton(
-              key: const ValueKey('session-delete-confirm'),
-              style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-              onPressed: current && reason == null && scope?.readOnly == false
-                  ? () => Navigator.pop(dialog, owner.isCurrent(ref))
-                  : null,
-              child: Text(context.l10n.shellDeletePermanently),
-            ),
-          ],
+          title: ids.length == 1
+              ? context.l10n.shellDeleteChatConfirmation(clipWords(titles[ids.single] ?? ids.single))
+              : context.l10n.shellDeleteChatsConfirmation(ids.length),
+          body: current ? context.l10n.shellDeleteWarning : context.l10n.shellDeleteOwnerChanged,
+          content: problem == null
+              ? null
+              : Text(
+                  problem,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.danger),
+                ),
+          action: context.l10n.commonDelete,
+          actionKey: const ValueKey('session-delete-confirm'),
+          danger: true,
+          onAction: current && reason == null && scope?.readOnly == false
+              ? () => Navigator.pop(dialog, owner.isCurrent(ref))
+              : null,
         );
       },
     ),
@@ -237,29 +243,67 @@ Future<void> deleteSessionsFlow(
     _showDeletionReceipt(context, deleted.length);
     return;
   }
-  await showAppDialog<void>(
-    context: context,
-    builder: (dialog) => AlertDialog(
+  await showAppSheet<void>(
+    context,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
       key: const ValueKey('session-delete-failures'),
-      title: Text(context.l10n.shellDeletePartial(deleted.length, failures.length)),
-      content: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final entry in failures.entries)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  '${titles[entry.key] ?? entry.key}\n${entry.key}\n${sessionDeletionFailureText(context, entry.value, blockers[entry.key])} (${entry.value})',
-                ),
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetHeader(sheet.l10n.shellDeletePartial(deleted.length, failures.length), maxLines: null),
+          Flexible(
+            child: SingleChildScrollView(
+              child: SheetGroup(
+                children: [
+                  for (final MapEntry(key: id, value: code) in failures.entries)
+                    _FailureRow(
+                      key: ValueKey('session-delete-failure-$id'),
+                      title: titles[id] ?? id,
+                      reason: sessionDeletionFailureText(sheet, code, blockers[id]),
+                      detail: '$id ($code)',
+                    ),
+                ],
               ),
-          ],
-        ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(kSheetGutter, 10, kSheetGutter, 16),
+            child: FilledButton(onPressed: () => Navigator.pop(sheet), child: Text(sheet.l10n.commonDone)),
+          ),
+        ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(context.l10n.commonDone))],
     ),
   );
+}
+
+/// One conversation the Host kept: its title, why, and quietly its ID and the Host's code.
+class _FailureRow extends StatelessWidget {
+  const _FailureRow({super.key, required this.title, required this.reason, required this.detail});
+
+  final String title;
+  final String reason;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Column(
+        // As wide as the card, so every row starts at its edge.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 2,
+        children: [
+          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge),
+          Text(reason, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          SelectableText(detail, style: theme.textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary)),
+        ],
+      ),
+    );
+  }
 }
 
 // This receipt belongs at the top: a bottom snackbar covers the composer
