@@ -65,6 +65,17 @@
       }
     }
   },
+  "agentActionRenameOpenFirst": "打开此对话后可重命名",
+  "agentActionRenameUnsupported": "当前 Agent 不支持重命名",
+  "agentActionShareOpenFirst": "打开此对话后可分享",
+  "agentActionShareEmpty": "暂无可分享内容",
+  "agentActionArchiveHostOnly": "请在主机端管理归档",
+  "agentActionHideFromList": "从列表隐藏",
+  "agentActionHideLocalHint": "仅在当前设备隐藏，可在「…」→「已隐藏」恢复",
+  "agentActionDeleteUnsupported": "当前 Agent 不支持永久删除",
+  "agentActionCurrentChat": "当前正在查看此对话",
+  "agentActionSessionRunning": "此对话正在运行中",
+  "agentActionDisconnected": "连接恢复后可用",
   "agentControlLimitUsed": "{window}额度已用 {percent}",
   "@agentControlLimitUsed": {
     "placeholders": {

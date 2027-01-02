@@ -4520,6 +4520,72 @@ abstract class L10n {
   /// **'已隐藏 {count} 个对话'**
   String agentChatsHidden(int count);
 
+  /// No description provided for @agentActionRenameOpenFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开此对话后可重命名'**
+  String get agentActionRenameOpenFirst;
+
+  /// No description provided for @agentActionRenameUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前 Agent 不支持重命名'**
+  String get agentActionRenameUnsupported;
+
+  /// No description provided for @agentActionShareOpenFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开此对话后可分享'**
+  String get agentActionShareOpenFirst;
+
+  /// No description provided for @agentActionShareEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无可分享内容'**
+  String get agentActionShareEmpty;
+
+  /// No description provided for @agentActionArchiveHostOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在主机端管理归档'**
+  String get agentActionArchiveHostOnly;
+
+  /// No description provided for @agentActionHideFromList.
+  ///
+  /// In zh, this message translates to:
+  /// **'从列表隐藏'**
+  String get agentActionHideFromList;
+
+  /// No description provided for @agentActionHideLocalHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅在当前设备隐藏，可在「…」→「已隐藏」恢复'**
+  String get agentActionHideLocalHint;
+
+  /// No description provided for @agentActionDeleteUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前 Agent 不支持永久删除'**
+  String get agentActionDeleteUnsupported;
+
+  /// No description provided for @agentActionCurrentChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前正在查看此对话'**
+  String get agentActionCurrentChat;
+
+  /// No description provided for @agentActionSessionRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'此对话正在运行中'**
+  String get agentActionSessionRunning;
+
+  /// No description provided for @agentActionDisconnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接恢复后可用'**
+  String get agentActionDisconnected;
+
   /// No description provided for @agentControlLimitUsed.
   ///
   /// In zh, this message translates to:

@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData, PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +17,6 @@ import '../../../state/drawer_view_state.dart' show sameWorkspacePath;
 import '../../../state/hosts_state.dart';
 import '../../../state/session_search.dart' show folderLabel;
 import '../../../state/workspaces_state.dart';
-import '../../common/app_dialog.dart';
 import '../../common/empty_view.dart';
 import '../../common/pressable.dart';
 import '../../common/status_dot.dart';
@@ -489,34 +487,42 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
 
     final rename = agentRenameAction(context, ref);
     Widget tile(AgentSessionRow row, {required bool folder, bool inFolder = false, bool pinned = false}) {
-      final saved = !row.current && !live.containsKey(row.session.id);
-      String? removalHint;
-      if (row.current) {
-        removalHint = l10n.featuresCurrentChat;
-      } else if (!saved) {
-        removalHint = l10n.agentsInUse;
-      } else if (!canArchive && !canDelete) {
-        removalHint = l10n.agentScopeLocal;
-      }
+      final isLive = live.containsKey(row.session.id);
       final isPinned = drawerView.isPinned(row.session.id);
       final selected = selecting && ref.watch(agentDrawerSelectionProvider.select((s) => s?.contains(row.session.id) ?? false));
+      final alias = aliases[row.session.id];
+      final rowTitle = alias ?? agentSessionTitle(row.session, empty: l10n.commonNewChat);
+      final rowRename = row.current ? rename : agentAliasAction(context, ref, row.session.id, row.session.title);
       return AgentSessionTile(
-        removalHint: removalHint,
         key: ValueKey(row.session.id),
         row: row,
         folder: folder,
         indent: inFolder ? SessionTile.folderIndent : 0,
         pinned: pinned,
-        isPinned: isPinned,
         selecting: selecting,
         selected: selected,
-        alias: aliases[row.session.id],
-        onRename: row.current ? rename : agentAliasAction(context, ref, row.session.id, row.session.title),
-        onMoveToFolder: () => moveAgentSessionsToFolderFlow(context, ref, [row.session.id]),
-        onTogglePin: () => ref.read(agentDrawerViewProvider.notifier).togglePin(row.session.id),
-        onHide: saved && !canArchive ? () => setHidden(row.session.id, true) : null,
-        onArchive: saved && client != null && canArchive ? () => remove(row.session, delete: false) : null,
-        onDelete: saved && client != null && canDelete ? () => remove(row.session, delete: true) : null,
+        alias: alias,
+        onLongPress: () => unawaited(
+          showAgentSessionActionSheet(
+            context,
+            ref,
+            row: row,
+            title: rowTitle,
+            isPinned: isPinned,
+            inFolder: inFolder,
+            isLive: isLive,
+            connected: client != null,
+            canArchiveBackend: canArchive,
+            canDeleteBackend: canDelete,
+            onRename: rowRename,
+            onTogglePin: () => ref.read(agentDrawerViewProvider.notifier).togglePin(row.session.id),
+            onMoveToFolder: () => moveAgentSessionsToFolderFlow(context, ref, [row.session.id]),
+            onStartSelect: () => selectionNotifier.start(row.session.id),
+            onHide: () => setHidden(row.session.id, true),
+            onArchive: () => remove(row.session, delete: false),
+            onDelete: () => remove(row.session, delete: true),
+          ),
+        ),
         onTap: selecting
             ? () => selectionNotifier.toggle(row.session.id)
             : () {
@@ -592,19 +598,6 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
 
 String _localizeWorkspaceName(String name) => name == 'default-workspace' ? defaultWorkspaceTitle : name;
 
-Future<void> _copySessionId(BuildContext context, String id) async {
-  try {
-    await Clipboard.setData(ClipboardData(text: id));
-    if (context.mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.commonCopied)));
-    }
-  } on PlatformException {
-    if (context.mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.commonFailedTryAgain)));
-    }
-  }
-}
-
 String? _sessionFolderLabel(String cwd) => switch (folderLabel(cwd)) {
   final label? => _localizeWorkspaceName(label),
   null => null,
@@ -628,8 +621,6 @@ String agentSessionDetail(AgentSessionSummary session, {bool folder = true, bool
   return [if (updatedAt != null) formatWhen(updatedAt), ?location].join(' · ');
 }
 
-enum _SessionAction { copy, rename, moveToFolder, togglePin, hide, archive, delete }
-
 /// One of an agent's sessions in the drawer: [SessionTile]'s row with a quiet
 /// line under the title (时间 · 文件夹).
 class AgentSessionTile extends StatelessWidget {
@@ -637,18 +628,11 @@ class AgentSessionTile extends StatelessWidget {
     super.key,
     required this.row,
     required this.onTap,
+    this.onLongPress,
     this.alias,
-    this.onRename,
-    this.onMoveToFolder,
-    this.onTogglePin,
-    this.onArchive,
-    this.onHide,
-    this.onDelete,
-    this.removalHint,
     this.folder = true,
     this.indent = 0,
     this.pinned = false,
-    this.isPinned = false,
     this.selecting = false,
     this.selected = false,
   });
@@ -656,13 +640,7 @@ class AgentSessionTile extends StatelessWidget {
   final AgentSessionRow row;
   final String? alias;
   final VoidCallback onTap;
-  final Future<void> Function()? onRename;
-  final Future<void> Function()? onMoveToFolder;
-  final Future<void> Function()? onTogglePin;
-  final Future<void> Function()? onArchive;
-  final Future<void> Function()? onHide;
-  final Future<void> Function()? onDelete;
-  final String? removalHint;
+  final VoidCallback? onLongPress;
 
   /// Whether the second line names the folder.
   final bool folder;
@@ -670,9 +648,6 @@ class AgentSessionTile extends StatelessWidget {
 
   /// Whether to render a small pin icon on the row (used inside folders).
   final bool pinned;
-
-  /// Whether this session is pinned (controls Pin / Unpin menu label).
-  final bool isPinned;
   final bool selecting;
   final bool selected;
 
@@ -688,85 +663,8 @@ class AgentSessionTile extends StatelessWidget {
     final title = alias ?? agentSessionTitle(row.session, empty: l10n.commonNewChat);
     final detail = agentSessionDetail(row.session, folder: folder);
     final highlighted = selecting ? selected : row.current;
-    Future<void> showActions() async {
-      final action = await showAppDialog<_SessionAction>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-          scrollable: true,
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SelectableText(row.session.id),
-              if (removalHint case final hint?) ...[const SizedBox(height: 8), Text(hint)],
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.commonCancel)),
-            if (onTogglePin != null)
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, _SessionAction.togglePin),
-                child: Text(isPinned ? l10n.shellUnpin : l10n.commonPin),
-              ),
-            if (onMoveToFolder != null)
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, _SessionAction.moveToFolder),
-                child: Text(l10n.shellMoveToFolder),
-              ),
-            if (onRename != null)
-              TextButton(onPressed: () => Navigator.pop(dialog, _SessionAction.rename), child: Text(l10n.commonRename)),
-            if (onHide != null)
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, _SessionAction.hide),
-                child: Text(l10n.commonHide),
-              ),
-            if (onDelete != null)
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, _SessionAction.delete),
-                child: Text(l10n.shellDeletePermanently, style: TextStyle(color: scheme.error)),
-              ),
-            if (onArchive != null)
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, _SessionAction.archive),
-                child: Text(l10n.shellArchive),
-              ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialog, _SessionAction.copy),
-              child: Text(l10n.commonCopy),
-            ),
-          ],
-        ),
-      );
-      if (!context.mounted || action == null) return;
-      if (action == _SessionAction.copy) return _copySessionId(context, row.session.id);
-      if (action == _SessionAction.rename) return onRename!();
-      if (action == _SessionAction.moveToFolder) return onMoveToFolder!();
-      if (action == _SessionAction.togglePin) return onTogglePin!();
-      if (action == _SessionAction.hide) return onHide!();
-      final delete = action == _SessionAction.delete;
-      final confirmed = await showAppDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-          content: Text(delete ? l10n.shellDeleteNoUndo : l10n.shellArchiveStopsTurn),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.commonCancel)),
-            FilledButton(
-              style: delete
-                  ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
-                  : null,
-              onPressed: () => Navigator.pop(dialog, true),
-              child: Text(delete ? l10n.shellDeletePermanently : l10n.shellArchive),
-            ),
-          ],
-        ),
-      );
-      if (confirmed == true && context.mounted) await (delete ? onDelete : onArchive)?.call();
-    }
-
     final tap = feelTap(onTap);
-    final longPress = selecting ? tap : showActions;
+    final longPress = selecting ? tap : feelPress(onLongPress);
     return Semantics(
       selected: highlighted,
       checked: selecting ? selected : null,
@@ -779,14 +677,6 @@ class AgentSessionTile extends StatelessWidget {
       button: true,
       onTap: tap,
       onLongPress: longPress,
-      onLongPressHint: selecting
-          ? null
-          : [
-              l10n.commonCopy,
-              if (onHide != null) l10n.commonHide,
-              if (onArchive != null) l10n.shellArchive,
-              if (onDelete != null) l10n.shellDeletePermanently,
-            ].join(l10n.shellSemanticsSeparator),
       excludeSemantics: true,
       child: Pressable(
         scale: 0.985,

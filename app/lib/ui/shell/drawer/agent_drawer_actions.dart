@@ -22,6 +22,7 @@ import '../../common/list_page_row.dart';
 import '../../common/segmented_pill.dart';
 import '../../common/sheet_title_bar.dart';
 import '../../session/agent_session_rename.dart' show agentSessionAliasesProvider;
+import '../../share/share_entry.dart' show shareAgentConversation;
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import 'agent_session_list.dart';
@@ -885,5 +886,204 @@ class _AgentSelectionActionBarState extends ConsumerState<AgentSelectionActionBa
         ],
       ),
     );
+  }
+}
+
+enum _AgentSessionSheetAction { pin, rename, folder, share, select, archive, hide, delete }
+
+String _disableLabel(L10n l10n, AgentSessionActionDisable reason, {required bool forRename}) => switch (reason) {
+  AgentSessionActionDisable.openFirst => forRename ? l10n.agentActionRenameOpenFirst : l10n.agentActionShareOpenFirst,
+  AgentSessionActionDisable.emptyContent => l10n.agentActionShareEmpty,
+  AgentSessionActionDisable.unsupported =>
+    forRename ? l10n.agentActionRenameUnsupported : l10n.agentActionDeleteUnsupported,
+  AgentSessionActionDisable.hostOnly => l10n.agentActionArchiveHostOnly,
+  AgentSessionActionDisable.currentChat => l10n.agentActionCurrentChat,
+  AgentSessionActionDisable.running => l10n.agentActionSessionRunning,
+  AgentSessionActionDisable.disconnected => l10n.agentActionDisconnected,
+};
+
+/// DSH-aligned bottom action sheet for long-pressing one external-agent
+/// session in the drawer: Pin, Rename, Move to folder, Share, Multi-select,
+/// Archive (plus Hide from list for backends without remote archiving), and
+/// Permanent delete — with unsupported or unavailable items disabled and
+/// explained inline.
+Future<void> showAgentSessionActionSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  required AgentSessionRow row,
+  required String title,
+  required bool isPinned,
+  required bool inFolder,
+  required bool isLive,
+  required bool connected,
+  required bool canArchiveBackend,
+  required bool canDeleteBackend,
+  required Future<void> Function()? onRename,
+  required Future<void> Function() onTogglePin,
+  required Future<void> Function() onMoveToFolder,
+  required VoidCallback onStartSelect,
+  required Future<void> Function() onHide,
+  required Future<void> Function() onArchive,
+  required Future<void> Function() onDelete,
+}) async {
+  final chatView = row.current ? ref.read(agentChatProvider) : null;
+  final currentMatches = chatView != null && chatView.sessionId == row.session.id;
+  final availability = resolveAgentSessionMenuAvailability(
+    isCurrent: row.current,
+    isLive: isLive,
+    connected: connected,
+    hasRenameAction: onRename != null,
+    currentHasMessages: currentMatches && chatView.items.isNotEmpty,
+    canArchiveBackend: canArchiveBackend,
+    canDeleteBackend: canDeleteBackend,
+  );
+
+  final action = await showAppSheet<_AgentSessionSheetAction>(
+    context,
+    isScrollControlled: true,
+    builder: (sheet) {
+      final l10n = sheet.l10n;
+      final errorColor = Theme.of(sheet).colorScheme.error;
+      final deleteEnabled = availability.delete == null;
+      return SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.8),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SheetHeader(title),
+                SheetGroup(
+                  children: [
+                    ListTile(
+                      leading: Icon(isPinned ? AppIcons.pinActive : AppIcons.pin),
+                      title: Text(isPinned ? l10n.shellUnpin : l10n.commonPin),
+                      onTap: () => Navigator.pop(sheet, _AgentSessionSheetAction.pin),
+                    ),
+                    ListTile(
+                      enabled: availability.rename == null,
+                      leading: const Icon(AppIcons.rename),
+                      title: Text(l10n.commonRename),
+                      subtitle: availability.rename == null
+                          ? null
+                          : Text(_disableLabel(l10n, availability.rename!, forRename: true)),
+                      onTap: availability.rename == null
+                          ? () => Navigator.pop(sheet, _AgentSessionSheetAction.rename)
+                          : null,
+                    ),
+                    ListTile(
+                      leading: const Icon(AppIcons.moveToFolder),
+                      title: Text(inFolder ? l10n.shellMoveToOtherFolder : l10n.shellMoveToFolder),
+                      onTap: () => Navigator.pop(sheet, _AgentSessionSheetAction.folder),
+                    ),
+                    ListTile(
+                      enabled: availability.share == null,
+                      leading: const Icon(AppIcons.share),
+                      title: Text(l10n.commonShare),
+                      subtitle: availability.share == null
+                          ? null
+                          : Text(_disableLabel(l10n, availability.share!, forRename: false)),
+                      onTap: availability.share == null
+                          ? () => Navigator.pop(sheet, _AgentSessionSheetAction.share)
+                          : null,
+                    ),
+                    ListTile(
+                      leading: const Icon(AppIcons.multiSelect),
+                      title: Text(l10n.shellMultiSelect),
+                      onTap: () => Navigator.pop(sheet, _AgentSessionSheetAction.select),
+                    ),
+                    ListTile(
+                      enabled: availability.archive == null,
+                      leading: const Icon(AppIcons.archive),
+                      title: Text(l10n.shellArchive),
+                      subtitle: Text(
+                        availability.archive == null
+                            ? l10n.shellArchiveStopsTurn
+                            : _disableLabel(l10n, availability.archive!, forRename: false),
+                      ),
+                      onTap: availability.archive == null
+                          ? () => Navigator.pop(sheet, _AgentSessionSheetAction.archive)
+                          : null,
+                    ),
+                    if (availability.showHide)
+                      ListTile(
+                        enabled: availability.hide == null,
+                        leading: const Icon(AppIcons.hideSecret),
+                        title: Text(l10n.agentActionHideFromList),
+                        subtitle: Text(
+                          availability.hide == null
+                              ? l10n.agentActionHideLocalHint
+                              : _disableLabel(l10n, availability.hide!, forRename: false),
+                        ),
+                        onTap: availability.hide == null
+                            ? () => Navigator.pop(sheet, _AgentSessionSheetAction.hide)
+                            : null,
+                      ),
+                    ListTile(
+                      enabled: deleteEnabled,
+                      leading: Icon(AppIcons.delete, color: deleteEnabled ? errorColor : null),
+                      title: Text(l10n.shellDeletePermanently, style: TextStyle(color: deleteEnabled ? errorColor : null)),
+                      subtitle: Text(
+                        deleteEnabled
+                            ? l10n.shellDeleteNoUndo
+                            : _disableLabel(l10n, availability.delete!, forRename: false),
+                      ),
+                      onTap: deleteEnabled ? () => Navigator.pop(sheet, _AgentSessionSheetAction.delete) : null,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+  if (!context.mounted || action == null) return;
+  switch (action) {
+    case _AgentSessionSheetAction.pin:
+      await onTogglePin();
+    case _AgentSessionSheetAction.rename:
+      await onRename?.call();
+    case _AgentSessionSheetAction.folder:
+      await onMoveToFolder();
+    case _AgentSessionSheetAction.share:
+      final latest = ref.read(agentChatProvider);
+      if (latest.sessionId != row.session.id || latest.items.isEmpty) return;
+      await shareAgentConversation(
+        context,
+        title: title,
+        items: latest.items,
+        turns: latest.turns,
+        model: latest.model,
+      );
+    case _AgentSessionSheetAction.select:
+      onStartSelect();
+    case _AgentSessionSheetAction.hide:
+      await onHide();
+    case _AgentSessionSheetAction.archive || _AgentSessionSheetAction.delete:
+      final delete = action == _AgentSessionSheetAction.delete;
+      final l10n = context.l10n;
+      final scheme = Theme.of(context).colorScheme;
+      final confirmed = await showAppDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+          content: Text(delete ? l10n.shellDeleteNoUndo : l10n.shellArchiveStopsTurn),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.commonCancel)),
+            FilledButton(
+              style: delete
+                  ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
+                  : null,
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(delete ? l10n.shellDeletePermanently : l10n.shellArchive),
+            ),
+          ],
+        ),
+      );
+      if (confirmed == true && context.mounted) await (delete ? onDelete() : onArchive());
   }
 }

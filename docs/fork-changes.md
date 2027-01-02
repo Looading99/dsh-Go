@@ -48,7 +48,7 @@
 - **移除本机引擎**：PRoot / Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页与 root 终端已删除。`HostKind.local` 仅作为「尚未选择远程主机」的占位，不是可切换模式；依赖本机运行环境的入口与旧数据不做迁移。
 - **移除 Android Shell 与 ADB 自连**：Android Shell 页面、开关、风险提示、Shizuku / Root 命令执行链和 `android_shell` 工具已删除；ADB 后端与配对 UI、自更新本机 ADB 路线与端口输入、后台 ADB starter / 配对通知 / 密钥存储，以及 `libadb-android`、Conscrypt、BouncyCastle 依赖与对应清单项一并移除。
 - **Android 原生与 bridge 裁剪**：Android 原生删除 companion、pet、speech、voice 代码及测试与 `DshService`（保留更新、分享、通知）；bridge 删除 companion、speech、agents、hive 和 usage 路由 / 计数，保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
-- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6420 keys`）。
+- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6431 keys`）。
 
 ### 4. 新增功能与行为调整
 
@@ -71,8 +71,9 @@
   - 修复 `acp:agy` 额度刷新链路：`agent-backends.mjs` 的 `agyCommand` 放宽 `agy usage --json` 超时（`10s → 25s`）并改用 `args.indexOf("acp")` 兼容带尾参启动；`AgentChatController` 新增 45s 节流与并发去重的 `refreshRateLimits`，在会话挂载、回合结束与打开模型/用量弹窗时自动刷新；修复 `AgentConversationPanel` `hasUsage` 漏判 `capabilities.rateLimits` 导致入口隐藏的问题。
   - 统一额度展示为**剩余 %**：新增共享组件 `AgentRateLimitsGroup`（按 `group · window` 前缀分组展示 7 天 / 5 小时剩余百分比、重置时间与剩余进度条，首次拉取中显示加载提示），接入「选择模型」弹窗、「用量」弹窗与「对话详情」概览行。
   - **`agy acp` 512K 有效上下文上限与已归档会话过滤（需持续留意上游与 `agy` 改动）**：当前 `agy acp`（实测 `1.6.7`）存在两项协议侧限制——① `usage_update.size` 上报物理 1M 窗口（`1048576`）且不下发自动压缩阈值，实际约 512K 即触发自动压缩；② `session/list` 会把已归档会话一并返回且不带 `archived` 字段。本 fork 暂在客户端 `effectiveAgentContextMax`（`agyAutoCompactContextCeiling = 512000`）按 `512K` 计算 `acp:agy` 进度条，并在 `runtime/agent-host/lib/agents/catalog-filter.js` 读取本机 `~/.gemini/antigravity-cli/annotations/<sessionId>.pbtxt` 过滤 `archived:true` 会话（比照 `acp:dsh` 归档过滤）；后续需持续留意上游 `ccch1mneyyy/dsh-Go` 与 `agy` 新版本，一旦 `agy acp` 原生修复即同步调整或移除本地适配。
-- **外部 Agent 侧边栏「…」对话列表管理与 SSH 安装上传加固**：
+- **外部 Agent 侧边栏「…」对话列表管理、长按底部菜单与 SSH 安装上传加固**：
   - 为外部 Agent / ACP 侧边栏补齐「全部对话」右侧 `…` 菜单与后级功能：按 `(host, sshTarget, backendId)` 本机持久化文件夹（新建 / 编辑 / 排序 / 折叠 / 移入移出）与置顶；多选模式按后端能力动态提供「移到文件夹 / 置顶 / 归档（Codex）或隐藏（其他）/ 删除（仅 Claude）」；会话含 `createdAt` 时提供「最近活跃 / 创建时间」排序；将「已隐藏」会话移入 `…` 菜单管理页；`agent-host`（`catalog-filter.js` / `hub.js` / `commands.js` / `routes.js`）与 `dsh_client` 补齐 `archived` 查询与 `createdAt` 字段，为 `acp:agy` / `acp:dsh` 提供只读「已归档」列表（点开即可查看或续聊，归档状态仍在主机端管理）。
+  - 外部 Agent 侧栏单行长按菜单由旧的 `AlertDialog`（展示并复制原始 session ID）升级为与 DSH 一致的底部菜单（`showAppSheet` + `SheetHeader` + `SheetGroup`）：依次提供「置顶 / 重命名 / 移到(其他)文件夹 / 分享（当前已加载对话复用 `ReplaySource` 整段分享）/ 多选 / 归档 / 从列表隐藏（无远端归档后端）/ 永久删除」，不支持或当前不可用的条目统一置灰并附具体原因说明。
   - `AgentHostLink._upload` 上传 `agent-host` 压缩包改用非登录 shell（`login: false`），避免远端登录 profile（如 WSL `/etc/profile.d` 调用未重定向 stdin 的 Windows `.exe`）吞掉标准输入导致 `.tgz` 损坏。
 - **后台状态悬浮胶囊**：在「设置 → 通知 → 悬浮状态胶囊」新增轻量原生 Android 悬浮状态胶囊（默认关闭，需 `SYSTEM_ALERT_WINDOW` 权限），仅在 App 退到后台且 DSH 或外部 Agent / ACP 有活跃回合时自动显示（`StatusOverlayPlugin` / `StatusOverlayWindow` + `status_overlay.dart` / `status_overlay_host.dart`）；采用 `224dp` 固定宽度、`Choreographer` 驱动的无缝首尾循环滚动（`SeamlessMarqueeView`，拖动不停滚）、实时秒表与右侧一键急停按钮，支持长按拖动记忆位置、点击切回 App、以及「触摸穿透模式」（`FLAG_NOT_TOUCHABLE`，隐藏急停按钮且不挡控屏）与 8 秒预览。
 - **Markdown 文件链接行号解析与预览定位**：

@@ -451,3 +451,95 @@ List<String> agentSelectableIds<T>(
       for (final row in section.items) idOf(row),
   for (final row in blocks.unfiled) idOf(row),
 ];
+
+/// Why an action in the external-agent session long-press sheet is unavailable.
+enum AgentSessionActionDisable {
+  openFirst,
+  emptyContent,
+  unsupported,
+  hostOnly,
+  currentChat,
+  running,
+  disconnected,
+}
+
+typedef AgentSessionMenuAvailability = ({
+  AgentSessionActionDisable? rename,
+  AgentSessionActionDisable? share,
+  AgentSessionActionDisable? archive,
+  AgentSessionActionDisable? hide,
+  bool showHide,
+  AgentSessionActionDisable? delete,
+});
+
+/// Computes enablement and disabled reasons for the DSH-aligned long-press
+/// menu of one external-agent session.
+AgentSessionMenuAvailability resolveAgentSessionMenuAvailability({
+  required bool isCurrent,
+  required bool isLive,
+  required bool connected,
+  required bool hasRenameAction,
+  required bool currentHasMessages,
+  required bool canArchiveBackend,
+  required bool canDeleteBackend,
+}) {
+  final AgentSessionActionDisable? rename;
+  if (hasRenameAction) {
+    rename = null;
+  } else if (!isCurrent) {
+    rename = AgentSessionActionDisable.openFirst;
+  } else if (!connected) {
+    rename = AgentSessionActionDisable.disconnected;
+  } else {
+    rename = AgentSessionActionDisable.unsupported;
+  }
+
+  final AgentSessionActionDisable? share;
+  if (!isCurrent) {
+    share = AgentSessionActionDisable.openFirst;
+  } else if (!currentHasMessages) {
+    share = AgentSessionActionDisable.emptyContent;
+  } else {
+    share = null;
+  }
+
+  final AgentSessionActionDisable? archive;
+  if (!canArchiveBackend) {
+    archive = AgentSessionActionDisable.hostOnly;
+  } else if (isCurrent) {
+    archive = AgentSessionActionDisable.currentChat;
+  } else if (isLive) {
+    archive = AgentSessionActionDisable.running;
+  } else if (!connected) {
+    archive = AgentSessionActionDisable.disconnected;
+  } else {
+    archive = null;
+  }
+
+  final showHide = !canArchiveBackend;
+  final AgentSessionActionDisable? hide;
+  if (!showHide) {
+    hide = null;
+  } else if (isCurrent) {
+    hide = AgentSessionActionDisable.currentChat;
+  } else if (isLive) {
+    hide = AgentSessionActionDisable.running;
+  } else {
+    hide = null;
+  }
+
+  final AgentSessionActionDisable? delete;
+  if (!canDeleteBackend) {
+    delete = AgentSessionActionDisable.unsupported;
+  } else if (isCurrent) {
+    delete = AgentSessionActionDisable.currentChat;
+  } else if (isLive) {
+    delete = AgentSessionActionDisable.running;
+  } else if (!connected) {
+    delete = AgentSessionActionDisable.disconnected;
+  } else {
+    delete = null;
+  }
+
+  return (rename: rename, share: share, archive: archive, hide: hide, showHide: showHide, delete: delete);
+}

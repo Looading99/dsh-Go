@@ -2514,6 +2514,39 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get agentActionRenameOpenFirst => 'Open this chat to rename it';
+
+  @override
+  String get agentActionRenameUnsupported => 'This agent does not support renaming';
+
+  @override
+  String get agentActionShareOpenFirst => 'Open this chat to share it';
+
+  @override
+  String get agentActionShareEmpty => 'Nothing to share yet';
+
+  @override
+  String get agentActionArchiveHostOnly => 'Manage archive state on the host';
+
+  @override
+  String get agentActionHideFromList => 'Hide from list';
+
+  @override
+  String get agentActionHideLocalHint => 'Hidden on this device only; restore from … → Hidden';
+
+  @override
+  String get agentActionDeleteUnsupported => 'This agent does not support permanent deletion';
+
+  @override
+  String get agentActionCurrentChat => 'Currently viewing this chat';
+
+  @override
+  String get agentActionSessionRunning => 'This chat is currently active';
+
+  @override
+  String get agentActionDisconnected => 'Available once reconnected';
+
+  @override
   String agentControlLimitUsed(String window, String percent) {
     return '$window limit $percent used';
   }

@@ -91,4 +91,106 @@ void main() {
     expect(parsed.updatedAt?.millisecondsSinceEpoch, 1700000005000);
     expect(parsed.archived, isTrue);
   });
+
+  test('resolveAgentSessionMenuAvailability maps capabilities and disabled reasons', () {
+    // Current ACP session with messages: rename & share enabled; archive host-only; hide disabled (current); delete unsupported.
+    final agyCurrent = resolveAgentSessionMenuAvailability(
+      isCurrent: true,
+      isLive: true,
+      connected: true,
+      hasRenameAction: true,
+      currentHasMessages: true,
+      canArchiveBackend: false,
+      canDeleteBackend: false,
+    );
+    expect(agyCurrent.rename, isNull);
+    expect(agyCurrent.share, isNull);
+    expect(agyCurrent.archive, AgentSessionActionDisable.hostOnly);
+    expect(agyCurrent.showHide, isTrue);
+    expect(agyCurrent.hide, AgentSessionActionDisable.currentChat);
+    expect(agyCurrent.delete, AgentSessionActionDisable.unsupported);
+
+    // Non-current idle ACP session: share needs opening; hide enabled.
+    final agyIdle = resolveAgentSessionMenuAvailability(
+      isCurrent: false,
+      isLive: false,
+      connected: true,
+      hasRenameAction: true,
+      currentHasMessages: false,
+      canArchiveBackend: false,
+      canDeleteBackend: false,
+    );
+    expect(agyIdle.rename, isNull);
+    expect(agyIdle.share, AgentSessionActionDisable.openFirst);
+    expect(agyIdle.archive, AgentSessionActionDisable.hostOnly);
+    expect(agyIdle.showHide, isTrue);
+    expect(agyIdle.hide, isNull);
+    expect(agyIdle.delete, AgentSessionActionDisable.unsupported);
+
+    // Current session with no messages yet: share disabled as emptyContent.
+    final emptyCurrent = resolveAgentSessionMenuAvailability(
+      isCurrent: true,
+      isLive: false,
+      connected: true,
+      hasRenameAction: false,
+      currentHasMessages: false,
+      canArchiveBackend: true,
+      canDeleteBackend: false,
+    );
+    expect(emptyCurrent.rename, AgentSessionActionDisable.unsupported);
+    expect(emptyCurrent.share, AgentSessionActionDisable.emptyContent);
+    expect(emptyCurrent.archive, AgentSessionActionDisable.currentChat);
+    expect(emptyCurrent.showHide, isFalse);
+
+    // Codex non-current idle: archive enabled, no hide row, rename openFirst.
+    final codexIdle = resolveAgentSessionMenuAvailability(
+      isCurrent: false,
+      isLive: false,
+      connected: true,
+      hasRenameAction: false,
+      currentHasMessages: false,
+      canArchiveBackend: true,
+      canDeleteBackend: false,
+    );
+    expect(codexIdle.rename, AgentSessionActionDisable.openFirst);
+    expect(codexIdle.archive, isNull);
+    expect(codexIdle.showHide, isFalse);
+    expect(codexIdle.delete, AgentSessionActionDisable.unsupported);
+
+    // Claude non-current idle vs running vs disconnected.
+    final claudeIdle = resolveAgentSessionMenuAvailability(
+      isCurrent: false,
+      isLive: false,
+      connected: true,
+      hasRenameAction: false,
+      currentHasMessages: false,
+      canArchiveBackend: false,
+      canDeleteBackend: true,
+    );
+    expect(claudeIdle.delete, isNull);
+
+    final claudeLive = resolveAgentSessionMenuAvailability(
+      isCurrent: false,
+      isLive: true,
+      connected: true,
+      hasRenameAction: false,
+      currentHasMessages: false,
+      canArchiveBackend: false,
+      canDeleteBackend: true,
+    );
+    expect(claudeLive.delete, AgentSessionActionDisable.running);
+    expect(claudeLive.hide, AgentSessionActionDisable.running);
+
+    final claudeOffline = resolveAgentSessionMenuAvailability(
+      isCurrent: false,
+      isLive: false,
+      connected: false,
+      hasRenameAction: false,
+      currentHasMessages: false,
+      canArchiveBackend: false,
+      canDeleteBackend: true,
+    );
+    expect(claudeOffline.delete, AgentSessionActionDisable.disconnected);
+    expect(claudeOffline.hide, isNull);
+  });
 }

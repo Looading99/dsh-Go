@@ -86,6 +86,23 @@ class AgentShareScope extends InheritedWidget {
 Future<void> shareConversation(BuildContext context, String sessionId) =>
     showSharePanel(context, ConversationSubject(sessionId: sessionId), scope: ShareScope.whole);
 
+/// 「分享」 on an external agent's currently loaded conversation (from the
+/// drawer): the panel at 「整段对话」 using the live in-memory messages.
+Future<void> shareAgentConversation(
+  BuildContext context, {
+  required String title,
+  required List<ChatItem> items,
+  required List<TurnTrace> turns,
+  String? model,
+}) {
+  final source = ReplaySource(
+    share: ConversationShare(title: title, start: DateTime.now(), entries: const [], model: model),
+    state: ChatState(items: items, turns: turns, title: title, loading: false),
+    container: ProviderScope.containerOf(context, listen: false),
+  );
+  return showSharePanel(context, ConversationSubject(replay: source), scope: ShareScope.whole);
+}
+
 /// The title of [sessionId] from the session list, when it is loaded (no
 /// live subscription; never starts loading it).
 String? _sessionTitle(ProviderContainer container, String sessionId) => container.exists(sessionsProvider)

@@ -2422,6 +2422,39 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get agentActionRenameOpenFirst => '打开此对话后可重命名';
+
+  @override
+  String get agentActionRenameUnsupported => '当前 Agent 不支持重命名';
+
+  @override
+  String get agentActionShareOpenFirst => '打开此对话后可分享';
+
+  @override
+  String get agentActionShareEmpty => '暂无可分享内容';
+
+  @override
+  String get agentActionArchiveHostOnly => '请在主机端管理归档';
+
+  @override
+  String get agentActionHideFromList => '从列表隐藏';
+
+  @override
+  String get agentActionHideLocalHint => '仅在当前设备隐藏，可在「…」→「已隐藏」恢复';
+
+  @override
+  String get agentActionDeleteUnsupported => '当前 Agent 不支持永久删除';
+
+  @override
+  String get agentActionCurrentChat => '当前正在查看此对话';
+
+  @override
+  String get agentActionSessionRunning => '此对话正在运行中';
+
+  @override
+  String get agentActionDisconnected => '连接恢复后可用';
+
+  @override
   String agentControlLimitUsed(String window, String percent) {
     return '$window额度已用 $percent';
   }
