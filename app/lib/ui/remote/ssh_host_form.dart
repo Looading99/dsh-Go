@@ -15,7 +15,7 @@ import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../common/field_paste.dart';
 import '../providers/provider_widgets.dart' show FormFieldBlock, FormFieldGroup;
-import '../common/app_dialog.dart';
+import '../common/confirm_dialog.dart';
 import '../settings/credential_recovery_dialog.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
@@ -234,18 +234,14 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   }
 
   Future<void> _reenterSecrets() async {
-    final replace = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(context.l10n.remoteSshReenter),
-        content: Text(context.l10n.remoteSshReenterHint),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.remoteSshReenter)),
-        ],
-      ),
+    final l10n = context.l10n;
+    final replace = await showConfirm(
+      context,
+      title: l10n.remoteSshReenterTitle,
+      body: l10n.remoteSshReenterHint,
+      action: l10n.remoteSshReenter,
     );
-    if (replace == true && mounted) await _loadSecrets(reenter: true);
+    if (replace && mounted) await _loadSecrets(reenter: true);
   }
 
   Future<void> _loadSecrets({bool reenter = false}) async {
@@ -507,25 +503,14 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
       await _generateKey();
       return;
     }
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(context.l10n.remoteRegenerateKeyTitle),
-        content: Text(context.l10n.remoteRegenerateKeyBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: DshColors.of(dialog).danger,
-              foregroundColor: DshColors.of(dialog).onDanger,
-            ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.l10n.remoteRegenerateKey),
-          ),
-        ],
-      ),
+    final ok = await showConfirm(
+      context,
+      title: context.l10n.remoteRegenerateKeyTitle,
+      body: context.l10n.remoteRegenerateKeyBody,
+      action: context.l10n.remoteRegenerateKey,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     await _generateKey();
   }
 
@@ -548,25 +533,15 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   }
 
   Future<void> _confirmRestart() async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(context.l10n.remoteRestartManaged),
-        content: Text(context.l10n.remoteRestartManagedWarning),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: DshColors.of(dialog).danger,
-              foregroundColor: DshColors.of(dialog).onDanger,
-            ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.l10n.remoteRestartManaged),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    final ok = await showConfirm(
+      context,
+      title: l10n.remoteRestartManagedTitle(_name.text.trim().isEmpty ? _host.text.trim() : _name.text.trim()),
+      body: l10n.remoteManagedRestartConfirm,
+      action: l10n.pluginsRestartNow,
+      danger: true,
     );
-    if (ok == true && mounted) await _runTest(restart: true);
+    if (ok && mounted) await _runTest(restart: true);
   }
 
   Future<void> _save() async {
@@ -606,27 +581,16 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   }
 
   Future<void> _resetKey() async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(context.l10n.remoteHostKeyResetTitle),
-        content: Text(context.l10n.remoteHostKeyResetBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
-          // Weakens the one check against an impostor: the danger colour, as
-          // 「重新信任」 has.
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: DshColors.of(dialog).danger,
-              foregroundColor: DshColors.of(dialog).onDanger,
-            ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.l10n.remoteReset),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    // Weakens the one check against an impostor: the danger colour, as 「重新信任」 has.
+    final ok = await showConfirm(
+      context,
+      title: l10n.remoteHostKeyResetTitle,
+      body: l10n.remoteHostKeyResetBody,
+      action: l10n.remoteReset,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     // A key accepted during "Test" belongs to the draft until Save.
     if (_editing && !_keyFromTest) {
       final saved = await ref.read(hostsProvider.notifier).resetHostKey(widget.existing!);
@@ -694,7 +658,6 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final os = ref.watch(operatingSystemProvider);
     const installCommand = 'npm i -g @deepseek-ai/dsh';
     final installHint = l10n.remoteSshInstallCommand(installCommand).split(installCommand);
     final theme = Theme.of(context);
@@ -791,19 +754,13 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
             ),
             SettingsSection(
               title: l10n.remoteAuthentication,
-              footer: Text(switch (_auth) {
-                SshAuthMethod.none => l10n.remoteSshNoCredentialsHelp,
-                SshAuthMethod.generatedKey => l10n.remoteGeneratedKeyStorageHelp,
-                SshAuthMethod.password => switch (os) {
-                  'ohos' => l10n.harmonyPasswordStorageHelp,
-                  'ios' => l10n.remotePasswordStorageHelpIos,
-                  _ => l10n.remotePasswordStorageHelp,
-                },
-                SshAuthMethod.privateKey => switch (os) {
-                  'ohos' => l10n.harmonyKeyStorageHelp,
-                  'ios' => l10n.remoteKeyStorageHelpIos,
-                  _ => l10n.remoteKeyStorageHelp,
-                },
+              footer: Text(switch ((_auth, ref.watch(operatingSystemProvider))) {
+                (SshAuthMethod.none, _) => l10n.remoteSshNoCredentialsHelp,
+                (SshAuthMethod.generatedKey, _) => l10n.remoteGeneratedKeyStorageHelp,
+                (SshAuthMethod.password, 'ohos') => l10n.harmonyPasswordStorageHelp,
+                (SshAuthMethod.privateKey, 'ohos') => l10n.harmonyKeyStorageHelp,
+                (SshAuthMethod.password, _) => l10n.remotePasswordStorageHelp,
+                (SshAuthMethod.privateKey, _) => l10n.remoteKeyStorageHelp,
               }),
               children: [
                 FormFieldGroup(
@@ -1130,9 +1087,9 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
                   onChanged: (v) => setState(() => _compression = v),
                 ),
                 if (_dshMode == SshDshMode.managed)
-                  TextButton(
-                    onPressed: testing || _saving ? null : _confirmRestart,
-                    child: Text(l10n.remoteRestartManaged),
+                  SettingsTile(
+                    title: l10n.remoteRestartManaged,
+                    onTap: testing || _saving ? null : _confirmRestart,
                   ),
               ],
             ),
