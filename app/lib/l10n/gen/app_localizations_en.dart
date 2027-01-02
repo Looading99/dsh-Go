@@ -2494,6 +2494,26 @@ class L10nEn extends L10n {
   String get agentControlLimitsLoading => 'Loading usage limits…';
 
   @override
+  String get agentArchivedEmpty => 'No archived conversations';
+
+  @override
+  String get agentArchivedReadOnlyHint => 'Tap to open or resume; manage archive state on the host.';
+
+  @override
+  String get agentHiddenSection => 'Hidden';
+
+  @override
+  String agentChatsHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats hidden',
+      one: '1 chat hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String agentControlLimitUsed(String window, String percent) {
     return '$window limit $percent used';
   }

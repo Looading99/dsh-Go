@@ -54,6 +54,17 @@
     }
   },
   "agentControlLimitsLoading": "正在获取用量限制…",
+  "agentArchivedEmpty": "没有已归档对话",
+  "agentArchivedReadOnlyHint": "点开可查看或续聊；归档状态请在主机端管理。",
+  "agentHiddenSection": "已隐藏",
+  "agentChatsHidden": "已隐藏 {count} 个对话",
+  "@agentChatsHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "agentControlLimitUsed": "{window}额度已用 {percent}",
   "@agentControlLimitUsed": {
     "placeholders": {

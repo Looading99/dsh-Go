@@ -72,7 +72,9 @@ export function createAgentRoutes({ send, getHub }) {
         });
       } else if (path === SESSIONS_PATH) {
         const backend = url.searchParams.get('backend') ?? '';
-        const sessions = await getHub().sessions(backend, { cwd: url.searchParams.get('cwd') || undefined, locale });
+        const rawArchived = url.searchParams.get('archived');
+        const archived = rawArchived === '1' || rawArchived === 'true';
+        const sessions = await getHub().sessions(backend, { cwd: url.searchParams.get('cwd') || undefined, locale, archived });
         send(res, 200, { v: 1, sessions });
       } else {
         const { ref, bytes } = await readAgentImage(getHub(), url.searchParams.get('key') ?? '', url.searchParams.get('id') ?? '');
@@ -163,8 +165,8 @@ export function serve(connection, hub) {
     }
   };
 
-  const catalog = async (backend, { cwd, locale, cached }) => {
-    if (!cached) return { sessions: await hub.sessions(backend, { cwd, locale }) };
+  const catalog = async (backend, { cwd, locale, cached, archived = false }) => {
+    if (!cached || archived) return { sessions: await hub.sessions(backend, { cwd, locale, archived }) };
     let held = [];
     const sessions = await hub.sessions(backend, { cwd, locale, cached: true, signal: catalogStop.signal,
       onRefresh: sessions => {

@@ -136,7 +136,7 @@ export async function agentSnapshot(hub, key) {
 export function createAgentCommands(hub, {
   attach = key => agentSnapshot(hub, key),
   push = () => {},
-  catalog = async (backend, { cwd, locale }) => ({ sessions: await hub.sessions(backend, { cwd, locale }) }),
+  catalog = async (backend, { cwd, locale, archived = false }) => ({ sessions: await hub.sessions(backend, { cwd, locale, archived }) }),
 } = {}) {
   async function attachment(key, message) {
     if (message.feed !== true) return attach(key);
@@ -447,7 +447,12 @@ export function createAgentCommands(hub, {
       return hub.settings({ idleMinutes, maxLive, scanWsl });
     },
     async sessions(message) {
-      return catalog(str(message.backend, 128) ?? '', { cwd: str(message.cwd), locale: message.lang, cached: message.cached === true });
+      return catalog(str(message.backend, 128) ?? '', {
+        cwd: str(message.cwd),
+        locale: message.lang,
+        cached: message.cached === true,
+        archived: message.archived === true,
+      });
     },
     async 'session-archive'(message) {
       const sessionId = str(message.sessionId, 512);

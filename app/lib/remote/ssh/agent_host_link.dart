@@ -191,7 +191,10 @@ OUT=\$(cd "\$H" && "\$NODE" "\$H/host/versions/$hash/bin/dsh-go-agents.js" unins
     final channel = await (transport as SshExecTransport).execute(
       windows
           ? windowsReceiveCommand('.dsh-go', name)
-          : shellCommand('umask 077; mkdir -p "\$HOME/.dsh-go" && cat > "\$HOME/.dsh-go/$name"', login: _login),
+          // Never run login profiles when piping raw binary to stdin: hooks
+          // like WSL's /etc/profile.d scripts can invoke Windows .exe helpers
+          // that inherit and drain stdin before `cat` runs.
+          : shellCommand('umask 077; mkdir -p "\$HOME/.dsh-go" && cat > "\$HOME/.dsh-go/$name"', login: false),
     );
     final drained = Future.wait([channel.stdout.drain<void>(), channel.stderr.drain<void>()]);
     try {

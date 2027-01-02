@@ -104,7 +104,7 @@ export function dshStoreHome(configured) {
   return configured?.trim() || process.env.DSH_HOME?.trim() || join(homedir(), '.dsh');
 }
 
-async function enrichDshRows(rawRows, home, cache) {
+async function enrichDshRows(rawRows, home, cache, { includeArchived = false } = {}) {
   if (rawRows.length === 0) return [];
   const workspace = await readJsonSafe(join(home, 'storages', 'workspace.json'));
   const archived = new Set(
@@ -114,7 +114,8 @@ async function enrichDshRows(rawRows, home, cache) {
   );
   const projDir = join(home, 'storages', 'session_projcache', 'sessions');
   const enriched = await Promise.all(rawRows.map(async row => {
-    if (archived.has(row.id)) return null;
+    const isArchived = archived.has(row.id);
+    if (isArchived && !includeArchived) return null;
     const safeId = typeof row.id === 'string' && row.id && row.id !== '.' && row.id !== '..' && !/[/\\]/.test(row.id);
     const cached = safeId ? await readJsonSafe(join(projDir, `${row.id}.json`)) : undefined;
     const record = cached?.record && typeof cached.record === 'object' ? cached.record : cached;
@@ -135,7 +136,7 @@ async function enrichDshRows(rawRows, home, cache) {
     const model = modelNameOf(r?.modelSelection?.val?.lastUsed)
       ?? modelNameOf(r?.compactionAnsweredRoute?.val?.model)
       ?? modelNameOf(row.model);
-    return { id: row.id, title, cwd: row.cwd, createdAt, updatedAt, model };
+    return { id: row.id, title, cwd: row.cwd, createdAt, updatedAt, model, ...(isArchived ? { archived: true } : {}) };
   }));
   const kept = enriched.filter(row => row !== null);
   await fillDshMetadata(home, kept, cache);
@@ -229,16 +230,20 @@ function mapRow(row) {
   };
 }
 
-export async function normalizeCatalogRows(rawRows, { backendId, cwd, dshHome, dshCache, tempRoots, agyAnnotations } = {}) {
+export async function normalizeCatalogRows(
+  rawRows,
+  { backendId, cwd, dshHome, dshCache, tempRoots, agyAnnotations, includeArchived = false } = {},
+) {
   let rows = backendId === 'acp:dsh'
-    ? await enrichDshRows(rawRows, dshStoreHome(dshHome), dshCache ?? new Map())
+    ? await enrichDshRows(rawRows, dshStoreHome(dshHome), dshCache ?? new Map(), { includeArchived })
     : rawRows.map(mapRow);
   if (backendId === 'acp:agy') {
     const annotationsDir = agyAnnotations ?? agyAnnotationsDir();
     const kept = await Promise.all(rows.map(async row => {
-      if (await isAgyArchived(row.id, annotationsDir)) return null;
+      const archived = await isAgyArchived(row.id, annotationsDir);
+      if (archived && !includeArchived) return null;
       row.cwd = await agyWorkspace(row.cwd);
-      return row;
+      return archived ? { ...row, archived: true } : row;
     }));
     rows = kept.filter(row => row !== null);
   }

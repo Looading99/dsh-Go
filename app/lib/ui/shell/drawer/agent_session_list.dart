@@ -12,6 +12,7 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../performance/refresh_rate.dart';
 import '../../../state/agent_backend_state.dart';
+import '../../../state/agent_drawer_view_state.dart';
 import '../../../state/agent_known_state.dart' show knownAgentsProvider;
 import '../../../state/drawer_view_state.dart' show sameWorkspacePath;
 import '../../../state/hosts_state.dart';
@@ -26,6 +27,8 @@ import '../../session/agent_session_rename.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../sessions_drawer.dart' show sessionSelectionColor;
+import 'agent_drawer_actions.dart';
+import 'folder_header.dart';
 import 'session_tile.dart';
 
 /// An external agent's saved sessions on the active Host, as last read.
@@ -262,6 +265,7 @@ class AgentSessionsController extends Notifier<AgentSessionsState> {
               'id': session.id,
               'title': session.title,
               'cwd': session.cwd,
+              'createdAt': ?_validUpdatedAt(session.createdAt)?.millisecondsSinceEpoch,
               'updatedAt': ?_validUpdatedAt(session.updatedAt)?.millisecondsSinceEpoch,
               'model': ?session.model,
             },
@@ -285,7 +289,9 @@ typedef AgentSessionRow = ({AgentSessionSummary session, bool running, bool curr
 
 // CLI probes can reissue the same live list for each backend. Share one
 // projection between row status and archive actions, notifying only on changes.
-final _drawerLiveProvider = NotifierProvider.autoDispose<_DrawerLive, Map<String, String>>(_DrawerLive.new);
+final agentDrawerLiveSessionsProvider = NotifierProvider.autoDispose<_DrawerLive, Map<String, String>>(
+  _DrawerLive.new,
+);
 
 class _DrawerLive extends Notifier<Map<String, String>> {
   @override
@@ -304,20 +310,12 @@ class _DrawerLive extends Notifier<Map<String, String>> {
 
 DateTime? _validUpdatedAt(DateTime? at) => at != null && at.millisecondsSinceEpoch > 0 ? at : null;
 
-// An agent without an archive command still owns its files. Suppress only
-// its IDs here, across folders and reconnects to this same machine.
-final _hiddenKey = Provider((ref) {
-  final (:host, :backend, :sshTarget, client: _) = ref.watch(agentHistoryScopeProvider);
-  return 'agent.hidden.${jsonEncode([host.kind.name, host.id, sshTarget, backend])}';
-});
-
-final _hiddenIds = FutureProvider.autoDispose.family<Set<String>, String>((ref, key) async {
-  final prefs = await SharedPreferences.getInstance();
-  return prefs.getStringList(key)?.toSet() ?? const {};
-});
-
 final agentSessionRowsProvider = Provider.autoDispose.family<List<AgentSessionRow>, String?>(
   (ref, cwd) => ref.watch(_historyRows(cwd)).visible,
+);
+
+final agentHiddenSessionRowsProvider = Provider.autoDispose.family<List<AgentSessionRow>, String?>(
+  (ref, cwd) => ref.watch(_historyRows(cwd)).hidden,
 );
 
 typedef _HistoryRows = ({List<AgentSessionRow> visible, List<AgentSessionRow> hidden});
@@ -338,7 +336,7 @@ final _historyRows = Provider.autoDispose.family<_HistoryRows, String?>((ref, cw
       ),
     ),
   );
-  final live = ref.watch(_drawerLiveProvider);
+  final live = ref.watch(agentDrawerLiveSessionsProvider);
   final sessions = [...list.sessions];
   final current = view.id;
   if (current != null) {
@@ -351,6 +349,7 @@ final _historyRows = Provider.autoDispose.family<_HistoryRows, String?>((ref, cw
         id: current,
         title: view.title.isNotEmpty ? view.title : listed?.title ?? '',
         cwd: listed?.cwd ?? view.cwd ?? '',
+        createdAt: listed?.createdAt,
         updatedAt: turnAt != null && (seen == null || turnAt.isAfter(seen)) ? turnAt : seen,
         model: listed?.model,
       );
@@ -361,7 +360,7 @@ final _historyRows = Provider.autoDispose.family<_HistoryRows, String?>((ref, cw
       sessions.sort((a, b) => when(b).compareTo(when(a)));
     }
   }
-  final hiddenIds = ref.watch(_hiddenIds(ref.watch(_hiddenKey))).value ?? const <String>{};
+  final hiddenIds = ref.watch(agentHiddenIdsProvider(ref.watch(agentHiddenKeyProvider))).value ?? const <String>{};
   final visible = <AgentSessionRow>[];
   final hidden = <AgentSessionRow>[];
   for (final session in sessions) {
@@ -420,13 +419,16 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
           ),
         ) ??
         backend;
-    final live = ref.watch(_drawerLiveProvider);
+    final live = ref.watch(agentDrawerLiveSessionsProvider);
     final list = ref.watch(agentSessionsProvider(cwd));
     List<AgentSessionRow> inFolder(List<AgentSessionRow> items) =>
         history == null ? items : items.where((row) => sameWorkspacePath(row.session.cwd, history)).toList();
     final rows = inFolder(ref.watch(agentSessionRowsProvider(cwd)));
-    final hidden = inFolder(ref.watch(_historyRows(cwd)).hidden);
     final sessions = ref.read(agentSessionsProvider(cwd).notifier);
+    final drawerView = ref.watch(agentDrawerViewProvider);
+    final selecting = ref.watch(agentDrawerSelectionProvider.select((s) => s != null));
+    final selectionNotifier = ref.read(agentDrawerSelectionProvider.notifier);
+    final blocks = buildAgentDrawerBlocks(rows, drawerView, sessionOf: (r) => r.session, isCurrent: (r) => r.current);
 
     // Opened, reconnected, or on another list while open: what changed on the Host
     // meanwhile is asked for behind the rows. Closed, nothing is asked.
@@ -475,19 +477,10 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
     }
 
     Future<void> setHidden(String id, bool hide) async {
-      final key = ref.read(_hiddenKey);
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        if (!mounted || ref.read(agentHistoryScopeProvider) != scope) return;
-        final ids = prefs.getStringList(key)?.toSet() ?? <String>{};
-        hide ? ids.add(id) : ids.remove(id);
-        final saved = ids.isEmpty ? await prefs.remove(key) : await prefs.setStringList(key, ids.toList());
-        if (saved) {
-          if (mounted) ref.invalidate(_hiddenIds(key));
-          return;
-        }
-      } on Object {
-        // Keep the current list intact if device preferences are unavailable.
+      final key = ref.read(agentHiddenKeyProvider);
+      if (await updateAgentHiddenIds(key, [id], hide: hide)) {
+        if (mounted) ref.invalidate(agentHiddenIdsProvider(key));
+        return;
       }
       if (context.mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(l10n.commonSaveFailedRetry)));
@@ -495,7 +488,7 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
     }
 
     final rename = agentRenameAction(context, ref);
-    Widget tile(AgentSessionRow row, {required bool folder}) {
+    Widget tile(AgentSessionRow row, {required bool folder, bool inFolder = false, bool pinned = false}) {
       final saved = !row.current && !live.containsKey(row.session.id);
       String? removalHint;
       if (row.current) {
@@ -505,30 +498,75 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
       } else if (!canArchive && !canDelete) {
         removalHint = l10n.agentScopeLocal;
       }
+      final isPinned = drawerView.isPinned(row.session.id);
+      final selected = selecting && ref.watch(agentDrawerSelectionProvider.select((s) => s?.contains(row.session.id) ?? false));
       return AgentSessionTile(
         removalHint: removalHint,
         key: ValueKey(row.session.id),
         row: row,
         folder: folder,
+        indent: inFolder ? SessionTile.folderIndent : 0,
+        pinned: pinned,
+        isPinned: isPinned,
+        selecting: selecting,
+        selected: selected,
         alias: aliases[row.session.id],
         onRename: row.current ? rename : agentAliasAction(context, ref, row.session.id, row.session.title),
+        onMoveToFolder: () => moveAgentSessionsToFolderFlow(context, ref, [row.session.id]),
+        onTogglePin: () => ref.read(agentDrawerViewProvider.notifier).togglePin(row.session.id),
         onHide: saved && !canArchive ? () => setHidden(row.session.id, true) : null,
         onArchive: saved && client != null && canArchive ? () => remove(row.session, delete: false) : null,
         onDelete: saved && client != null && canDelete ? () => remove(row.session, delete: true) : null,
-        onTap: () {
-          unawaited(ref.read(agentChatProvider.notifier).resume(row.session));
-          widget.onClose();
-        },
+        onTap: selecting
+            ? () => selectionNotifier.toggle(row.session.id)
+            : () {
+                unawaited(ref.read(agentChatProvider.notifier).resume(row.session));
+                widget.onClose();
+              },
       );
     }
 
+    final showFolderName = cwd == null && history == null;
     return RefreshIndicator(
       onRefresh: sessions.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(10, 0, 10, 16),
         children: [
-          DrawerEyebrow(l10n.agentBackendHistoryTitle(label)),
+          if (blocks.pinned.isNotEmpty) ...[
+            DrawerEyebrow(l10n.commonPin),
+            for (final row in blocks.pinned) tile(row, folder: showFolderName),
+          ],
+          if (blocks.folders.isNotEmpty) ...[
+            DrawerEyebrow(l10n.shellFolders),
+            for (final section in blocks.folders) ...[
+              DrawerFolderHeader(
+                key: ValueKey('agent-folder-${section.folder.id}'),
+                folder: section.folder,
+                count: section.items.length,
+                onTap: () {
+                  Feel.tick();
+                  if (!section.folder.collapsed) {
+                    selectionNotifier.deselect([for (final r in section.items) r.session.id]);
+                  }
+                  unawaited(ref.read(agentDrawerViewProvider.notifier).toggleCollapsed(section.folder.id));
+                },
+                onLongPress: () {
+                  Feel.unlessFelt(() => agentFolderActionsFlow(context, ref, section.folder), Haptic.press);
+                },
+              ),
+              DrawerFolderBody(
+                key: ValueKey('agent-folder-body-${section.folder.id}'),
+                open: !section.folder.collapsed,
+                childrenBuilder: () => [
+                  for (final row in section.items)
+                    tile(row, folder: showFolderName, inFolder: true, pinned: section.pinnedIds.contains(row.session.id)),
+                ],
+              ),
+            ],
+          ],
+          if (blocks.unfiled.isNotEmpty || (blocks.pinned.isEmpty && blocks.folders.isEmpty))
+            DrawerEyebrow(l10n.agentBackendHistoryTitle(label)),
           if (rows.isEmpty && list.failed)
             EmptyView(
               compact: true,
@@ -537,7 +575,7 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
               actionLabel: l10n.commonRetry,
               onAction: () => unawaited(sessions.refresh()),
             )
-          else if (rows.isEmpty && hidden.isEmpty)
+          else if (blocks.unfiled.isEmpty && blocks.pinned.isEmpty && blocks.folders.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
               child: Text(
@@ -545,29 +583,7 @@ class _AgentSessionDrawerListState extends ConsumerState<AgentSessionDrawerList>
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary),
               ),
             ),
-          for (final row in rows) tile(row, folder: cwd == null && history == null),
-          if (hidden.isNotEmpty)
-            ExpansionTile(
-              key: ValueKey((ref.watch(_hiddenKey), cwd, history)),
-              title: Text(l10n.commonHide, style: Theme.of(context).textTheme.labelLarge),
-              tilePadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: const Border(),
-              children: [
-                for (final row in hidden)
-                  ListTile(
-                    title: Text(
-                      aliases[row.session.id] ?? agentSessionTitle(row.session, empty: l10n.commonNewChat),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(agentSessionDetail(row.session, folder: true)),
-                    trailing: TextButton(
-                      onPressed: () => setHidden(row.session.id, false),
-                      child: Text(l10n.execHostShowHidden),
-                    ),
-                  ),
-              ],
-            ),
+          for (final row in blocks.unfiled) tile(row, folder: showFolderName),
         ],
       ),
     );
@@ -612,7 +628,7 @@ String agentSessionDetail(AgentSessionSummary session, {bool folder = true, bool
   return [if (updatedAt != null) formatWhen(updatedAt), ?location].join(' · ');
 }
 
-enum _SessionAction { copy, rename, hide, archive, delete }
+enum _SessionAction { copy, rename, moveToFolder, togglePin, hide, archive, delete }
 
 /// One of an agent's sessions in the drawer: [SessionTile]'s row with a quiet
 /// line under the title (时间 · 文件夹).
@@ -623,18 +639,26 @@ class AgentSessionTile extends StatelessWidget {
     required this.onTap,
     this.alias,
     this.onRename,
+    this.onMoveToFolder,
+    this.onTogglePin,
     this.onArchive,
     this.onHide,
     this.onDelete,
     this.removalHint,
     this.folder = true,
     this.indent = 0,
+    this.pinned = false,
+    this.isPinned = false,
+    this.selecting = false,
+    this.selected = false,
   });
 
   final AgentSessionRow row;
   final String? alias;
   final VoidCallback onTap;
   final Future<void> Function()? onRename;
+  final Future<void> Function()? onMoveToFolder;
+  final Future<void> Function()? onTogglePin;
   final Future<void> Function()? onArchive;
   final Future<void> Function()? onHide;
   final Future<void> Function()? onDelete;
@@ -644,6 +668,14 @@ class AgentSessionTile extends StatelessWidget {
   final bool folder;
   final double indent;
 
+  /// Whether to render a small pin icon on the row (used inside folders).
+  final bool pinned;
+
+  /// Whether this session is pinned (controls Pin / Unpin menu label).
+  final bool isPinned;
+  final bool selecting;
+  final bool selected;
+
   static const height = 56.0;
 
   @override
@@ -651,9 +683,11 @@ class AgentSessionTile extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final colors = DshColors.of(context);
     final shape = Squircle.border(AppShape.md);
     final title = alias ?? agentSessionTitle(row.session, empty: l10n.commonNewChat);
     final detail = agentSessionDetail(row.session, folder: folder);
+    final highlighted = selecting ? selected : row.current;
     Future<void> showActions() async {
       final action = await showAppDialog<_SessionAction>(
         context: context,
@@ -670,6 +704,16 @@ class AgentSessionTile extends StatelessWidget {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.commonCancel)),
+            if (onTogglePin != null)
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, _SessionAction.togglePin),
+                child: Text(isPinned ? l10n.shellUnpin : l10n.commonPin),
+              ),
+            if (onMoveToFolder != null)
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, _SessionAction.moveToFolder),
+                child: Text(l10n.shellMoveToFolder),
+              ),
             if (onRename != null)
               TextButton(onPressed: () => Navigator.pop(dialog, _SessionAction.rename), child: Text(l10n.commonRename)),
             if (onHide != null)
@@ -697,6 +741,8 @@ class AgentSessionTile extends StatelessWidget {
       if (!context.mounted || action == null) return;
       if (action == _SessionAction.copy) return _copySessionId(context, row.session.id);
       if (action == _SessionAction.rename) return onRename!();
+      if (action == _SessionAction.moveToFolder) return onMoveToFolder!();
+      if (action == _SessionAction.togglePin) return onTogglePin!();
       if (action == _SessionAction.hide) return onHide!();
       final delete = action == _SessionAction.delete;
       final confirmed = await showAppDialog<bool>(
@@ -720,22 +766,27 @@ class AgentSessionTile extends StatelessWidget {
     }
 
     final tap = feelTap(onTap);
+    final longPress = selecting ? tap : showActions;
     return Semantics(
-      selected: row.current,
+      selected: highlighted,
+      checked: selecting ? selected : null,
       label: [
         title,
         if (row.running) l10n.shellCurrentlyRunning,
         if (detail.isNotEmpty) detail,
+        if (pinned) l10n.shellPinned,
       ].join(l10n.shellSemanticsSeparator),
       button: true,
       onTap: tap,
-      onLongPress: showActions,
-      onLongPressHint: [
-        l10n.commonCopy,
-        if (onHide != null) l10n.commonHide,
-        if (onArchive != null) l10n.shellArchive,
-        if (onDelete != null) l10n.shellDeletePermanently,
-      ].join(l10n.shellSemanticsSeparator),
+      onLongPress: longPress,
+      onLongPressHint: selecting
+          ? null
+          : [
+              l10n.commonCopy,
+              if (onHide != null) l10n.commonHide,
+              if (onArchive != null) l10n.shellArchive,
+              if (onDelete != null) l10n.shellDeletePermanently,
+            ].join(l10n.shellSemanticsSeparator),
       excludeSemantics: true,
       child: Pressable(
         scale: 0.985,
@@ -744,11 +795,11 @@ class AgentSessionTile extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: tap,
-            onLongPress: showActions,
+            onLongPress: longPress,
             customBorder: shape,
             // Ink, so the splash draws over the fill; the fill fades in and out.
             child: TweenAnimationBuilder<double>(
-              tween: Tween(end: row.current ? 1 : 0),
+              tween: Tween(end: highlighted ? 1 : 0),
               duration: AppMotion.of(context, AppMotion.quick),
               curve: AppMotion.std,
               builder: (context, t, child) {
@@ -765,6 +816,7 @@ class AgentSessionTile extends StatelessWidget {
               },
               child: Row(
                 children: [
+                  SessionCheckSlot(selecting: selecting, selected: selected),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -777,7 +829,7 @@ class AgentSessionTile extends StatelessWidget {
                             fontSize: 15,
                             height: 1.4,
                             color: scheme.onSurface,
-                            fontWeight: row.current ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: row.current && !selecting ? FontWeight.w600 : FontWeight.w400,
                           ),
                           child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
@@ -789,12 +841,16 @@ class AgentSessionTile extends StatelessWidget {
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: 12,
                               height: 1.35,
-                              color: DshColors.of(context).textTertiary,
+                              color: colors.textTertiary,
                             ),
                           ),
                       ],
                     ),
                   ),
+                  if (pinned) ...[
+                    const SizedBox(width: 8),
+                    Icon(AppIcons.pinActive, size: 14, color: colors.textTertiary),
+                  ],
                   AnimatedSwitcher(
                     duration: AppMotion.of(context, AppMotion.quick),
                     child: row.running

@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../plugins/native/native_model.dart' show NativeAction;
 import '../../plugins/native/native_state.dart' show nativePluginTitleProvider, nativeSessionActionsProvider;
 import '../../state/agent_backend_state.dart';
+import '../../state/agent_drawer_view_state.dart';
 import '../../state/bots_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
@@ -52,6 +53,7 @@ import 'adaptive/adaptive_layout.dart' show WindowClass;
 import 'account_notice_card.dart';
 import 'auto_resume_banner.dart';
 import 'drawer_top_line.dart';
+import 'drawer/agent_drawer_actions.dart';
 import 'drawer/agent_session_list.dart';
 import 'drawer/drawer_actions.dart';
 import 'drawer/drawer_destination.dart';
@@ -133,8 +135,11 @@ class SessionsDrawer extends ConsumerWidget {
       Future<void>.delayed(AppMotion.slow, onClose);
     }
 
-    final selecting =
-        ref.watch(drawerSelectionProvider.select((s) => s != null)) && ref.watch(drawerScopeProvider)?.readOnly != true;
+    final agentMode = ref.watch(activeAgentBackendProvider) != null;
+    final selecting = agentMode
+        ? ref.watch(agentDrawerSelectionProvider.select((s) => s != null))
+        : ref.watch(drawerSelectionProvider.select((s) => s != null)) &&
+              ref.watch(drawerScopeProvider)?.readOnly != true;
     // The drawer stays mounted with the shell: it keeps the unread record
     // following what the person opens and leaves.
     ref.listen(drawerSeenProvider, (_, _) {});
@@ -147,7 +152,9 @@ class SessionsDrawer extends ConsumerWidget {
     // Hidden (closed by a tap, a swipe or back): multi-select ends with it.
     if (selecting && !TickerMode.valuesOf(context).enabled) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) ref.read(drawerSelectionProvider.notifier).end();
+        if (!context.mounted) return;
+        ref.read(drawerSelectionProvider.notifier).end();
+        ref.read(agentDrawerSelectionProvider.notifier).end();
       });
     }
     final quick = AppMotion.of(context, AppMotion.quick);
@@ -164,7 +171,9 @@ class SessionsDrawer extends ConsumerWidget {
       AnimatedSwitcher(
         duration: quick,
         child: selecting
-            ? DrawerSelectionHeader(key: const ValueKey('selecting'), now: now)
+            ? (agentMode
+                  ? const AgentDrawerSelectionHeader(key: ValueKey('agent-selecting'))
+                  : DrawerSelectionHeader(key: const ValueKey('selecting'), now: now))
             : Padding(
                 key: const ValueKey('brand'),
                 // The lockup lines up with the rows' text (20); the
@@ -288,31 +297,35 @@ class SessionsDrawer extends ConsumerWidget {
                     child: AnimatedSwitcher(
                       duration: quick,
                       child: selecting
-                          ? SelectionActionBar(
-                              key: const ValueKey('selecting'),
-                              onMove: () {
-                                if (ref.read(drawerScopeProvider)?.readOnly == false) {
-                                  moveToFolderFlow(
-                                    context,
-                                    ref,
-                                    ref.read(drawerSelectionProvider)?.toList() ?? const [],
-                                  );
-                                }
-                              },
-                              onPin: () {
-                                if (ref.read(drawerScopeProvider)?.readOnly == false) pinSelectionFlow(context, ref);
-                              },
-                              onArchive: () {
-                                if (ref.read(drawerScopeProvider)?.readOnly == false) {
-                                  archiveSelectionFlow(context, ref);
-                                }
-                              },
-                              onDelete: () {
-                                if (ref.read(drawerScopeProvider)?.readOnly == false) {
-                                  unawaited(deleteSelectionFlow(context, ref));
-                                }
-                              },
-                            )
+                          ? (agentMode
+                                ? const AgentSelectionActionBar(key: ValueKey('agent-selecting'))
+                                : SelectionActionBar(
+                                    key: const ValueKey('selecting'),
+                                    onMove: () {
+                                      if (ref.read(drawerScopeProvider)?.readOnly == false) {
+                                        moveToFolderFlow(
+                                          context,
+                                          ref,
+                                          ref.read(drawerSelectionProvider)?.toList() ?? const [],
+                                        );
+                                      }
+                                    },
+                                    onPin: () {
+                                      if (ref.read(drawerScopeProvider)?.readOnly == false) {
+                                        pinSelectionFlow(context, ref);
+                                      }
+                                    },
+                                    onArchive: () {
+                                      if (ref.read(drawerScopeProvider)?.readOnly == false) {
+                                        archiveSelectionFlow(context, ref);
+                                      }
+                                    },
+                                    onDelete: () {
+                                      if (ref.read(drawerScopeProvider)?.readOnly == false) {
+                                        unawaited(deleteSelectionFlow(context, ref));
+                                      }
+                                    },
+                                  ))
                           : const SizedBox.shrink(),
                     ),
                   ),
@@ -446,7 +459,12 @@ class _ViewOptionsKey extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(activeAgentBackendProvider) != null) return const SizedBox.shrink();
+    if (ref.watch(activeAgentBackendProvider) != null) {
+      return Padding(
+        padding: besideSearch ? const EdgeInsets.only(left: 6) : const EdgeInsets.only(right: 10),
+        child: DrawerViewButton(onTap: () => unawaited(openAgentDrawerViewOptions(context, ref, onClose: onClose))),
+      );
+    }
     final scope = ref.watch(drawerScopeProvider);
     final filtered = ref.watch(drawerFilterProvider) != DrawerFilter.all;
     ref.watch(sessionsProvider);

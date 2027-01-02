@@ -412,7 +412,15 @@ class AgentHostSettings {
 
 /// A saved session of one backend (the resume list).
 class AgentSessionSummary {
-  const AgentSessionSummary({required this.id, required this.title, required this.cwd, this.updatedAt, this.model});
+  const AgentSessionSummary({
+    required this.id,
+    required this.title,
+    required this.cwd,
+    this.createdAt,
+    this.updatedAt,
+    this.model,
+    this.archived = false,
+  });
 
   factory AgentSessionSummary.fromJson(Object? json) {
     final map = asMapOrEmpty(json);
@@ -420,16 +428,20 @@ class AgentSessionSummary {
       id: asString(map['id']) ?? '',
       title: asString(map['title']) ?? '',
       cwd: asString(map['cwd']) ?? '',
+      createdAt: _positiveEpochMs(map['createdAt']),
       updatedAt: _positiveEpochMs(map['updatedAt']),
       model: asString(map['model']),
+      archived: map['archived'] == true,
     );
   }
 
   final String id;
   final String title;
   final String cwd;
+  final DateTime? createdAt;
   final DateTime? updatedAt;
   final String? model;
+  final bool archived;
 }
 
 /// A selectable option (a model, a mode, an effort level).
@@ -1666,7 +1678,12 @@ extension AgentBackendsApi on DshClient {
     }
   }
 
-  Future<List<AgentSessionSummary>> agentBackendSessions(String backend, {String? cwd, String lang = 'zh'}) async {
+  Future<List<AgentSessionSummary>> agentBackendSessions(
+    String backend, {
+    String? cwd,
+    String lang = 'zh',
+    bool archived = false,
+  }) async {
     if (carrier is! DshHttpCarrier) {
       final result = asMapOrEmpty(
         await _agentRemoteCall(this, {
@@ -1674,6 +1691,7 @@ extension AgentBackendsApi on DshClient {
           'backend': backend,
           'cwd': ?cwd,
           'lang': lang,
+          if (archived) 'archived': true,
         }, const Duration(seconds: 45)),
       );
       return asListOrEmpty(result['sessions']).map(AgentSessionSummary.fromJson).toList(growable: false);
@@ -1681,7 +1699,7 @@ extension AgentBackendsApi on DshClient {
     const path = '$agentBackendsPath/sessions';
     final response = await (await _agentConnection()).get(
       path,
-      query: {'backend': backend, 'cwd': ?cwd, 'lang': lang},
+      query: {'backend': backend, 'cwd': ?cwd, 'lang': lang, if (archived) 'archived': '1'},
       timeout: const Duration(seconds: 45),
     );
     return asListOrEmpty(

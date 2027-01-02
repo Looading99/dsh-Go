@@ -2408,6 +2408,20 @@ class L10nZh extends L10n {
   String get agentControlLimitsLoading => '正在获取用量限制…';
 
   @override
+  String get agentArchivedEmpty => '没有已归档对话';
+
+  @override
+  String get agentArchivedReadOnlyHint => '点开可查看或续聊；归档状态请在主机端管理。';
+
+  @override
+  String get agentHiddenSection => '已隐藏';
+
+  @override
+  String agentChatsHidden(int count) {
+    return '已隐藏 $count 个对话';
+  }
+
+  @override
   String agentControlLimitUsed(String window, String percent) {
     return '$window额度已用 $percent';
   }

@@ -1368,11 +1368,11 @@ export class AgentHub {
   }
 
   /** The backend's own session catalog (resume picker), when it has one. */
-  async sessions(backendId, { cwd, locale, cached = false, onRefresh, signal } = {}) {
+  async sessions(backendId, { cwd, locale, cached = false, archived = false, onRefresh, signal } = {}) {
     const backend = (await this.#backends()).backends.get(backendId);
     if (this.#disposed) throw new AgentError('disposed', 'agent hub is closed');
     if (backend === undefined) throw new AgentError('unknown-backend', `unknown backend ${backendId}`);
-    const scope = cwd || null;
+    const scope = archived ? `${cwd || ''}\0archived` : (cwd || null);
     let scopes = this.#catalogs.get(backendId);
     // ACP clears the catalog while detecting. Keep cache hits immediate and
     // let their shared refresh (or a cold read) await the existing probe.
@@ -1397,7 +1397,8 @@ export class AgentHub {
       // environment refreshes before session/list returns.
       const dshHome = backendId === 'acp:dsh' ? dshStoreHome(this.#cliEnvDelta().DSH_HOME) : undefined;
       const query = backend.catalog.list(cwd ? { cwd } : { allProjects: true })
-        .then(raw => normalizeCatalogRows(raw, { backendId, cwd, dshCache: this.#dshCache, dshHome }));
+        .then(raw => normalizeCatalogRows(raw, { backendId, cwd, dshCache: this.#dshCache, dshHome, includeArchived: archived }))
+        .then(list => (archived ? list.filter(row => row.archived === true) : list));
       const querying = query.catch(() => {}).finally(() => this.#querying.delete(querying));
       this.#querying.add(querying);
       const rows = await query;

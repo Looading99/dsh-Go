@@ -406,44 +406,46 @@ Future<FolderPick?> showMoveToFolderSheet(
 
 enum FolderAction { newChat, edit, delete }
 
-Future<FolderAction?> showFolderActionSheet(BuildContext context, DrawerFolder folder) => showAppSheet<FolderAction>(
-  context,
-  builder: (sheet) => SafeArea(
-    top: false,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SheetTitleBar(folder.name),
-        SheetGroup(
-          margin: _groupMargin,
+Future<FolderAction?> showFolderActionSheet(BuildContext context, DrawerFolder folder, {bool allowNewChat = true}) =>
+    showAppSheet<FolderAction>(
+      context,
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListPageRow(
-              icon: AppIcons.newChat,
-              title: context.l10n.commonNewChat,
-              chevron: false,
-              onTap: () => Navigator.of(sheet).pop(FolderAction.newChat),
+            SheetTitleBar(folder.name),
+            SheetGroup(
+              margin: _groupMargin,
+              children: [
+                if (allowNewChat)
+                  ListPageRow(
+                    icon: AppIcons.newChat,
+                    title: context.l10n.commonNewChat,
+                    chevron: false,
+                    onTap: () => Navigator.of(sheet).pop(FolderAction.newChat),
+                  ),
+                ListPageRow(
+                  icon: AppIcons.edit,
+                  title: context.l10n.commonEdit,
+                  chevron: false,
+                  onTap: () => Navigator.of(sheet).pop(FolderAction.edit),
+                ),
+                ListPageRow(
+                  icon: AppIcons.delete,
+                  title: context.l10n.shellDeleteFolder,
+                  danger: true,
+                  chevron: false,
+                  onTap: () => Navigator.of(sheet).pop(FolderAction.delete),
+                ),
+              ],
             ),
-            ListPageRow(
-              icon: AppIcons.edit,
-              title: context.l10n.commonEdit,
-              chevron: false,
-              onTap: () => Navigator.of(sheet).pop(FolderAction.edit),
-            ),
-            ListPageRow(
-              icon: AppIcons.delete,
-              title: context.l10n.shellDeleteFolder,
-              danger: true,
-              chevron: false,
-              onTap: () => Navigator.of(sheet).pop(FolderAction.delete),
-            ),
+            const SizedBox(height: 4),
           ],
         ),
-        const SizedBox(height: 4),
-      ],
-    ),
-  ),
-);
+      ),
+    );
 
 // ── 管理文件夹 ───────────────────────────────────────────────────────────────
 

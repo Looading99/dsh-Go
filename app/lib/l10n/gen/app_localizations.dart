@@ -4496,6 +4496,30 @@ abstract class L10n {
   /// **'正在获取用量限制…'**
   String get agentControlLimitsLoading;
 
+  /// No description provided for @agentArchivedEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有已归档对话'**
+  String get agentArchivedEmpty;
+
+  /// No description provided for @agentArchivedReadOnlyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点开可查看或续聊；归档状态请在主机端管理。'**
+  String get agentArchivedReadOnlyHint;
+
+  /// No description provided for @agentHiddenSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隐藏'**
+  String get agentHiddenSection;
+
+  /// No description provided for @agentChatsHidden.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隐藏 {count} 个对话'**
+  String agentChatsHidden(int count);
+
   /// No description provided for @agentControlLimitUsed.
   ///
   /// In zh, this message translates to:
