@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:re_highlight/languages/bash.dart';
@@ -73,6 +74,7 @@ import '../../common/overscroll_forwarder.dart';
 import '../../common/smooth_size.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
+import '../preview/line_target.dart';
 import 'diff_view.dart' show DiffLineKind, parseUnifiedDiff;
 import 'markdown_blocks.dart' show MarkdownReplyScope;
 import 'mermaid_preview.dart';
@@ -371,6 +373,9 @@ class CodeBlock extends StatefulWidget {
     this.language,
     this.showLineNumbers = false,
     this.firstLineNumber = 1,
+    this.highlightLines,
+    this.highlightKey,
+    this.highlightPulse,
     this.maxHeight,
     this.embedded = false,
     this.replyActions = false,
@@ -382,6 +387,16 @@ class CodeBlock extends StatefulWidget {
   final String? language;
   final bool showLineNumbers;
   final int firstLineNumber;
+
+  /// Optional 1-based inclusive line range to highlight softly inside the code well.
+  final ({int start, int end})? highlightLines;
+
+  /// Optional key attached to the highlighted band so callers can scroll it into view.
+  final Key? highlightKey;
+
+  /// Incremented by the host once scrolling and route transition finish to pulse the highlight.
+  final ValueListenable<int>? highlightPulse;
+
   final double? maxHeight;
 
   /// 嵌在工具行详情里:不画外框与标题条,只出代码(外层已有井底)。
@@ -548,9 +563,45 @@ class _CodeBlockState extends State<CodeBlock> {
       _shown = _span;
     }
 
+    // Lock line box height across ASCII line numbers and CJK/mixed-script code
+    // so gutter numbers stay pixel-aligned even over thousands of Chinese lines.
+    final lineStrut = StrutStyle(
+      fontFamily: style.fontFamily,
+      fontFamilyFallback: style.fontFamilyFallback,
+      fontSize: style.fontSize,
+      height: style.height ?? 1.55,
+      leading: 0,
+      leadingDistribution: style.leadingDistribution,
+      forceStrutHeight: true,
+    );
+
     Widget body;
+    final lineCount = '\n'.allMatches(code).length + 1;
+    final hl = widget.highlightLines;
+    final slices = !diff && hl != null
+        ? sliceHighlightedLines(
+            _shown!,
+            firstLine: widget.firstLineNumber,
+            totalLines: lineCount,
+            startLine: hl.start,
+            endLine: hl.end,
+          )
+        : null;
     if (diff) {
       body = _DiffLines(code: code, style: style, wrap: _wrap);
+      if (SelectionContainer.maybeOf(context) == null) {
+        body = SelectionArea(selectionControls: glassSelectionControls, child: body);
+      }
+    } else if (slices != null) {
+      body = _buildHighlightedBody(
+        context,
+        slices: slices,
+        lineCount: lineCount,
+        style: style,
+        strut: lineStrut,
+        dsh: dsh,
+        colors: colors,
+      );
     } else {
       body = Padding(
         padding: EdgeInsets.fromLTRB(
@@ -559,39 +610,39 @@ class _CodeBlockState extends State<CodeBlock> {
           widget.dense ? 12 : 16,
           12,
         ),
-        child: Text.rich(_shown!),
+        child: Text.rich(_shown!, strutStyle: widget.showLineNumbers ? lineStrut : null),
       );
       if (!_wrap) {
         body = HorizontalEdgeFade(
           child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: body),
         );
       }
-    }
-    // 长按选字,选区包在横滑外面:手势场里横滑先到,拖动归滚动(放在里面的
-    // SelectableText 会吃掉 Android 上的横向拖动)。外面已有选区(选择文字
-    // 页)时并进那一个。
-    if (SelectionContainer.maybeOf(context) == null) {
-      body = SelectionArea(selectionControls: glassSelectionControls, child: body);
-    }
-    if (widget.showLineNumbers) {
-      final lineCount = '\n'.allMatches(code).length + 1;
-      final gutter = List.generate(lineCount, (i) => '${widget.firstLineNumber + i}').join('\n');
-      body = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: widget.dense ? const EdgeInsets.fromLTRB(12, 4, 0, 12) : const EdgeInsets.fromLTRB(16, 12, 0, 12),
-            child: SelectionContainer.disabled(
-              child: Text(
-                gutter,
-                textAlign: TextAlign.right,
-                style: AppType.tabular(style.copyWith(color: dsh.lineNumberFg)),
+      // 长按选字,选区包在横滑外面:手势场里横滑先到,拖动归滚动(放在里面的
+      // SelectableText 会吃掉 Android 上的横向拖动)。外面已有选区(选择文字
+      // 页)时并进那一个。
+      if (SelectionContainer.maybeOf(context) == null) {
+        body = SelectionArea(selectionControls: glassSelectionControls, child: body);
+      }
+      if (widget.showLineNumbers) {
+        final gutter = List.generate(lineCount, (i) => '${widget.firstLineNumber + i}').join('\n');
+        body = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: widget.dense ? const EdgeInsets.fromLTRB(12, 4, 0, 12) : const EdgeInsets.fromLTRB(16, 12, 0, 12),
+              child: SelectionContainer.disabled(
+                child: Text(
+                  gutter,
+                  textAlign: TextAlign.right,
+                  style: AppType.tabular(style.copyWith(color: dsh.lineNumberFg)),
+                  strutStyle: lineStrut,
+                ),
               ),
             ),
-          ),
-          Expanded(child: body),
-        ],
-      );
+            Expanded(child: body),
+          ],
+        );
+      }
     }
     if (widget.maxHeight != null) {
       body = ConstrainedBox(
@@ -701,6 +752,172 @@ class _CodeBlockState extends State<CodeBlock> {
           ),
         ),
       ),
+    );
+  }
+  Widget _buildHighlightedBody(
+    BuildContext context, {
+    required HighlightedCodeSlices slices,
+    required int lineCount,
+    required TextStyle style,
+    required StrutStyle strut,
+    required DshColors dsh,
+    required ColorScheme colors,
+  }) {
+    final topPad = widget.dense ? 4.0 : 12.0;
+    final hLeft = widget.dense || widget.showLineNumbers ? 12.0 : 16.0;
+    final hRight = widget.dense ? 12.0 : 16.0;
+    final gutterLeft = widget.dense ? 12.0 : 16.0;
+    final gutterStyle = AppType.tabular(style.copyWith(color: dsh.lineNumberFg));
+    final activeGutterStyle = AppType.tabular(
+      style.copyWith(color: colors.primary, fontWeight: FontWeight.w600),
+    );
+    final first = widget.firstLineNumber;
+    final last = first + lineCount - 1;
+
+    String linesText(int from, int to) => [for (var n = from; n <= to; n++) '$n'].join('\n');
+
+    final beforeGutter = slices.before == null ? null : linesText(first, slices.startLine - 1);
+    final targetGutter = linesText(slices.startLine, slices.endLine);
+    final afterGutter = slices.after == null ? null : linesText(slices.endLine + 1, last);
+
+    if (_wrap) {
+      final maxDigits = '$last'.length;
+      final minGutterWidth = (style.fontSize ?? 13.0) * 0.65 * maxDigits;
+      Widget band({
+        required String? gutterText,
+        required TextSpan span,
+        required bool active,
+      }) {
+        final codeText = Padding(
+          padding: EdgeInsets.only(left: hLeft, right: hRight),
+          child: Text.rich(span, strutStyle: strut),
+        );
+        final row = widget.showLineNumbers
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(left: active ? gutterLeft - 3 : gutterLeft),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: minGutterWidth),
+                      child: SelectionContainer.disabled(
+                        child: Text(
+                          gutterText!,
+                          textAlign: TextAlign.right,
+                          style: active ? activeGutterStyle : gutterStyle,
+                          strutStyle: strut,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: codeText),
+                ],
+              )
+            : codeText;
+        if (!active) return row;
+        return LineHighlightBox(
+          key: widget.highlightKey,
+          pulseSignal: widget.highlightPulse,
+          showBar: true,
+          child: row,
+        );
+      }
+
+      Widget column = Padding(
+        padding: EdgeInsets.only(top: topPad, bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (slices.before != null) band(gutterText: beforeGutter, span: slices.before!, active: false),
+            band(gutterText: targetGutter, span: slices.target, active: true),
+            if (slices.after != null) band(gutterText: afterGutter, span: slices.after!, active: false),
+          ],
+        ),
+      );
+      if (SelectionContainer.maybeOf(context) == null) {
+        column = SelectionArea(selectionControls: glassSelectionControls, child: column);
+      }
+      return column;
+    }
+
+    Widget codeScroller = LayoutBuilder(
+      builder: (context, constraints) => HorizontalEdgeFade(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: IntrinsicWidth(
+              child: Padding(
+                padding: EdgeInsets.only(top: topPad, bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (slices.before != null)
+                      Padding(
+                        padding: EdgeInsets.only(left: hLeft, right: hRight),
+                        child: Text.rich(slices.before!, strutStyle: strut),
+                      ),
+                    LineHighlightBox(
+                      key: widget.showLineNumbers ? null : widget.highlightKey,
+                      pulseSignal: widget.highlightPulse,
+                      showBar: !widget.showLineNumbers,
+                      padding: EdgeInsets.only(left: hLeft, right: hRight),
+                      child: Text.rich(slices.target, strutStyle: strut),
+                    ),
+                    if (slices.after != null)
+                      Padding(
+                        padding: EdgeInsets.only(left: hLeft, right: hRight),
+                        child: Text.rich(slices.after!, strutStyle: strut),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (SelectionContainer.maybeOf(context) == null) {
+      codeScroller = SelectionArea(selectionControls: glassSelectionControls, child: codeScroller);
+    }
+    if (!widget.showLineNumbers) return codeScroller;
+
+    final gutterColumn = SelectionContainer.disabled(
+      child: IntrinsicWidth(
+        child: Padding(
+          padding: EdgeInsets.only(top: topPad, bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (beforeGutter != null)
+                Padding(
+                  padding: EdgeInsets.only(left: gutterLeft),
+                  child: Text(beforeGutter, textAlign: TextAlign.right, style: gutterStyle, strutStyle: strut),
+                ),
+              LineHighlightBox(
+                key: widget.highlightKey,
+                pulseSignal: widget.highlightPulse,
+                showBar: true,
+                padding: EdgeInsets.only(left: gutterLeft - 3),
+                child: Text(targetGutter, textAlign: TextAlign.right, style: activeGutterStyle, strutStyle: strut),
+              ),
+              if (afterGutter != null)
+                Padding(
+                  padding: EdgeInsets.only(left: gutterLeft),
+                  child: Text(afterGutter, textAlign: TextAlign.right, style: gutterStyle, strutStyle: strut),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        gutterColumn,
+        Expanded(child: codeScroller),
+      ],
     );
   }
 }

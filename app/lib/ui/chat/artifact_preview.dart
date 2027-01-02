@@ -9,6 +9,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/foundation.dart';
@@ -52,6 +53,7 @@ import '../web/web_view_background.dart';
 import '../web/web_view_guard.dart';
 import '../web/web_view_page.dart' show RendererGone;
 import 'media/media_video_viewer.dart' show MediaVideoViewerPage;
+import 'preview/line_target.dart';
 import 'preview/page_server.dart';
 import 'preview/zip_listing.dart';
 
@@ -293,6 +295,7 @@ class ArtifactPreviewPage extends ConsumerStatefulWidget {
     super.key,
     required this.sessionId,
     required this.artifact,
+    this.initialLocation,
     this.gallery,
     this.initial = 0,
   }) : assert(gallery == null || gallery.length > 0),
@@ -302,6 +305,9 @@ class ArtifactPreviewPage extends ConsumerStatefulWidget {
   final String sessionId;
   final Artifact artifact;
 
+  /// Optional 1-based line/column coordinate from a Markdown file link (`:42`, `#L42-L50`).
+  final WorkspaceLinkLocation? initialLocation;
+
   /// Bitmap workspace files only. File actions and the watch follow the current page.
   final List<Artifact>? gallery;
   final int initial;
@@ -309,10 +315,17 @@ class ArtifactPreviewPage extends ConsumerStatefulWidget {
   static Route<void> route({
     required String sessionId,
     required Artifact artifact,
+    WorkspaceLinkLocation? initialLocation,
     List<Artifact>? gallery,
     int initial = 0,
   }) => MaterialPageRoute<void>(
-    builder: (_) => ArtifactPreviewPage(sessionId: sessionId, artifact: artifact, gallery: gallery, initial: initial),
+    builder: (_) => ArtifactPreviewPage(
+      sessionId: sessionId,
+      artifact: artifact,
+      initialLocation: initialLocation,
+      gallery: gallery,
+      initial: initial,
+    ),
   );
 
   @override
@@ -547,7 +560,7 @@ class _ArtifactPreviewPageState extends ConsumerState<ArtifactPreviewPage> {
               ),
       );
     }
-    final rendered = mode == PreviewMode.web || mode == PreviewMode.svg;
+    final rendered = mode == PreviewMode.web || mode == PreviewMode.svg || mode == PreviewMode.markdown;
     // Rendered or as source: one button flips between them.
     final actions = [
       if (rendered)
@@ -563,7 +576,8 @@ class _ArtifactPreviewPageState extends ConsumerState<ArtifactPreviewPage> {
       return _TextPreview(
         sessionId: widget.sessionId,
         artifact: _artifact,
-        markdown: mode == PreviewMode.markdown,
+        markdown: mode == PreviewMode.markdown && !_source,
+        initialLocation: widget.initialLocation,
         revision: _revision,
         gone: _gone,
         where: _where(),
@@ -872,6 +886,7 @@ class _TextPreview extends ConsumerStatefulWidget {
     required this.sessionId,
     required this.artifact,
     required this.markdown,
+    this.initialLocation,
     required this.revision,
     required this.gone,
     required this.where,
@@ -882,6 +897,7 @@ class _TextPreview extends ConsumerStatefulWidget {
   final String sessionId;
   final Artifact artifact;
   final bool markdown;
+  final WorkspaceLinkLocation? initialLocation;
   final int revision;
   final bool gone;
   final String where;
@@ -893,17 +909,46 @@ class _TextPreview extends ConsumerStatefulWidget {
 }
 
 class _TextPreviewState extends ConsumerState<_TextPreview> {
+  static const _windowThreshold = 350;
+  static const _contextBefore = 80;
+  static const _contextAfter = 160;
+
   String _text = '';
+  int _startLine = 1;
   int _lines = 0;
   bool _eof = false;
   String _version = '';
   int? _bytes;
   bool _loaded = false;
   bool _more = false;
+  bool _loadingEarlier = false;
   Object? _error;
   int _token = 0;
+  final _highlightKey = GlobalKey();
+  final _pulseSignal = ValueNotifier<int>(0);
+  bool _scrolled = false;
+
+  @override
+  void dispose() {
+    _pulseSignal.dispose();
+    super.dispose();
+  }
 
   WorkspaceSource? get _source => ref.read(workspaceSourceProvider(widget.sessionId));
+
+  int _desiredStartLine() {
+    final loc = widget.initialLocation;
+    if (loc == null || widget.markdown) return 1;
+    return loc.startLine > _windowThreshold ? math.max(1, loc.startLine - _contextBefore) : 1;
+  }
+
+  int _desiredLimit(int startLine) {
+    final loc = widget.initialLocation;
+    if (loc == null) return previewPageLines;
+    final endLine = math.max(loc.startLine, loc.endLine ?? loc.startLine);
+    final needed = (endLine - startLine + 1) + _contextAfter;
+    return math.max(previewPageLines, needed).clamp(previewPageLines, previewMaxLines);
+  }
 
   @override
   void initState() {
@@ -914,10 +959,61 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
   @override
   void didUpdateWidget(_TextPreview old) {
     super.didUpdateWidget(old);
-    if (old.revision != widget.revision) unawaited(_load(again: true));
+    if (old.revision != widget.revision) {
+      unawaited(_load(again: true));
+      return;
+    }
+    if (old.markdown != widget.markdown) {
+      _scrolled = false;
+      final loc = widget.initialLocation;
+      if (loc != null && _loaded) {
+        final inWindow = loc.startLine >= _startLine && loc.startLine <= _startLine + _lines - 1;
+        if (!inWindow) {
+          unawaited(_load());
+        } else {
+          _scheduleScrollToHighlight();
+        }
+      }
+    }
   }
 
-  /// From the top; [again] keeps as many lines as were shown.
+  void _scheduleScrollToHighlight() {
+    if (_scrolled || widget.initialLocation == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _scrolled) return;
+      final target = _highlightKey.currentContext;
+      if (target == null) return;
+      _scrolled = true;
+      unawaited(_revealAndPulse(target));
+    });
+  }
+
+  Future<void> _revealAndPulse(BuildContext target) async {
+    final routeAnim = ModalRoute.of(context)?.animation;
+    if (routeAnim != null && routeAnim.status == AnimationStatus.forward) {
+      final settled = Completer<void>();
+      void onStatus(AnimationStatus status) {
+        if (status != AnimationStatus.forward && !settled.isCompleted) {
+          routeAnim.removeStatusListener(onStatus);
+          settled.complete();
+        }
+      }
+
+      routeAnim.addStatusListener(onStatus);
+      await settled.future;
+      if (!mounted || !target.mounted) return;
+    }
+    await Scrollable.ensureVisible(
+      target,
+      alignment: 1 / 3,
+      duration: AppMotion.of(context, AppMotion.standard),
+      curve: AppMotion.std,
+    );
+    if (mounted) _pulseSignal.value++;
+  }
+
+  /// Loads the initial (or refreshed) line window; falls back to line 1 when a
+  /// deep link points past the end of the file.
   Future<void> _load({bool again = false}) async {
     final source = _source;
     if (source == null) {
@@ -927,13 +1023,20 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
     // A page started during this read must keep its own busy state.
     final wasPaging = _more;
     final token = ++_token;
+    var startLine = again ? _startLine : _desiredStartLine();
     final limit = again && _lines > previewPageLines
         ? _lines.clamp(previewPageLines, previewMaxLines)
-        : previewPageLines;
+        : _desiredLimit(startLine);
     try {
-      final page = await source.read(widget.artifact.path, offset: 1, limit: limit);
+      var page = await source.read(widget.artifact.path, offset: startLine, limit: limit);
       if (!mounted || token != _token) return;
+      if (page.lines == 0 && startLine > 1) {
+        startLine = 1;
+        page = await source.read(widget.artifact.path, offset: 1, limit: previewPageLines);
+        if (!mounted || token != _token) return;
+      }
       setState(() {
+        _startLine = startLine;
         _text = page.text;
         _lines = page.lines;
         _eof = page.eof;
@@ -941,13 +1044,18 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
         _bytes = page.bytes ?? _bytes;
         _loaded = true;
         if (wasPaging) _more = false;
+        _loadingEarlier = false;
         _error = null;
       });
+      if (!again && !_scrolled && widget.initialLocation != null) {
+        _scheduleScrollToHighlight();
+      }
     } catch (error) {
       if (!mounted || token != _token) return;
       // A reload that fails keeps what is on screen.
       setState(() {
         if (wasPaging) _more = false;
+        _loadingEarlier = false;
         if (!_loaded) _error = error;
       });
       // 文件较大 says how large.
@@ -960,6 +1068,34 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
     }
   }
 
+  Future<void> _loadEarlier() async {
+    final source = _source;
+    if (source == null || _startLine <= 1 || _loadingEarlier || !_loaded) return;
+    final token = _token;
+    final fetchCount = math.min(previewPageLines, _startLine - 1);
+    final newStart = _startLine - fetchCount;
+    setState(() => _loadingEarlier = true);
+    try {
+      final page = await source.read(widget.artifact.path, offset: newStart, limit: fetchCount);
+      if (!mounted || token != _token) return;
+      if (page.version.isNotEmpty && _version.isNotEmpty && page.version != _version) {
+        setState(() => _loadingEarlier = false);
+        await _load(again: true);
+        return;
+      }
+      setState(() {
+        if (page.lines > 0) {
+          _text = _lines == 0 ? page.text : '${page.text}\n$_text';
+          _startLine = newStart;
+          _lines += page.lines;
+        }
+        _loadingEarlier = false;
+      });
+    } catch (_) {
+      if (mounted && token == _token) setState(() => _loadingEarlier = false);
+    }
+  }
+
   Future<void> _loadMore() async {
     final source = _source;
     if (source == null || _eof || _more || !_loaded) return;
@@ -969,7 +1105,7 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
     try {
       final page = await source.read(
         widget.artifact.path,
-        offset: _lines + 1,
+        offset: _startLine + _lines,
         limit: (previewMaxLines - _lines).clamp(1, previewPageLines),
       );
       if (!mounted || token != _token) return;
@@ -1008,6 +1144,10 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
     final artifact = widget.artifact;
     final bytes = _bytes ?? artifact.bytes;
     final subtitle = artifact.description ?? widget.where;
+    final location = widget.initialLocation;
+    final highlightLines = location == null
+        ? null
+        : (start: location.startLine, end: math.max(location.startLine, location.endLine ?? location.startLine));
     final Widget content;
     if (widget.gone) {
       content = _InlineNotice(
@@ -1036,10 +1176,38 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!widget.markdown && _startLine > 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Center(
+                  child: _loadingEarlier
+                      ? const _Spinner(padding: EdgeInsets.all(8))
+                      : TextButton(
+                          key: const ValueKey('preview-load-earlier'),
+                          onPressed: _loadEarlier,
+                          child: Text(l10n.viewArtifactLoadEarlier),
+                        ),
+                ),
+              ),
             if (widget.markdown)
-              _MarkdownDocument(sessionId: widget.sessionId, path: artifact.path, text: _text)
+              _MarkdownDocument(
+                sessionId: widget.sessionId,
+                path: artifact.path,
+                text: _text,
+                location: location,
+                highlightKey: _highlightKey,
+                pulseSignal: _pulseSignal,
+              )
             else
-              CodeBlock(code: _text, language: languageForPath(artifact.path), showLineNumbers: true),
+              CodeBlock(
+                code: _text,
+                language: languageForPath(artifact.path),
+                showLineNumbers: true,
+                firstLineNumber: _startLine,
+                highlightLines: highlightLines,
+                highlightKey: _highlightKey,
+                highlightPulse: _pulseSignal,
+              ),
             if (_more)
               const _Spinner(padding: EdgeInsets.all(16))
             else if (!_eof && _lines >= previewMaxLines)
@@ -1053,7 +1221,11 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
       child: AppPage(
         title: artifact.name,
         subtitle: Text(
-          [subtitle, if (bytes != null) formatBytes(bytes)].join(' · '),
+          [
+            subtitle,
+            if (location != null) formatLineLocation(location),
+            if (bytes != null) formatBytes(bytes),
+          ].join(' · '),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: artifact.description == null
@@ -1112,18 +1284,20 @@ class _MoreElsewhere extends StatelessWidget {
 
 /// A leading YAML front matter block (`---` … `---`): its fields, then the
 /// rest. Fields are the block's top-level `key: value` lines; a block with
-/// anything else is kept as written.
-({List<(String, String)>? fields, String? raw, String body}) splitFrontMatter(String text) {
+/// anything else is kept as written. [bodyStartLine] is the 1-based line number
+/// where [body] begins in the original source.
+({List<(String, String)>? fields, String? raw, String body, int bodyStartLine}) splitFrontMatter(String text) {
   final lines = text.split('\n');
   if (lines.isEmpty || lines.first.trimRight() != '---') {
-    return (fields: null, raw: null, body: text);
+    return (fields: null, raw: null, body: text, bodyStartLine: 1);
   }
   final end = lines.indexWhere((l) => l.trimRight() == '---' || l.trimRight() == '...', 1);
-  if (end < 0) return (fields: null, raw: null, body: text);
+  if (end < 0) return (fields: null, raw: null, body: text, bodyStartLine: 1);
   final block = lines.sublist(1, end);
   final body = lines.sublist(end + 1).join('\n');
+  final bodyStartLine = end + 2;
   if (block.every((l) => l.trim().isEmpty)) {
-    return (fields: null, raw: null, body: body);
+    return (fields: null, raw: null, body: body, bodyStartLine: bodyStartLine);
   }
   final pair = RegExp(r'^([A-Za-z0-9_][\w .-]*?)\s*:\s*(.*)$');
   final fields = <(String, String)>[];
@@ -1131,7 +1305,7 @@ class _MoreElsewhere extends StatelessWidget {
     if (line.trim().isEmpty) continue;
     final m = pair.firstMatch(line);
     if (m == null || line.startsWith(' ') || line.startsWith('\t')) {
-      return (fields: null, raw: block.join('\n'), body: body);
+      return (fields: null, raw: block.join('\n'), body: body, bodyStartLine: bodyStartLine);
     }
     var value = m.group(2)!.trim();
     if (value.length >= 2 &&
@@ -1140,67 +1314,118 @@ class _MoreElsewhere extends StatelessWidget {
     }
     fields.add((m.group(1)!, value));
   }
-  return (fields: fields, raw: null, body: body);
+  return (fields: fields, raw: null, body: body, bodyStartLine: bodyStartLine);
 }
 
 class _MarkdownDocument extends StatelessWidget {
-  const _MarkdownDocument({required this.sessionId, required this.path, required this.text});
+  const _MarkdownDocument({
+    required this.sessionId,
+    required this.path,
+    required this.text,
+    this.location,
+    this.highlightKey,
+    this.pulseSignal,
+  });
 
   final String sessionId;
   final String path;
   final String text;
+  final WorkspaceLinkLocation? location;
+  final Key? highlightKey;
+  final ValueListenable<int>? pulseSignal;
 
   @override
   Widget build(BuildContext context) {
     final front = splitFrontMatter(text);
     final theme = Theme.of(context);
     final dsh = DshColors.of(context);
+    final loc = location;
+    final targetInFrontMatter = loc != null && front.bodyStartLine > 1 && loc.startLine < front.bodyStartLine;
+    final split = loc == null || targetInFrontMatter
+        ? null
+        : splitMarkdownForTarget(
+            front.body,
+            bodyStartLine: front.bodyStartLine,
+            location: loc,
+            html: MarkdownBody.markdownHtml,
+          );
+
+    Widget? frontWidget;
+    if (front.fields case final fields?) {
+      frontWidget = GlassSurface(
+        tier: GlassTier.card,
+        borderRadius: AppShape.radiusMd,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (key, value) in fields)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          key,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppType.monoLabel(color: dsh.textTertiary),
+                        ),
+                      ),
+                      Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    } else if (front.raw case final raw?) {
+      frontWidget = CodeBlock(code: raw, language: 'yaml');
+    }
+    if (frontWidget != null) {
+      frontWidget = Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: targetInFrontMatter
+            ? LineHighlightBox(key: highlightKey, pulseSignal: pulseSignal, rounded: true, child: frontWidget)
+            : frontWidget,
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (front.fields case final fields?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: GlassSurface(
-              tier: GlassTier.card,
-              borderRadius: AppShape.radiusMd,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (key, value) in fields)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            SizedBox(
-                              width: 96,
-                              child: Text(
-                                key,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppType.monoLabel(color: dsh.textTertiary),
-                              ),
-                            ),
-                            Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          )
-        else if (front.raw case final raw?)
-          CodeBlock(code: raw, language: 'yaml'),
+        ?frontWidget,
         // 文档里的相对图片路径从它自己的目录算起。
         MarkdownImageScope(
           sessionId: sessionId,
           baseDir: _folderOf(path),
-          child: MarkdownBody(text: front.body),
+          child: split == null
+              ? MarkdownBody(text: front.body)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (split.before.isNotEmpty) MarkdownBody(text: split.before),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: split.before.isEmpty ? 0 : 4,
+                        bottom: split.after.isEmpty ? 0 : 4,
+                      ),
+                      child: LineHighlightBox(
+                        key: highlightKey,
+                        pulseSignal: pulseSignal,
+                        rounded: true,
+                        padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+                        child: MarkdownBody(text: split.target),
+                      ),
+                    ),
+                    if (split.after.isNotEmpty) MarkdownBody(text: split.after),
+                  ],
+                ),
         ),
       ],
     );

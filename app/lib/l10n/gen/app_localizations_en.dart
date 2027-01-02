@@ -20022,6 +20022,9 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get viewArtifactLoadEarlier => 'Load earlier lines';
+
+  @override
   String viewArtifactRows(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count rows', one: '1 row');
     return 'Showing the first $_temp0';

@@ -11,6 +11,7 @@
   "viewWorkspace": "Workspace",
   "viewArtifactEmpty": "Empty file",
   "viewArtifactLines": "Large file. Showing the first {count, plural, =1{1 line} other{{count} lines}}",
+  "viewArtifactLoadEarlier": "Load earlier lines",
   "viewArtifactRows": "Showing the first {count, plural, =1{1 row} other{{count} rows}}",
   "viewArtifactColumns": "Showing the first 200 columns",
   "viewArtifactWorksheet": "Sheet {value}",

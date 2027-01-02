@@ -19033,6 +19033,9 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get viewArtifactLoadEarlier => '加载前面内容';
+
+  @override
   String viewArtifactRows(int count) {
     return '只显示前 $count 行';
   }

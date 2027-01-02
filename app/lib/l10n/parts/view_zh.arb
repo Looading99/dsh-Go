@@ -25,6 +25,7 @@
       }
     }
   },
+  "viewArtifactLoadEarlier": "加载前面内容",
   "viewArtifactRows": "只显示前 {count} 行",
   "@viewArtifactRows": {
     "placeholders": {

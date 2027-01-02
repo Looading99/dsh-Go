@@ -34898,6 +34898,12 @@ abstract class L10n {
   /// **'文件较大，只显示前 {count} 行'**
   String viewArtifactLines(int count);
 
+  /// No description provided for @viewArtifactLoadEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载前面内容'**
+  String get viewArtifactLoadEarlier;
+
   /// No description provided for @viewArtifactRows.
   ///
   /// In zh, this message translates to:

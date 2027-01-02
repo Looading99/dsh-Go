@@ -113,6 +113,9 @@ class MarkdownBody extends StatefulWidget {
   /// 表格单列最宽多少;更长的单元格在列内换行,而不是把整表拉得很长。
   static const _maxColumnWidth = 260.0;
 
+  /// The HTML block table shared with Markdown preview line mapping.
+  static final MarkdownHtml markdownHtml = _markdownHtml;
+
   /// A reply this long, or one that streams, is drawn in blocks of about this
   /// many characters, one GptMarkdown each behind its own repaint boundary
   /// ([MarkdownBlockSplit]): new text re-renders and repaints only the last
@@ -318,21 +321,26 @@ class MarkdownBody extends StatefulWidget {
       if (site != null) unawaited(_openLink(context, site, confirm: true));
       return;
     }
-    final path = workspaceLinkPath(url, baseDir: scope?.baseDir);
-    if (path == null) {
+    final target = resolveWorkspaceLinkTarget(url, baseDir: scope?.baseDir);
+    if (target == null) {
       if (url.trim().toLowerCase().startsWith('sandbox:')) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(appL10n.stateLinkOpenFailed)));
       }
       return;
     }
     if (site != null) {
-      unawaited(_openFileOrSite(context, sessionId, path, site));
+      unawaited(_openFileOrSite(context, sessionId, target.path, site, location: target.location));
       return;
     }
-    _preview(context, sessionId, path);
+    _preview(context, sessionId, target.path, location: target.location);
   }
 
-  static void _preview(BuildContext context, String sessionId, String path) {
+  static void _preview(
+    BuildContext context,
+    String sessionId,
+    String path, {
+    WorkspaceLinkLocation? location,
+  }) {
     unawaited(
       openPreview(
         context,
@@ -345,6 +353,7 @@ class MarkdownBody extends StatefulWidget {
             snapshotImage:
                 MarkdownImageScope.maybeOf(context)?.turn != null && artifactKindOf(path) == ArtifactKind.image,
           ),
+          initialLocation: location,
         ),
       ),
     );
@@ -352,7 +361,13 @@ class MarkdownBody extends StatefulWidget {
 
   /// The workspace file at [path] when there is one (a folder by that name
   /// too: its preview says so); otherwise [site], after the browser prompt.
-  static Future<void> _openFileOrSite(BuildContext context, String sessionId, String path, Uri site) async {
+  static Future<void> _openFileOrSite(
+    BuildContext context,
+    String sessionId,
+    String path,
+    Uri site, {
+    WorkspaceLinkLocation? location,
+  }) async {
     WorkspaceSource? source;
     try {
       source = ProviderScope.containerOf(context, listen: false).read(workspaceSourceProvider(sessionId));
@@ -372,7 +387,7 @@ class MarkdownBody extends StatefulWidget {
     }
     if (!context.mounted) return;
     if (file) {
-      _preview(context, sessionId, path);
+      _preview(context, sessionId, path, location: location);
     } else {
       await _openLink(context, site, confirm: true);
     }
