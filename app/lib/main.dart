@@ -12,6 +12,7 @@ import 'feel/feel.dart';
 import 'launch/launch_state.dart';
 import 'launch/startup_trace.dart';
 import 'state/locale_state.dart';
+import 'ui/common/friendly_error_widget.dart';
 import 'ui/common/third_party_licenses.dart';
 import 'ui/fx/metal/metal_shader.dart';
 import 'ui/fx/waves/distortion_wave.dart';
@@ -24,6 +25,7 @@ Future<void> _startApp() async {
   if (!frameProbeEnabled) SteadyFrameBinding();
   WidgetsFlutterBinding.ensureInitialized();
   appErrorCapture.install();
+  installFriendlyErrorWidget();
   await preloadFirstFrame();
   // MIT / OFL notices must ship with the APK, not just the sources.
   // 声音与触感: the stored choices and the launch sound first; the remaining 16 WAVs

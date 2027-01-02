@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -423,9 +422,7 @@ class _Line extends StatelessWidget {
       duration: AppMotion.of(context, AppMotion.quick),
       switchInCurve: Curves.linear,
       switchOutCurve: Curves.linear,
-      transitionBuilder: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
-          ? _fade
-          : AnimatedSwitcher.defaultTransitionBuilder,
+      transitionBuilder: _fade,
       layoutBuilder: (current, previous) => Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
       child: Row(
         key: ValueKey('${a.title}\u0000$second'),

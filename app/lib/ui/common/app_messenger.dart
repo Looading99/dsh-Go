@@ -53,6 +53,10 @@ class _PoppingBar extends SnackBar {
   SnackBar withAnimation(Animation<double> newAnimation, {Key? fallbackKey}) => SnackBar(
     key: key ?? fallbackKey,
     content: LiquidPop(
+      // SnackBar derives its Hero tag from `widget.content.toString()`. Keeping a
+      // per-instance key avoids duplicate `<SnackBar Hero tag - LiquidPop>` tags
+      // when nested Scaffolds share a PageRoute during transitions.
+      key: fallbackKey ?? key ?? ObjectKey(this),
       animation: newAnimation,
       anchor: Alignment.bottomCenter,
       from: 0.8,
