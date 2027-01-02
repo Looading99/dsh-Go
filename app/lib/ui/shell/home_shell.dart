@@ -121,10 +121,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     MediaQuery.sizeOf(context).width - 56,
   );
 
-  /// [QuickPanel.width], plus what it covers on a phone on its side. An external
-  /// agent's chat always has a conversation for it to show.
+  /// [QuickPanel.width], plus what it covers on a phone on its side. External
+  /// agent mode keeps the left-swipe panel as narrow shortcuts, while the top
+  /// header pill opens full conversation details ([AgentDetailPage]).
   double _quickPanelWidth(BuildContext context) => math.min(
-    (ref.read(currentSessionProvider) == null && ref.read(activeAgentBackendProvider) == null
+    (ref.read(currentSessionProvider) == null || ref.read(activeAgentBackendProvider) != null
             ? QuickPanel.width
             : QuickPanel.conversationWidth) +
         MediaQuery.paddingOf(context).right,
@@ -324,10 +325,18 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     // No quick panel beside a sidebar (the swipes are off there), or once
     // it's turned off: one left open goes, at once, as the window changes.
     final sidebar = layout.left == LeftPane.sidebar;
-    // With a conversation open the panel has that to show, whatever shortcuts it lists.
+    // With a DSH conversation open the panel has that to show; in external
+    // agent mode (or on a new chat) left-swipe shows the filtered shortcuts.
+    final hasDsh = ref.watch(activeHostHasNativeDshProvider);
     final quickPanelOn =
         !sidebar &&
-        ref.watch(quickPanelProvider.select((p) => p.available || (p.swipe && (sessionId != null || external))));
+        ref.watch(
+          quickPanelProvider.select(
+            (p) =>
+                p.swipe &&
+                (visibleQuickPanelItems(p.items, hasDsh: hasDsh).isNotEmpty || (!external && sessionId != null)),
+          ),
+        );
     if (!quickPanelOn && _quickPanel.value > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _quickPanel.value = 0;
@@ -446,8 +455,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                                 motion: _quickPanel,
                                 onOpen: _openDestination,
                                 onClose: _closeQuickPanel,
-                                sessionId: sessionId,
-                                agent: open && external,
+                                sessionId: external ? null : sessionId,
                               ),
                             ),
                             onClose: _closeQuickPanel,

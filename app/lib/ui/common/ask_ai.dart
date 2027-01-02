@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../state/agent_backend_state.dart' show agentBackendsConnectionProvider;
 import '../../state/ask_ai.dart';
 import '../../state/compose_inbox.dart';
 import '../../state/connection_state.dart';
@@ -32,13 +33,21 @@ Future<void> askAiQuestion(BuildContext context, String question) async {
   if (!await DiscardGuard.confirmLeave(context) || !context.mounted) return;
   Feel.tick();
   final host = container.read(activeHostProvider);
-  final route = guideRouteFor(filesAllowed: canStageFiles(container.read(activeConnectionProvider).value, host));
+  final agentTarget = container.read(agentShareTargetProvider);
+  final filesAllowed = agentTarget != null
+      ? container.read(agentBackendsConnectionProvider) != null || host.kind != HostKind.relay
+      : canStageFiles(container.read(activeConnectionProvider).value, host);
+  final route = guideRouteFor(filesAllowed: filesAllowed);
   final request = await askAiQuestionRequest(question, route: route, read: container.read(guidePageReaderProvider));
   if (!context.mounted) return;
   // The chat first, then the fill: the composer takes focus on the route
   // that is on top by then.
   Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
-  container.read(composeInboxProvider.notifier).push(request);
+  if (agentTarget != null) {
+    container.read(agentShareInboxProvider(agentTarget).notifier).push(request);
+  } else {
+    container.read(composeInboxProvider.notifier).push(request);
+  }
 }
 
 /// ✦ in a page's top bar ([AppPage.actions]): the same 44 glass circle as

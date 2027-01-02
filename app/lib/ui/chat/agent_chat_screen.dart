@@ -247,8 +247,10 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
       }
       final view = ref.read(agentChatProvider);
       if (view.conversationKey != null || view.opening || view.loading) {
-        // newChat switches the draft synchronously, then detaches the old session.
         unawaited(_controller.newChat());
+        // Switch the draft slot now so a subsequent _onConversation callback
+        // sees the new-chat key already active and cannot clobber the fill.
+        _switchDraft(_keyOf(view.backendId, null));
       }
       final merged = mergeIntoDraft(text: _input.text, attachments: _drafts, request: request, filesAllowed: true);
       if (merged.text != _input.text) {
@@ -257,8 +259,14 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
           selection: TextSelection.collapsed(offset: merged.text.length),
         );
       }
-      // Use the same per-backend image handling as a paste or file picker.
-      _addDrafts(merged.attachments.skip(_drafts.length).toList(), problem: merged.problem);
+      final added = merged.attachments.skip(_drafts.length).toList();
+      final notice = merged.problem ?? request.note;
+      if (added.isNotEmpty) {
+        // Use the same per-backend image handling as a paste or file picker.
+        _addDrafts(added, problem: notice);
+      } else if (notice != null) {
+        _toast(notice);
+      }
       _focus.requestFocus();
     }
   }

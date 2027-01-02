@@ -10,15 +10,22 @@ import 'package:dsh_app/state/agent_backend_state.dart';
 import 'package:dsh_app/state/agent_known_state.dart';
 import 'package:dsh_app/state/agent_workspace.dart';
 import 'package:dsh_app/state/artifact_files.dart';
+import 'package:dsh_app/state/ask_ai.dart';
 import 'package:dsh_app/state/balance_state.dart';
 import 'package:dsh_app/state/bots_state.dart';
+import 'package:dsh_app/state/compose_inbox.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/engine_settings_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/state/quick_panel_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/workspace_state.dart';
+import 'package:dsh_app/ui/common/ask_ai.dart';
 import 'package:dsh_app/ui/features/feature_widgets.dart';
+import 'package:dsh_app/ui/plugins/installed_tab.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
+import 'package:dsh_app/ui/shell/drawer/drawer_destination.dart';
+import 'package:dsh_app/ui/shell/quick_panel.dart';
 import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -317,5 +324,105 @@ void main() {
     expect(container.read(workspaceRootProvider(workspaceId)), '/work/proj');
     expect(container.read(artifactFilesFor(workspaceId)).connection?.client, same(agentClient));
     expect(dshCarrier.calls, 0);
+  });
+
+  test('visibleQuickPanelItems hides DSH-only destinations when host has no DSH', () {
+    const all = [
+      DrawerDestination.plugins,
+      DrawerDestination.web,
+      DrawerDestination.settings,
+      DrawerDestination.remote,
+    ];
+    expect(visibleQuickPanelItems(all, hasDsh: false), [DrawerDestination.settings, DrawerDestination.remote]);
+    expect(visibleQuickPanelItems(all, hasDsh: true), all);
+  });
+
+  testWidgets('QuickPanel hides Plugins and InstalledPluginsSliver shows FeatureOffline without DSH', (tester) async {
+    final carrier = _CountingCarrier();
+    final client = _client(carrier);
+    final overrides = _settingsOverrides(client);
+
+    await tester.pumpWidget(
+      testApp(
+        Scaffold(
+          body: QuickPanel(motion: const AlwaysStoppedAnimation(1), onOpen: (_) {}),
+        ),
+        overrides: overrides,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.hubPlugins), findsNothing);
+    expect(find.text(appL10n.commonSettings), findsOneWidget);
+
+    await tester.pumpWidget(
+      testApp(
+        Scaffold(
+          body: CustomScrollView(slivers: [InstalledPluginsSliver(onBrowse: () {})]),
+        ),
+        overrides: overrides,
+      ),
+    );
+    await tester.pump();
+    expect(find.text(appL10n.remoteAgentsOnlyConnected), findsOneWidget);
+    expect(find.text(appL10n.commonEngineUnreachable), findsNothing);
+    expect(carrier.calls, 0);
+  });
+
+  testWidgets('askAi routes to agentShareInboxProvider with guide attachment on an agents-only SSH host', (
+    tester,
+  ) async {
+    final carrier = _CountingCarrier();
+    final client = _client(carrier);
+    late ProviderContainer container;
+
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () {
+                  container = ProviderScope.containerOf(context, listen: false);
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (pageContext) => Scaffold(
+                        body: TextButton(
+                          onPressed: () => askAi(pageContext, AskAiTopic.overview),
+                          child: const Text('ask'),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+        overrides: [
+          ..._settingsOverrides(client),
+          guidePageReaderProvider.overrideWithValue((_) async => '# DSH Go Guide\nHello'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ask'));
+    await tester.pumpAndSettle();
+
+    // Popped back to root route.
+    expect(find.text('open'), findsOneWidget);
+    // Routed to external agent inbox (not DSH composeInbox) with the guide attached.
+    expect(container.read(composeInboxProvider), isEmpty);
+    final target = container.read(agentShareTargetProvider);
+    expect(target, isNotNull);
+    final queued = container.read(agentShareInboxProvider(target!));
+    expect(queued, hasLength(1));
+    expect(queued.single.attachments, hasLength(1));
+    expect(queued.single.attachments.single.name, startsWith('dsh-go-guide-'));
+    expect(queued.single.note, isNull);
+    expect(carrier.calls, 0);
   });
 }

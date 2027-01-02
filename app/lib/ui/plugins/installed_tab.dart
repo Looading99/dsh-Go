@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../plugins/native/native_state.dart';
+import '../../state/agent_backend_state.dart' show activeHostHasNativeDshProvider;
 import '../../state/plugins_state.dart';
 import '../common/capsule_chip.dart';
 import '../common/feature_tile.dart';
@@ -48,6 +49,9 @@ class _InstalledPluginsSliverState extends ConsumerState<InstalledPluginsSliver>
 
   @override
   Widget build(BuildContext context) {
+    if (!ref.watch(activeHostHasNativeDshProvider)) {
+      return const SliverFillRemaining(hasScrollBody: false, child: FeatureOffline());
+    }
     final l10n = context.l10n;
     final async = ref.watch(installedPluginsProvider);
     final view = ref.watch(pluginListViewProvider);

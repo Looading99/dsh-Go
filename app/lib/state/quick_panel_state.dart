@@ -7,6 +7,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'drawer_destination.dart';
 
+/// Destinations that require a native DSH engine on the active host.
+bool isDshOnlyDestination(DrawerDestination destination) => switch (destination) {
+  DrawerDestination.plugins || DrawerDestination.web => true,
+  _ => false,
+};
+
+/// [items] available on the active host without mutating stored preferences.
+List<DrawerDestination> visibleQuickPanelItems(List<DrawerDestination> items, {required bool hasDsh}) => hasDsh
+    ? items
+    : [
+        for (final item in items)
+          if (!isDshOnlyDestination(item)) item,
+      ];
+
 class QuickPanelPrefs {
   const QuickPanelPrefs({
     this.swipe = true,

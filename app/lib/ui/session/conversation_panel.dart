@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../state/agent_backend_state.dart' show activeHostHasNativeDshProvider;
 import '../../state/quick_panel_state.dart';
 import '../common/segmented_pill.dart';
 import '../shell/drawer/drawer_destination.dart';
@@ -51,7 +52,8 @@ class ConversationPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final section = ref.watch(conversationPaneProvider);
-    final destinations = ref.watch(quickPanelProvider.select((p) => p.items));
+    final hasDsh = ref.watch(activeHostHasNativeDshProvider);
+    final destinations = visibleQuickPanelItems(ref.watch(quickPanelProvider.select((p) => p.items)), hasDsh: hasDsh);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -189,9 +189,10 @@ class AgentConversationPanel extends ConsumerWidget {
     }
 
     final onOpen = this.onOpen;
+    final hasDsh = ref.watch(activeHostHasNativeDshProvider);
     final destinations = onOpen == null
         ? const <DrawerDestination>[]
-        : ref.watch(quickPanelProvider.select((p) => p.items));
+        : visibleQuickPanelItems(ref.watch(quickPanelProvider.select((p) => p.items)), hasDsh: hasDsh);
     final body = switch (pane) {
       trajectory => AgentTrajectoryTab(
         items: view.items,

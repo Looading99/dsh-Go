@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/agent_backend_state.dart' show activeHostHasNativeDshProvider;
 import '../../state/chat_reveal.dart';
 import '../../state/quick_panel_state.dart';
 import '../common/pressable.dart';
@@ -79,7 +80,8 @@ class QuickPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final items = ref.watch(quickPanelProvider.select((p) => p.items));
+    final hasDsh = ref.watch(activeHostHasNativeDshProvider);
+    final items = visibleQuickPanelItems(ref.watch(quickPanelProvider.select((p) => p.items)), hasDsh: hasDsh);
     // A turn picked in its trajectory (here, or on the page opened over it):
     // the chat is where it is read.
     ref.listen(chatRevealProvider, (_, reveal) {
