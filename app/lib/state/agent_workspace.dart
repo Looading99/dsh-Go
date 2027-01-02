@@ -36,10 +36,8 @@ final activeAgentWorkspaceProvider = Provider<AgentWorkspace?>((ref) {
   if (scope == null) return null;
   final id = _prefix + jsonEncode([host.kind.name, host.id, scope.key, scope.instance, scope.conversation, scope.root]);
   final chat = ref.read(agentChatProvider.notifier);
-  final carrier = _WorkspaceCarrier(id, (args) => chat.workspaceFile(scope.key, scope.instance, args));
-  final client = DshClient.withCarrier(carrier);
+  final client = createAgentWorkspaceClient(id, (args) => chat.workspaceFile(scope.key, scope.instance, args));
   ref.onDispose(() {
-    carrier._closed = true;
     unawaited(client.close());
   });
   return (
@@ -61,6 +59,13 @@ bool servesAgentWorkspace(DshClient client, String id) {
   final carrier = client.carrier;
   return carrier is _WorkspaceCarrier && carrier.id == id && !carrier._closed;
 }
+
+/// Builds a read-only [DshClient] adapting `workspaceFiles/*` RPCs (both
+/// `location: {path}` and legacy flat `path`) to the Host's `workspace-file` op.
+DshClient createAgentWorkspaceClient(
+  String id,
+  Future<Object?> Function(Map<String, Object?> args) request,
+) => DshClient.withCarrier(_WorkspaceCarrier(id, request));
 
 class _WorkspaceCarrier extends DshCarrier {
   _WorkspaceCarrier(this.id, this.request);
@@ -90,11 +95,13 @@ class _WorkspaceCarrier extends DshCarrier {
     }
     final method = _methods[endpoint];
     if (method == null) throw const DshRemoteException('METHOD_NOT_ALLOWED', 'Read-only workspace');
+    final location = args['location'];
+    final path = args['path'] ?? (location is Map ? location['path'] : null);
     final options = args['options'];
     try {
       final result = await request({
         'method': method,
-        'path': ?args['path'],
+        'path': ?path,
         'query': ?args['query'],
         'range': ?(options is Map ? options['range'] : args['range']),
       });

@@ -60,7 +60,7 @@
   - 顶部状态胶囊接入 `watchHostStatus`，与侧边栏 SSH 链路状态实时一致，断线时展示名回退 `knownAgentsProvider`（不裸露 `acp:agy`）；`activeHostHasNativeDshProvider` 对 `SshDshMode.none` 恒返回 `false`，修复无原生 DSH 时侧边栏 DSH（`acp:dsh`）引擎切换与胶囊高亮。
   - **SSH 图形化目录浏览与常用目录**：新增 `SshDirectoryBrowser` 复用已认证 SSH 连接列目录/新建文件夹，直接复用现有 `DirectoryBrowserPage`，并通过 `agentSavedFoldersProvider` 按主机持久化保存常用目录，与外部 Agent 历史目录共同用于新对话 `cwd`。
   - **SSH 原生 PTY 终端**：给 `SshTransport` / `IsolatedSshTransport` 补齐 `dartssh2` `xterm-256color` 交互式 PTY 通道，新增 `SshTerminalBackend` 接入 `TerminalPage`（支持多页签、自动落位当前对话目录与 128 KB 回放缓存），并在「全部功能」放开「终端」入口。
-  - **外部 Agent 工作区文件与无 DSH 门禁收口**：接通 `workspaceSourceProvider` / `workspaceRootProvider` / `artifactFilesFor` 对 `agent-workspace:` 的路由；`engineSettingsProvider` / `pluginInventoryProvider` / `dsBotProvider` / `timeline_actions` 对 `!hasDsh` 短路避免静默请求占位地址；设置页隐藏纯 DSH 引擎入口（模型提供商、权限、个性化、联网搜索、插件、引擎参数），各子页与 `FeatureOffline` / `dshWebAccessProvider` 补齐 `hasDsh` 门禁与明确提示。
+  - **外部 Agent 工作区文件与无 DSH 门禁收口**：接通 `workspaceSourceProvider` / `workspaceRootProvider` / `artifactFilesFor` 对 `agent-workspace:` 的路由（`_WorkspaceCarrier` 兼容 `workspace_wire.dart` 的 0.4.0-rc.1 `location: {path}` 参数形状）；`engineSettingsProvider` / `pluginInventoryProvider` / `dsBotProvider` / `timeline_actions` 对 `!hasDsh` 短路避免静默请求占位地址；设置页隐藏纯 DSH 引擎入口（模型提供商、权限、个性化、联网搜索、插件、引擎参数），各子页与 `FeatureOffline` / `dshWebAccessProvider` 补齐 `hasDsh` 门禁与明确提示。
 - **移动端界面细节优化**：聊天 `+` 面板在 Android 端将「粘贴图片」并入顶部 4 列圆角瓷砖（`相册 / 拍照 / 文件 / 粘贴图片`），消除孤立小芯片；「备份与恢复应用设置」与「插件市场免责声明」弹窗采用通栏居中堆叠按钮，避免窄屏折行靠右堆叠。
 - **已同步上游 `#4644` 精选能力（Android 远程子集，P0 + P1 + P2）**：
   - 协议与远程连接：SSH Isolate 后台连接与 5 分钟后台保活租约、共享登录 Cookie 复用、直连 DSH Web 服务器与启动链接粘贴、DSH Remote 传输偏好与「蜂窝网络仅用 Relay」、AES-GCM 加密离线对话备份与只读阅读/搜索、应用设置 JSON 备份（不含密钥与启动命令）、DSH 远程待处理收件箱、WebView 登录 Cookie 落盘与导出/健康诊断。
