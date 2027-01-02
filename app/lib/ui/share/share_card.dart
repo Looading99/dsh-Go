@@ -11,6 +11,7 @@ import '../../state/app_info.dart';
 import '../chat/render/code_block.dart' show highlightCode;
 import '../chat/render/markdown_body.dart';
 import '../chat/render/markdown_image.dart' show MarkdownImageScope;
+import '../chat/widgets/attachments.dart' show FileCard;
 import '../common/tool_glyph.dart' show ToolGlyphs;
 import '../plugins/plugin_detail_sheet.dart' show PluginHero, PluginStats;
 import '../plugins/plugin_widgets.dart' show PluginAvatar;
@@ -220,6 +221,7 @@ class ShareCard extends StatelessWidget {
               style: theme.textTheme.bodyMedium!.copyWith(color: theme.colorScheme.onSurface),
               child: ShareImageScope(
                 sessionId: content.sessionId,
+                agentSessionKey: content.agentSessionKey,
                 decodeBound: ShareImageScope.decodeBoundFor(blocks),
                 child: SizedBox(
                   width: width,
@@ -653,8 +655,8 @@ class _MetaPill extends StatelessWidget {
   }
 }
 
-/// The prompt, as the chat draws it: its pictures, then a right-aligned
-/// bubble under them.
+/// The prompt, as the chat draws it: its pictures and file chips, then a
+/// right-aligned bubble under them.
 class _Question extends StatelessWidget {
   const _Question(this.question, {required this.width});
 
@@ -666,12 +668,31 @@ class _Question extends StatelessWidget {
     final surfaces = DshSurfaces.of(context);
     final text = question.text;
     final images = question.images;
+    final files = question.files;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (images.isNotEmpty) ShareGallery(images: images, width: width, question: true),
-        if (images.isNotEmpty && text.isNotEmpty) const SizedBox(height: 8),
+        if (images.isNotEmpty && (files.isNotEmpty || text.isNotEmpty)) const SizedBox(height: 8),
+        if (files.isNotEmpty)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width * 0.82),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final file in files)
+                  FileCard(
+                    key: const ValueKey('share-file-chip'),
+                    name: file.name ?? context.l10n.chatFile,
+                    bytes: file.bytes,
+                  ),
+              ],
+            ),
+          ),
+        if (files.isNotEmpty && text.isNotEmpty) const SizedBox(height: 8),
         if (text.isNotEmpty)
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: width * 0.82),

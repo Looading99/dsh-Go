@@ -108,7 +108,14 @@ final class ConversationSubject extends ShareSubject {
 /// A replayed conversation as the replay page holds it.
 @immutable
 class ReplaySource {
-  const ReplaySource({required this.share, required this.state, this.assets = const {}, this.container});
+  const ReplaySource({
+    required this.share,
+    required this.state,
+    this.assets = const {},
+    this.container,
+    this.agentSessionKey,
+    this.imageLoader,
+  });
 
   final ConversationShare share;
 
@@ -120,6 +127,14 @@ class ReplaySource {
 
   /// The replay page's providers (its pictures come from the file).
   final ProviderContainer? container;
+
+  /// Live external-agent session key (`backend/id`) when sharing an external
+  /// agent's conversation.
+  final String? agentSessionKey;
+
+  /// Optional live image loader used during export (link/file/HTML) when a
+  /// picture is not preloaded in [assets].
+  final ExportImageLoader? imageLoader;
 }
 
 /// A delivered file: its card ([card], [refine] once the picture or first
@@ -441,6 +456,7 @@ class SharePanelModel extends ChangeNotifier {
         state,
         reply,
         sessionId: _sessionId,
+        agentSessionKey: _replay?.agentSessionKey,
         images: _privacy.images,
         tools: _privacy.tools,
         catalog: catalog,
@@ -450,6 +466,7 @@ class SharePanelModel extends ChangeNotifier {
       state,
       keys,
       sessionId: _sessionId,
+      agentSessionKey: _replay?.agentSessionKey,
       images: _privacy.images,
       tools: _privacy.tools,
       catalog: catalog,
@@ -561,7 +578,9 @@ class SharePanelModel extends ChangeNotifier {
   }
 
   ExportImageLoader? _defaultLoader() {
-    if (_replay case final replay?) return (image) async => replay.assets[image.attachmentId]?.bytes;
+    if (_replay case final replay?) {
+      return (image) async => replay.assets[image.attachmentId]?.bytes ?? await replay.imageLoader?.call(image);
+    }
     final sessionId = _sessionId;
     if (sessionId == null) return null;
     return (image) => sessionImageBytes(_ref, sessionId, image);

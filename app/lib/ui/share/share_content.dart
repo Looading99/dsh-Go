@@ -7,8 +7,9 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/l10n.dart';
-import '../../share_code/conversation_redact.dart' show redactText;
+import '../../share_code/conversation_redact.dart' show redactPaths, redactText;
 import '../../state/app_notes.dart';
+import '../../state/attachments.dart' show splitUploadedFiles;
 import '../../state/chat_state.dart';
 import '../../update/update_config.dart' show updateRepo;
 import '../chat/dsh_ui/dsh_ui.dart';
@@ -24,12 +25,13 @@ sealed class ShareBlock {
   const ShareBlock();
 }
 
-/// What the person asked: plain text in a bubble, the pictures they attached
-/// above it (as the chat draws them). Either may be empty, not both.
+/// What the person asked: plain text in a bubble, with any attached pictures
+/// and file cards above it (as the chat draws them).
 final class ShareQuestion extends ShareBlock {
-  const ShareQuestion(this.text, {this.images = const []});
+  const ShareQuestion(this.text, {this.images = const [], this.files = const []});
   final String text;
   final List<ShareImage> images;
+  final List<FileAttachment> files;
 }
 
 /// A reply: Markdown (code, maths, tables, pictures) drawn with the chat's
@@ -224,6 +226,7 @@ class ShareContent {
     this.process = const [],
     this.link = dshGoProjectUrl,
     this.sessionId,
+    this.agentSessionKey,
   });
 
   /// The conversation's title (or the plugin's name).
@@ -245,6 +248,11 @@ class ShareContent {
   /// The conversation the pictures come from; null: the one open in the chat.
   final String? sessionId;
 
+  /// Live external-agent session key (`backend/id`) when sharing an external
+  /// agent's conversation; images load from `agentImageProvider` instead of
+  /// DSH's `sessionImageProvider`.
+  final String? agentSessionKey;
+
   bool get hasQuestion => blocks.any((b) => b is ShareQuestion);
   bool get hasMeta => model != null || stats != null || process.isNotEmpty;
   bool get isConversation => blocks.any((b) => b is ShareAnswer || b is ShareQuestion);
@@ -257,7 +265,7 @@ class ShareContent {
         if (part.trim().isNotEmpty) part.trim(),
   ];
 
-  ShareContent copyWith({List<ShareBlock>? blocks, String? sessionId}) => ShareContent(
+  ShareContent copyWith({List<ShareBlock>? blocks, String? sessionId, String? agentSessionKey}) => ShareContent(
     title: title,
     blocks: blocks ?? this.blocks,
     model: model,
@@ -265,6 +273,7 @@ class ShareContent {
     process: process,
     link: link,
     sessionId: sessionId ?? this.sessionId,
+    agentSessionKey: agentSessionKey ?? this.agentSessionKey,
   );
 }
 
@@ -559,7 +568,7 @@ TurnTrace? turnOf(List<TurnTrace> turns, int? seq) {
 /// answered a visual reply.
 bool _isPrompt(ChatItem item) =>
     item is UserChatItem &&
-    (item.text.trim().isNotEmpty || item.images.isNotEmpty) &&
+    (item.text.trim().isNotEmpty || item.images.isNotEmpty || item.files.isNotEmpty) &&
     dshUiReplyChip(item.text) == null;
 
 /// The prompt a reply answers: the nearest person-typed message above it
@@ -573,16 +582,36 @@ UserChatItem? questionFor(List<ChatItem> items, ChatItem reply) {
   return null;
 }
 
-/// A prompt on a card: its text and (with [images]) the pictures attached
-/// to it.
-ShareQuestion shareQuestionOf(UserChatItem item, {bool images = true}) => ShareQuestion(
-  shareQuestionText(withoutAppNotes(item.text)),
-  images: [
-    if (images)
-      for (final image in item.images)
-        if (image.attachmentId.isNotEmpty) ShareAttachmentImage(image),
-  ],
-);
+String _shareFileName(String raw) {
+  final name = raw.trim().split(RegExp(r'[\\/]')).last.trim();
+  return name.isEmpty ? appL10n.pluginsFile : redactPaths(name);
+}
+
+/// A prompt on a card: its text, (with [images]) the pictures attached to it,
+/// and any file attachments (both structured `item.files` and external-agent
+/// `Attached file: <path>` lines).
+ShareQuestion shareQuestionOf(UserChatItem item, {bool images = true}) {
+  final (:text, :files) = splitUploadedFiles(withoutAppNotes(item.text));
+  final attachments = <FileAttachment>[];
+  final seen = <String>{};
+  for (final file in item.files) {
+    final name = _shareFileName(file.name ?? '');
+    if (seen.add(name)) attachments.add(FileAttachment(name: name, bytes: file.bytes));
+  }
+  for (final path in files) {
+    final name = _shareFileName(path);
+    if (seen.add(name)) attachments.add(FileAttachment(name: name));
+  }
+  return ShareQuestion(
+    shareQuestionText(text),
+    images: [
+      if (images)
+        for (final image in item.images)
+          if (image.attachmentId.isNotEmpty) ShareAttachmentImage(image),
+    ],
+    files: attachments,
+  );
+}
 
 int? _imageTurn(ChatState state, AssistantChatItem reply) {
   final key = reply.rowKey;
@@ -600,6 +629,7 @@ ShareContent shareContentForReply(
   ChatState state,
   AssistantChatItem message, {
   String? sessionId,
+  String? agentSessionKey,
   bool images = true,
   bool tools = true,
   ModelCatalog? catalog,
@@ -631,6 +661,7 @@ ShareContent shareContentForReply(
     stats: shareStats(trace),
     process: tools ? shareProcess([trace]) : const [],
     sessionId: sessionId,
+    agentSessionKey: agentSessionKey,
   );
 }
 
@@ -652,6 +683,7 @@ ShareContent shareContentForItems(
   ChatState state,
   Set<String> keys, {
   String? sessionId,
+  String? agentSessionKey,
   bool images = true,
   bool tools = true,
   ModelCatalog? catalog,
@@ -688,6 +720,7 @@ ShareContent shareContentForItems(
     stats: shareStatsOf(traces),
     process: tools ? shareProcess(traces) : const [],
     sessionId: sessionId,
+    agentSessionKey: agentSessionKey,
   );
 }
 

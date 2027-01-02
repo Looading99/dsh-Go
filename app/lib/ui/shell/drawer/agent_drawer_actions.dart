@@ -1057,7 +1057,9 @@ Future<void> showAgentSessionActionSheet(
         title: title,
         items: latest.items,
         turns: latest.turns,
+        transcript: latest.transcript,
         model: latest.model,
+        agentSessionKey: latest.session?.key,
       );
     case _AgentSessionSheetAction.select:
       onStartSelect();

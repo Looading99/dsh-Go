@@ -19,6 +19,7 @@ import '../../state/artifact_files.dart' show artifactFilesProvider;
 import '../../state/attachments.dart' show sessionImageProvider;
 import '../../state/chat_state.dart' show chatProvider;
 import '../../state/sessions_state.dart' show currentSessionProvider, sessionsProvider;
+import '../chat/agent/agent_images.dart' show agentImageProvider;
 import '../chat/render/markdown_image.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -26,9 +27,16 @@ import 'share_content.dart';
 
 /// The conversation and shared decode limit for a card's galleries.
 class ShareImageScope extends InheritedWidget {
-  const ShareImageScope({super.key, required this.sessionId, this.decodeBound = maxDecodeBound, required super.child});
+  const ShareImageScope({
+    super.key,
+    required this.sessionId,
+    this.agentSessionKey,
+    this.decodeBound = maxDecodeBound,
+    required super.child,
+  });
 
   final String? sessionId;
+  final String? agentSessionKey;
   final int decodeBound;
 
   static const maxDecodeBound = 1200;
@@ -56,12 +64,17 @@ class ShareImageScope extends InheritedWidget {
   static String? sessionIdOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ShareImageScope>()?.sessionId;
 
+  static String? agentSessionKeyOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShareImageScope>()?.agentSessionKey;
+
   static int decodeBoundOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ShareImageScope>()?.decodeBound ?? maxDecodeBound;
 
   @override
   bool updateShouldNotify(ShareImageScope oldWidget) =>
-      sessionId != oldWidget.sessionId || decodeBound != oldWidget.decodeBound;
+      sessionId != oldWidget.sessionId ||
+      agentSessionKey != oldWidget.agentSessionKey ||
+      decodeBound != oldWidget.decodeBound;
 }
 
 /// Waits (at most [timeout]) until every picture under [context] has been
@@ -307,6 +320,19 @@ class _ShareImageCellState extends ConsumerState<_ShareImageCell> {
       case ShareProvidedImage(:final provider):
         _decode(provider);
       case ShareAttachmentImage(:final attachment):
+        final agentSession = ShareImageScope.agentSessionKeyOf(context);
+        if (agentSession != null && agentSession.isNotEmpty) {
+          _subscription = ref.listenManual(agentImageProvider((agentSession, attachment.attachmentId)), (_, next) {
+            switch (next) {
+              case AsyncData(:final value?) when value.isNotEmpty:
+                _decode(MemoryImage(value));
+              case AsyncData() || AsyncError():
+                _fail();
+              default:
+            }
+          }, fireImmediately: true);
+          return;
+        }
         final sessionId = _sessionId;
         if (sessionId == null) return _fail();
         _subscription = ref.listenManual(sessionImageProvider((sessionId, attachment)), (_, next) {

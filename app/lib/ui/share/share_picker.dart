@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_notes.dart';
+import '../../state/attachments.dart' show splitUploadedFiles;
 import '../chat/dsh_ui/dsh_ui.dart';
 import '../chat/secret_mask.dart';
 import '../common/app_sheet.dart';
@@ -303,7 +304,7 @@ class MessagePickRow extends StatelessWidget {
 
   static String preview(ChatItem item) {
     final raw = switch (item) {
-      UserChatItem(:final text) => maskSecrets(withoutAppNotes(text), mark: '•'),
+      UserChatItem(:final text) => maskSecrets(splitUploadedFiles(withoutAppNotes(text)).text, mark: '•'),
       AssistantChatItem(:final text) => maskSecrets(dshUiPlainText(text), mark: '•'),
       _ => '',
     };

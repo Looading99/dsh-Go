@@ -1360,7 +1360,9 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
       title: view.title?.isNotEmpty == true ? view.title! : label,
       items: view.items,
       turns: view.turns,
+      transcript: view.transcript,
       model: view.model,
+      agentSessionKey: view.session?.key,
       child: _toTop == null ? page : PrimaryScrollController(controller: _toTop, child: page),
     );
   }

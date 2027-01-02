@@ -14,9 +14,11 @@ import '../../share_code/conversation_share.dart' show ConversationShare;
 import '../../share_code/plugin_share.dart' show marketPluginShareWebLink;
 import '../../state/artifact_files.dart';
 import '../../state/artifacts.dart';
+import '../../state/attachments.dart' show splitUploadedFiles;
 import '../../state/chat_state.dart';
 import '../../state/plugins_state.dart' show MarketEntry;
 import '../../state/sessions_state.dart';
+import '../chat/agent/agent_images.dart' show agentImageProvider;
 import '../chat/render/code_block.dart' show languageForPath;
 import '../replay/replay_scope.dart';
 import '../session/workspace_files.dart' show formatBytes;
@@ -46,11 +48,78 @@ Future<void> shareReply(BuildContext context, AssistantChatItem reply) async {
     return showSharePanel(context, ConversationSubject(replay: source, reply: done));
   }
   if (AgentShareScope.maybeOf(context) case final agent?) {
-    return showSharePanel(context, ConversationSubject(replay: agent.source(), reply: reply));
+    return showSharePanel(context, ConversationSubject(replay: agent.source(context), reply: reply));
   }
   final sessionId = ProviderScope.containerOf(context, listen: false).read(currentSessionProvider);
   if (sessionId == null) return;
   return showSharePanel(context, ConversationSubject(sessionId: sessionId, reply: reply));
+}
+
+/// Normalizes external-agent [items] for sharing: splits `Attached file: <path>`
+/// suffixes into structured [FileAttachment]s and hydrates each prompt's
+/// `images` from [transcript] (where external agents store [AgentImage]s).
+List<ChatItem> normalizeAgentShareItems(List<ChatItem> items, AgentTranscript? transcript) => [
+  for (final item in items)
+    if (item is UserChatItem) _normalizeAgentUserItem(item, transcript) else item,
+];
+
+UserChatItem _normalizeAgentUserItem(UserChatItem item, AgentTranscript? transcript) {
+  final (:text, :files) = splitUploadedFiles(item.text);
+  final transcriptImages = transcript?.imagesOf(item.key) ?? const <AgentImage>[];
+  if (files.isEmpty && transcriptImages.isEmpty) return item;
+  final mergedImages = <ImageAttachment>[
+    ...item.images,
+    for (final img in transcriptImages)
+      if (!item.images.any((existing) => existing.attachmentId == img.id))
+        ImageAttachment(
+          attachmentId: img.id,
+          mediaType: img.mediaType ?? 'image/jpeg',
+          width: img.width,
+          height: img.height,
+          name: img.name,
+        ),
+  ];
+  final mergedFiles = <FileAttachment>[...item.files];
+  final seenNames = {for (final f in item.files) ?f.name};
+  for (final path in files) {
+    final trimmed = path.trim();
+    if (trimmed.isEmpty) continue;
+    final name = trimmed.split(RegExp(r'[\\/]')).last;
+    final finalName = name.isEmpty ? trimmed : name;
+    if (seenNames.add(finalName)) mergedFiles.add(FileAttachment(name: finalName));
+  }
+  return UserChatItem(
+    seq: item.seq,
+    time: item.time,
+    text: text,
+    images: mergedImages,
+    files: mergedFiles,
+    requestId: item.requestId,
+    sourceKind: item.sourceKind,
+  );
+}
+
+ReplaySource _agentReplaySource(
+  BuildContext context, {
+  required String title,
+  required List<ChatItem> items,
+  required List<TurnTrace> turns,
+  AgentTranscript? transcript,
+  String? model,
+  String? agentSessionKey,
+}) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final normalized = normalizeAgentShareItems(items, transcript);
+  final key = agentSessionKey?.trim();
+  return ReplaySource(
+    share: ConversationShare(title: title, start: DateTime.now(), entries: const [], model: model),
+    state: ChatState(items: normalized, turns: turns, title: title, loading: false),
+    container: container,
+    agentSessionKey: key == null || key.isEmpty ? null : key,
+    imageLoader: key == null || key.isEmpty
+        ? null
+        : (image) => container.read(agentImageProvider((key, image.attachmentId)).future),
+  );
 }
 
 /// An external agent's conversation: 「分享」 inside it shares it, never the
@@ -61,20 +130,29 @@ class AgentShareScope extends InheritedWidget {
     required this.title,
     required this.items,
     required this.turns,
+    this.transcript,
     this.model,
+    this.agentSessionKey,
     required super.child,
   });
 
   final String title;
   final List<ChatItem> items;
   final List<TurnTrace> turns;
+  final AgentTranscript? transcript;
   final String? model;
+  final String? agentSessionKey;
 
   static AgentShareScope? maybeOf(BuildContext context) => context.getInheritedWidgetOfExactType<AgentShareScope>();
 
-  ReplaySource source() => ReplaySource(
-    share: ConversationShare(title: title, start: DateTime.now(), entries: const [], model: model),
-    state: ChatState(items: items, turns: turns, title: title, loading: false),
+  ReplaySource source(BuildContext context) => _agentReplaySource(
+    context,
+    title: title,
+    items: items,
+    turns: turns,
+    transcript: transcript,
+    model: model,
+    agentSessionKey: agentSessionKey,
   );
 
   @override
@@ -93,15 +171,24 @@ Future<void> shareAgentConversation(
   required String title,
   required List<ChatItem> items,
   required List<TurnTrace> turns,
+  AgentTranscript? transcript,
   String? model,
-}) {
-  final source = ReplaySource(
-    share: ConversationShare(title: title, start: DateTime.now(), entries: const [], model: model),
-    state: ChatState(items: items, turns: turns, title: title, loading: false),
-    container: ProviderScope.containerOf(context, listen: false),
-  );
-  return showSharePanel(context, ConversationSubject(replay: source), scope: ShareScope.whole);
-}
+  String? agentSessionKey,
+}) => showSharePanel(
+  context,
+  ConversationSubject(
+    replay: _agentReplaySource(
+      context,
+      title: title,
+      items: items,
+      turns: turns,
+      transcript: transcript,
+      model: model,
+      agentSessionKey: agentSessionKey,
+    ),
+  ),
+  scope: ShareScope.whole,
+);
 
 /// The title of [sessionId] from the session list, when it is loaded (no
 /// live subscription; never starts loading it).

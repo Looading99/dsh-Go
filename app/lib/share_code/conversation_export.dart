@@ -9,6 +9,7 @@ import 'package:dsh_client/dsh_client.dart';
 
 import '../l10n/l10n.dart';
 import '../state/app_notes.dart';
+import '../state/attachments.dart' show splitUploadedFiles;
 import '../state/chat_state.dart' show CommandNotice;
 import '../ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPlainText;
 import '../ui/chat/tool_view.dart';
@@ -179,18 +180,27 @@ class ConversationExport {
                   name: image.name == null ? null : redactPaths(image.name!),
                 ),
           ];
-          final files = [
-            for (final file in item.files)
-              FileRef(name: redactPaths(file.name ?? appL10n.pluginsFile), size: file.bytes),
-          ];
-          final text = redactText(withoutAppNotes(item.text));
+          final (:text, files: uploadedPaths) = splitUploadedFiles(withoutAppNotes(item.text));
+          final files = <FileRef>[];
+          final seenFiles = <String>{};
+          for (final file in item.files) {
+            final name = redactPaths(file.name ?? appL10n.pluginsFile);
+            seenFiles.add(name);
+            files.add(FileRef(name: name, size: file.bytes));
+          }
+          for (final path in uploadedPaths) {
+            final base = path.trim().split(RegExp(r'[\\/]')).last.trim();
+            final name = redactPaths(base.isEmpty ? appL10n.pluginsFile : base);
+            if (seenFiles.add(name)) files.add(FileRef(name: name));
+          }
+          final cleanText = redactText(text);
           timed.add((
             seq: seq,
             at: item.time,
             d: null,
             make: (t, _) => UserEntry(
               t: t,
-              text: text,
+              text: cleanText,
               images: pictures,
               files: files,
               source: item.sourceKind == 'user' ? null : item.sourceKind,
