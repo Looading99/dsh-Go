@@ -42,6 +42,7 @@ import { cleanAgentDiagnostic } from './diagnostics.js';
 import { activeApiKey, agyApiKeyEnv, API_KEY_BACKENDS, hasActiveApiKey, listApiKeys, removeApiKey, saveApiKey, useApiKey } from './api-keys.js';
 import { codexCatalogOrigin, codexModelCatalog, codexModelIds } from './codex-models.js';
 import { attachCustomAcpEnv, attachPresetAcpChannel, channelHomeSlug, cleanChannelHome, resolveAcpChannelEnv, resolveQwenArgs } from './acp-env.js';
+import { enrichAgyReplayImages } from './agy-replay-images.js';
 import { detectOAuth, nativeProtocolOf } from './oauth-detect.js';
 import { Asks, permissionOf } from './asks.js';
 import { AgentError } from './errors.js';
@@ -1608,6 +1609,9 @@ export class AgentHub {
           !history.some(event => event.type === 'user.message' || event.type === 'assistant.message')) {
         const saved = await dshPreview(dshStoreHome(envSnapshot?.env.DSH_HOME), target.sessionId);
         if (saved) history = [...saved.events, ...history];
+      }
+      if (backendId === 'acp:agy' && target.kind === 'resume' && target.sessionId) {
+        history = await enrichAgyReplayImages(history, target.sessionId, { home: envSnapshot?.env?.HOME || homedir() });
       }
       if (this.#disposed) throw new AgentError('disposed', 'agent hub is closed');
     } catch (error) {
