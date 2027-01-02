@@ -47,7 +47,7 @@ import { detectOAuth, nativeProtocolOf } from './oauth-detect.js';
 import { Asks, permissionOf } from './asks.js';
 import { AgentError } from './errors.js';
 import { createHandoff } from './handoff.js';
-import { decodeImages, imageLimits, StagedImages } from './image-input.js';
+import { decodeImages, dimensions, imageLimits, StagedImages } from './image-input.js';
 import { AgentLogin } from './login.js';
 import { Neighbours } from './neighbours.js';
 import { PeerServer } from './peer-server.js';
@@ -62,6 +62,7 @@ import { DEFAULT_MODE_OPTION, isAutoApprovablePermission, isBypassMode, SessionM
 import { SessionSettings } from './session-settings.js';
 import { FileUploads } from './file-upload.js';
 import { readAgentWorkspace } from './workspace-files.js';
+import { hostOwned } from './host-owned.js';
 import { readInstructionFile, writeInstructionFile } from './instruction-files.js';
 import { agyWorkspace, dshStoreHome, normalizeCatalogRows } from './catalog-filter.js';
 import { dshPreview } from './dsh-history.js';
@@ -1794,8 +1795,16 @@ export class AgentHub {
   /** A remembered image of a live session (see the header). */
   image(key, id) {
     const ref = this.#require(key).images.get(id);
-    if (ref === undefined) throw new AgentError('not-found', 'no such image in this session');
-    return ref;
+    const missing = () => new AgentError('not-found', 'no such image in this session');
+    if (ref === undefined) throw missing();
+    if (ref.path === undefined || !hostOwned(this.#dataRoot, ref.path)) return ref;
+    // Pictures said in a room are kept in the host's folder: those, and nothing an Agent only calls a picture.
+    return Object.create(ref, { read: { value: async signal => {
+      const bytes = await ref.read(signal);
+      // Codex reads its pictures as a plain Uint8Array.
+      if (!dimensions(Buffer.from(bytes))) throw missing();
+      return bytes;
+    } } });
   }
 
   /** Live sessions, newest activity first. */
@@ -2252,7 +2261,7 @@ export class AgentHub {
   async workspaceFile(key, instanceId, request) {
     const live = this.#require(key);
     if (instanceId !== live.instanceId) throw new AgentError('not-live', 'the workspace session changed');
-    const result = await readAgentWorkspace(live.session.cwd, request);
+    const result = await readAgentWorkspace(live.session.cwd, request, this.#dataRoot);
     if (this.#live.get(key) !== live) throw new AgentError('not-live', 'the workspace session changed');
     return result;
   }
@@ -2260,6 +2269,8 @@ export class AgentHub {
   /** A file from the App, into the session's folder (file-upload.js). */
   putFile(key, chunk) {
     const live = this.#require(key);
+    // Each time: a link may have taken the folder's place.
+    for (const place of ['.gitignore', 'uploads']) this.#notOwned(join(live.session.cwd, '.dsh-go', place));
     return (live.uploads ??= new FileUploads(live.session.cwd)).put(chunk);
   }
 
@@ -2267,7 +2278,12 @@ export class AgentHub {
   #listedInstruction(key, path) {
     const live = this.#require(key);
     if (!live.instructionFiles.has(path)) throw new AgentError('bad-request', 'path is not listed by this session inventory');
+    this.#notOwned(path);
     return { live, scope: live.instructionFiles.get(path) };
+  }
+
+  #notOwned(path) {
+    if (hostOwned(this.#dataRoot, path)) throw new AgentError('host-folder', 'this folder belongs to the agent host');
   }
 
   #loginComplete(id) {
@@ -2649,14 +2665,15 @@ export class AgentHub {
    * Where work from another device goes: its folder if there is one here, else the one of that
    * name agents last worked in, else one made for it. Not the home folder: what agents write
    * would land among everything the person keeps, and an agent that fences its work in (DSH on
-   * Windows) cannot have a workspace its own temporary files lie under.
+   * Windows) cannot have a workspace its own temporary files lie under. Nor the host's own folder.
    */
   async #folder(path = '') {
-    if (path && await stat(path).then(entry => entry.isDirectory(), () => false)) return path;
+    const usable = cwd => cwd && !hostOwned(this.#dataRoot, cwd);
+    if (usable(path) && await stat(path).then(entry => entry.isDirectory(), () => false)) return path;
     const nameOf = each => each.split(/[\\/]/).filter(Boolean).at(-1)?.toLowerCase(), name = nameOf(path);
     const recent = [...this.#live.values()].map(({ session }) => session.cwd);
     for (const id of this.#detected.keys()) recent.push(...(await this.sessions(id, { cached: true }).catch(() => [])).map(({ cwd }) => cwd));
-    const known = name && recent.find(cwd => cwd && nameOf(cwd) === name);
+    const known = name && recent.find(cwd => cwd && nameOf(cwd) === name && usable(cwd));
     if (known) return known;
     const own = join(homedir(), 'dsh-go-work', (name ?? 'room').replace(/[^\w.-]/g, '-'));
     await mkdir(own, { recursive: true });
