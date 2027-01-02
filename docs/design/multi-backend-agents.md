@@ -1,8 +1,10 @@
 # 多后端 Agent：主机与观察者
 
+> 注：本稿沿用上游架构设计，本 fork 保留独立 `runtime/agent-host` 远程外部 Agent / ACP 能力，不包含 Hive 蜂巢、模型渠道互转网关与 App 内安装/登录向导；当前范围见 [fork-changes.md](../fork-changes.md)。
+
 外部 Agent 的进程和会话由独立 agent-host 管理，App 通道负责观察和传递操作。Claude、Codex 与 ACP 通过适配器公开合同接入；DSH 是可选对端，自有聊天沿用原链路。
 
-本文解释所有权与顺序约束。图片、安装、登录、费用等字段见[桥契约](bridge-contract.md)；操作入口见 [commands.js](../../runtime/bridge/dsh-go-bridge/lib/agents/commands.js)，后端能力以当前会话实际声明为准。
+本文解释所有权与顺序约束。图片、安装、登录、费用等字段见[桥契约](bridge-contract.md)；操作入口见 [commands.js](../../runtime/agent-host/lib/agents/commands.js)，后端能力以当前会话实际声明为准。
 
 ## 会话由主机持有
 

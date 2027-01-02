@@ -12,7 +12,7 @@
 - 桥接测试：`runtime/tests/`。
 - Dart 包：`packages/dsh_client`、`packages/dsh_remote`、`packages/dartssh2`。
 - 插件 SDK：`sdk/plugin-kit`；市场：`market/`；工具链：`tooling/`。
-- 文档：`docs/architecture.md`（本文）、`docs/guide/`（上游指南历史参考）、`docs/design/`（设计稿）；App 内置指南在 `app/assets/skills/dsh-go-guide/`。
+- 文档：`docs/architecture.md`（本文）、`docs/fork-changes.md`（相对上游的改动）、`docs/changelog.md`（本分支版本日志）、`docs/design/`（有效设计稿）；App 内置双语用户指南在 `app/assets/skills/dsh-go-guide/`。
 
 ## 1. 仓库顶层地图
 
@@ -83,13 +83,10 @@ app/lib/main.dart
 
 ## 5. 设计稿登记（docs/design/）
 
-> 以下为上游设计稿登记；其中已移除功能的描述只作历史参考，当前范围见 [fork-changes.md](fork-changes.md)。
+> 仅保留仍对应当前源码的设计稿（已删除功能的设计稿已移除）；个别沿用上游原文的段落若与当前范围冲突，以 [fork-changes.md](fork-changes.md) 和源码为准。
 
-- `docs/design/agent-hive.md`
 - `docs/design/agent-host.md`
 - `docs/design/bridge-contract.md`
-- `docs/design/companion-social.md`
-- `docs/design/companion.md`
 - `docs/design/delta-update.md`
 - `docs/design/dsh-ui-live-cards.md`
 - `docs/design/dsh-ui-rich-replies.md`
@@ -99,14 +96,8 @@ app/lib/main.dart
 - `docs/design/multi-backend-agents.md`
 - `docs/design/native-plugins-protocol.md`
 - `docs/design/native-plugins-views.md`
-- `docs/design/pets.md`
 - `docs/design/plugin-config.md`
 - `docs/design/plugin-seams.md`
 - `docs/design/polish-guide.md`
-- `docs/design/roleplay.md`
 - `docs/design/sharing.md`
 - `docs/design/theme-packs.md`
-- `docs/design/usage-metrics.md`
-- `docs/design/voice-speech.md`
-- `docs/design/whale-island.md`
-- `docs/design/workshop.md`

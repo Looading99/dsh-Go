@@ -2,53 +2,35 @@
 
 [中文](CONTRIBUTING.md) · [Project overview](README.md)
 
-## No external pull requests for now
+Contributions via [issues](https://github.com/Looading99/dsh-Go/issues/new/choose) and focused pull requests are welcome — including bug reports, fixes, feature improvements, documentation updates, tests and plugin work.
 
-This repository currently **does not accept any external pull requests** (code, docs, configuration or templates).
+> This fork is an **Android-only, remote-only** slim client and maintains **Simplified Chinese and English** UI text only (other languages are out of scope for now). See [docs/fork-changes.md](docs/fork-changes.md) for boundaries. For protocol, data-format, permission or cross-module changes, please open an issue first to align on approach.
 
-- For feature ideas, improvements or bug reports, please [open an issue](https://github.com/ccch1mneyyy/dsh-Go/issues/new/choose) with the use case and expected behavior.
-- Internal PRs by the maintainer (and maintainer agents) are unaffected.
+## Reporting issues
 
-This is temporary; this page will be updated when external PRs reopen.
+Include the app version, Android version and ABI, remote connection mode (SSH / direct DSH Web / DSH Remote) and minimal reproduction steps. For UI issues, attach redacted screenshots or short recordings.
 
-## Welcome
+For credential exposure, unauthorized access, approval bypasses or other security issues, follow [SECURITY.en.md](SECURITY.en.md) for private reporting.
 
-Contributions through issues are welcome — bug reports, documentation and translation improvements, tests, or plugin work. For larger changes to protocols, data formats or permissions, explain the problem and proposed approach before implementation so work can be coordinated.
+## Development setup
 
-## Report an issue
+See [docs/architecture.md](docs/architecture.md) for the code map. Ordinary development does not require release signing keys or publishing credentials.
 
-Use the repository's bug report or feature request template. Include the app version, OS platform and version, host connection type and minimal repeatable steps. Add a screenshot or short recording for interface issues, after reviewing and redacting private information.
+- **Flutter / Dart**: match the repository's Flutter and Dart SDK versions.
+- **Android**: JDK 17 and Android SDK / NDK matching the target ABI flavor.
+- **Bridge / agent-host / plugin SDK**: Node.js 22.19 or later.
 
-For credential exposure, unauthorized access or actions, and other security issues, follow [SECURITY.en.md](SECURITY.en.md) for private reporting.
+## Guidelines
 
-## Set up development
+- Keep each PR focused on one independently reviewable change without unrelated renames, formatting churn or directory moves.
+- Maintain UI text in `app/lib/l10n/parts/*_{zh,en}.arb` only; never hand-edit generated files.
+- Add tests covering behavior changes, and verify peer compatibility when changing client, bridge or external-agent protocols.
+- Keep docs and comments concise: avoid process logs or per-patch contract docs; comment on why, boundaries and pitfalls.
+- Document source, version and license when introducing or adapting third-party code.
 
-Follow [README.md](README.md) to prepare the toolchain and runtime. Ordinary app development does not require the maintainer's signing key, beta-channel token or production deployment credentials.
+## Local checks
 
-- Flutter/Dart: use the repository's Flutter version and the app's Dart SDK requirement.
-- Android: use JDK 17 and match the runtime ABI to the APK flavor.
-- Plugin SDK: use Node.js 22.19 or later. The SDK is used from `sdk/plugin-kit/` and is not published to npm.
-
-This fork connects to remote hosts only; it does not bundle a local DSH runtime or engine patches.
-
-## Keep changes focused
-
-Use one PR for one independently reviewable problem. Explain the old behavior, its trigger and the resulting behavior. Keep unrelated renames, formatting and directory moves out of the change.
-
-- Maintain interface text in the existing Chinese and English structure. Prefer existing components and icons.
-- Add tests that cover behavior changes. For text or layout-only changes, provide relevant checks or screenshots.
-- When changing a client, bridge or plugin protocol, check compatibility and the callers on the other side.
-- Edit generator inputs, then regenerate their outputs.
-- Keep documentation and comments concise: do not commit one-off process logs, progress diaries or per-patch contract docs (record behavioral invariants in regression tests and PR notes); keep code comments focused on why, boundaries and pitfalls rather than restating code, wave tags or stale doc links.
-- For new or adapted third-party content, record the project, version or commit, source files and license. Keep required attribution, license text and modification notices. Check compatibility with the destination directory's license. Moving a file does not change its license.
-
-## Common checks
-
-Run these commands from the repository root. Select checks relevant to your change and record the commands and actual results in the PR. If a device, asset or dependency is unavailable, say what was not run and why.
-
-This fork removed `.github/workflows/`; run the checks below locally as needed.
-
-On a PR the Flutter tests run as bundles, one per directory (`app/tool/bundle_tests.py`): a directory's test files are compiled once and share a process, and the shared state is reset before each file. CI runs a file that fails in its bundle once more by itself, and that result is the one that counts; a file that passes alone and fails in its bundle is named in a CI warning, and belongs in `app/test/bundle_solo.txt`. `main` still runs every file by itself.
+This fork removed `.github/workflows/`; run relevant checks locally from the repository root:
 
 **Flutter app:**
 
@@ -56,60 +38,41 @@ On a PR the Flutter tests run as bundles, one per directory (`app/tool/bundle_te
 (cd app && flutter pub get && flutter analyze && flutter test)
 ```
 
-**UI work on a phone (hot reload):** `tooling/dev-run.sh` installs the debug build over the release build already on the phone, then attaches Flutter, so pressing `r` applies a change within seconds. It uses `adb install -r` and `flutter attach` instead of `flutter run`, because a failed `flutter run` install uninstalls the app first, which erases the phone's data. Animations stutter in debug mode, so use it for layout, sizes and colours, and judge smoothness on a release build. It needs `app/android/key.properties` with the same key as the build on the phone.
+**Device debugging & sideload builds:** use `bash tooling/build-apk.sh --side --debug -f arm64` for fast `.slim.test` sideload builds, or `bash tooling/dev-run.sh --side` for hot reload without affecting the `.slim` release install. Judge animation smoothness on release builds.
 
 **Dart packages:**
 
 ```bash
 (cd packages/dsh_client && dart pub get && dart analyze && dart test)
 (cd packages/dsh_remote && dart pub get && dart analyze && dart test)
-(cd packages/dsh_tavern && dart pub get && dart analyze && dart test)
 ```
 
-**Plugin SDK:**
+**Bridge & plugin SDK:**
 
 ```bash
+node --test runtime/tests/bridge-*.test.mjs runtime/tests/session-deletion-route.test.mjs
 (cd sdk/plugin-kit && npm install && npm test)
 ```
 
-The SDK type check requires its TypeScript development dependency. That test is skipped when TypeScript is not installed. Review the output and distinguish a skip from a pass. See [SDK maintenance](sdk/plugin-kit/README.en.md) for generator and synchronization steps.
-
-**Interface text:** edit the Chinese and English ARB files in `app/lib/l10n/parts/`, then generate and check:
+**Interface text (l10n):** edit `app/lib/l10n/parts/*_{zh,en}.arb`, then generate and verify:
 
 ```bash
 python3 app/tool/l10n_merge.py
 python3 app/tool/l10n_merge.py --check
 ```
 
-**User guide:** the app's short bundled guide is maintained directly in `app/assets/skills/dsh-go-guide/` (`SKILL.md`, `zh.md` and `en.md`). `docs/guide/` is upstream historical reference and is no longer synced into the app.
+**Bundled user guide:** maintain `app/assets/skills/dsh-go-guide/` (`SKILL.md`, `zh.md` and `en.md`) directly and keep both languages in sync.
 
-**Plugin authoring skill:** edit `sdk/plugin-kit/skill/` or the relevant SDK inputs, then synchronize:
+**Plugin skill & documentation hygiene:**
 
 ```bash
-node sdk/plugin-kit/scripts/sync-skill.mjs
 node sdk/plugin-kit/scripts/sync-skill.mjs --check
-```
-
-**Documentation hygiene check:** after editing docs, the architecture map or doc links in code comments, run:
-
-```bash
 python3 tooling/check_docs_hygiene.py
 ```
 
-For APK validation, use the build entry point in the README. For changes to Android processes, phone control or update installation, record the ABI, Android version, startup mode and device used. 
+## PR checklist
 
-Online checks, deployments and publishing scripts under `services/` are not part of routine contribution checks. When changing a companion service, confirm that tests target your own local environment; do not run examples with production credentials.
-
-## Open a PR
-
-Complete the default PR template in Chinese or English:
-
-1. The problem, why the change is needed and the resulting behavior.
-2. Related issues, affected modules and compatibility effects.
-3. Checks actually run, their results and remaining verification gaps.
-4. Before-and-after screenshots or recordings for UI changes, using test data with private content removed.
-5. Sources and licenses of new content, and any notices that must be updated.
-
-Review the diff for credentials, personal configuration, real conversations, device serial numbers, build caches and private operations notes. Review diagnostic files and logs manually as well; automatic redaction is not a guarantee.
-
-Keep discussion focused on problems, evidence and implementation, and respect different user environments. Contributors remain responsible for understanding, validating and maintaining AI-assisted changes.
+1. Explain the problem, approach and before/after behavior.
+2. List the checks actually run and their results (note any gaps such as missing device tests).
+3. Include redacted screenshots for UI changes.
+4. Review the diff to ensure no keys, personal paths, real conversations, device serials or build caches are included.

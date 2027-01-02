@@ -12,7 +12,7 @@
 会话删除等主机能力必须区分 unknown / supported / unsupported：未连接、mux 未 ready 是 unknown，不得压成 bool；UI 文案穷尽映射；仅主机明确回答才显示"不支持"；mux ready 后要能重探。
 
 ## 门 5｜l10n、文档同步与跨端通道
-`app/lib/l10n/parts/*_zh.arb` 与 `*_en.arb` 同步，`l10n_merge.py --check` 通过；App 内置指南 `app/assets/skills/dsh-go-guide/` 手写维护（`docs/guide/` 仅上游历史参考）；`README`/`CONTRIBUTING`/`SECURITY` 中英同步；`python3 tooling/check_docs_hygiene.py` 通过。
+`app/lib/l10n/parts/*_zh.arb` 与 `*_en.arb` 同步，`l10n_merge.py --check` 通过；App 内置指南 `app/assets/skills/dsh-go-guide/{zh,en}.md` 中英同步维护；`CONTRIBUTING`/`SECURITY` 中英同步；`python3 tooling/check_docs_hygiene.py` 通过。
 
 ## 门 6｜插件 SDK 消费面
 `sdk/plugin-kit` 的公开 API、skill 输入与生成物同步（`sync-skill.mjs --check`）；类型检查依赖缺失时不得把跳过写成通过。

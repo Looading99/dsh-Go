@@ -2,51 +2,35 @@
 
 [English](CONTRIBUTING.en.md) · [项目首页](README.md)
 
-## 暂不接受外部 Pull Request
+欢迎通过 [Issue](https://github.com/Looading99/dsh-Go/issues/new/choose) 或 Pull Request 参与改进，包括问题反馈、Bug 修复、功能完善、文档整理、测试补充与插件开发。
 
-本仓库目前**不接受任何外部 Pull Request**（代码、文档、配置、模板都不接收）。
-
-- 想提功能建议、改进想法或反馈问题：请[开 Issue](https://github.com/ccch1mneyyy/dsh-Go/issues/new/choose)，写清使用场景和期望的行为。
-- 维护者自己（及其代理）的内部 PR 不受影响。
-
-这是暂时限制，恢复接收外部 PR 时会更新本页。
-
-## 欢迎参与
-
-欢迎通过 Issue 反馈问题、改善文档和翻译、补充测试，或开发插件。影响协议、数据格式或权限行为的较大改动，先说明问题和方案，便于协调。
+> 本分支定位为 **Android-only、remote-only** 的精简客户端，界面语言仅维护**简体中文与 English**（暂不引入其他语种）；能力边界与裁剪清单见 [docs/fork-changes.md](docs/fork-changes.md)。涉及协议、数据格式、权限行为或跨模块改动时，建议先开 Issue 对齐方案。
 
 ## 提交问题
 
-使用仓库的 Bug 或功能建议模板。说明 App 版本、系统平台与版本、主机连接方式，以及可以重复的最小步骤。界面问题附截图或短视频；提交前检查并遮盖隐私信息。
+请说明 App 版本、Android 版本与 ABI、远程连接方式（SSH / 直连 DSH Web / DSH Remote）以及最小复现步骤；界面问题可附脱敏后的截图或录屏。
 
-涉及凭据泄漏、越权访问、未授权操作或其他安全问题，请按 [SECURITY.md](SECURITY.md) 私密报告。
+涉及凭据泄漏、越权访问、审批绕过或其他安全问题，请按 [SECURITY.md](SECURITY.md) 私密报告。
 
-## 准备开发环境
+## 开发环境
 
-开发环境与验证命令见[架构与代码地图](docs/architecture.md)；当前 fork 的能力边界见[相对上游的改动](docs/fork-changes.md)。普通 App 开发不需要维护者的签名密钥、内测通道令牌或生产部署凭据。
+架构索引见 [docs/architecture.md](docs/architecture.md)。普通开发不需要正式签名密钥或发版凭据。
 
-- Flutter/Dart：使用仓库对应的 Flutter 版本和 App 的 Dart SDK 要求。
-- Android：JDK 17，运行时 ABI 与 APK flavor 匹配。
-- 插件 SDK：Node.js 22.19 或更新版本。SDK 在 `sdk/plugin-kit/` 内使用，尚未发布到 npm。
+- **Flutter / Dart**：匹配仓库配置的 Flutter 与 Dart SDK 版本。
+- **Android**：JDK 17、Android SDK / NDK（ABI 与构建 flavor 对应）。
+- **桥 / Agent Host / 插件 SDK**：Node.js 22.19 或更新版本。
 
-## 修改范围
+## 修改原则
 
-让一个 PR 解决一个可以单独审阅的问题。修复时说明原来的行为、触发条件和改后的行为；避免夹带无关重命名、格式化和目录调整。
+- 每个 PR 尽量聚焦一个独立可审阅的问题，避免夹带无关重命名、全局格式化或目录调整。
+- 界面文案仅维护 `app/lib/l10n/parts/` 下的中英文分片（`*_zh.arb` / `*_en.arb`），不要手改生成文件。
+- 行为改动补充相应单测；改动客户端、桥或外部 Agent 协议时同步核对对端兼容。
+- 保持文档与注释精简：不提交过程日记或单补丁合同文档；注释写清原因、边界与坑点。
+- 引入或移植第三方代码时注明来源、版本与许可证，确认与本仓库许可兼容。
 
-- UI 文案按现有中英文结构维护，优先使用项目已有组件和图标。
-- 对行为改动补充能覆盖问题的测试；仅改文字或布局时，给出相应检查或截图即可。
-- 修改客户端、桥接或插件协议时，同时检查兼容性和另一端的调用方。
-- 不手工编辑生成文件；修改其源文件并运行对应生成器。
-- 保持文档与注释精简：不提交一次性过程报告、进度日记或单补丁合同文档（行为不变量写入回归测试与 PR 说明）；代码注释只写 Why / 边界 / 坑点，避免复述代码、施工波次号或过期文档链接。
-- 新增或移植第三方内容时，说明项目、版本或提交、源文件和许可证，并保留必要的署名、许可及修改说明。确认来源条款与目标目录许可兼容；移动文件不会自动改变许可。
+## 常用本地检查
 
-## 常用检查
-
-以下命令从仓库根目录运行。按改动范围选择；在 PR 中写明实际执行的命令和结果。缺少设备、资源或依赖时，明确写“未运行”和原因。
-
-本 fork 已移除 `.github/workflows/`，以下检查在本地按需运行。
-
-PR 上的 Flutter 测试按目录打包运行（`app/tool/bundle_tests.py`）：一个目录的测试文件编译一次、共用一个进程，每个文件开始前把共用的状态复位。在包里失败的文件 CI 会单独再跑一次，以单独跑的结果为准；单独能过、在包里不过的文件，CI 会在警告里点名，把它加进 `app/test/bundle_solo.txt`。`main` 上仍然每个文件单独跑。
+本分支已移除 `.github/workflows/`，以下检查在仓库根目录按需本地运行：
 
 **Flutter 应用：**
 
@@ -54,60 +38,41 @@ PR 上的 Flutter 测试按目录打包运行（`app/tool/bundle_tests.py`）：
 (cd app && flutter pub get && flutter analyze && flutter test)
 ```
 
-**真机调界面（热重载）：** `tooling/dev-run.sh` 把 debug 包覆盖安装到手机上已有的 release 版，再挂上 Flutter，按 `r` 几秒内生效。它用 `adb install -r` 加 `flutter attach`，不用 `flutter run`，因为后者安装失败时会先卸载，清掉手机上的数据。debug 模式动画偏卡，只用来看布局、尺寸和颜色，判断流畅度要打 release 包。需要 `app/android/key.properties` 和手机上的包同一把 key。
+**真机调试与旁路构建：** 推荐使用 `bash tooling/build-apk.sh --side --debug -f arm64` 构建 `.slim.test` 旁路包，或 `bash tooling/dev-run.sh --side` 热重载（不影响手机上的 `.slim` 正式包）；判断动画流畅度请用 release 包。
 
 **Dart 包：**
 
 ```bash
 (cd packages/dsh_client && dart pub get && dart analyze && dart test)
 (cd packages/dsh_remote && dart pub get && dart analyze && dart test)
-(cd packages/dsh_tavern && dart pub get && dart analyze && dart test)
 ```
 
-**插件 SDK：**
+**桥与插件 SDK：**
 
 ```bash
+node --test runtime/tests/bridge-*.test.mjs runtime/tests/session-deletion-route.test.mjs
 (cd sdk/plugin-kit && npm install && npm test)
 ```
 
-SDK 的类型检查需要开发依赖 TypeScript；未安装时，相应测试会跳过。请检查测试输出，不能将跳过写成通过。生成器与同步顺序见 [SDK 维护说明](sdk/plugin-kit/README.md)。
-
-**界面文案：** 修改 `app/lib/l10n/parts/` 的中英文 ARB，再生成并检查：
+**界面文案（l10n）：** 修改 `app/lib/l10n/parts/*_{zh,en}.arb` 后生成并检查：
 
 ```bash
 python3 app/tool/l10n_merge.py
 python3 app/tool/l10n_merge.py --check
 ```
 
-**用户指南：** App 内置的精简指南直接维护 `app/assets/skills/dsh-go-guide/`（`SKILL.md` 与 `zh.md` / `en.md`）；`docs/guide/` 是上游历史参考，不再同步进 App。
+**内置用户指南：** 直接维护 `app/assets/skills/dsh-go-guide/`（`SKILL.md` 与 `zh.md` / `en.md`），保持中英同步。
 
-**插件教学技能：** 修改 `sdk/plugin-kit/skill/` 或 SDK 对应输入，再同步：
+**插件教学技能与文档卫生：**
 
 ```bash
-node sdk/plugin-kit/scripts/sync-skill.mjs
 node sdk/plugin-kit/scripts/sync-skill.mjs --check
-```
-
-**文档卫生检查：** 改动文档、架构地图或源码中的文档链接后运行：
-
-```bash
 python3 tooling/check_docs_hygiene.py
 ```
 
-需要 APK 验证时，使用 README 中的构建入口。涉及 Android 进程或更新安装的改动，应说明测试的 ABI、Android 版本、启动方式和设备。
+## 提交 PR 检查项
 
-`services/` 的线上检查、部署和发布脚本不属于普通贡献检查。修改配套服务时，先确认测试目标是自己的本地环境；不要用生产凭据运行示例。
-
-## 提交 PR
-
-填写默认 PR 模板，用中文或英文均可：
-
-1. 问题是什么，为什么需要改，以及改后的行为。
-2. 关联 Issue、主要受影响模块与兼容性影响。
-3. 实际运行的检查、结果和未验证范围。
-4. UI 改动的前后截图或录屏；使用测试数据，遮盖个人内容。
-5. 新引入内容的来源、许可证和必须同步的声明。
-
-提交前检查差异，排除密钥、个人配置、真实对话、设备序列号、构建缓存与私有运维资料。诊断包和日志也需要人工检查；不要把自动打码当成保证。
-
-评论请围绕问题、证据和实现，尊重不同使用环境。使用 AI 辅助的改动也需要由提交者读懂、验证并承担维护责任。
+1. 说明问题背景、改动方案与前后行为变化；
+2. 写明实际运行的检查命令与结果（未在真机验证的部分如实注明）；
+3. 涉及 UI 改动时附脱敏后的截图；
+4. 提交前复核 diff，确认不含密钥、个人路径、真实对话、设备序列号或构建缓存。

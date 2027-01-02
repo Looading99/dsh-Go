@@ -9,7 +9,7 @@ import '../update/update_config.dart' show updateRepo;
 /// Flutter's incremental build cache stays warm); the native Android versionCode is
 /// read at runtime via [AppDetailsChannel].
 abstract final class AppInfo {
-  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '2.4.0-slim.1+1');
+  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '2.4.0-slim.2+1');
 
   /// "1.0.0 (1)" for display.
   static String get displayVersion {

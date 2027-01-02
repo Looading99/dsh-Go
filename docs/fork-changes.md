@@ -13,10 +13,10 @@
 | 维度 | 当前状态 |
 |---|---|
 | **平台与连接** | 只支持 Android；只连接远程主机（SSH / 直连 DSH Web / DSH Relay / 已配对电脑），无本机引擎 |
-| **保留的核心体验** | Flutter 原生 UI、DSH 对话、远程外部 Agent / ACP（Claude Code / Codex / `agy acp` / 自定义 ACP 等，含无 DSH 的独立 SSH `agent-host`）、子代理 / Agent 团队 / 预设、插件市场、主题包、分享、通知、终端、工作区、自动化任务、自更新 |
+| **保留的核心体验** | Flutter 原生 UI、DSH 对话、远程外部 Agent / ACP（Claude Code / Codex / `agy acp` / 自定义 ACP 等，含无 DSH 的独立 SSH `agent-host`）、子代理 / Agent 团队 / 预设、模型与辅助模型（含 Gemini API 协议）、加密离线对话与设置备份、插件市场、主题包、分享、通知、终端、工作区、自动化任务、自更新 |
 | **语言与包名** | 仅保留简体中文 / English；独立包名 `io.github.ccch1mneyyy.dsh_app.slim`（「DSH Go Slim」），可与原版并装 |
-| **主要裁剪** | 非 Android 平台、本机 PRoot/Ubuntu、社区/工坊/宠物/酒馆、Hive 蜂巢、模型渠道互转网关与 App 内 Agent 登录/安装向导、生图生视频、语音、手机操控与 Skydive、Android Shell / ADB 自连、移动端统计、Codex / Claude Code MCP 导入、新对话建议卡、上游 `.github/workflows/` |
-| **新增与强化** | SSH App 内生成 Ed25519 密钥、开屏动画开关、直接 Root 自更新 + 精简更新面板、独立 GitHub Releases 更新源、模型目录权威显示、精简手写内置指南 |
+| **主要裁剪** | 非 Android 平台、本机 PRoot/Ubuntu、社区/工坊/宠物/酒馆、Hive 蜂巢、模型渠道互转网关与 App 内 Agent 登录/安装向导、生图生视频、语音、手机操控与 Skydive、Android Shell / ADB 自连、移动端统计、Codex / Claude Code MCP 导入、新对话建议卡、上游 `docs/guide/` 与已删功能设计稿、上游 `.github/workflows/` |
+| **新增与强化** | SSH App 内生成 Ed25519 密钥与托管 URL 校验、仅 Agent SSH 主机增强（目录浏览 / 常用目录 / 原生 PTY 终端 / 工作区文件 / 侧边栏 `…` 与 DSH 同款长按菜单 / 分享全链路）、`agy acp` 专项适配（剩余 % 额度 / 512K 上下文上限 / 归档过滤 / 回放补图）、后台状态悬浮胶囊、Markdown 文件链接行号跳转与预览定位、Stellar/Root 自更新 + 独立 GitHub Releases 更新源、开屏动画开关、模型目录权威显示、本地构建提速、精简双语内置指南 |
 | **协议策略** | **优先支持最新 DSH Host**（当前面向 `0.4.0-rc.2`）；兼容路径优先走新协议，仅在旧 Host 明确不支持时回退 |
 
 > Shizuku / Root 在本分支**仅作为自更新权限通道**（`设置 › 通用 › 系统权限 › 自更新`），不提供任何命令执行能力。
@@ -48,7 +48,7 @@
 - **移除本机引擎**：PRoot / Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页与 root 终端已删除。`HostKind.local` 仅作为「尚未选择远程主机」的占位，不是可切换模式；依赖本机运行环境的入口与旧数据不做迁移。
 - **移除 Android Shell 与 ADB 自连**：Android Shell 页面、开关、风险提示、Shizuku / Root 命令执行链和 `android_shell` 工具已删除；ADB 后端与配对 UI、自更新本机 ADB 路线与端口输入、后台 ADB starter / 配对通知 / 密钥存储，以及 `libadb-android`、Conscrypt、BouncyCastle 依赖与对应清单项一并移除。
 - **Android 原生与 bridge 裁剪**：Android 原生删除 companion、pet、speech、voice 代码及测试与 `DshService`（保留更新、分享、通知）；bridge 删除 companion、speech、agents、hive 和 usage 路由 / 计数，保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
-- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6431 keys`）。
+- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key。
 
 ### 4. 新增功能与行为调整
 
@@ -111,5 +111,5 @@
 
 - `services/share-worker` 保留 `/api/usage/*` 接收端，仅用于兼容仍在报送的上游客户端；本 fork 不上报。
 - 部分上游主题 / 插件字段与 `ui.json` 旧条目仍可解析，但未消费部分不再产生可见效果；插件 `emptyState.starters` 协议字段仍在，客户端不再渲染建议卡。
-- 架构与代码位置见 [architecture.md](architecture.md)；`docs/guide/` 与 `docs/design/` 保留上游原文，描述已删功能的部分仅作历史参考，当前行为以本文和源码为准。
-- 已删除无当前功能对应的上游文档：`docs/release.md`、`docs/testing/device-probes.md`、`docs/pets/`、`docs/live2d/`、`docs/forum/`、`docs/ops/`。
+- 架构与代码位置见 [architecture.md](architecture.md)；用户使用说明以 App 内置双语指南（`app/assets/skills/dsh-go-guide/{zh,en}.md`）为准，上游 `docs/guide/` 已整体移除。
+- `docs/design/` 仅保留仍对应当前源码的 16 篇设计稿（见 [architecture.md](architecture.md) §5）；已永久删除功能对应的上游设计稿与目录均已清理（`docs/release.md`、`docs/testing/device-probes.md`、`docs/pets/`、`docs/live2d/`、`docs/forum/`、`docs/ops/`、`docs/guide/` 以及 `docs/design/` 中的 `agent-hive` / `companion*` / `pets` / `whale-island` / `workshop` / `roleplay` / `voice-speech` / `usage-metrics`）。

@@ -1,5 +1,7 @@
 # 图像与视频生成（`dsh-media` 与 App 媒体展示）
 
+> 注：本 fork 已移除客户端生图/生视频入口与本机生成插件，仅保留 `dsh-go/media` v1 工具结果媒体卡片的只读展示契约；当前范围见 [fork-changes.md](../fork-changes.md)。
+
 职责：定义主机侧媒体生成插件 `@ccch1mneyyy/dsh-media`、用户消息参数头语法 `HEADER-V1`、工具展示元数据 `dsh-go/media` v1、预算账本护栏及 App 端图像/视频卡片与作品库契约。
 
 ## 核心入口路径

@@ -1,5 +1,7 @@
 # 桥 HTTP 契约：错误与能力协商
 
+> 注：本稿沿用上游协议设计，本 fork 已裁剪其中 companion、speech、hive、usage 等路由；当前保留范围见 [fork-changes.md](../fork-changes.md)。
+
 桥继续使用 `/dsh-go/v1`。认证通过后，`GET /dsh-go/v1/capabilities` 返回协议主版本、桥实现版本和已实现的路由家族；`HEAD` 返回相同响应元数据而不带正文。客户端按 `v` 比较可解析的协议；`bridge` 只供诊断，不能按它推断权限或资源是否存在。
 
 ## 响应
