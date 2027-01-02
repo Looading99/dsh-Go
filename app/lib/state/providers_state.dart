@@ -12,6 +12,7 @@ import 'engine_error_text.dart';
 import 'models_state.dart';
 import 'provider_backend.dart';
 import 'settings_state.dart';
+import 'unknown_error.dart';
 
 export 'package:dsh_client/dsh_client.dart'
     show
@@ -433,11 +434,11 @@ String describeProviderError(Object error) {
     }
     if (message.contains('aborted')) return appL10n.commonCancelled;
     if (message.contains('llm-pi-ai:')) return appL10n.stateProviderConfigRejected;
-    return appL10n.commonFailedTryAgain;
+    return unknownErrorText(error);
   }
   if (engineUnreachable(error)) return appL10n.commonEngineUnreachable;
   if (error is DshHttpException) return appL10n.stateEngineHttpRejected(error.statusCode);
-  return appL10n.commonFailedTryAgain;
+  return unknownErrorText(error);
 }
 
 // ── Providers ────────────────────────────────────────────────────────────────

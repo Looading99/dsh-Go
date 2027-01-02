@@ -58,7 +58,8 @@ void main() {
   ]) {
     test('$code without a recognized business reason stays neutral', () {
       final error = DshRemoteException(code, 'synthetic-private-message');
-      expect(describeProviderError(error), appL10n.commonFailedTryAgain);
+      expect(describeProviderError(error), appL10n.stateUnknownErrorWithCode(code));
+      expect(describeProviderError(error), isNot(contains('synthetic-private-message')));
       expect(describeLoginError(error), appL10n.stateSubscriptionSignInFailed);
     });
   }
@@ -90,7 +91,7 @@ void main() {
 
   test('unrelated remote errors are not reclassified by the shared helper', () {
     const missing = DshRemoteException('session/not-found', 'synthetic-private-message');
-    expect(describeProviderError(missing), appL10n.commonFailedTryAgain);
+    expect(describeProviderError(missing), appL10n.stateUnknownErrorWithCode('session/not-found'));
     expect(describeLoginError(missing), appL10n.stateSubscriptionSignInFailed);
     expect(describeProviderError(const ProviderFailure('already worded')), 'already worded');
   });

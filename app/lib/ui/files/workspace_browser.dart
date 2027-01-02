@@ -17,6 +17,7 @@ import '../../plugins/native/native_model.dart' show NativeSurface;
 import '../../plugins/native/native_state.dart' show nativeFilesActionsProvider;
 import '../../state/artifact_files.dart';
 import '../../state/artifacts.dart';
+import '../../state/unknown_error.dart';
 import '../../state/workspace_state.dart';
 import '../chat/artifact_preview.dart';
 import '../chat/widgets/artifact_card.dart' show showArtifactMenu;
@@ -56,22 +57,27 @@ String fileTimeLabel(DateTime at, DateTime now) {
 
 /// A short sentence for a folder or search that could not be read.
 String workspaceErrorText(Object error) {
+  if (error is DshTransportException || error is DshCarrierLostException || error is DshClosedException) {
+    return appL10n.commonEngineUnreachable;
+  }
   final code = switch (error) {
     DshRemoteException(:final code) => code,
-    DshTransportException() || DshCarrierLostException() => 'offline',
     _ => '',
   };
   return switch (code) {
     'workspace-file/not-found' => appL10n.botsFolderGone,
     'workspace-file/outside-workspace' => appL10n.botsOutsideWorkspace,
+    'workspace-file/not-allowed' || 'workspace-file/denied' => appL10n.stateFileNotAllowed,
     'workspace-file/not-directory' => appL10n.botsNotFolder,
-    'offline' => appL10n.commonEngineUnreachable,
+    'bad-request' || 'workspace-file/invalid-path' => appL10n.stateFileInvalidRequest,
+    'not-live' || 'workspace-file/unknown-workspace' || 'session/not-found' => appL10n.stateFileSessionEnded,
     'gateway/lookup-not-found' => appL10n.botsChatNotFound,
-    _ when code == 'METHOD_NOT_ALLOWED' ||
-        code == 'gateway/invocation-unavailable' ||
-        code == 'gateway/method-unavailable' ||
-        code == 'gateway/definition-unavailable' => appL10n.botsBrowseUnsupported,
-    _ => appL10n.botsFolderReadFailed,
+    'METHOD_NOT_ALLOWED' ||
+    'gateway/method-not-found' ||
+    'gateway/invocation-unavailable' ||
+    'gateway/method-unavailable' ||
+    'gateway/definition-unavailable' => appL10n.botsBrowseUnsupported,
+    _ => unknownErrorText(error),
   };
 }
 

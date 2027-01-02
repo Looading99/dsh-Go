@@ -114,7 +114,7 @@ void main() {
         ),
       );
       expect(unknown.kind, PluginFailureKind.unknown);
-      expect(unknown.message, '没能完成，再试一次');
+      expect(unknown.message, '出现未知错误（operation-error）');
       expect(unknown.detail, contains('more'));
     });
 

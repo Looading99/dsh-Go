@@ -23,6 +23,7 @@ export 'market_sidecar.dart';
 export 'market_stats.dart' show MarketSort;
 import 'read_list_cache.dart';
 import 'read_list_identity.dart';
+import 'unknown_error.dart';
 import 'runtime_capabilities_state.dart';
 import 'engine_error_text.dart';
 import 'hosts_state.dart';

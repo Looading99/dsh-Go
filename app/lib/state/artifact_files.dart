@@ -19,6 +19,7 @@ import 'android_features.dart' show operatingSystemProvider;
 import 'artifacts.dart';
 import 'connection_state.dart';
 import 'image_snapshots.dart';
+import 'unknown_error.dart';
 
 /// Largest file fetched from a remote Host for open / share / save.
 const maxRemoteArtifactBytes = 300 * 1024 * 1024;
@@ -57,23 +58,10 @@ enum ArtifactErrorKind {
   unknown,
 }
 
-final _safeErrorCode = RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_./-]{0,63}$');
-
 /// Extracts a safe machine error code (never raw messages or file paths) for
 /// diagnostic display when an error falls into [ArtifactErrorKind.unknown].
-String? safeArtifactErrorCode(Object error) {
-  final raw = switch (error) {
-    ArtifactError(:final code) => code,
-    PlatformException(:final code) => code,
-    DshRemoteException(:final code) => code,
-    DshHttpException(:final statusCode) => 'HTTP $statusCode',
-    _ => null,
-  };
-  if (raw == null) return null;
-  final trimmed = raw.trim();
-  if (trimmed.startsWith('HTTP ')) return trimmed;
-  return _safeErrorCode.hasMatch(trimmed) ? trimmed : null;
-}
+String? safeArtifactErrorCode(Object error) =>
+    error is ArtifactError ? sanitizeErrorCode(error.code) : safeErrorCode(error);
 
 /// Maps [error] to an exhaustive [ArtifactErrorKind].
 ArtifactErrorKind classifyArtifactError(Object error) {
@@ -132,10 +120,7 @@ String artifactErrorText(Object error) => switch (classifyArtifactError(error)) 
   ArtifactErrorKind.notLive => appL10n.stateFileSessionEnded,
   ArtifactErrorKind.badRequest => appL10n.stateFileInvalidRequest,
   ArtifactErrorKind.offline => appL10n.commonEngineUnreachable,
-  ArtifactErrorKind.unknown => switch (safeArtifactErrorCode(error)) {
-    final code? => appL10n.stateUnknownErrorWithCode(code),
-    null => appL10n.stateUnknownError,
-  },
+  ArtifactErrorKind.unknown => unknownErrorTextFromCode(safeArtifactErrorCode(error)),
 };
 
 /// Artifact files of the active connection.

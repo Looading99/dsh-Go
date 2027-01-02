@@ -270,7 +270,7 @@ PluginFailure describeOperationFailure(
   return PluginFailure(
     PluginFailureKind.unknown,
     appL10n.statePluginOperationIncomplete,
-    appL10n.commonFailedTryAgain,
+    unknownErrorTextFromCode(result.error?.code),
     detail: d,
   );
 }
@@ -295,7 +295,7 @@ PluginFailure describePluginError(Object error) {
       return PluginFailure(
         PluginFailureKind.unknown,
         appL10n.statePluginOperationIncomplete,
-        appL10n.commonFailedTryAgain,
+        unknownErrorText(error),
         detail: '$code: $message',
       );
     case DshHttpException(statusCode: 404):
@@ -321,7 +321,7 @@ PluginFailure describePluginError(Object error) {
       return PluginFailure(
         PluginFailureKind.unknown,
         appL10n.statePluginOperationIncomplete,
-        appL10n.commonFailedTryAgain,
+        unknownErrorText(error),
         detail: '$error',
       );
   }

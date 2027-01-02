@@ -12,6 +12,7 @@ import '../../../state/agent_live_state.dart';
 import '../../../state/remote_attention_state.dart';
 import '../../../state/remote_web_state.dart';
 import '../../../state/sessions_state.dart';
+import '../../../state/unknown_error.dart';
 import '../../common/app_sheet.dart' show SheetGroup;
 import '../../common/brief_notice.dart';
 import '../../common/empty_view.dart';
@@ -173,10 +174,12 @@ class _Inbox extends ConsumerWidget {
             child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))),
           ),
         ],
-        error: (_, _) => [
+        error: (err, _) => [
           EmptyView(
             icon: AppIcons.offline,
-            title: l.commonFailedTryAgain,
+            title: err is DshTransportException || err is DshCarrierLostException || err is DshClosedException
+                ? l.commonEngineUnreachable
+                : unknownErrorText(err),
             actionLabel: l.commonRetry,
             onAction: () => ref.invalidate(provider),
           ),
@@ -195,8 +198,13 @@ class _Inbox extends ConsumerWidget {
     if (!_current(ref, session)) return;
     try {
       await session.markAttentionResultsRead(items);
-    } on Object {
-      if (context.mounted && _current(ref, session)) showBriefNotice(context, context.l10n.commonFailedTryAgain);
+    } on Object catch (err) {
+      if (context.mounted && _current(ref, session)) {
+        final message = err is DshTransportException || err is DshCarrierLostException || err is DshClosedException
+            ? context.l10n.commonEngineUnreachable
+            : unknownErrorText(err);
+        showBriefNotice(context, message);
+      }
     }
   }
 

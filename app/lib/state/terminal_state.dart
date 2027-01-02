@@ -20,6 +20,7 @@ import 'package:xterm/xterm.dart' show Terminal;
 
 import '../l10n/l10n.dart';
 import 'connection_state.dart';
+import 'unknown_error.dart';
 
 // ── Backend seam ─────────────────────────────────────────────────────────────
 
@@ -641,10 +642,11 @@ class TerminalWorkspace extends Notifier<TerminalWorkspaceState> {
       if (_stale(epoch)) return;
       final message = switch (error.code) {
         'terminal/limit-reached' => TerminalCopy.limit,
-        'TERMINAL_DISABLED' => TerminalCopy.disabledOnHost,
+        'TERMINAL_DISABLED' || 'METHOD_NOT_ALLOWED' || 'gateway/method-not-found' => TerminalCopy.disabledOnHost,
         'root/denied' => TerminalCopy.rootDenied,
         'root/rootPluginRequired' || 'root/safeMode' || 'root/runtimeMaintenance' => TerminalCopy.rootRevoked,
-        _ => TerminalCopy.startFailed,
+        'not-live' || 'session/not-found' => appL10n.stateFileSessionEnded,
+        _ => unknownErrorText(error),
       };
       _update(id, (t) => t.copyWith(phase: TerminalPhase.failed, message: message));
     } on Object {

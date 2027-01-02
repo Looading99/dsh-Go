@@ -4,6 +4,7 @@
 import 'package:dsh_client/dsh_client.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/unknown_error.dart';
 
 /// Where the phone's shared storage appears inside the engine
 /// (`PhoneStorage.GUEST_PATH`).
@@ -53,14 +54,20 @@ String workspaceErrorText(Object error, {String? fallback}) {
   if (error is DshRemoteException) {
     return switch (error.code) {
       WorkspaceErrors.nameConflict => appL10n.remoteWorkspaceErrNameConflict,
-      WorkspaceErrors.invalidPath => appL10n.remoteWorkspaceErrInvalidPath,
-      WorkspaceErrors.notFound => appL10n.remoteWorkspaceErrNotFound,
+      WorkspaceErrors.invalidPath || 'bad-request' || 'workspace-file/invalid-path' =>
+        appL10n.remoteWorkspaceErrInvalidPath,
+      WorkspaceErrors.notFound || 'workspace-file/not-found' => appL10n.remoteWorkspaceErrNotFound,
       WorkspaceErrors.unreadable => appL10n.remoteDirectoryErrUnreadable,
       WorkspaceErrors.exists || 'ALREADY_EXISTS' => appL10n.remoteDirectoryErrExists,
       WorkspaceErrors.createFailed || 'DIRECTORY_CREATE_FAILED' => appL10n.remoteDirectoryErrCreate,
       WorkspaceErrors.pickerUnavailable => appL10n.remoteDirectoryErrUnavailable,
-      'gateway/method-not-found' => appL10n.remoteWorkspaceErrUnsupported,
-      _ => fallback ?? appL10n.commonFailedTryAgain,
+      'workspace-file/outside-workspace' => appL10n.stateFileOutsideWorkspace,
+      'workspace-file/not-allowed' || 'workspace-file/denied' => appL10n.stateFileNotAllowed,
+      'workspace-file/not-directory' || 'workspace-file/is-directory' || 'workspace-file/not-regular-file' =>
+        appL10n.viewArtifactNotFile,
+      'not-live' || 'workspace-file/unknown-workspace' || 'session/not-found' => appL10n.stateFileSessionEnded,
+      'gateway/method-not-found' || 'METHOD_NOT_ALLOWED' => appL10n.remoteWorkspaceErrUnsupported,
+      _ => fallback ?? unknownErrorText(error),
     };
   }
   if (error is DshTransportException ||
@@ -69,5 +76,5 @@ String workspaceErrorText(Object error, {String? fallback}) {
       error is DshHttpException) {
     return appL10n.commonEngineUnreachable;
   }
-  return fallback ?? appL10n.commonFailedTryAgain;
+  return fallback ?? unknownErrorText(error);
 }

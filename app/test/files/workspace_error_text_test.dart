@@ -7,11 +7,15 @@ void main() {
   test('only real service refusals are reported as unsupported browsing', () {
     expect(
       workspaceErrorText(const DshRemoteException('gateway/arguments-invalid', 'missing location')),
-      appL10n.botsFolderReadFailed,
+      appL10n.stateUnknownErrorWithCode('gateway/arguments-invalid'),
     );
     expect(
       workspaceErrorText(const DshRemoteException('gateway/bad-request', 'path must be an absolute path')),
-      appL10n.botsFolderReadFailed,
+      appL10n.stateUnknownErrorWithCode('gateway/bad-request'),
+    );
+    expect(
+      workspaceErrorText(const DshRemoteException('workspace-file/not-allowed', 'protected')),
+      appL10n.stateFileNotAllowed,
     );
     expect(
       workspaceErrorText(const DshRemoteException('METHOD_NOT_ALLOWED', 'not allowed')),
