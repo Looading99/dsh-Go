@@ -1,6 +1,6 @@
 # dsh-go-slim 架构与代码地图
 
-> 本仓库是 dsh-Go 2.3.3 的 Android-only、remote-only fork（主分支 `main`）。
+> 本仓库是 dsh-Go 的 Android-only、remote-only fork（主分支 `main`，已同步上游 `2.4.0` 系远程子集）。
 > 相对上游的删除与行为变化统一见 [fork-changes.md](fork-changes.md)；本文只说明当前保留部分的架构、代码位置和验证入口。
 > 源码与测试是唯一事实源；本文若与源码冲突，以源码为准。
 
@@ -51,7 +51,7 @@ app/lib/main.dart
 |---|---|
 | DSH 聊天 | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/ui/chat/widgets/foldable_message.dart`、`app/lib/ui/chat/dock/question_bar.dart`、`app/lib/ui/session/trajectory_search.dart`、`app/lib/state/chat_state.dart`、`app/lib/state/question_timeout.dart` |
 | 文件预览与行号定位 | `app/lib/state/artifacts.dart`、`app/lib/ui/chat/artifact_preview.dart`、`app/lib/ui/chat/preview/line_target.dart`、`app/lib/ui/chat/render/{code_block,markdown_body,windows_markdown_paths}.dart` |
-| 远程外部 Agent / ACP | `runtime/agent-host/`、`packages/dsh_client/lib/src/agent_backends_api.dart`、`app/lib/remote/ssh/agent_host_{link,package}.dart`、`app/lib/remote/ssh/ssh_directory_browser.dart`、`app/lib/state/agent_{host,backend,backends_scan,live,known,settings,saved_folders}_state.dart`、`app/lib/state/agent_workspace.dart`、`app/lib/ui/chat/agent_chat_screen.dart`、`app/lib/ui/remote/{agents_page,agent_custom_page,agent_settings_page,agent_engine_bar}.dart`、`app/lib/ui/shell/drawer/agent_session_list.dart` |
+| 远程外部 Agent / ACP | `runtime/agent-host/`（含 `catalog-filter.js` / `agy-replay-images.js`）、`packages/dsh_client/lib/src/agent_backends_api.dart`、`app/lib/remote/ssh/agent_host_{link,package}.dart`、`app/lib/remote/ssh/ssh_directory_browser.dart`、`app/lib/state/agent_{host,backend,backends_scan,live,known,settings,saved_folders,drawer_view}_state.dart`、`app/lib/state/agent_workspace.dart`、`app/lib/ui/chat/agent_chat_screen.dart`、`app/lib/ui/remote/{agents_page,agent_custom_page,agent_settings_page,agent_engine_bar}.dart`、`app/lib/ui/shell/drawer/agent_{session_list,drawer_actions}.dart` |
 | 离线对话与应用设置备份 | `app/lib/remote/session_backup/`、`app/lib/ui/remote/{session_backup_page,offline_chat_page}.dart`、`app/lib/state/app_settings_backup.dart`、`app/lib/ui/settings/app_settings_backup_dialog.dart` |
 | 远程待处理收件箱 | `packages/dsh_remote/lib/src/attention.dart`、`app/lib/state/remote_attention_state.dart`、`app/lib/ui/shell/drawer/remote_attention.dart` |
 | 子代理 / Agent 团队 | `app/lib/ui/agents/team_page.dart`、`app/lib/ui/chat/model_team_option.dart`、`app/lib/state/agents_state.dart` |
@@ -61,7 +61,7 @@ app/lib/main.dart
 | 插件市场 | `app/lib/ui/plugins/`、`app/lib/state/plugins_state.dart` |
 | 主题包 | `app/lib/themes/`、`app/lib/state/appearance_state.dart` |
 | 启动画面 / 开屏动画 | `app/lib/launch/`（`launch_state.dart`、`launch_animation.dart`、`custom_launch.dart`）、`app/lib/ui/launch/`、`app/lib/ui/settings/appearance/launch_screen_section.dart`、`app/lib/state/launch_screen_state.dart` |
-| 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share_code/` |
+| 分享 | `app/lib/share_code/`、`app/lib/share_hosted/`、`app/lib/ui/share/` |
 | Root / Shizuku 授权（设置 › 通用 › 系统权限 › 自更新） | `app/lib/ui/settings/privilege_section.dart`、`app/lib/update/privileged_installer.dart`、`app/lib/state/update_state.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt`、`update/privileged/PrivilegedSelfUpdater.kt` |
 | 特权通道 / 自更新安装（Shizuku / Root） | `app/lib/update/privileged_installer.dart`、`app/lib/ui/update/update_sheet.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/privileged/`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/root/RootAccess.kt` |
 | 通知与隐私 | `app/lib/notify/`（含 `status_overlay.dart`）、`app/lib/ui/notify/status_overlay_host.dart`、`app/lib/state/notify_state.dart`、`app/lib/state/recents_preview.dart`、`app/lib/ui/settings/privacy_page.dart`；原生 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/overlay/StatusOverlay{Plugin,Window}.kt` |
