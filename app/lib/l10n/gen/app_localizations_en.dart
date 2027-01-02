@@ -1137,6 +1137,9 @@ class L10nEn extends L10n {
   String get activitySpanTiny => '<0.1 sec';
 
   @override
+  String get activitySpanUnknown => 'Unknown duration';
+
+  @override
   String activityUsageSystemTokens(String tokens) {
     return 'System $tokens';
   }

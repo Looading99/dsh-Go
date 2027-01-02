@@ -593,7 +593,9 @@ class _Figures extends StatelessWidget {
     final l10n = context.l10n;
     final turns = view.turns;
     final running = turns.where((t) => t.running).lastOrNull;
-    final finished = turns.fold(Duration.zero, (sum, t) => sum + (t.duration ?? Duration.zero));
+    final timedTurns = turns.where((t) => !t.running && t.timed && t.duration != null);
+    final hasTimed = timedTurns.isNotEmpty;
+    final finished = timedTurns.fold(Duration.zero, (sum, t) => sum + t.duration!);
     final steps = turns.fold(0, (sum, t) => sum + t.steps);
     final speed = speedFigure(tracesTokensPerSecond(turns));
     final usage = turns.expand((t) => t.spans).fold(TraceUsage.zero, (sum, s) => sum.add(s.usage));
@@ -624,7 +626,10 @@ class _Figures extends StatelessWidget {
               stat(
                 const ValueKey('agent-overview-elapsed'),
                 running == null
-                    ? HeroStat(value: formatClock(finished), label: l10n.hubSessionElapsed)
+                    ? HeroStat(
+                        value: hasTimed || turns.isEmpty ? formatClock(finished) : '—',
+                        label: l10n.hubSessionElapsed,
+                      )
                     : LiveElapsed(
                         since: running.start,
                         builder: (context, live) => HeroStat(

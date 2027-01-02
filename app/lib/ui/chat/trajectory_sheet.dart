@@ -201,7 +201,11 @@ class _Header extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dsh = DshColors.of(context);
-    final time = trace.running ? formatClock(total) : formatSpan(total);
+    final time = trace.running
+        ? formatClock(total)
+        : !trace.timed || trace.duration == null
+        ? l10n.activitySpanUnknown
+        : formatSpan(total);
     final reason = trace.endReason;
     final (String? note, Color? noteColor) = trace.running
         ? (l10n.commonInProgress, theme.colorScheme.primary)

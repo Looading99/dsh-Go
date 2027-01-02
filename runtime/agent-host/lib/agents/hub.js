@@ -42,7 +42,8 @@ import { cleanAgentDiagnostic } from './diagnostics.js';
 import { activeApiKey, agyApiKeyEnv, API_KEY_BACKENDS, hasActiveApiKey, listApiKeys, removeApiKey, saveApiKey, useApiKey } from './api-keys.js';
 import { codexCatalogOrigin, codexModelCatalog, codexModelIds } from './codex-models.js';
 import { attachCustomAcpEnv, attachPresetAcpChannel, channelHomeSlug, cleanChannelHome, resolveAcpChannelEnv, resolveQwenArgs } from './acp-env.js';
-import { enrichAgyReplayImages } from './agy-replay-images.js';
+import { AcpTurnTimings, hashPrompt } from './acp-turn-timings.js';
+import { enrichAgyReplay } from './agy-replay-images.js';
 import { detectOAuth, nativeProtocolOf } from './oauth-detect.js';
 import { Asks, permissionOf } from './asks.js';
 import { AgentError } from './errors.js';
@@ -213,6 +214,7 @@ export class AgentHub {
   #cliEnv;
   #wslScanner;
   #sessionModes;
+  #acpTimings;
   #modelMenus;
   #detected = new Map();
   #detecting = new Set();
@@ -310,6 +312,7 @@ export class AgentHub {
     this.#idleMs = idleMs ?? (this.#phone ? 10 : 30) * 60_000;
     this.#settings = new SessionSettings(dataRoot, { idleMinutes: this.#idleMs / 60_000, maxLive: this.#maxLive });
     this.#sessionModes = new SessionModes(dataRoot);
+    this.#acpTimings = new AcpTurnTimings(dataRoot);
     this.#modelMenus = new ModelMenus(dataRoot);
     this.#load = load ?? (async () => {
       const vendor = await import(VENDOR.href);
@@ -1558,6 +1561,7 @@ export class AgentHub {
     // Either can change while the backend is still opening.
     const menuRoute = this.#menuRoute(backendId);
     let session, launchProfile, probeTarget;
+    const openStartedAt = Date.now();
     try {
       const host = this.#host(backendId, cwd, locale, servers, { envSnapshot });
       const options = backendId === 'codex' ? {
@@ -1596,7 +1600,7 @@ export class AgentHub {
       queue: [], // ACP only: inputs waiting for the turn to end, oldest first ({input, staged, sent})
       model: null, effort: undefined, title: null,
       desiredMode: undefined, autoApprove: false, syntheticBypass: false, autoApprovedIds: new Set(), pendingPermissions: new Map(), modeEvents: 0,
-      instanceId: randomUUID(), turnToken: 0, activeTurn: null, openTurns: new Map(), cancellation: undefined,
+      instanceId: randomUUID(), turnToken: 0, activeTurn: null, openTurns: new Map(), timingTurns: new Map(), cancellation: undefined,
       tellsContext: false, contextReads: 0,
     };
     // Events that arrive while the history loads wait for it; their seq
@@ -1612,7 +1616,10 @@ export class AgentHub {
         if (saved) history = [...saved.events, ...history];
       }
       if (backendId === 'acp:agy' && target.kind === 'resume' && target.sessionId) {
-        history = await enrichAgyReplayImages(history, target.sessionId, { home: envSnapshot?.env?.HOME || homedir() });
+        history = await enrichAgyReplay(history, target.sessionId, { home: envSnapshot?.env?.HOME || homedir() });
+      }
+      if (backendId.startsWith('acp:') && target.kind === 'resume') {
+        history = await this.#acpTimings.applyReplay(key, history, { replayStartedAt: openStartedAt });
       }
       if (this.#disposed) throw new AgentError('disposed', 'agent hub is closed');
     } catch (error) {
@@ -2405,11 +2412,13 @@ export class AgentHub {
       event.parentCallId === undefined && event.type === 'session.status' && event.status === 'disposed');
     if (batch.length === 0 && !disposed) return;
     this.#updateTurns(live, batch);
+    if (live.backendId.startsWith('acp:')) this.#recordAcpTimings(live, batch);
     if (disposed) {
       // A terminated backend may never emit the cancelled turn's end.
       live.cancellation = undefined;
       live.activeTurn = null;
       live.openTurns.clear();
+      live.timingTurns.clear();
     }
     this.#updateMetadata(live, batch);
     this.#updateAsks(live, batch);
@@ -2983,6 +2992,34 @@ export class AgentHub {
         }
         if (notify && event.parentCallId === undefined) {
           this.#notifyLeases(live, 'onTurnEnd', event.reason?.kind === 'completed' ? 'completed' : 'other');
+        }
+      }
+    }
+  }
+
+  #recordAcpTimings(live, batch) {
+    for (const event of batch) {
+      if (!event || event.parentCallId !== undefined || event.untimed === true) continue;
+      const turn = typeof event.turn === 'number' ? event.turn : null;
+      if (turn === null) continue;
+      if (event.type === 'turn.start') {
+        const startedAt = typeof event.time === 'number' && Number.isFinite(event.time) ? Math.trunc(event.time) : Date.now();
+        live.timingTurns.set(turn, { startedAt, promptHash: null });
+      } else if (event.type === 'user.message' && (event.source ?? 'user') === 'user') {
+        const entry = live.timingTurns.get(turn);
+        if (entry && entry.promptHash === null) entry.promptHash = hashPrompt(event.text);
+      } else if (event.type === 'turn.end') {
+        const entry = live.timingTurns.get(turn);
+        if (!entry) continue;
+        live.timingTurns.delete(turn);
+        const endedAt = typeof event.time === 'number' && Number.isFinite(event.time) ? Math.trunc(event.time) : Date.now();
+        if (endedAt >= entry.startedAt) {
+          void this.#acpTimings.record(live.key, {
+            turn,
+            promptHash: entry.promptHash,
+            startedAt: entry.startedAt,
+            endedAt,
+          }).catch(error => this.#logger?.debug?.(`agents: ${live.key} timing save failed (${cleanAgentDiagnostic(error?.message ?? error)})`));
         }
       }
     }

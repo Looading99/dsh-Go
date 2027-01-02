@@ -30,7 +30,11 @@ class TurnFootnote extends StatelessWidget {
   /// 从全到简的几种写法(第一种放得下就用它)。
   static List<String> variants(TurnTrace trace, {String? note, bool showTokens = true}) {
     final duration = trace.duration;
-    final time = duration == null ? appL10n.commonInProgress : formatSpan(duration);
+    final time = trace.running
+        ? appL10n.commonInProgress
+        : !trace.timed || duration == null
+        ? appL10n.activitySpanUnknown
+        : formatSpan(duration);
     final steps = trace.steps > 0 ? appL10n.chatTurnSteps(trace.steps) : null;
     final cost = turnCostLabel(trace);
     final tokens = !showTokens || trace.usage.isEmpty ? null : '${formatTokens(trace.usage.total)} tokens';

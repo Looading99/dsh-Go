@@ -91,6 +91,53 @@ void main() {
     });
   });
 
+  group('untimed replay turns', () {
+    test('TurnFootnote shows 耗时未知 instead of <0.1 秒 while keeping steps and tokens', () {
+      final start = DateTime(2027, 1, 2, 12);
+      final untimed = TurnTrace(
+        turn: 1,
+        startSeq: 1,
+        start: start,
+        endSeq: 4,
+        end: start.add(const Duration(milliseconds: 2)),
+        timed: false,
+        spans: [
+          TraceSpan(
+            kind: TraceKind.model,
+            step: 0,
+            seq: 2,
+            start: start,
+            end: start,
+            usage: const TokenUsage(inputTokens: 14309, outputTokens: 296),
+          ),
+          TraceSpan(
+            kind: TraceKind.model,
+            step: 1,
+            seq: 3,
+            start: start,
+            end: start,
+            usage: const TokenUsage(inputTokens: 2400, cacheReadTokens: 12971, outputTokens: 370),
+          ),
+        ],
+      );
+      expect(untimed.running, isFalse);
+      expect(untimed.duration, isNull);
+      expect(TurnFootnote.variants(untimed).first, '耗时未知 · 2 步 · 30.3K tokens');
+      expect(TurnFootnote.variants(untimed).last, '耗时未知');
+
+      final bare = TurnTrace(
+        turn: 2,
+        startSeq: 5,
+        start: start,
+        endSeq: 6,
+        end: start,
+        timed: false,
+        spans: const [],
+      );
+      expect(TurnFootnote.variants(bare).first, '耗时未知');
+    });
+  });
+
   group('timed session', () {
     test('turn one: 1 分 23 秒, five requests, a 48 s wait for the person', () {
       final trace = runInfoState(finished: true).turns.single;

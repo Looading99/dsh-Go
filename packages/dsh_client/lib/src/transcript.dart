@@ -1275,6 +1275,7 @@ class TurnTrace {
     this.endSeq,
     this.end,
     this.endReason,
+    this.timed = true,
   });
 
   final int turn;
@@ -1286,11 +1287,14 @@ class TurnTrace {
   final DateTime? end;
   final TurnEndReason? endReason;
 
+  /// False when the backend replayed a finished turn without real timestamps.
+  final bool timed;
+
   /// In start order (ties by seq).
   final List<TraceSpan> spans;
 
   bool get running => end == null;
-  Duration? get duration => end?.difference(start);
+  Duration? get duration => timed ? end?.difference(start) : null;
 
   /// Model requests made (DSH steps that reached the model).
   late final int steps = spans.where((s) => s.kind == TraceKind.model && s.seq >= 0).length;

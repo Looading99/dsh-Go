@@ -2330,6 +2330,12 @@ abstract class L10n {
   /// **'<0.1 秒'**
   String get activitySpanTiny;
 
+  /// No description provided for @activitySpanUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'耗时未知'**
+  String get activitySpanUnknown;
+
   /// No description provided for @activityUsageSystemTokens.
   ///
   /// In zh, this message translates to:

@@ -342,6 +342,7 @@
   "activityUsageContextFull": "Context nearly full. Send /compact to compact it",
   "activitySpanZero": "0 sec",
   "activitySpanTiny": "<0.1 sec",
+  "activitySpanUnknown": "Unknown duration",
   "activityUsageSystemTokens": "System {tokens}",
   "activityUsageToolTokens": "Tools {tokens}",
   "activityUsageMessageTokens": "Messages {tokens}",

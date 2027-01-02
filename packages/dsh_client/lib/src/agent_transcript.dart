@@ -464,7 +464,7 @@ class AgentTranscript {
       case 'turn.start':
         final number = asInt(event['turn']) ?? (_turns.keys.lastOrNull ?? 0) + 1;
         _openTurn = number;
-        _turns[number] = _Turn(number, ++_cursor, _time(event));
+        _turns[number] = _Turn(number, ++_cursor, _time(event), timed: event['untimed'] != true);
         if (status != 'requires-action') status = 'running';
       case 'turn.end':
         _turnEnd(event);
@@ -713,6 +713,7 @@ class AgentTranscript {
         final label = asString(reason['label']) ?? '';
         _notice(label.contains('max') ? 'max-tokens' : 'error', label);
     }
+    if (event['untimed'] == true) turn?.timed = false;
     turn?.close(++_cursor, _time(event), TurnEndReason(kind, raw: reason));
   }
 
@@ -1400,11 +1401,12 @@ class _Normal {
 /// One turn as it builds: bounds in the transcript's seq space, a model
 /// span per reported usage, a tool span per call.
 class _Turn {
-  _Turn(this.number, this.startSeq, this.start);
+  _Turn(this.number, this.startSeq, this.start, {this.timed = true});
 
   final int number;
   int startSeq;
   final DateTime start;
+  bool timed;
   bool hasContent = false;
   int? endSeq;
   DateTime? end;
@@ -1473,6 +1475,7 @@ class _Turn {
     endSeq: endSeq,
     end: end,
     endReason: reason,
+    timed: timed,
   );
 }
 

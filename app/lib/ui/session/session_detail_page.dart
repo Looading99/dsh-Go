@@ -1119,7 +1119,11 @@ class _TurnCardState extends State<_TurnCard> {
           };
 
     Widget duration(Duration? elapsed) => Text(
-      trace.running ? formatClock(elapsed ?? Duration.zero) : formatSpan(trace.duration!),
+      trace.running
+          ? formatClock(elapsed ?? Duration.zero)
+          : !trace.timed || trace.duration == null
+          ? l10n.activitySpanUnknown
+          : formatSpan(trace.duration!),
       style: AppType.tabular(theme.textTheme.labelMedium!.copyWith(color: colors.onSurfaceVariant)),
     );
 

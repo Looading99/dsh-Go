@@ -342,6 +342,7 @@
   "activityUsageContextFull": "上下文将满，发送 /compact 可压缩",
   "activitySpanZero": "0 秒",
   "activitySpanTiny": "<0.1 秒",
+  "activitySpanUnknown": "耗时未知",
   "activityUsageSystemTokens": "系统 {tokens}",
   "@activityUsageSystemTokens": {
     "placeholders": {

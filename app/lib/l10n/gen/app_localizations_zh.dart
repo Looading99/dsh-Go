@@ -1137,6 +1137,9 @@ class L10nZh extends L10n {
   String get activitySpanTiny => '<0.1 秒';
 
   @override
+  String get activitySpanUnknown => '耗时未知';
+
+  @override
   String activityUsageSystemTokens(String tokens) {
     return '系统 $tokens';
   }

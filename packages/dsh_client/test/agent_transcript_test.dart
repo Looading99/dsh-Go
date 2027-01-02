@@ -940,4 +940,44 @@ void main() {
     ]);
     expect((transcript.status, transcript.running), ('disposed', false));
   });
+
+  test('untimed ACP replay turns expose timed=false and null duration while preserving steps and usage', () {
+    final transcript = AgentTranscript()
+      ..reset([
+        {'type': 'turn.start', 'turn': 1, 'origin': 'user', 'time': 1000, 'untimed': true},
+        {'type': 'user.message', 'id': 'u1', 'seq': 1, 'turn': 1, 'time': 1000, 'source': 'user', 'text': 'hi'},
+        {
+          'type': 'usage',
+          'turn': 1,
+          'model': 'gemini-helium-low',
+          'time': 1001,
+          'usage': {'input': 14309, 'output': 296},
+        },
+        {
+          'type': 'usage',
+          'turn': 1,
+          'model': 'gemini-helium-low',
+          'time': 1001,
+          'usage': {'input': 2400, 'cacheRead': 12971, 'output': 370},
+        },
+        {'type': 'turn.end', 'turn': 1, 'reason': {'kind': 'completed'}, 'time': 1001, 'untimed': true},
+        {'type': 'turn.start', 'turn': 2, 'origin': 'user', 'time': 5000},
+        {'type': 'user.message', 'id': 'u2', 'seq': 2, 'turn': 2, 'time': 5000, 'source': 'user', 'text': 'live'},
+        {'type': 'turn.end', 'turn': 2, 'reason': {'kind': 'completed'}, 'time': 9200},
+      ]);
+
+    expect(transcript.turns, hasLength(2));
+    final replayed = transcript.turns[0];
+    expect(replayed.running, isFalse);
+    expect(replayed.timed, isFalse);
+    expect(replayed.duration, isNull);
+    expect(replayed.steps, 2);
+    expect(replayed.usage.total, 14309 + 296 + 2400 + 12971 + 370);
+    expect(replayed.usage.cacheRead, 12971);
+
+    final live = transcript.turns[1];
+    expect(live.running, isFalse);
+    expect(live.timed, isTrue);
+    expect(live.duration, const Duration(milliseconds: 4200));
+  });
 }
