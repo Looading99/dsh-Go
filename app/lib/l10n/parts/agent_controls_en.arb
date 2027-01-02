@@ -31,6 +31,8 @@
   "agentControlWindowWeeklyOpus": "Weekly · Opus",
   "agentControlWindowWeeklySonnet": "Weekly · Sonnet",
   "agentControlLimitResets": "Resets {time}",
+  "agentControlLimitRemaining": "{percent} left",
+  "agentControlLimitsLoading": "Loading usage limits…",
   "agentControlLimitUsed": "{window} limit {percent} used",
   "agentControlLimitReached": "{window} limit reached",
   "agentControlCost": "Session cost",

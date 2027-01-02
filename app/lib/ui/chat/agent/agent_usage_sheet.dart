@@ -128,6 +128,7 @@ class _AgentUsageBodyState extends ConsumerState<AgentUsageBody> {
   /// What fills the context, read as the sheet opens and again as a turn ends:
   /// the figure above it moves with every response, the parts with this.
   AgentContextUsage? _usage;
+  var _loadingLimits = false;
 
   @override
   void initState() {
@@ -136,8 +137,14 @@ class _AgentUsageBodyState extends ConsumerState<AgentUsageBody> {
   }
 
   Future<void> _readUsage() async {
-    final usage = await _controller.contextUsage();
-    if (mounted && usage != null) setState(() => _usage = usage);
+    final caps = ref.read(agentChatProvider).capabilities;
+    if (caps.rateLimits && mounted) setState(() => _loadingLimits = true);
+    try {
+      final usage = await _controller.contextUsage();
+      if (mounted && usage != null) setState(() => _usage = usage);
+    } finally {
+      if (mounted && _loadingLimits) setState(() => _loadingLimits = false);
+    }
   }
 
   Future<void> _compact() async {
@@ -181,7 +188,7 @@ class _AgentUsageBodyState extends ConsumerState<AgentUsageBody> {
           children: [
             _ContextCard(
               used: transcript.contextUsed ?? _usage?.used,
-              max: transcript.contextMax ?? _usage?.max,
+              max: view.effectiveContextMax ?? effectiveAgentContextMax(view.backendId, _usage?.max),
               categories: _usage?.categories ?? const [],
               detail: _usage,
             ),
@@ -196,13 +203,10 @@ class _AgentUsageBodyState extends ConsumerState<AgentUsageBody> {
               ),
           ],
         ),
-        if (transcript.rateLimits.isNotEmpty) ...[
+        if (transcript.rateLimits.isNotEmpty || (view.capabilities.rateLimits && _loadingLimits)) ...[
           const SizedBox(height: 16),
           SheetSectionLabel(l10n.agentControlLimits, inset: widget.inset),
-          SheetGroup(
-            margin: _margin,
-            children: [for (final window in transcript.rateLimits) _LimitRow(window: window)],
-          ),
+          AgentRateLimitsGroup(windows: transcript.rateLimits, loading: _loadingLimits, margin: _margin),
         ],
         if (transcript.cost case final cost?) ...[
           const SizedBox(height: 16),
@@ -418,53 +422,199 @@ class _ContextDetailState extends State<_ContextDetail> {
   }
 }
 
-/// 「5 小时            86% · 重置于 今天 18:00」 over a thin bar; from 80% on
-/// the bar and the figure turn the warning tone.
-class _LimitRow extends StatelessWidget {
-  const _LimitRow({required this.window});
+/// Remaining fraction (0..1) of a rate-limit [window].
+double agentRateWindowRemaining(AgentRateWindow window) => (1.0 - window.utilization).clamp(0.0, 1.0);
 
+/// Tone for a remaining-quota bar/label: warning at <=20%, danger at <=5%.
+Color agentRateRemainingColor(BuildContext context, double remaining) {
+  final dsh = DshColors.of(context);
+  if (remaining <= 0.05) return dsh.danger;
+  if (remaining <= 0.2) return dsh.warning;
+  return Theme.of(context).colorScheme.primary;
+}
+
+/// Subscription quota windows inside a [SheetGroup], grouped by model family
+/// when window names carry a `group · window` prefix (such as Antigravity).
+class AgentRateLimitsGroup extends StatelessWidget {
+  const AgentRateLimitsGroup({
+    super.key,
+    required this.windows,
+    required this.margin,
+    this.loading = false,
+    this.compact = false,
+  });
+
+  final List<AgentRateWindow> windows;
+  final EdgeInsets margin;
+  final bool loading;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (windows.isEmpty) {
+      if (!loading) return const SizedBox.shrink();
+      final theme = Theme.of(context);
+      final dsh = DshColors.of(context);
+      return SheetGroup(
+        margin: margin,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: compact ? 12 : 14),
+            child: Row(
+              children: [
+                const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.agentControlLimitsLoading,
+                  style: theme.textTheme.bodySmall?.copyWith(color: dsh.textTertiary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    // Preserve arrival order while grouping windows sharing a `group · window` prefix.
+    final grouped = <(String?, List<(String, AgentRateWindow)>)>[];
+    final byGroup = <String, List<(String, AgentRateWindow)>>{};
+    for (final window in windows) {
+      final split = window.name.lastIndexOf(' · ');
+      if (split > 0) {
+        final group = window.name.substring(0, split);
+        final leaf = agentRateWindowLabel(l10n, window.name.substring(split + 3));
+        final list = byGroup.putIfAbsent(group, () {
+          final bucket = <(String, AgentRateWindow)>[];
+          grouped.add((group, bucket));
+          return bucket;
+        });
+        list.add((leaf, window));
+      } else {
+        grouped.add((null, [(agentRateWindowLabel(l10n, window.name), window)]));
+      }
+    }
+    return SheetGroup(
+      margin: margin,
+      children: [
+        for (final (group, entries) in grouped)
+          if (group == null)
+            _LimitRow(label: entries.single.$1, window: entries.single.$2, compact: compact)
+          else
+            _GroupedLimitSection(group: group, entries: entries, compact: compact),
+      ],
+    );
+  }
+}
+
+/// One model-family block (e.g. `Gemini Models`) with its nested 7-day / 5-hour rows.
+class _GroupedLimitSection extends StatelessWidget {
+  const _GroupedLimitSection({required this.group, required this.entries, required this.compact});
+
+  final String group;
+  final List<(String, AgentRateWindow)> entries;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, compact ? 10 : 12, 16, compact ? 12 : 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            group,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: compact ? 8 : 10),
+          for (final (index, (label, window)) in entries.indexed) ...[
+            if (index > 0) SizedBox(height: compact ? 8 : 10),
+            _LimitMeter(label: label, window: window, compact: compact),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 「5 小时 · 重置于 今天 18:00       剩余 68%」 over a thin remaining bar.
+class _LimitRow extends StatelessWidget {
+  const _LimitRow({required this.label, required this.window, required this.compact});
+
+  final String label;
   final AgentRateWindow window;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(16, compact ? 10 : 12, 16, compact ? 12 : 14),
+    child: _LimitMeter(label: label, window: window, compact: compact),
+  );
+}
+
+class _LimitMeter extends StatelessWidget {
+  const _LimitMeter({required this.label, required this.window, required this.compact});
+
+  final String label;
+  final AgentRateWindow window;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dsh = DshColors.of(context);
-    final used = window.utilization.clamp(0.0, 1.0);
-    final high = used >= 0.8;
-    final detail = [
-      formatPercent(used),
-      if (window.resetsAt case final at?) l10n.agentControlLimitResets(formatWhen(at)),
-    ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text(
-                  agentRateWindowLabel(l10n, window.name),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
+    final remaining = agentRateWindowRemaining(window);
+    final low = remaining <= 0.2;
+    final barColor = agentRateRemainingColor(context, remaining);
+    final reset = switch (window.resetsAt) {
+      final at? => l10n.agentControlLimitResets(formatWhen(at)),
+      null => null,
+    };
+    final remainingText = l10n.agentControlLimitRemaining(formatPercent(remaining));
+    final titleStyle = compact
+        ? theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface)
+        : theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface);
+    final metaStyle = theme.textTheme.bodySmall!.copyWith(color: dsh.textTertiary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: label, style: titleStyle),
+                    if (reset != null) TextSpan(text: ' · $reset', style: metaStyle),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              remainingText,
+              style: AppType.tabular(
+                theme.textTheme.bodySmall!.copyWith(
+                  color: low ? barColor : theme.colorScheme.onSurfaceVariant,
+                  fontWeight: low ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
-              const SizedBox(width: 12),
-              Text(
-                detail,
-                style: AppType.tabular(
-                  theme.textTheme.bodySmall!.copyWith(color: high ? dsh.warning : theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          UsageBar(fraction: used, color: high ? dsh.warning : theme.colorScheme.primary),
-        ],
-      ),
+            ),
+          ],
+        ),
+        SizedBox(height: compact ? 6 : 8),
+        UsageBar(fraction: remaining, color: barColor),
+      ],
     );
   }
 }

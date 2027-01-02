@@ -614,7 +614,7 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
           contextUse: (
             fraction: view.contextFraction,
             used: view.transcript.contextUsed,
-            window: view.transcript.contextMax,
+            window: view.effectiveContextMax,
           ),
           dsh: false,
           backend: view.backendId,

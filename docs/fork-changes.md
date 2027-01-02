@@ -48,7 +48,7 @@
 - **移除本机引擎**：PRoot / Ubuntu 运行环境、内置 DSH 引擎、本机 Web、安全模式、引擎管理页与 root 终端已删除。`HostKind.local` 仅作为「尚未选择远程主机」的占位，不是可切换模式；依赖本机运行环境的入口与旧数据不做迁移。
 - **移除 Android Shell 与 ADB 自连**：Android Shell 页面、开关、风险提示、Shizuku / Root 命令执行链和 `android_shell` 工具已删除；ADB 后端与配对 UI、自更新本机 ADB 路线与端口输入、后台 ADB starter / 配对通知 / 密钥存储，以及 `libadb-android`、Conscrypt、BouncyCastle 依赖与对应清单项一并移除。
 - **Android 原生与 bridge 裁剪**：Android 原生删除 companion、pet、speech、voice 代码及测试与 `DshService`（保留更新、分享、通知）；bridge 删除 companion、speech、agents、hive 和 usage 路由 / 计数，保留 inventory、exec-hosts、terminals、native protocol、plugin-config、session-deletion 等路由。
-- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6414 keys`）。
+- **死路径与资源清理**：删除 Android SAF 文档提供者（`DshDocumentsProvider`、`files/saf` 及测试、Manifest provider、FileProvider rootfs 映射）；删除「增强保活」设置段、`BackgroundProtection` 模型及对应 `dsh/runtime` 通道（`AndroidBackgroundProtection` 仅保留远程后台定位权限查询）；清理大量无引用 Android 字符串资源和 Flutter l10n key（当前为 `82 parts / 6416 keys`）。
 
 ### 4. 新增功能与行为调整
 
@@ -67,6 +67,10 @@
   - 聊天与交互：长消息折叠、上一条提问快捷导航、生成中默认排队发送、消息分叉 UI（保留 RC2 `turn-tail` 门禁）、Android 剪贴板图片粘贴、无 Companion 轨迹搜索、DSH Bot 附件与审批、DSH-UI 柱状图标签与单值滑块弹窗输入、终端文本选择复制与输入法归属修正。
   - 插件、外观与设置：插件配置 `visibleWhen` 与原子模型绑定、官方市场缓存回退、插件 SDK `draft.replace` 与 60 字分段/环形状态条、通知 `hideDetails` 脱敏、最近任务隐私与隐藏开关、壁纸 25 MB / 主题字体 32 MB 预算、会话图片快捷方式（`pinChat`）、触感强度档位、紧凑列布局与设置搜索历史清理、本机账号昵称/头像外观编辑。
   - 明确跳过：上游明文 SAF 备份、外部 ACP 会话别名、`googleVertex` 协议、本地引擎与 `DSH_REMOTE_ONLY`/`DSH_REMOTE_CHAT` 开关架构、创意工坊/社区/宠物/酒馆/语音/手机操控与非 Android 平台代码。
+- **外部 Agent / `agy acp` 用量限制与 512K 上下文上限**：
+  - 修复 `acp:agy` 额度刷新链路：`agent-backends.mjs` 的 `agyCommand` 放宽 `agy usage --json` 超时（`10s → 25s`）并改用 `args.indexOf("acp")` 兼容带尾参启动；`AgentChatController` 新增 45s 节流与并发去重的 `refreshRateLimits`，在会话挂载、回合结束与打开模型/用量弹窗时自动刷新；修复 `AgentConversationPanel` `hasUsage` 漏判 `capabilities.rateLimits` 导致入口隐藏的问题。
+  - 统一额度展示为**剩余 %**：新增共享组件 `AgentRateLimitsGroup`（按 `group · window` 前缀分组展示 7 天 / 5 小时剩余百分比、重置时间与剩余进度条，首次拉取中显示加载提示），接入「选择模型」弹窗、「用量」弹窗与「对话详情」概览行。
+  - **`agy acp` 512K 有效上下文上限（需持续留意上游与 `agy` 改动）**：当前 `agy acp`（实测 `1.6.7`）在 `usage_update.size` 中上报的是模型物理窗口 `1048576`（1M），ACP 协议未下发自动压缩阈值，但实际会话在约 512K 即触发自动压缩；上游 `dsh-Go` 原样透传 1M 导致进度条偏低一半。本 fork 暂在客户端 `effectiveAgentContextMax`（`agyAutoCompactContextCeiling = 512000`）对 `acp:agy` 超过 512K 的上报窗口按 `512K` 计算进度条与容量显示（原始事件不篡改）；后续需持续留意上游 `ccch1mneyyy/dsh-Go` 与 `agy` 新版本，一旦 `agy acp` 改为上报有效压缩上限、新增原生额度 RPC 或放宽 512K 自动压缩线，及时同步调整或移除该客户端收口。
 - **后台状态悬浮胶囊**：在「设置 → 通知 → 悬浮状态胶囊」新增轻量原生 Android 悬浮状态胶囊（默认关闭，需 `SYSTEM_ALERT_WINDOW` 权限），仅在 App 退到后台且 DSH 或外部 Agent / ACP 有活跃回合时自动显示（`StatusOverlayPlugin` / `StatusOverlayWindow` + `status_overlay.dart` / `status_overlay_host.dart`）；采用 `224dp` 固定宽度、`Choreographer` 驱动的无缝首尾循环滚动（`SeamlessMarqueeView`，拖动不停滚）、实时秒表与右侧一键急停按钮，支持长按拖动记忆位置、点击切回 App、以及「触摸穿透模式」（`FLAG_NOT_TOUCHABLE`，隐藏急停按钮且不挡控屏）与 8 秒预览。
 - **Markdown 文件链接行号解析与预览定位**：
   - 链接解析层（`resolveWorkspaceLinkTarget` / `splitWorkspaceLinkLocationSuffix`，参考 Codex / VS Code / Zed）统一支持 `:line`、`:line:col`、`:line-endLine`、`:line–endLine`（en-dash）、`:Lline[-LendLine]`、尾随 `:`、`.ext(line[,col])` 与 `#L...` / `#line,col` 锚点，兼容相对/绝对路径（含 `./foo.dart:42`、`foo.dart:42`、`Makefile:5`）、`file://`（含 `file:///C:/...` 盘符还原）与 Windows 反斜杠路径（`windows_markdown_paths.dart` 保留 `\.` 转义保护），并保留字面 `%3A`、时间戳文件名及 URI scheme 安全拦截。

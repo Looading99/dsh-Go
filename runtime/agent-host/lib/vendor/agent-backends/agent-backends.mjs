@@ -28595,9 +28595,10 @@ var AcpConfig = class {
 // src/backends/acp/agy-usage.ts
 import { execFile as execFile3 } from "node:child_process";
 async function agyCommand(launch, action) {
-  if (launch.env?.GEMINI_API_KEY || launch.args.at(-1) !== "acp") return void 0;
+  const acpIndex = launch.args.indexOf("acp");
+  if (launch.env?.GEMINI_API_KEY || acpIndex === -1) return void 0;
   const { file, args, verbatim } = spawnCommand(launch.command, [
-    ...launch.args.slice(0, -1),
+    ...launch.args.slice(0, acpIndex),
     action,
     action === "usage" ? "--json" : "--status"
   ]);
@@ -28608,7 +28609,7 @@ async function agyCommand(launch, action) {
       windowsHide: true,
       windowsVerbatimArguments: verbatim,
       encoding: "utf8",
-      timeout: 1e4
+      timeout: 25e3
     }, (error, stdout) => resolve5(error ? void 0 : stdout));
     child.stdin?.end();
   });

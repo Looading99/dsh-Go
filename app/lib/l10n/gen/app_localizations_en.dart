@@ -2486,6 +2486,14 @@ class L10nEn extends L10n {
   }
 
   @override
+  String agentControlLimitRemaining(String percent) {
+    return '$percent left';
+  }
+
+  @override
+  String get agentControlLimitsLoading => 'Loading usage limits…';
+
+  @override
   String agentControlLimitUsed(String window, String percent) {
     return '$window limit $percent used';
   }

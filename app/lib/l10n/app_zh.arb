@@ -1462,6 +1462,15 @@
       }
     }
   },
+  "agentControlLimitRemaining": "剩余 {percent}",
+  "@agentControlLimitRemaining": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "agentControlLimitsLoading": "正在获取用量限制…",
   "agentControlLimitUsed": "{window}额度已用 {percent}",
   "@agentControlLimitUsed": {
     "placeholders": {

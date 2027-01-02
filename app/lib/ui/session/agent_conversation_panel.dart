@@ -143,7 +143,7 @@ class AgentConversationPanel extends ConsumerWidget {
         transcript.contextMax != null ||
         transcript.rateLimits.isNotEmpty ||
         transcript.cost != null ||
-        (view.started && view.capabilities.context);
+        (view.started && (view.capabilities.context || view.capabilities.rateLimits));
     final hasBridge = ref.watch(nativeBridgeProvider) != null;
     final extSessionId = _agentExtSessionId(view);
     final sessionPanels = hasBridge
@@ -655,7 +655,7 @@ class _Figures extends StatelessWidget {
         PanelContextRow(
           fraction: view.contextFraction,
           used: view.transcript.contextUsed,
-          window: view.transcript.contextMax,
+          window: view.effectiveContextMax,
           hasTokens: usage.total > 0,
           facts: [
             if (usage.total > 0) l10n.shellPanelTokensUsed(formatTokens(usage.total)),
@@ -787,7 +787,8 @@ class _Basics extends ConsumerWidget {
                 key: const ValueKey('agent-overview-limits'),
                 icon: AppIcons.chart,
                 title: l10n.agentControlLimits,
-                value: '${agentRateWindowLabel(l10n, limit.name)} ${formatPercent(limit.utilization.clamp(0.0, 1.0))}',
+                value:
+                    '${agentRateWindowLabel(l10n, limit.name)} ${l10n.agentControlLimitRemaining(formatPercent(agentRateWindowRemaining(limit)))}',
                 onTap: sheet(showAgentUsageSheet),
               ),
             if (cost != null)

@@ -4484,6 +4484,18 @@ abstract class L10n {
   /// **'重置于 {time}'**
   String agentControlLimitResets(String time);
 
+  /// No description provided for @agentControlLimitRemaining.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩余 {percent}'**
+  String agentControlLimitRemaining(String percent);
+
+  /// No description provided for @agentControlLimitsLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在获取用量限制…'**
+  String get agentControlLimitsLoading;
+
   /// No description provided for @agentControlLimitUsed.
   ///
   /// In zh, this message translates to:

@@ -543,12 +543,30 @@ class AgentChatView {
   /// or in the Host's for an ACP agent (an older Host keeps none).
   bool get queuesWhileRunning => steersWhileRunning || capabilities.queues;
 
+  /// Effective context capacity for progress bars and `used / max` labels.
+  int? get effectiveContextMax => effectiveAgentContextMax(backendId, transcript.contextMax);
+
   double? get contextFraction {
     final used = transcript.contextUsed;
-    final max = transcript.contextMax;
+    final max = effectiveContextMax;
     if (used == null || max == null || max <= 0) return null;
     return (used / max).clamp(0.0, 1.0);
   }
+}
+
+/// `agy acp` reports the model's raw 1M window in `usage_update.size`, while
+/// Antigravity currently auto-compacts around 512K. Keep this cap localized so
+/// we can adjust or drop it once `agy` / upstream align them (see
+/// `docs/fork-changes.md`).
+const int agyAutoCompactContextCeiling = 512000;
+
+/// Effective context window shown on progress meters for [backendId].
+int? effectiveAgentContextMax(String backendId, int? rawMax) {
+  if (rawMax == null || rawMax <= 0) return rawMax;
+  if (backendId == 'acp:agy' && rawMax > agyAutoCompactContextCeiling) {
+    return agyAutoCompactContextCeiling;
+  }
+  return rawMax;
 }
 
 /// One external-agent conversation on the active Host. The session lives on
@@ -579,6 +597,9 @@ class AgentChatController extends Notifier<AgentChatView> {
   /// Coalescing window for pure streaming deltas, matching [ChatController].
   static const _streamBatchWindow = Duration(milliseconds: 32);
 
+  /// Minimum interval between automatic rate-limit refreshes for a session.
+  static const _rateLimitsFreshness = Duration(seconds: 45);
+
   AgentChannel? _channel;
   StreamSubscription<AgentChannelPush>? _pushes;
   PendingPrompt? _pending;
@@ -588,6 +609,8 @@ class AgentChatController extends Notifier<AgentChatView> {
   // A lost receipt frees the composer, but a replay can still confirm the input.
   String? _unconfirmedId;
   AgentLiveSession? _loginSession;
+  DateTime? _rateLimitsRefreshedAt;
+  Future<void>? _refreshingRateLimits;
   bool get _awaitingRecord => _submittedId != null && _submittedId == _pending?.requestId;
   Timer? _retryTimer;
   Timer? _flushTimer;
@@ -706,6 +729,8 @@ class AgentChatController extends Notifier<AgentChatView> {
     _petRequestId = null;
     _unconfirmedId = null;
     _loginSession = null;
+    _rateLimitsRefreshedAt = null;
+    _refreshingRateLimits = null;
     _turn = null;
     _again = null;
     _pendingMode = null;
@@ -1043,8 +1068,13 @@ class AgentChatController extends Notifier<AgentChatView> {
     _transcript.syntheticBypass = attachment.capabilities.syntheticBypass;
     _settlePending();
     // A restarted process cannot acknowledge a missing input from the old one.
+    final previousKey = state.session?.key;
     final previous = state.session?.instanceId;
     final restarted = previous != null && session.instanceId != null && previous != session.instanceId;
+    if (previousKey != session.key || restarted) {
+      _rateLimitsRefreshedAt = null;
+      _refreshingRateLimits = null;
+    }
     state = _view(
       session: session,
       saved: null,
@@ -1056,6 +1086,7 @@ class AgentChatController extends Notifier<AgentChatView> {
     _save();
     // The agent's settings page offers what its sessions offer.
     unawaited(ref.read(agentChatDefaultsProvider(_backend).notifier).learn(attachment.capabilities));
+    if (attachment.capabilities.rateLimits) unawaited(refreshRateLimits());
   }
 
   /// Adds a page to the *current* log. New events, an input awaiting its
@@ -1390,14 +1421,16 @@ class AgentChatController extends Notifier<AgentChatView> {
             !state.opening &&
             !state.loading &&
             !state.waking;
+        final liveEnd = !reset && events.any((e) => e['type'] == 'turn.end' && e['parentCallId'] == null);
         if (pureDelta) {
           _scheduleFlush();
         } else {
           state = _view(
             stopping: stopping,
-            liveEnd: !reset && events.any((e) => e['type'] == 'turn.end' && e['parentCallId'] == null),
+            liveEnd: liveEnd,
           );
         }
+        if (liveEnd && state.capabilities.rateLimits) unawaited(refreshRateLimits(force: true));
         if (!_transcript.running) {
           // A turn ended, or a fact arrived between turns (the title): kept.
           _save();
@@ -1963,6 +1996,39 @@ class AgentChatController extends Notifier<AgentChatView> {
   Future<void> setMcpEnabled(String server, {required bool enabled}) =>
       _channel!.setMcpServerEnabled(state.session!.key, server, enabled: enabled);
 
+  /// Refreshes subscription rate limits when the active session supports them.
+  /// When [force] is false, skips if limits were refreshed recently and are
+  /// already present on the transcript.
+  Future<void> refreshRateLimits({bool force = false}) async {
+    final key = state.session?.key;
+    final channel = _channel;
+    if (key == null || channel == null || !state.capabilities.rateLimits) return;
+    final last = _rateLimitsRefreshedAt;
+    if (!force &&
+        _transcript.rateLimits.isNotEmpty &&
+        last != null &&
+        DateTime.now().difference(last) < _rateLimitsFreshness) {
+      return;
+    }
+    final inflight = _refreshingRateLimits;
+    if (inflight != null) return inflight;
+    final generation = _generation;
+    final job = channel
+        .refreshRateLimits(key)
+        .then((_) {
+          if (ref.mounted && generation == _generation && state.session?.key == key) {
+            _rateLimitsRefreshedAt = DateTime.now();
+          }
+        })
+        .catchError((_) {});
+    _refreshingRateLimits = job;
+    try {
+      await job;
+    } finally {
+      if (identical(_refreshingRateLimits, job)) _refreshingRateLimits = null;
+    }
+  }
+
   /// With what fills each part, where the agent can tell.
   Future<AgentContextUsage?> contextUsage() async {
     final key = state.session?.key;
@@ -1970,7 +2036,7 @@ class AgentChatController extends Notifier<AgentChatView> {
     final caps = state.capabilities;
     if (key == null || channel == null) return null;
     try {
-      if (caps.rateLimits) await channel.refreshRateLimits(key);
+      if (caps.rateLimits) await refreshRateLimits(force: true);
       return caps.context ? await channel.contextUsage(key, full: true) : null;
     } catch (_) {
       return null;

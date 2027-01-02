@@ -38,6 +38,7 @@ import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../composer.dart' show Composer;
 import '../model_sheet.dart' show ComposerFootPill, ModelCardGrid, effortLabel;
+import 'agent_usage_sheet.dart' show AgentRateLimitsGroup;
 
 /// A model id the backend gave no label for, without its vendor path and
 /// release date: `anthropic/claude-sonnet-4-5-20250929` → `claude-sonnet-4-5`.
@@ -153,6 +154,25 @@ class _ModelSheet extends ConsumerStatefulWidget {
 class _ModelSheetState extends ConsumerState<_ModelSheet> {
   AgentLiveSession? _refreshing;
   (AgentLiveSession, String)? _refreshNote;
+  var _loadingLimits = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(agentPickerControlsProvider).view.capabilities.rateLimits) {
+      unawaited(_loadLimits());
+    }
+  }
+
+  Future<void> _loadLimits({bool force = false}) async {
+    if (!ref.read(agentPickerControlsProvider).view.capabilities.rateLimits) return;
+    if (mounted) setState(() => _loadingLimits = true);
+    try {
+      await ref.read(agentChatProvider.notifier).refreshRateLimits(force: force);
+    } finally {
+      if (mounted) setState(() => _loadingLimits = false);
+    }
+  }
 
   Future<void> _refresh(AgentLiveSession session) async {
     setState(() {
@@ -161,12 +181,14 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
     });
     final l10n = context.l10n;
     String? note;
+    final limits = _loadLimits(force: true);
     try {
       final loaded = await ref.read(agentChatProvider.notifier).readModels(refresh: true);
       if (loaded != null) note = loaded ? l10n.agentModelsRefreshed : l10n.agentModelsRefreshEmpty;
     } on DshException {
       note = l10n.agentModelsRefreshFailed;
     } finally {
+      await limits;
       if (mounted && identical(_refreshing, session)) {
         setState(() {
           _refreshing = null;
@@ -212,6 +234,14 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    ref.listen(
+      agentPickerControlsProvider.select((s) => (s.view.session?.key, s.view.capabilities.rateLimits)),
+      (previous, next) {
+        if (next.$1 != null && next.$2 && (previous?.$1 != next.$1 || previous?.$2 != true)) {
+          unawaited(_loadLimits());
+        }
+      },
+    );
     final (:view, :unknown) = ref.watch(agentPickerControlsProvider);
     final caps = view.capabilities;
     // A cached menu can predate a provider change. Let an empty chat
@@ -383,6 +413,16 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
                         selected: selectedEffort,
                         onChanged: (next) => unawaited(_pickEffort(next)),
                       ),
+              ),
+            ],
+            if (view.transcript.rateLimits.isNotEmpty || (caps.rateLimits && _loadingLimits)) ...[
+              const SizedBox(height: 16),
+              SheetSectionLabel(l10n.agentControlLimits),
+              AgentRateLimitsGroup(
+                windows: view.transcript.rateLimits,
+                loading: _loadingLimits,
+                margin: const EdgeInsets.symmetric(horizontal: inset),
+                compact: true,
               ),
             ],
             const SizedBox(height: 12),

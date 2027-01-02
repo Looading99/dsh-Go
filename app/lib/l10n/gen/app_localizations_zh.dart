@@ -2400,6 +2400,14 @@ class L10nZh extends L10n {
   }
 
   @override
+  String agentControlLimitRemaining(String percent) {
+    return '剩余 $percent';
+  }
+
+  @override
+  String get agentControlLimitsLoading => '正在获取用量限制…';
+
+  @override
   String agentControlLimitUsed(String window, String percent) {
     return '$window额度已用 $percent';
   }
