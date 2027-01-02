@@ -128,7 +128,7 @@ void main() {
 
       await bench.open();
       expect(find.text('用 Root 静默安装更新？'), findsOneWidget);
-      expect(find.text('将以 UID 0 直接安装这个已校验签名的更新，不再弹出系统安装确认。Root 管理器可能会先请求授权。'), findsOneWidget);
+      expect(find.text('更新会直接安装，系统不再弹出确认。'), findsOneWidget);
       expect(find.descendant(of: _confirm, matching: find.text('用 Root 安装')), findsOneWidget);
       expect(find.byType(Checkbox), findsNothing);
       // The danger colour, with its own text colour.
@@ -136,8 +136,7 @@ void main() {
       final colors = DshColors.of(tester.element(_sheet));
       expect(style.backgroundColor!.resolve({}), colors.danger);
       expect(style.foregroundColor!.resolve({}), colors.onDanger);
-      // Locked: no handle, the × closes.
-      expect(find.byType(SheetDragHandle), findsNothing);
+      // High risk still dismisses via the close button or scrim.
       await tester.tap(_close);
       await tester.pumpAndSettle();
       expect(bench.results, [false]);
@@ -158,12 +157,13 @@ void main() {
       expect(store.ids, isEmpty);
     });
 
-    testWidgets('the scrim does not close it', (tester) async {
+    testWidgets('the scrim says no', (tester) async {
       final bench = await _pump(tester, () => RiskNotices.fullAccess);
       await bench.open();
       await tester.tapAt(const Offset(195, 40));
       await tester.pumpAndSettle();
-      expect(_sheet, findsOneWidget);
+      expect(_sheet, findsNothing);
+      expect(bench.results, [false]);
     });
   });
 

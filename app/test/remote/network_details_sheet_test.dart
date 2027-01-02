@@ -100,7 +100,7 @@ void main() {
     expect(find.text('当前路径'), findsOneWidget);
     expect(find.text('连接耗时'), findsOneWidget);
     expect(find.text('往返延迟（RTT）'), findsOneWidget);
-    expect(find.text('刷新网络信息 / 测量延迟'), findsOneWidget);
+    expect(find.text('测量延迟'), findsOneWidget);
   });
 
   testWidgets('DSH Remote network details shows the selected transport and cellular Relay state', (tester) async {

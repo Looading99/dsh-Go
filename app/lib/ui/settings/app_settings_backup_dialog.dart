@@ -8,46 +8,49 @@ import '../../state/attachments.dart';
 import '../../state/hosts_state.dart';
 import '../../state/settings_state.dart';
 import '../common/app_dialog.dart';
+import '../common/app_sheet.dart';
 import '../common/brief_notice.dart';
+import '../common/confirm_dialog.dart';
+import '../engine_settings/field_sheets.dart' show FieldSheetFrame, SheetActions, SheetHelper;
 import '../share_code/share_out.dart';
+import '../theme/theme.dart';
+import 'settings_widgets.dart';
 
 enum _BackupAction { save, saveWithSsh, open }
 
 Future<void> showAppSettingsBackup(BuildContext context, WidgetRef ref) async {
   final l = context.l10n;
   var includeSsh = false;
-  final action = await showAppDialog<_BackupAction>(
-    context: context,
-    builder: (dialog) => StatefulBuilder(
-      builder: (_, update) => AlertDialog(
-        scrollable: true,
-        title: Text(l.hubBackupTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l.hubBackupInfo),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: includeSsh,
-              title: Text(l.hubBackupSsh),
-              subtitle: Text(l.hubBackupSshHint),
-              onChanged: (v) => update(() => includeSsh = v!),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialog, includeSsh ? _BackupAction.saveWithSsh : _BackupAction.save),
-              child: Text(l.hubBackupSave),
-            ),
-            const SizedBox(height: 8),
-            FilledButton.tonal(
-              onPressed: () => Navigator.pop(dialog, _BackupAction.open),
-              child: Text(l.hubBackupOpen),
-            ),
-            const SizedBox(height: 4),
-            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l.commonCancel)),
-          ],
+  final action = await showAppSheet<_BackupAction>(
+    context,
+    isScrollControlled: true,
+    builder: (sheet) => StatefulBuilder(
+      builder: (_, update) => FieldSheetFrame(
+        title: l.hubBackupTitle,
+        actions: SheetActions(
+          secondary: OutlinedButton(
+            onPressed: () => Navigator.pop(sheet, _BackupAction.open),
+            child: Text(l.hubBackupOpen),
+          ),
+          primary: FilledButton(
+            onPressed: () => Navigator.pop(sheet, includeSsh ? _BackupAction.saveWithSsh : _BackupAction.save),
+            child: Text(l.hubBackupSave),
+          ),
         ),
+        children: [
+          SheetGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              SettingsSwitchTile(
+                title: l.hubBackupSsh,
+                subtitle: l.hubBackupSshHint,
+                value: includeSsh,
+                onChanged: (v) => update(() => includeSsh = v),
+              ),
+            ],
+          ),
+          SheetHelper(helper: l.hubBackupInfo),
+        ],
       ),
     ),
   );
@@ -99,19 +102,17 @@ Future<void> showAppSettingsBackup(BuildContext context, WidgetRef ref) async {
 
   final confirmed = await showAppDialog<bool>(
     context: context,
-    builder: (dialog) => AlertDialog(
-      scrollable: true,
-      title: Text(l.hubBackupRestore),
-      content: Text(
-        [
-          l.hubBackupConfirm,
-          if (backup.hosts.isNotEmpty) ...[l.hubBackupHosts, backup.hosts.map(address).toSet().join('\n')],
-        ].join('\n\n'),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l.commonCancel)),
-        FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(l.hubBackupRestore)),
-      ],
+    builder: (dialog) => ConfirmDialog(
+      title: l.hubBackupRestoreTitle,
+      body: [l.hubBackupConfirm, if (backup.hosts.isNotEmpty) l.hubBackupHosts].join('\n'),
+      content: backup.hosts.isEmpty
+          ? null
+          : Text(
+              backup.hosts.map(address).toSet().join('\n'),
+              textAlign: TextAlign.center,
+              style: Theme.of(dialog).textTheme.bodySmall?.copyWith(color: DshColors.of(dialog).textTertiary),
+            ),
+      action: l.hubBackupRestore,
     ),
   );
   if (confirmed != true || !context.mounted) return;

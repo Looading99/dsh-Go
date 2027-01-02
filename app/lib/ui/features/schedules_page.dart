@@ -19,7 +19,7 @@ import '../../state/features_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/schedule_editor_state.dart';
 import '../../state/sessions_state.dart';
-import '../common/app_dialog.dart';
+import '../common/confirm_dialog.dart';
 import '../common/feature_tile.dart';
 import '../common/list_page_row.dart';
 import '../common/page_hero.dart';
@@ -40,24 +40,8 @@ enum ScheduleFilter { all, active, paused, ended }
 
 bool _ended(ScheduleTask task) => !task.active && task.status != 'paused';
 
-Future<bool?> _confirmDelete(BuildContext context, String title, String hint) => showAppDialog<bool>(
-  context: context,
-  builder: (dialog) => AlertDialog(
-    title: Text(title),
-    content: Text(hint),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
-      FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: DshColors.of(dialog).danger,
-          foregroundColor: DshColors.of(dialog).onDanger,
-        ),
-        onPressed: () => Navigator.pop(dialog, true),
-        child: Text(context.l10n.commonDelete),
-      ),
-    ],
-  ),
-);
+Future<bool> _confirmDelete(BuildContext context, String title, String hint) =>
+    showConfirm(context, title: title, body: hint, action: context.l10n.commonDelete, danger: true);
 
 class SchedulesPage extends ConsumerStatefulWidget {
   const SchedulesPage({super.key, this.now});
@@ -398,25 +382,14 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
   }
 
   Future<void> _delete() async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(context.l10n.featuresScheduleDeleteTitle),
-        content: Text(context.l10n.featuresScheduleDeleteHint),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: DshColors.of(dialog).danger,
-              foregroundColor: DshColors.of(dialog).onDanger,
-            ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.l10n.commonDelete),
-          ),
-        ],
-      ),
+    final ok = await showConfirm(
+      context,
+      title: context.l10n.featuresScheduleDeleteTitle,
+      body: context.l10n.featuresScheduleDeleteHint,
+      action: context.l10n.commonDelete,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return _toast(context.l10n.commonEngineUnreachable);
     Feel.thud();

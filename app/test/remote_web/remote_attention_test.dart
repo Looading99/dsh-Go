@@ -250,7 +250,7 @@ void main() {
     expect(find.text('待处理 1'), findsOneWidget);
     await open(tester);
     expect(find.text('等待确认 · DSH · Work'), findsOneWidget);
-    expect(find.byTooltip(appL10n.commonCopy), findsOneWidget);
+    expect(find.byTooltip(appL10n.shellCopySessionId), findsOneWidget);
     expect(find.byIcon(AppIcons.disclosure), findsNothing);
     expect(container.read(currentSessionProvider), 'older');
     expect(rpc.methods, ['attention.follow']);
@@ -283,7 +283,7 @@ void main() {
     expect(find.text('等待确认 · DSH · Work'), findsOneWidget);
     expect(find.text('Summary ask'), findsOneWidget);
     expect(find.byTooltip(appL10n.remoteAttentionRead), findsOneWidget);
-    expect(find.byTooltip(appL10n.commonCopy), findsOneWidget);
+    expect(find.byTooltip(appL10n.shellCopySessionId), findsOneWidget);
     expect(rpc.methods, ['attention.follow']);
     await tester.tap(find.byTooltip(appL10n.remoteAttentionRead));
     await tester.pump();
@@ -298,7 +298,7 @@ void main() {
       if (call.method == 'Clipboard.setData') copied = call.arguments['text'] as String;
       return null;
     });
-    await tester.tap(find.byTooltip(appL10n.commonCopy));
+    await tester.tap(find.byTooltip(appL10n.shellCopySessionId));
     await tester.pump();
     expect(copied, 'session-bot');
     expect(container.read(currentSessionProvider), 'older');
@@ -363,7 +363,7 @@ void main() {
     final container = await pump(tester);
     await open(tester);
     final buttons = tester.widgetList<IconButton>(find.byType(IconButton));
-    final copy = buttons.firstWhere((b) => b.tooltip == appL10n.commonCopy);
+    final copy = buttons.firstWhere((b) => b.tooltip == appL10n.shellCopySessionId);
     final read = buttons.singleWhere((b) => b.tooltip == appL10n.remoteAttentionRead);
     final tile = tester.widget<InkWell>(
       find.descendant(of: find.byKey(const ValueKey('ask')), matching: find.byType(InkWell)).first,

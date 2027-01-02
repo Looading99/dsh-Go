@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/plugins_state.dart';
+import 'package:dsh_app/ui/common/confirm_dialog.dart';
 import 'package:dsh_app/ui/plugins/installed_tab.dart';
 import 'package:dsh_app/ui/plugins/market_disclaimer.dart';
 import 'package:dsh_app/ui/plugins/market_tab.dart';
@@ -61,11 +62,11 @@ void main() {
     tester.view.physicalSize = const Size(1440, 720); // 720 × 360 logical, still at 2×.
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final body = find.descendant(of: find.byType(AlertDialog), matching: find.byType(SingleChildScrollView));
+    final body = find.descendant(of: find.byType(ConfirmDialog), matching: find.byType(SingleChildScrollView));
+    expect(find.textContaining('只对信任的插件允许').hitTestable(), findsOneWidget);
     await tester.drag(body, const Offset(0, -420));
     await tester.pumpAndSettle();
-    expect(find.text('• ${builds.last}').hitTestable(), findsOneWidget);
-    expect(find.textContaining('仅在你信任此插件时允许').hitTestable(), findsOneWidget);
+    expect(find.textContaining(builds.last).hitTestable(), findsOneWidget);
     expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1));
 
     await tester.tap(find.widgetWithText(FilledButton, '允许并重试').hitTestable());
@@ -267,8 +268,8 @@ void main() {
       carrier.handlers['pluginManager/installBundle'] = (_) => finish.future;
       await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      expect(find.textContaining('插件以 DSH 权限运行'), findsOneWidget);
-      expect(find.textContaining('由第三方提供，DSH 官方未审核。'), findsOneWidget);
+      expect(find.textContaining('插件不受沙箱限制'), findsOneWidget);
+      expect(find.textContaining('第三方插件，未经 DSH 审核。'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty, reason: 'opening the sheet installs nothing');
 
       await tapSheetAction(tester, '安装到本机');
@@ -322,7 +323,7 @@ void main() {
       await tester.tap(find.text('允许构建脚本并重试'));
       await tester.pumpAndSettle();
       expect(find.text('允许构建脚本？'), findsOneWidget);
-      expect(find.text('• esbuild'), findsOneWidget);
+      expect(find.text('esbuild'), findsOneWidget);
       await tester.tap(find.text('取消'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1), reason: 'nothing without consent');
@@ -435,8 +436,8 @@ void main() {
         tester,
         host: fakeHost(relayClient, kind: HostKind.relay, label: '家里的 Mac · 远程'),
       );
-      expect(find.text('家里的 Mac · 远程 · 经中转只能开关，安装请在那台电脑上进行'), findsOneWidget);
-      expect(find.textContaining('主机插件的原生按钮'), findsOneWidget);
+      expect(find.text('家里的 Mac · 远程 · 这里只能开关，安装请到那台电脑上'), findsOneWidget);
+      expect(find.textContaining('看不到插件按钮和子代理状态'), findsOneWidget);
       await openSheet(tester, 'novel-writer');
       await tester.tap(find.text('获取安装命令'));
       await tester.pumpAndSettle();

@@ -13,6 +13,7 @@ import '../../state/account_state.dart' show accountBrowserProvider;
 import '../../state/app_foreground.dart';
 import '../../state/subscriptions_state.dart';
 import '../common/app_sheet.dart';
+import '../common/discard_guard.dart';
 import '../common/field_paste.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/smooth_size.dart';
@@ -186,7 +187,7 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet>
         onRetry: session == null ? null : _retry,
       ),
     };
-    return SafeArea(
+    final sheet = SafeArea(
       top: false,
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -215,6 +216,12 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet>
           ],
         ),
       ),
+    );
+    return DiscardGuard(
+      listenable: _answer,
+      isDirty: () =>
+          step.phase == LoginPhase.prompt && !(session?.answering ?? false) && _answer.text.trim().isNotEmpty,
+      child: sheet,
     );
   }
 }

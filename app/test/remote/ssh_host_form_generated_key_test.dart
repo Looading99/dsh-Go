@@ -2,6 +2,7 @@ import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/remote/ssh/ssh_key_generation.dart';
 import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/ui/common/confirm_dialog.dart';
 import 'package:dsh_app/ui/remote/ssh_host_form.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
@@ -166,11 +167,11 @@ void main() {
     await tester.pump();
     await tester.tap(regenerate);
     await _pumpFrames(tester, 6);
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(ConfirmDialog), findsOneWidget);
     expect(find.text(appL10n.remoteRegenerateKeyTitle), findsOneWidget);
 
     // Cancel leaves the key alone.
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(appL10n.commonCancel)));
+    await tester.tap(find.descendant(of: find.byType(ConfirmDialog), matching: find.text(appL10n.commonCancel)));
     await _pumpFrames(tester, 6);
     expect(_shownKey(tester), generated.publicKey);
 
@@ -178,7 +179,7 @@ void main() {
     await tester.pump();
     await tester.tap(regenerate);
     await _pumpFrames(tester, 6);
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(appL10n.remoteRegenerateKey)));
+    await tester.tap(find.descendant(of: find.byType(ConfirmDialog), matching: find.text(appL10n.remoteRegenerateKey)));
     await _pumpFrames(tester, 20);
     final replaced = _shownKey(tester);
     expect(replaced, isNot(generated.publicKey));
